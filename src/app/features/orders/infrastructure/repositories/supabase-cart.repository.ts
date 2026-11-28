@@ -10,7 +10,7 @@ import { assertUuid } from '@app/core/utils/uuid.utils';
 import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
 
 
-const ORDER_SELECT_COLUMNS = 'id, order_number, user_id, session_id, customer_name, customer_email, customer_phone, shipping_address, status, subtotal, tax, discount, total, total_amount, payment_method, payment_proof_url, notes, invoice_url, tracking_code, tenant_id, branch_id, created_at, updated_at, items:order_items(id, order_id, cart_item_id, product_id, quantity, unit_price, subtotal, tenant_id, product:products(id, name, slug, price, currency, image_url, stock))';
+const ORDER_SELECT_COLUMNS = 'id, order_number, user_id, session_id, customer_name, customer_email, customer_phone, shipping_address, status, subtotal, tax, discount, total, total_amount, payment_method, payment_proof_url, notes, invoice_url, tracking_code, tenant_id, branch_id, created_at, updated_at, items:order_items(id, order_id, cart_item_id, product_id, quantity, unit_price, subtotal, tenant_id, product:products(id, name, slug, price, currency, image_url, stock, branch_stock:product_stock_per_branch(quantity, branch_id)))';
 
 @Injectable({
   providedIn: 'root',

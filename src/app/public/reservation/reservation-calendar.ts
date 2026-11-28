@@ -150,6 +150,7 @@ export class ReservationCalendar implements OnInit {
     const lastDay = new Date(year, month + 1, 0);
     const days: (Date | null)[] = [];
 
+    // Offset para que empiece en Lunes
     const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
     for (let i = 0; i < startOffset; i++) {
       days.push(null);
@@ -161,6 +162,14 @@ export class ReservationCalendar implements OnInit {
 
     return days;
   }
+
+  // Agrega este computed en tu archivo .ts
+  isCurrentMonth = computed(() => {
+    const today = new Date();
+    const current = this.currentDate();
+    return current.getMonth() === today.getMonth() &&
+      current.getFullYear() === today.getFullYear();
+  });
 
   isToday(date: Date | null): boolean {
     if (!date) return false;

@@ -1,15 +1,39 @@
 # robots.txt — Arecofix
 # https://www.robotstxt.org/
 
-# ─── Reglas generales para todos los bots ───────────────────────────────────
+# ─── Reglas generales para todos los motores de búsqueda ───────────────────────
 User-agent: *
+Allow: /
 Disallow: /login
 Disallow: /register
-Crawl-delay: 10
+Disallow: /admin
+Disallow: /checkout
 
-# ─── Regla específica para Meta External Agent ───────────────────────────────
+# ─── Motores de Búsqueda Generativos e IA (GEO/AIO) ───────────────────────────
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+# ─── Meta External Agent ───────────────────────────────────────────────────────
 User-agent: meta-externalagent
-Crawl-delay: 30
+Allow: /
 
-# ─── Sitemap ─────────────────────────────────────────────────────────────────
-Sitemap: https://arecofix.com/sitemap.xml
+# ─── Sitemap y Archivo LLM ─────────────────────────────────────────────────────
+Sitemap: https://arecofix.com.ar/sitemap.xml

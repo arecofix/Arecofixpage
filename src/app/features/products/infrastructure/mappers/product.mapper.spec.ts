@@ -311,3 +311,27 @@ describe('ProductMapper', () => {
     });
   });
 });
+
+// ---------------------------------------------------------------------------
+// REGRESSION suite — added as part of stock-bug fix (RC-3)
+// ---------------------------------------------------------------------------
+describe('ProductMapper.mapFromDb - stock resolution regression', () => {
+  it('REGRESSION: resolves stock from branch_stock when legacy products.stock=0 and branchId provided', () => {
+    const BRANCH_ID = 'branch-abc';
+    const dbRow: Record<string, unknown> = {
+      id: 'product-001',
+      name: 'Modulo Samsung A54',
+      price: 12000,
+      stock: 0, // legacy aggregate column — always 0 for multi-branch products
+      branch_stock: [
+        { branch_id: BRANCH_ID, quantity: 7 },
+        { branch_id: 'other-branch', quantity: 2 },
+      ],
+    };
+
+    const product = ProductMapper.mapFromDb(dbRow, { branchId: BRANCH_ID });
+
+    // Must read branch_stock quantity (7), NOT legacy stock (0)
+    expect(product.stock).toBe(7);
+  });
+});

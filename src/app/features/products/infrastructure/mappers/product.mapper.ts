@@ -79,7 +79,10 @@ export class ProductMapper {
     return sanitized;
   }
 
-  static mapFromDb(p: Record<string, unknown>, branchId?: string): Product {
+  static mapFromDb(p: Record<string, unknown>, branchIdOrOptions?: string | { branchId?: string }): Product {
+    const branchId = typeof branchIdOrOptions === 'object' && branchIdOrOptions !== null
+      ? branchIdOrOptions.branchId
+      : branchIdOrOptions;
     const isFeatured = Boolean(p['is_featured'] ?? p['is_destacado'] ?? false);
     let displayedStock = 0;
     const branchStockList = p['branch_stock'] && Array.isArray(p['branch_stock']) ? p['branch_stock'] : [];

@@ -58,7 +58,7 @@ export class OrderMapper {
       items: row.items?.map(item => ({
         ...item,
         cart_item_id: item.cart_item_id || item.id,
-        product: item.product ? ProductMapper.mapFromDb(item.product as unknown as Record<string, unknown>) : undefined
+        product: item.product ? ProductMapper.mapFromDb(item.product as unknown as Record<string, unknown>, { branchId: row.branch_id ?? undefined }) : undefined
       })),
     };
   }

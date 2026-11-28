@@ -45,6 +45,7 @@ import { SupabaseProductRepository } from './features/products/infrastructure/re
 import { FlaskProductRepository } from './features/products/infrastructure/repositories/flask-product.repository';
 import { ProductStockRepository } from './features/products/domain/repositories/product-stock.repository';
 import { SupabaseProductStockRepository } from './features/products/infrastructure/repositories/supabase-product-stock.repository';
+import { PRODUCT_STOCK_REPOSITORY } from './core/di/tokens';
 import { StockRepository } from './features/products/domain/repositories/stock.repository';
 import { SupabaseStockRepository } from './features/products/infrastructure/repositories/supabase-stock.repository';
 import { CategoryRepository } from './features/products/domain/repositories/category.repository';
@@ -273,6 +274,10 @@ export const appConfig: ApplicationConfig = {
     {
       provide: ProductStockRepository,
       useClass: SupabaseProductStockRepository,
+    },
+    {
+      provide: PRODUCT_STOCK_REPOSITORY,
+      useExisting: ProductStockRepository,
     },
     { provide: InvoiceRepository, useClass: SupabaseInvoiceRepository },
     { provide: CourseRepository, useClass: SupabaseCourseRepository },

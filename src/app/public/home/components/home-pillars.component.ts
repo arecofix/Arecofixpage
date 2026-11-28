@@ -12,8 +12,15 @@ import { RouterLink } from '@angular/router';
       class="py-20 bg-white dark:bg-black text-gray-900 dark:text-white relative z-20 transition-colors duration-300"
     >
       <div class="container mx-auto px-4 -mt-20 lg:-mt-32">
+        <div class="text-center mb-10 max-w-3xl mx-auto">
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-3">
+            {{ businessPillars().title || 'Nuestros Pilares de Negocio' }}
+          </h2>
+          @if (businessPillars().subtitle) {
+            <p class="text-gray-700 dark:text-gray-400 font-body text-base md:text-lg">{{ businessPillars().subtitle }}</p>
+          }
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <h2 class="sr-only">Nuestros Pilares de Negocio</h2>
           @for (pillar of businessPillars().items; track pillar.title) {
             <div
               class="group relative overflow-hidden rounded-2xl glass-card transition-all duration-300 hover:border-blue-500/50 flex flex-col h-full"

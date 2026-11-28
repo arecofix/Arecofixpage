@@ -1,64 +1,132 @@
-<div class="bg-slate-50 dark:bg-slate-900 min-h-screen font-sans transition-colors duration-300">
+<div class="bg-slate-50 dark:bg-slate-950 min-h-screen font-sans transition-colors duration-300">
   <!-- HERO SECTION -->
-  <section class="relative min-h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden dark">
-    <!-- Optimized Background Image (WebP) -->
-    <div class="absolute inset-0 z-0">
-      <img ngSrc="assets/img/repair/10.jpg" class="w-full h-full object-cover object-[0%_0%] md:object-center"
-        alt="Servicio Técnico de Celulares en Marcos Paz" priority fill />
-      <div class="absolute inset-0 bg-black/60"></div>
-    </div>
+  <section class="relative min-h-[calc(100vh-4rem)] flex items-center overflow-hidden bg-white dark:bg-slate-950">
 
-    <!-- Breadcrumbs (Absolute Top Left) -->
-    <div class="absolute top-0 left-0 w-full z-20 pt-20 md:pt-28 px-4 md:px-8">
-      <app-breadcrumbs [items]="breadcrumbItems"></app-breadcrumbs>
-    </div>
-
+    <!-- Elementos decorativos de fondo (Clean UI) -->
     <div
-      class="relative z-10 w-full max-w-4xl mx-auto px-4 flex flex-col items-center text-center mt-16 font-sans">
-      <div class="w-full pt-10 md:pt-0">
+      class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none">
+    </div>
+    <div
+      class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-orange-500/10 blur-3xl pointer-events-none">
+    </div>
 
-        <span
-          class="inline-block py-1.5 px-4 rounded-full bg-white/10 border border-white/20 text-white text-xs md:text-sm font-bold tracking-widest uppercase mb-6 animate-fade-in-up backdrop-blur-md shadow-xl font-['Montserrat']">
-          Marcos Paz y Zona Oeste
-        </span>
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
 
-        <h1
-          class="text-3xl md:text-5xl font-extrabold text-white mb-6 leading-tight drop-shadow-2xl font-['Montserrat']">
-          Servicio Técnico de
-          <span class="text-emerald-500 dark:text-emerald-400">
-            Celulares iPhone
-          </span>
-          en Marcos Paz
-        </h1>
+      <!-- Grid Layout: 1 columna en móvil (centrado), 2 en escritorio (izq/der) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
-        <p class="text-lg md:text-xl text-gray-100 mb-8 max-w-2xl mx-auto leading-relaxed font-light font-sans">
-          Tu equipo en manos expertas. Especialistas en microelectrónica, reparación de placas, cambio de módulos y
-          baterías con repuestos de alta calidad y garantía escrita.
-        </p>
-        
-        <div class="flex flex-col md:flex-row gap-4 justify-center items-center w-full max-w-lg mx-auto">
-          <a [href]="'https://wa.me/' + whatsappNumber" target="_blank"
-            class="btn btn-lg border-none bg-orange-500 hover:bg-orange-600 text-white rounded-full shadow-lg shadow-orange-500/40 hover:shadow-orange-500/60 hover:-translate-y-1 transition-all duration-300 px-10 gap-3 w-full md:w-auto">
-            <i class="fa-brands fa-whatsapp text-xl"></i>
-            <span class="font-bold">Cotizar Reparación</span>
-          </a>
-          <a routerLink="/productos"
-            class="btn btn-outline btn-lg rounded-full text-white hover:bg-white hover:text-black hover:border-white px-8 gap-2 w-full md:w-auto bg-transparent">
-            <i class="fas fa-shopping-bag"></i> Ver Tienda
-          </a>
-        </div>
-        
-        <!-- Trust Badges -->
-        <div class="mt-10 flex justify-center gap-6 text-sm font-medium text-gray-300">
-          <div class="flex items-center gap-2">
-            <i class="fas fa-check-circle text-emerald-500 dark:text-emerald-400"></i>30 Días de Garantía
+        <!-- COLUMNA IZQUIERDA: Contenido Semántico y CTAs -->
+        <div class="flex flex-col text-center lg:text-left">
+
+          <!-- Breadcrumbs (Ocultos en móvil para limpiar la vista) -->
+          <div class="hidden lg:block mb-8">
+            <app-breadcrumbs [items]="breadcrumbItems"></app-breadcrumbs>
           </div>
-          <div class="flex items-center gap-2">
-            <i class="fas fa-check-circle text-emerald-500 dark:text-emerald-400"></i> Repuestos Originales
+
+          <!-- Píldora de ubicación -->
+          <div class="flex justify-center lg:justify-start mb-6">
+            <span
+              class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] md:text-xs font-bold tracking-widest uppercase shadow-sm border border-slate-200 dark:border-slate-700">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Marcos Paz y Zona Oeste
+            </span>
+          </div>
+
+          <!-- SEO H1: Keyword Principal Exacta y Visual -->
+          <h1
+            class="text-3xl sm:text-4xl lg:text-5xl font-normal text-slate-900 dark:text-white mb-4 leading-[1.15] font-ethnocentric tracking-wide uppercase">
+            Servicio Técnico de <span class="text-emerald-500 dark:text-emerald-400">Celulares</span> en Marcos Paz
+          </h1>
+
+          <!-- SEO H2: Keywords Secundarias y Gancho de Ventas -->
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-200 mb-4 font-sans normal-case">
+            Tu iPhone roto, resuelto hoy. <br class="hidden sm:block"> Reparación y arreglo de celulares.
+          </h2>
+
+          <!-- SEO Párrafo: Descripción rica en texto -->
+          <p
+            class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-6 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+            Reparación de pantallas, batería y pin de carga. <strong class="text-slate-800 dark:text-white">Diagnóstico
+              sin cargo</strong> y <strong class="text-slate-800 dark:text-white">garantía escrita</strong>.
+            Especialistas en microelectrónica y cambio de módulos.
+          </p>
+
+          <!-- Badge de la App -->
+          <div class="flex justify-center lg:justify-start mb-8">
+            <div
+              class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 rounded-full border border-emerald-200 dark:border-emerald-800/50">
+              <i class="fas fa-mobile-alt"></i>
+              <span>Seguí tu reparación en tiempo real desde la app</span>
+            </div>
+          </div>
+
+          <!-- Botones de Acción (Arreglado para no colapsar el grid) -->
+          <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start w-full">
+            <a [href]="'https://wa.me/' + whatsappNumber" target="_blank"
+              class="btn border-none bg-orange-500 hover:bg-orange-600 text-white rounded-full shadow-lg shadow-orange-500/30 hover:-translate-y-0.5 transition-all duration-300 w-full sm:w-auto px-8 py-3 h-auto min-h-0">
+              <i class="fa-brands fa-whatsapp text-xl mr-2"></i>
+              <span class="font-bold text-base">Cotizar mi iPhone ahora</span>
+            </a>
+
+            <a routerLink="/turnos"
+              class="btn border-2 border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-white rounded-full w-full sm:w-auto px-8 py-3 h-auto min-h-0 transition-colors">
+              <i class="far fa-calendar-alt mr-2"></i>
+              <span class="font-bold text-base">Agendar turno online</span>
+            </a>
+          </div>
+
+          <!-- Trust Badges (Diseño de 3 columnas limpio en móvil) -->
+          <div
+            class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-2 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
+            <div class="flex flex-col items-center lg:items-start">
+              <div class="flex items-center gap-1 text-slate-900 dark:text-white">
+                <i class="fas fa-star text-orange-500 text-sm"></i>
+                <span class="font-ethnocentric text-lg tracking-widest">4.9</span>
+              </div>
+              <span class="text-[10px] sm:text-xs text-slate-500">en Google</span>
+            </div>
+
+            <div class="flex flex-col items-center lg:items-start border-x border-slate-200 dark:border-slate-800 px-2">
+              <div class="flex items-center gap-1 text-slate-900 dark:text-white">
+                <i class="fas fa-shield-alt text-emerald-500 text-sm"></i>
+                <span class="font-bold text-sm">30 DÍAS</span>
+              </div>
+              <span class="text-[10px] sm:text-xs text-slate-500">Garantía escrita</span>
+            </div>
+
+            <div class="flex flex-col items-center lg:items-start">
+              <div class="flex items-center gap-1 text-slate-900 dark:text-white">
+                <i class="fas fa-microchip text-blue-500 text-sm"></i>
+                <span class="font-bold text-sm">LABORATORIO</span>
+              </div>
+              <span class="text-[10px] sm:text-xs text-slate-500">Microsoldadura</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: Imagen (Proporción respetada) -->
+        <div class="hidden lg:block relative w-full h-[500px] xl:h-[600px] lg:translate-x-12">
+
+
+          <!-- CAMBIO CLAVE: 'object-contain' en lugar de 'object-cover' -->
+          <img ngSrc="assets/img/services/q-portrait.png" priority fill
+            class="object-contain object-right drop-shadow-2xl" ... />
+
+          <!-- Badge flotante -->
+          <div
+            class="absolute bottom-10 left-1/2 -translate-x-1/2 lg:left-50 lg:translate-x-0 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 flex items-center gap-3 z-10 w-max">
+            <div
+              class="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 p-2.5 rounded-full">
+              <i class="fas fa-tools text-lg"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">iPhone reparado</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">por Arecofix</p>
+            </div>
           </div>
         </div>
       </div>
-
     </div>
   </section>
 
@@ -72,7 +140,8 @@
         Especialistas en todas las marcas
       </p>
 
-      <div class="flex overflow-x-auto md:flex-wrap md:justify-center items-center gap-x-10 gap-y-12 md:gap-x-16 group pb-4 md:pb-0 snap-x snap-mandatory px-4 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div
+        class="flex overflow-x-auto md:flex-wrap md:justify-center items-center gap-x-10 gap-y-12 md:gap-x-16 group pb-4 md:pb-0 snap-x snap-mandatory px-4 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
 
         <div
           class="flex items-center justify-center transition-all duration-500 opacity-50 grayscale hover:grayscale-0 hover:opacity-100! hover:scale-110 group-hover:opacity-10 cursor-pointer drop-shadow-md dark:drop-shadow-none dark:hover:drop-shadow-[0_0_20px_rgba(255,255,255,0.6)]">
@@ -122,380 +191,335 @@
       </div>
     </div>
   </section>
-  <!--
-    SEO CONTENT SECTION — Mobile First
-    ✦ Mobile  : flex-col (texto y luego tarjetas)
-    ✦ Desktop : grid de 12 columnas (7 izquierda, 5 derecha)
-    ✦ Estilo  : CRO enfocado, beneficios limpios, CTA prominente
-  -->
-  <section class="py-20 bg-slate-50 dark:bg-slate-900 transition-colors duration-300" aria-label="Información sobre el servicio">
-    <div class="container mx-auto px-6 lg:px-8 max-w-6xl">
-      <!-- Grid principal: Texto principal (Izquierda) | Beneficios (Derecha) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
-        
-        <!-- Columna izquierda: Contenido editorial SEO y CTA -->
-        <article itemscope itemtype="https://schema.org/ProfessionalService" class="lg:col-span-7 space-y-8">
-          <header class="space-y-5">
+
+  <!-- ========================================== -->
+  <!-- SECCIÓN DE RESERVA (LANDING PADRE)         -->
+  <!-- ========================================== -->
+  <section class="pt-8 pb-24 lg:py-24 bg-slate-50 dark:bg-slate-900 transition-colors duration-300 relative font-sans"
+    id="appointmentSection" #appointmentSection>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+
+        <!-- COLUMNA IZQUIERDA: TEXTO Y BENEFICIOS -->
+        <div class="lg:col-span-5 flex flex-col justify-center text-center lg:text-left">
+
+          <div class="flex items-center justify-center lg:justify-start gap-2 mb-3">
             <span
-              class="block text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-['Montserrat']">
-              Servicio Técnico de Celulares
+              class="inline-flex items-center gap-1 py-0.5 px-2 rounded-md bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold tracking-widest uppercase">
+              <i class="fas fa-bolt text-[9px]"></i> Atención Prioritaria
             </span>
+          </div>
 
-            <h2 itemprop="name"
-              class="text-3xl lg:text-4xl font-extrabold leading-tight text-gray-900 dark:text-white tracking-tight font-['Montserrat']">
-              Reparación Especializada de 
-              <span class="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-emerald-400">
-                Celulares y Tablets
-              </span>
-            </h2>
+          <h2
+            class="text-3xl md:text-5xl font-extrabold mb-3 text-slate-900 dark:text-white font-['Montserrat'] leading-[1.1]">
+            Evitá esperas.<br />
+            <span
+              class="text-emerald-600 dark:text-emerald-400 font-ethnocentric font-normal tracking-wide uppercase text-2xl sm:text-3xl md:text-[2.8rem] mt-1 block">
+              Reservá tu turno
+            </span>
+          </h2>
 
-            <p class="text-base lg:text-lg text-gray-600 dark:text-gray-300 leading-relaxed font-sans">
-              Recuperamos el rendimiento de tu equipo de forma rápida y segura. Resolvemos desde pantallas astilladas hasta fallos de encendido complejos, brindándote tranquilidad en cada paso.
-            </p>
-          </header>
+          <p
+            class="text-sm md:text-base text-slate-600 dark:text-slate-400 mb-6 leading-relaxed max-w-sm mx-auto lg:mx-0">
+            Nuestro laboratorio en <strong class="text-slate-900 dark:text-white">Marcos Paz</strong> está listo. Elegí
+            el día y horario que mejor te quede.
+          </p>
 
-          <div class="space-y-6 text-gray-600 dark:text-gray-400">
-            <div class="flex items-start gap-4">
-              <div class="shrink-0 w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center mt-1">
-                <i class="fas fa-microchip text-blue-600 dark:text-blue-400 text-lg"></i>
+          <!-- Beneficios -->
+          <div class="space-y-2 mb-2 max-w-md mx-auto lg:mx-0 w-full">
+            <div
+              class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                  <i class="fas fa-tag text-xs"></i>
+                </div>
+                <div class="text-left">
+                  <p class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">10% de Descuento en Mano de
+                    Obra</p>
+                  <p class="text-[10px] text-emerald-700 dark:text-emerald-400">Exclusivo al reservar online</p>
+                </div>
               </div>
-              <div class="space-y-2">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white font-['Montserrat']">
-                  Módulos, Baterías y Microelectrónica
-                </h3>
-                <p class="leading-relaxed text-sm lg:text-base">
-                  Aplicamos estándares de laboratorio para diagnósticos profundos.
-                  Microsoldadura, reemplazo de pines sulfatados y baterías degradadas con precisión milimétrica.
-                </p>
-              </div>
+              <a href="https://maps.google.com/?q=Jorge+Newbery+69,+Marcos+Paz" target="_blank"
+                class="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 transition-colors p-1"
+                title="Ver ubicación">
+                <i class="fas fa-map-marker-alt text-sm"></i>
+              </a>
             </div>
 
-            <div class="flex items-start gap-4">
-              <div class="shrink-0 w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center mt-1">
-                <i class="fas fa-mobile-alt text-indigo-600 dark:text-indigo-400 text-lg"></i>
+            <div class="grid grid-cols-2 gap-2">
+              <div
+                class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50">
+                <i class="fas fa-clock text-emerald-500 text-sm"></i>
+                <div class="leading-tight text-left">
+                  <p class="font-bold text-slate-900 dark:text-white text-[11px]">Prioridad</p>
+                  <p class="text-[9px] text-slate-500 dark:text-slate-400">Sin esperas</p>
+                </div>
               </div>
-              <div class="space-y-2">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white font-['Montserrat']">
-                  Soporte Técnico Multimarca
-                </h3>
-                <p class="leading-relaxed text-sm lg:text-base">
-                  Expertos en todo el ecosistema Apple iOS, Samsung, Motorola y Xiaomi. Reparaciones físicas y lógicas consolidadas en un solo lugar.
-                </p>
-              </div>
-            </div>
-            
-            <div class="flex items-start gap-4">
-              <div class="shrink-0 w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center mt-1">
-                <i class="fas fa-gamepad text-purple-600 dark:text-purple-400 text-lg"></i>
-              </div>
-              <div class="space-y-2">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white font-['Montserrat']">
-                  Reparación de Consolas
-                </h3>
-                <p class="leading-relaxed text-sm lg:text-base">
-                  Servicio integral para PlayStation, Xbox y Switch. Mantenimiento térmico, limpieza profunda y reballing profesional.
-                </p>
+              <div
+                class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50">
+                <i class="fas fa-box text-emerald-500 text-sm"></i>
+                <div class="leading-tight text-left">
+                  <p class="font-bold text-slate-900 dark:text-white text-[11px]">Repuesto</p>
+                  <p class="text-[9px] text-slate-500 dark:text-slate-400">Pre-reservado</p>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: SOLO EL COMPONENTE -->
+        <div class="lg:col-span-7 w-full mt-6 lg:mt-0">
+          <app-reservation-calendar></app-reservation-calendar>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- SECCIÓN 2: SEO & SERVICIOS (MOBILE-FIRST)  -->
+  <!-- ========================================== -->
+  <section
+    class="py-12 md:py-24 pb-24 lg:pb-24 bg-slate-50 dark:bg-slate-900 transition-colors duration-300 border-t border-slate-200 dark:border-slate-800/50"
+    aria-label="Información sobre el servicio técnico">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+
+        <!-- ========================================== -->
+        <!-- COLUMNA IZQUIERDA: Header y Servicios      -->
+        <!-- ========================================== -->
+        <article itemscope itemtype="https://schema.org/ProfessionalService" class="flex flex-col">
+
+          <!-- Header -->
+          <span
+            class="inline-block text-[11px] uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-ethnocentric font-normal bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-md w-fit mb-4">
+            Laboratorio Técnico
+          </span>
+
+          <h2 itemprop="name"
+            class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.15] text-slate-900 dark:text-white font-['Montserrat']">
+            Especialistas en <br class="hidden lg:block">
+            <span class="text-emerald-600 dark:text-emerald-400">reparación de celulares</span> <br
+              class="hidden lg:block">
+            en Marcos Paz.
+          </h2>
+
+          <p class="text-sm md:text-base text-slate-600 dark:text-slate-400 mt-4 leading-relaxed max-w-lg">
+            ¿Pantalla rota o no carga? En nuestro taller diagnosticamos a nivel componente. No cambiamos piezas al azar:
+            reparamos la falla de raíz con garantía escrita.
+          </p>
+
+          <!-- Grid de Servicios (2 columnas en mobile y desktop) -->
+          <div class="grid grid-cols-2 gap-3 md:gap-6 mt-8">
           </div>
         </article>
 
-        <!-- Columna derecha: Beneficios / Confianza (Reemplaza las fugas) -->
-        <aside class="lg:col-span-5 space-y-6 pt-8 lg:pt-0">
-          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-6">
-            Por qué elegirnos
+        <!-- ========================================== -->
+        <!-- COLUMNA DERECHA: Checklist y CTA           -->
+        <!-- ========================================== -->
+        <!-- Eliminamos la caja contenedora (bg, border, p-8) -->
+        <aside class="flex flex-col mt-4 lg:mt-0">
+
+          <h3
+            class="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 font-ethnocentric font-normal border-b border-slate-200 dark:border-slate-700 pb-3 mb-5">
+            Por qué confiar en Arecofix
           </h3>
 
-          <div class="space-y-4">
-            <!-- Tarjeta 1 -->
-            <div class="flex items-center gap-4 p-5 rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-xl">
-              <div class="shrink-0 w-12 h-12 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center">
-                <i class="fas fa-search-plus text-green-600 dark:text-green-400 text-xl"></i>
-              </div>
+          <!-- Lista limpia con checks -->
+          <div class="space-y-4 flex-1">
+
+            <div class="flex items-start gap-3">
+              <i class="fas fa-check-circle text-emerald-500 text-sm mt-0.5"></i>
               <div>
-                <p class="font-bold text-gray-900 dark:text-white text-base">
-                  Diagnóstico Especializado
-                </p>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  Revisión profunda con herramientas de última generación.
-                </p>
+                <p class="font-bold text-slate-900 dark:text-white text-sm">Diagnóstico real y transparente</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Te mostramos exactamente qué falla antes de
+                  cobrarte.</p>
               </div>
             </div>
 
-            <!-- Tarjeta 2 -->
-            <div class="flex items-center gap-4 p-5 rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-xl">
-              <div class="shrink-0 w-12 h-12 rounded-xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
-                <i class="fas fa-certificate text-orange-600 dark:text-orange-400 text-xl"></i>
-              </div>
+            <div class="flex items-start gap-3">
+              <i class="fas fa-check-circle text-emerald-500 text-sm mt-0.5"></i>
               <div>
-                <p class="font-bold text-gray-900 dark:text-white text-base">
-                  Repuestos Premium
-                </p>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  Trabajamos con componentes originales y AAA+ de alta durabilidad.
-                </p>
+                <p class="font-bold text-slate-900 dark:text-white text-sm">Repuestos de calidad certificada</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">No usamos copias baratas. Solo componentes
+                  originales o AAA+.</p>
               </div>
             </div>
 
-            <!-- Tarjeta 3 -->
-            <div class="flex items-center gap-4 p-5 rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-xl">
-              <div class="shrink-0 w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
-                <i class="fas fa-shield-check text-blue-600 dark:text-blue-400 text-xl"></i>
-              </div>
+            <div class="flex items-start gap-3">
+              <i class="fas fa-check-circle text-emerald-500 text-sm mt-0.5"></i>
               <div>
-                <p class="font-bold text-gray-900 dark:text-white text-base">
-                  Garantía Escrita de 30 Días
-                </p>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  Todas nuestras reparaciones físicas están 100% garantizadas.
-                </p>
+                <p class="font-bold text-slate-900 dark:text-white text-sm">Garantía escrita de 30 días</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Cubrimos todas nuestras reparaciones
+                  físicas al 100%.</p>
               </div>
             </div>
-            
-            <!-- Trust Badge (Local) -->
-            <div class="flex items-center gap-4 p-5 rounded-2xl bg-white dark:bg-white/5 border border-gray-100 dark:border-gray-800 shadow-sm">
-              <div class="shrink-0 w-12 h-12 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center">
-                <i class="fas fa-map-marker-alt text-red-600 dark:text-red-400 text-xl"></i>
-              </div>
-              <div>
-                <p class="font-bold text-gray-900 dark:text-white text-base">
-                  Laboratorio en Marcos Paz
-                </p>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  Traenos tu equipo directamente a nuestro taller especializado.
-                </p>
-              </div>
-            </div>
+
+
           </div>
 
-          <!-- CRO CTA (Movido a la derecha) -->
-          <div class="pt-4 w-full">
+          <!-- CTA de WhatsApp (Protagonista) -->
+          <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700/50">
             <a [href]="'https://wa.me/' + whatsappNumber" target="_blank"
-               class="flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#128C7E] text-white font-bold py-4 px-8 rounded-2xl shadow-lg shadow-green-500/30 hover:shadow-green-500/50 hover:-translate-y-1 transition-all duration-300 w-full text-lg">
-              <i class="fab fa-whatsapp text-2xl"></i>
-              Consultar por mi equipo
+              class="flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#1eb857] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-[#25D366]/20 hover:shadow-[#25D366]/40 hover:-translate-y-0.5 transition-all duration-300 w-full">
+
+              <!-- Forzamos al ícono a tener un tamaño exacto y lo empujamos 1px arriba -->
+              <span class="flex items-center justify-center w-6 h-6 shrink-0">
+
+              </span>
+
+              <!-- El texto con su propio leading-none -->
+              <span class="text-sm md:text-base leading-none">Consultar por mi equipo</span>
             </a>
+            <p class="text-center text-[10px] text-slate-500 mt-2">Respuesta inmediata de un técnico en horario
+              comercial.</p>
           </div>
+
         </aside>
       </div>
     </div>
   </section>
 
-  <!-- APPOINTMENT / CALENDAR SECTION (Priority as requested) -->
-  <section class="py-12 md:py-16 bg-slate-50 dark:bg-slate-900 transition-colors duration-300 relative font-sans overflow-hidden" id="appointmentSection" #appointmentSection>
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- ========================================== -->
+  <!-- SECCIÓN 3: AUTORIDAD TÉCNICA (CURSOS)      -->
+  <!-- ========================================== -->
+  <section class="py-16 md:py-24 bg-white dark:bg-slate-950 transition-colors duration-300"
+    aria-label="Cursos y capacitaciones">
 
-      <!-- Header Reducido y Cohesionado -->
-      <div class="w-full max-w-3xl mx-auto text-center mb-6 md:mb-8">
-        <span
-          class="inline-block text-emerald-600 dark:text-emerald-400 font-bold tracking-widest uppercase text-xs md:text-sm mb-2 font-['Montserrat']">
-          Atención Prioritaria
-        </span>
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+
+      <div class="mx-auto max-w-3xl text-center mb-12">
         <h2
-          class="text-3xl md:text-5xl font-extrabold mb-3 text-gray-900 dark:text-white font-['Montserrat'] leading-tight">
-          Evitá esperas.<br class="hidden sm:block" />
-          <span class="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-emerald-400"> Reservá tu
-            turno</span> hoy.
+          class="text-sm font-normal text-emerald-600 dark:text-emerald-400 font-ethnocentric tracking-widest uppercase mb-3">
+          Autoridad Técnica
         </h2>
-        <p class="text-base md:text-lg text-gray-600 dark:text-gray-300 mb-5 leading-relaxed">
-          Nuestro laboratorio en <strong class="text-gray-900 dark:text-white font-semibold">Marcos Paz</strong> está
-          listo para recibirte. Seleccioná el día y horario que mejor te quede.
-        </p>
-      </div>
-
-      <!-- Widget Principal Integrado -->
-      <div class="w-full max-w-6xl mx-auto">
-        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl sm:rounded-4xl shadow-md dark:shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
-          
-          <!-- Columna Izquierda: Sidebar de Beneficios y Contacto -->
-          <div class="md:col-span-4 bg-slate-50 dark:bg-slate-800/50 p-6 md:p-8 flex flex-col justify-center border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700">
-            <h3 class="text-xl font-bold text-slate-900 dark:text-white font-['Montserrat'] mb-6">Beneficios Exclusivos</h3>
-            
-            <!-- Destacado: 10% OFF -->
-            <div class="bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/30 rounded-xl p-4 mb-6">
-              <div class="flex items-center gap-3">
-                <i class="fas fa-tag text-emerald-600 dark:text-emerald-400 text-lg"></i>
-                <p class="font-bold text-emerald-700 dark:text-emerald-400 text-sm leading-tight">10% OFF en Mano de Obra</p>
-              </div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 mt-2">Al reservar tu turno online.</p>
-            </div>
-
-            <!-- Lista de beneficios limpios -->
-            <ul class="space-y-4 mb-8">
-              <li class="flex items-center gap-3">
-                <i class="fas fa-check-circle text-emerald-500 dark:text-emerald-400 text-sm"></i>
-                <span class="font-medium text-slate-700 dark:text-slate-200 text-sm">Prioridad por Turno</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fas fa-check-circle text-emerald-500 dark:text-emerald-400 text-sm"></i>
-                <span class="font-medium text-slate-700 dark:text-slate-200 text-sm">Diagnóstico Inicial Gratis</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fas fa-check-circle text-emerald-500 dark:text-emerald-400 text-sm"></i>
-                <span class="font-medium text-slate-700 dark:text-slate-200 text-sm">Repuesto Pre-reservado</span>
-              </li>
-            </ul>
-
-            <!-- Contacto Integrado -->
-            <div class="pt-6 border-t border-slate-200 dark:border-slate-700">
-              <div class="flex items-start gap-3">
-                <div class="flex items-center justify-center w-8 h-8 rounded-full bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400 shrink-0">
-                  <i class="fas fa-map-marker-alt text-sm"></i>
-                </div>
-                <div>
-                  <p class="font-bold text-slate-900 dark:text-white text-sm">Jorge Newbery 69</p>
-                  <p class="text-xs text-slate-600 dark:text-slate-400">Marcos Paz</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Columna Derecha: Calendario Interactivo -->
-          <div class="md:col-span-8 p-6 md:p-8 flex flex-col">
-            <div class="flex items-center gap-3 mb-6">
-              <div class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></div>
-              <h3 class="font-['Montserrat'] font-bold text-sm md:text-base text-slate-900 dark:text-white tracking-wide uppercase">
-                Reserva tu turno en 3 pasos
-              </h3>
-            </div>
-
-            <div class="w-full flex-1 min-h-[400px]">
-              <app-reservation-calendar class="w-full block"></app-reservation-calendar>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-
-
-  <!-- MIGRATED: COURSES SECTION (Redesigned) -->
-  <section class="relative isolate bg-white dark:bg-slate-900 transition-colors duration-300 py-24 sm:py-32 overflow-hidden">
-    <!-- Background decoration -->
-    <div aria-hidden="true" class="absolute inset-x-0 -top-3 -z-10 transform-gpu overflow-hidden px-36 blur-3xl">
-      <div style="
-          clip-path: polygon(
-            74.1% 44.1%,
-            100% 61.6%,
-            97.5% 26.9%,
-            85.5% 0.1%,
-            80.7% 2%,
-            72.5% 32.5%,
-            60.2% 62.4%,
-            52.4% 68.1%,
-            47.5% 58.3%,
-            45.2% 34.5%,
-            27.5% 76.7%,
-            0.1% 64.9%,
-            17.9% 100%,
-            27.6% 76.8%,
-            76.1% 97.7%,
-            74.1% 44.1%
-          );
-        " class="mx-auto aspect-1155/678 w-6xl bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-20"></div>
-    </div>
-
-    <div class="container mx-auto px-6 lg:px-8">
-      <div class="mx-auto max-w-4xl text-center mb-16">
-        <h2 class="text-base/7 font-semibold text-emerald-600 dark:text-emerald-400 font-['Montserrat'] tracking-widest uppercase">Autoridad Técnica</h2>
-        <p class="mt-2 text-3xl font-extrabold tracking-tight text-balance text-slate-900 dark:text-white sm:text-5xl font-['Montserrat']">
+        <p
+          class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl font-['Montserrat']">
           Tu equipo en el mejor laboratorio.
         </p>
-        <p class="mx-auto mt-6 max-w-2xl text-lg font-medium text-pretty text-slate-600 dark:text-slate-400">
-          Formamos a los futuros técnicos del país.
+        <p class="mx-auto mt-4 max-w-2xl text-base md:text-lg text-slate-600 dark:text-slate-400">
+          Formamos a los futuros técnicos del país con estándares de calidad internacional.
         </p>
       </div>
 
-      <div class="mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 lg:max-w-none">
-        
-        <!-- Pilar -->
-        <div class="flex flex-col bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-md dark:shadow-xl hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300">
-          <!-- Imagen con Overlay -->
-          <div class="relative overflow-hidden group">
-            <img src="assets/img/cursos/egresado-2025.jpg" alt="Microelectrónica Avanzada" class="w-full aspect-video object-cover transition-transform duration-500 group-hover:scale-110">
-            <div class="absolute inset-0 bg-slate-900/20 dark:bg-slate-900/60 group-hover:bg-transparent transition-all duration-300"></div>
+      <!-- Grid de Tarjetas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Tarjeta 1 -->
+        <div
+          class="group flex flex-col bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+          <div class="relative overflow-hidden aspect-[4/3]">
+            <img src="assets/img/cursos/egresado-2025.jpg" alt="Microelectrónica Avanzada"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div
+              class="absolute inset-0 bg-slate-900/10 dark:bg-slate-900/40 group-hover:bg-transparent transition-colors duration-300">
+            </div>
           </div>
-          <!-- Contenido -->
-          <div class="p-6">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Microelectrónica Avanzada</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400">Diagnósticos a nivel componente con herramientas de última generación.</p>
-          </div>
-        </div>
-
-        <!-- Pilar 2 -->
-        <div class="flex flex-col bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-md dark:shadow-xl hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300">
-          <div class="relative overflow-hidden group">
-            <img src="assets/img/cursos/alumno3.jpg" alt="Técnicos Especializados" class="w-full aspect-video object-cover transition-transform duration-500 group-hover:scale-110">
-            <div class="absolute inset-0 bg-slate-900/20 dark:bg-slate-900/60 group-hover:bg-transparent transition-all duration-300"></div>
-          </div>
-          <div class="p-6">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Técnicos Especializados</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400">Nuestro staff domina la reparación de placas y fallas complejas.</p>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Microelectrónica
+              Avanzada</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Diagnósticos a nivel componente con
+              herramientas de última generación.</p>
           </div>
         </div>
 
-        <!-- Pilar 3 -->
-        <div class="flex flex-col bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-md dark:shadow-xl hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300">
-          <div class="relative overflow-hidden group">
-            <img src="assets/img/cursos/alumno2.jpg" alt="Laboratorio Propio" class="w-full aspect-video object-cover transition-transform duration-500 group-hover:scale-110">
-            <div class="absolute inset-0 bg-slate-900/20 dark:bg-slate-900/60 group-hover:bg-transparent transition-all duration-300"></div>
+        <!-- Tarjeta 2 -->
+        <div
+          class="group flex flex-col bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+          <div class="relative overflow-hidden aspect-[4/3]">
+            <img src="assets/img/cursos/alumno3.jpg" alt="Técnicos Especializados"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div
+              class="absolute inset-0 bg-slate-900/10 dark:bg-slate-900/40 group-hover:bg-transparent transition-colors duration-300">
+            </div>
           </div>
-          <div class="p-6">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Laboratorio Propio</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400">Entornos de trabajo bajo normas de seguridad y antiestática.</p>
-          </div>
-        </div>
-
-        <!-- Pilar 4 -->
-        <div class="flex flex-col bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-md dark:shadow-xl hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300">
-          <div class="relative overflow-hidden group">
-            <img src="assets/img/cursos/aprendizaje-practico.jpg" alt="Comunidad de Expertos" class="w-full aspect-video object-cover transition-transform duration-500 group-hover:scale-110">
-            <div class="absolute inset-0 bg-slate-900/20 dark:bg-slate-900/60 group-hover:bg-transparent transition-all duration-300"></div>
-          </div>
-          <div class="p-6">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Comunidad de Expertos</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400">Más de 500 técnicos formados con nuestros métodos comprobados.</p>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Técnicos
+              Especializados</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Nuestro staff domina la reparación de
+              placas y fallas complejas.</p>
           </div>
         </div>
 
+        <!-- Tarjeta 3 -->
+        <div
+          class="group flex flex-col bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+          <div class="relative overflow-hidden aspect-[4/3]">
+            <img src="assets/img/cursos/alumno2.jpg" alt="Laboratorio Propio"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div
+              class="absolute inset-0 bg-slate-900/10 dark:bg-slate-900/40 group-hover:bg-transparent transition-colors duration-300">
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Laboratorio Propio
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Entornos de trabajo bajo normas de
+              seguridad y antiestática.</p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4 -->
+        <div
+          class="group flex flex-col bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+          <div class="relative overflow-hidden aspect-[4/3]">
+            <img src="assets/img/cursos/aprendizaje-practico.jpg" alt="Comunidad de Expertos"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div
+              class="absolute inset-0 bg-slate-900/10 dark:bg-slate-900/40 group-hover:bg-transparent transition-colors duration-300">
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 font-['Montserrat']">Comunidad de Expertos
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Más de <span
+                class="font-ethnocentric font-normal text-slate-900 dark:text-white tracking-wide text-base">500</span>
+              técnicos formados con nuestros métodos.</p>
+          </div>
+        </div>
       </div>
 
-      <div class="text-center mt-12 md:mt-16">
+      <div class="text-center mt-12">
         <a routerLink="/academy"
-          class="inline-flex items-center justify-center rounded-2xl bg-transparent border border-slate-300 dark:border-white/20 px-8 py-3.5 text-sm font-semibold text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/5 hover:border-slate-400 dark:hover:border-white/40 transition-all duration-300">
+          class="inline-flex items-center justify-center rounded-xl bg-slate-900 dark:bg-white px-8 py-3.5 text-sm font-bold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 hover:-translate-y-0.5 transition-all duration-300 shadow-md">
           <i class="fas fa-graduation-cap mr-2"></i> Ver Cursos y Capacitaciones
         </a>
       </div>
+
     </div>
   </section>
 
   <!-- PRE-FOOTER CTA (Minimalist CRO) -->
-  <section class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300 py-20 md:py-24 border-t border-slate-200 dark:border-slate-800">
+  <section
+    class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300 py-20 md:py-24 border-t border-slate-200 dark:border-slate-800">
     <div class="container mx-auto px-4 flex flex-col items-center justify-center text-center">
-      <span class="text-emerald-600 dark:text-emerald-400 font-semibold tracking-wide uppercase text-sm mb-4">NO ESPERES MÁS</span>
+      <span
+        class="text-emerald-600 dark:text-emerald-400 font-ethnocentric font-normal tracking-widest uppercase text-sm md:text-base mb-4">NO
+        ESPERES
+        MÁS</span>
       <h2 class="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white max-w-3xl font-['Montserrat']">
         Nuestro equipo está listo para revivir tu celular.
       </h2>
       <p class="text-slate-600 dark:text-slate-400 mt-4 max-w-2xl mx-auto text-lg md:text-xl">
         Escribinos ahora y obtené un pre-presupuesto en minutos. Sin compromiso.
       </p>
-      
+
       <div class="flex flex-col sm:flex-row gap-4 mt-10 w-full sm:w-auto">
         <!-- CTA Primario -->
-        <a href="https://wa.me/5491125960900" target="_blank" 
-           class="inline-flex items-center justify-center bg-[#25D366] hover:bg-[#1ebd5b] text-white px-8 py-4 rounded-full font-bold transition-all duration-300 shadow-lg shadow-[#25D366]/20 hover:shadow-[#25D366]/40 hover:-translate-y-1 w-full sm:w-auto">
+        <a href="https://wa.me/5491125960900" target="_blank"
+          class="inline-flex items-center justify-center bg-[#25D366] hover:bg-[#1ebd5b] text-white px-8 py-4 rounded-full font-ethnocentric font-normal tracking-wide transition-all duration-300 shadow-lg shadow-[#25D366]/20 hover:shadow-[#25D366]/40 hover:-translate-y-1 w-full sm:w-auto text-sm md:text-base">
           <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
           </svg>
           Consultar por WhatsApp
         </a>
-        
+
         <!-- CTA Secundario -->
-        <button onclick="document.getElementById('appointmentSection').scrollIntoView({behavior: 'smooth'})" 
-           class="inline-flex items-center justify-center bg-transparent border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 hover:border-slate-400 hover:text-slate-900 dark:hover:text-white px-8 py-4 rounded-full font-bold transition-all duration-300 w-full sm:w-auto">
+        <button onclick="document.getElementById('appointmentSection').scrollIntoView({behavior: 'smooth'})"
+          class="inline-flex items-center justify-center bg-transparent border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 hover:border-slate-400 hover:text-slate-900 dark:hover:text-white px-8 py-4 rounded-full font-ethnocentric font-normal tracking-wide transition-all duration-300 w-full sm:w-auto text-sm md:text-base">
           <i class="far fa-calendar-alt mr-2"></i>
           Agendar Turno Online
         </button>
@@ -504,52 +528,59 @@
   </section>
 
   <!-- MIGRATED: LOCATION SECTION -->
-  <section class="py-0 grid grid-cols-1 md:grid-cols-2 bg-slate-100 dark:bg-slate-900 transition-colors duration-300 border-t border-slate-200 dark:border-slate-800">
+  <section
+    class="py-0 grid grid-cols-1 md:grid-cols-2 bg-slate-100 dark:bg-slate-900 transition-colors duration-300 border-t border-slate-200 dark:border-slate-800">
     <div class="p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-      <span class="text-emerald-400 font-semibold tracking-wide uppercase text-sm mb-4">Donde Estamos</span>
-      
-      <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4 font-['Montserrat']">A un paso de la Ruta 40.</h2>
-      
+      <span class="text-emerald-400 font-ethnocentric font-normal tracking-wider uppercase text-sm mb-4">Donde
+        Estamos</span>
+
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4 font-['Montserrat']">A un paso de la Ruta 40.
+      </h2>
+
       <p class="text-slate-600 dark:text-slate-400 mb-8 text-lg">
         Dejá tu equipo sin desviarte de tu camino. Estacioná fácil, dejalo en manos expertas y seguí con tu día.
       </p>
-      
+
       <div class="space-y-5 text-lg text-slate-700 dark:text-slate-300 font-medium">
         <p class="flex items-center gap-4">
           <i class="fas fa-map-marker-alt text-emerald-400 w-6 text-center text-xl"></i>
           {{ locationData.address }}
         </p>
         <p class="flex items-center gap-4">
-          <i class="fas fa-clock text-emerald-400 w-6 text-center text-xl"></i> 
+          <i class="fas fa-clock text-emerald-400 w-6 text-center text-xl"></i>
           {{ locationData.hours }}
         </p>
         <p class="flex items-center gap-4">
-          <i class="fas fa-phone text-emerald-400 w-6 text-center text-xl"></i> 
+          <i class="fas fa-phone text-emerald-400 w-6 text-center text-xl"></i>
           {{ locationData.phone }}
         </p>
       </div>
-      
+
       <div class="mt-10">
-        <a href="https://maps.app.goo.gl/73b48d51a83e8107" target="_blank" 
-           class="px-6 py-3 rounded-full border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-white font-medium hover:bg-slate-200 dark:hover:bg-slate-800 hover:border-slate-400 dark:hover:border-white transition-all flex items-center justify-center gap-2 max-w-max">
+        <a href="https://maps.app.goo.gl/73b48d51a83e8107" target="_blank"
+          class="px-6 py-3 rounded-full border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-white font-medium hover:bg-slate-200 dark:hover:bg-slate-800 hover:border-slate-400 dark:hover:border-white transition-all flex items-center justify-center gap-2 max-w-max">
           <i class="fas fa-directions"></i> Cómo Llegar
         </a>
       </div>
     </div>
-    
+
     <div class="h-80 md:h-full min-h-[450px] bg-slate-800">
-      <iframe [src]="safeMapUrl" width="100%" height="100%" style="border: 0; filter: grayscale(20%) contrast(1.1);" allowfullscreen="" loading="lazy"
-        title="Ubicación de Arecofix en Google Maps" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <iframe [src]="safeMapUrl" width="100%" height="100%" style="border: 0; filter: grayscale(20%) contrast(1.1);"
+        allowfullscreen="" loading="lazy" title="Ubicación de Arecofix en Google Maps"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
   </section>
 
   <!-- PROCESS SECTION "Así Trabajamos" -->
   <section class="py-20 bg-slate-50 dark:bg-slate-900 relative overflow-hidden transition-colors duration-300">
-    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-5 dark:opacity-10">
+    <div
+      class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-5 dark:opacity-10">
     </div>
     <div class="container mx-auto px-4 relative z-10">
       <div class="text-center mb-16">
-        <h2 class="text-3xl font-bold text-slate-900 dark:text-white font-['Montserrat']">Así Trabajamos</h2>
+        <h2
+          class="text-2xl md:text-3xl font-normal text-slate-900 dark:text-white font-ethnocentric tracking-wide uppercase">
+          Así Trabajamos</h2>
         <p class="text-slate-600 dark:text-slate-400 mt-2 text-lg">
           Simple, transparente y con tecnología a tu favor.
         </p>
@@ -557,10 +588,14 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
         @for (step of processSteps; track step.title) {
         <div class="relative items-center flex flex-col group">
-          <div class="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-bold mb-6 shadow-md dark:shadow-xl transition-transform group-hover:scale-110 bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+          <div
+            class="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-bold mb-6 shadow-md dark:shadow-xl transition-transform group-hover:scale-110 bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
             <i [class]="step.icon"></i>
           </div>
-          <h3 class="text-xl font-bold mb-2 text-slate-900 dark:text-white">{{ step.title }}</h3>
+          <h3 class="text-xl font-bold mb-2 text-slate-900 dark:text-white">
+            <span class="font-ethnocentric font-normal text-emerald-600 dark:text-emerald-400 mr-1">{{ step.stepNumber
+              }}</span>{{ step.title }}
+          </h3>
           <p class="text-slate-600 dark:text-slate-400 text-center text-sm px-4">
             {{ step.desc }}
           </p>
@@ -604,29 +639,31 @@
   </section>
 
   <!-- TRUST BADGES (Compact) -->
-  <section class="py-8 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 transition-colors duration-300">
+  <section
+    class="py-8 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 transition-colors duration-300">
     <div class="container mx-auto px-4 text-center">
       <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-8 flex-wrap">
         <p class="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
           Respaldados y recomendados por:
         </p>
-        <div class="flex justify-center items-center gap-6 md:gap-8 flex-wrap opacity-60 grayscale hover:grayscale-0 transition-all">
+        <div
+          class="flex justify-center items-center gap-6 md:gap-8 flex-wrap opacity-60 grayscale hover:grayscale-0 transition-all">
           @for (partner of partners; track partner.name) {
-            @if (partner.img) {
-              <img [src]="partner.img" [alt]="partner.name" class="h-6 md:h-8 object-contain" />
-            } @else {
-              <div class="flex items-center gap-2 text-lg md:text-xl font-bold text-slate-400 dark:text-slate-500">
-                @if (partner.icon) { <i [class]="partner.icon"></i> }
-                {{ partner.name }}
-              </div>
-            }
+          @if (partner.img) {
+          <img [src]="partner.img" [alt]="partner.name" class="h-6 md:h-8 object-contain" />
+          } @else {
+          <div class="flex items-center gap-2 text-lg md:text-xl font-bold text-slate-400 dark:text-slate-500">
+            @if (partner.icon) { <i [class]="partner.icon"></i> }
+            {{ partner.name }}
+          </div>
+          }
           }
           <!-- Mencionado en (Fusionado) -->
           @for (mention of mentions; track mention.name) {
-            <a [href]="mention.url" target="_blank" rel="noopener noreferrer"
-              class="font-sans text-sm md:text-base text-slate-400 dark:text-slate-500 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors border-b border-transparent hover:border-emerald-500 truncate px-1">
-              {{ mention.name }}
-            </a>
+          <a [href]="mention.url" target="_blank" rel="noopener noreferrer"
+            class="font-sans text-sm md:text-base text-slate-400 dark:text-slate-500 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors border-b border-transparent hover:border-emerald-500 truncate px-1">
+            {{ mention.name }}
+          </a>
           }
         </div>
       </div>
@@ -637,9 +674,12 @@
   <section class="py-20 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
     <div class="container mx-auto px-4">
       <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white font-['Montserrat']">Lo que dicen nuestros clientes</h2>
+        <h2
+          class="text-2xl md:text-3xl font-normal mb-4 text-slate-900 dark:text-white font-ethnocentric tracking-wide uppercase">
+          Lo que dicen nuestros
+          clientes</h2>
         <div class="flex items-center justify-center gap-2 mb-2">
-          <span class="text-2xl font-bold text-slate-900 dark:text-white">4.8</span>
+          <span class="text-2xl font-normal font-ethnocentric tracking-wide text-slate-900 dark:text-white">4.8</span>
           <div class="flex text-yellow-500">
             <i class="fas fa-star"></i>
             <i class="fas fa-star"></i>
@@ -656,7 +696,8 @@
         <a href="https://share.google/Fnume9zIn9XpY4Xiu" target="_blank"
           class="relative flex flex-col h-full rounded-2xl bg-white dark:bg-slate-800 p-6 border border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-xl transition-all hover:shadow-md dark:hover:shadow-2xl hover:-translate-y-1 group">
           <div class="flex items-center gap-x-4 mb-4">
-            <div [class]="'h-12 w-12 min-w-12 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-xl overflow-hidden ' + review.bgColor">
+            <div
+              [class]="'h-12 w-12 min-w-12 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-xl overflow-hidden ' + review.bgColor">
               {{ review.initial | slice: 0 : 1 }}
             </div>
             <div>
@@ -684,10 +725,12 @@
       </div>
 
       <div class="text-center mt-12 flex flex-col items-center gap-4">
-        <a routerLink="/contacto" class="btn btn-lg border-none bg-emerald-500 hover:bg-emerald-600 text-white rounded-full shadow-lg shadow-emerald-500/40 hover:shadow-emerald-500/60 hover:-translate-y-1 transition-all duration-300 px-12 font-bold">
+        <a routerLink="/contacto"
+          class="btn btn-lg border-none bg-emerald-500 hover:bg-emerald-600 text-white rounded-full shadow-lg shadow-emerald-500/40 hover:shadow-emerald-500/60 hover:-translate-y-1 transition-all duration-300 px-12 font-bold">
           Quiero reparar mi equipo
         </a>
-        <a href="https://share.google/Fnume9zIn9XpY4Xiu" target="_blank" class="text-sm text-slate-500 dark:text-slate-400 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors">
+        <a href="https://share.google/Fnume9zIn9XpY4Xiu" target="_blank"
+          class="text-sm text-slate-500 dark:text-slate-400 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors">
           Ver las 120 reseñas en Google <i class="fas fa-arrow-right ml-1"></i>
         </a>
       </div>
@@ -698,14 +741,17 @@
   <section class="py-20 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
     <div class="max-w-3xl mx-auto px-4">
       <div class="text-center mb-10">
-        <span class="block text-emerald-500 dark:text-emerald-400 font-semibold tracking-wide uppercase text-sm mb-2">RESOLVEMOS TUS DUDAS</span>
+        <span
+          class="block text-emerald-500 dark:text-emerald-400 font-semibold tracking-wide uppercase text-sm mb-2">RESOLVEMOS
+          TUS DUDAS</span>
         <h2 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
           Preguntas Frecuentes
         </h2>
       </div>
       <div class="space-y-4 w-full">
         @for (faq of faqs; track faq.question; let i = $index) {
-        <div class="collapse collapse-arrow bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-2xl transition-all duration-300">
+        <div
+          class="collapse collapse-arrow bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-2xl transition-all duration-300">
           <input type="radio" name="my-accordion-4" [checked]="i === 0" [attr.aria-label]="faq.question" />
           <div class="collapse-title text-lg md:text-xl font-semibold text-slate-900 dark:text-white">
             {{ faq.question }}
@@ -719,166 +765,246 @@
     </div>
   </section>
 
-  <!-- CONTACT FORM -->
-  <section class="py-20 bg-base-200" id="contact">
-    <div class="max-w-2xl mx-auto px-4">
-      <div class="card bg-base-100 shadow-xl">
-        <div class="card-body">
-          <h2 class="card-title text-3xl justify-center mb-6 text-base-content">
+  <!-- ========================================== -->
+  <!-- SECCIÓN CONTACTO (REDISEÑO TAILWIND PURO)  -->
+  <!-- ========================================== -->
+  <section class="py-16 md:py-24 bg-slate-50 dark:bg-slate-950 transition-colors duration-300" id="contact">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Tarjeta Contenedora -->
+      <div
+        class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 md:p-10 shadow-xl">
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+          <span
+            class="inline-block text-[11px] uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-ethnocentric font-normal bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-md mb-3">
+            Contacto Directo
+          </span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white font-['Montserrat']">
             ¿Tenés otra consulta?
           </h2>
-          <form (ngSubmit)="sendContactForm()">
-            <div class="form-control mb-4">
-              <label class="label" for="contactName"><span class="label-text">Nombre</span></label>
-              <input type="text" id="contactName" [(ngModel)]="contactName" name="name"
-                class="input input-bordered w-full bg-base-200 text-base-content placeholder:text-base-content/60"
-                placeholder="Tu nombre" required />
-            </div>
-            <div class="form-control mb-4">
-              <label class="label" for="contactPhone"><span class="label-text">Teléfono / WhatsApp</span></label>
-              <input type="tel" id="contactPhone" [(ngModel)]="contactPhone" name="phone"
-                class="input input-bordered w-full bg-base-200 text-base-content placeholder:text-base-content/60"
-                placeholder="11 1234 5678" required />
-            </div>
-            <div class="form-control mb-6">
-              <label class="label" for="contactMessage"><span class="label-text">Mensaje</span></label>
-              <textarea id="contactMessage" [(ngModel)]="contactMessage" name="message"
-                class="textarea textarea-bordered h-32 w-full bg-base-200 text-base-content placeholder:text-base-content/60"
-                placeholder="Hola, quería saber el precio de..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary w-full text-lg" [disabled]="sendingContact">
-              @if (sendingContact) {
-              <span class="loading loading-spinner"></span>
-              }
-              Enviar Mensaje
-            </button>
-          </form>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Dejanos tu mensaje y te respondemos a la brevedad.
+          </p>
         </div>
+
+        <!-- Formulario -->
+        <form (ngSubmit)="sendContactForm()" class="space-y-5">
+
+          <!-- Grid de 2 columnas para Nombre y Teléfono (Ahorra espacio en desktop) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Nombre -->
+            <div>
+              <label
+                class="block text-slate-700 dark:text-slate-300 text-[11px] font-bold mb-1.5 uppercase tracking-wide"
+                for="contactName">
+                Nombre *
+              </label>
+              <input type="text" id="contactName" [(ngModel)]="contactName" name="name" required
+                class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors text-sm"
+                placeholder="Tu nombre" />
+            </div>
+
+            <!-- Teléfono -->
+            <div>
+              <label
+                class="block text-slate-700 dark:text-slate-300 text-[11px] font-bold mb-1.5 uppercase tracking-wide"
+                for="contactPhone">
+                Teléfono / WhatsApp *
+              </label>
+              <input type="tel" id="contactPhone" [(ngModel)]="contactPhone" name="phone" required
+                class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors text-sm"
+                placeholder="11 1234 5678" />
+            </div>
+          </div>
+
+          <!-- Mensaje -->
+          <div>
+            <label class="block text-slate-700 dark:text-slate-300 text-[11px] font-bold mb-1.5 uppercase tracking-wide"
+              for="contactMessage">
+              Mensaje *
+            </label>
+            <textarea id="contactMessage" [(ngModel)]="contactMessage" name="message" required
+              class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors text-sm h-32 resize-none"
+              placeholder="Hola, quería saber el precio de..."></textarea>
+          </div>
+
+          <!-- Botón de Envío (Estilo consistente con la web) -->
+          <button type="submit" [disabled]="sendingContact"
+            class="w-full mt-4 flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+
+            @if (sendingContact) {
+            <!-- Spinner de DaisyUI mantenido por compatibilidad, pero estilizado -->
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>Enviando...</span>
+            } @else {
+            <i class="fas fa-paper-plane"></i>
+            <span>Enviar Mensaje</span>
+            }
+          </button>
+
+          <p class="text-center text-[10px] text-slate-400 mt-3">
+            <i class="fas fa-lock mr-1"></i> Tus datos están seguros y no serán compartidos.
+          </p>
+
+        </form>
       </div>
     </div>
   </section>
 
   <!-- RELATED SERVICES SECTION -->
-  <section class="relative py-20 bg-slate-50 dark:bg-slate-900 transition-colors duration-300 font-sans overflow-hidden">
+  <section
+    class="relative py-20 bg-slate-50 dark:bg-slate-900 transition-colors duration-300 font-sans overflow-hidden">
     <div class="max-w-6xl mx-auto px-4 relative z-10">
-      
+
       <div class="text-center mb-16">
-        <span class="inline-block text-emerald-500 dark:text-emerald-400 font-bold tracking-widest uppercase text-xs md:text-sm mb-3 font-['Montserrat']">
+        <span
+          class="inline-block text-emerald-500 dark:text-emerald-400 font-bold tracking-widest uppercase text-xs md:text-sm mb-3 font-['Montserrat']">
           Servicios de Laboratorio
         </span>
-        <h2 class="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 font-['Montserrat'] tracking-tight">
+        <h2
+          class="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 font-['Montserrat'] tracking-tight">
           Otros Servicios Especializados
         </h2>
         <p class="text-base md:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto font-light leading-relaxed">
-          Nuestra capacidad técnica va más allá de los celulares. Resolvemos fallos complejos en placas y equipos de entretenimiento en nuestro propio laboratorio.
+          Nuestra capacidad técnica va más allá de los celulares. Resolvemos fallos complejos en placas y equipos de
+          entretenimiento en nuestro propio laboratorio.
         </p>
       </div>
 
       <!-- Grid of 3 Customized Premium Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-16">
-        
+
         <!-- CARD 1: TABLETS -->
-        <div class="group relative bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 lg:p-8 flex flex-col h-full hover:border-emerald-500/30 dark:hover:border-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300">
+        <div
+          class="group relative bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 lg:p-8 flex flex-col h-full hover:border-emerald-500/30 dark:hover:border-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300">
           <div>
             <div class="flex items-center justify-between mb-6">
-              <div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-500 dark:text-emerald-400 flex items-center justify-center text-xl transition-transform duration-300">
+              <div
+                class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-500 dark:text-emerald-400 flex items-center justify-center text-xl transition-transform duration-300">
                 <i class="fas fa-tablet-alt"></i>
               </div>
-              <span class="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-none font-semibold px-3 py-2 text-xs">iPad & Android</span>
+              <span
+                class="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-none font-semibold px-3 py-2 text-xs">iPad
+                & Android</span>
             </div>
 
             <h3 class="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white font-['Montserrat'] mb-3">
               Reparación de Tablets
             </h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-              Arreglamos pantallas astilladas, baterías degradadas y conectores de carga sulfatados en iPads y tablets de todas las marcas.
+              Arreglamos pantallas astilladas, baterías degradadas y conectores de carga sulfatados en iPads y tablets
+              de todas las marcas.
             </p>
           </div>
 
           <ul class="space-y-3 flex-grow mb-8">
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Cambio de Pantallas (Glass y Módulos)</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Cambio de Pantallas
+                (Glass y Módulos)</span>
             </li>
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Reemplazo de Baterías de Alta Capacidad</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Reemplazo de
+                Baterías de Alta Capacidad</span>
             </li>
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Reparación de Pines de Carga Type-C / Lightning</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Reparación de Pines
+                de Carga Type-C / Lightning</span>
             </li>
           </ul>
 
-          <a routerLink="/servicios/reparacion-tablets" class="inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors duration-300">
-            Ver Detalles <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1 duration-300"></i>
+          <a routerLink="/servicios/reparacion-tablets"
+            class="inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors duration-300">
+            Ver Detalles <i
+              class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1 duration-300"></i>
           </a>
         </div>
 
         <!-- CARD 2: CONSOLES -->
-        <div class="group relative bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 lg:p-8 flex flex-col h-full hover:border-emerald-500/30 dark:hover:border-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300">
+        <div
+          class="group relative bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 lg:p-8 flex flex-col h-full hover:border-emerald-500/30 dark:hover:border-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300">
           <div>
             <div class="flex items-center justify-between mb-6">
-              <div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-500 dark:text-emerald-400 flex items-center justify-center text-xl transition-transform duration-300">
+              <div
+                class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-500 dark:text-emerald-400 flex items-center justify-center text-xl transition-transform duration-300">
                 <i class="fas fa-gamepad"></i>
               </div>
-              <span class="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-none font-semibold px-3 py-2 text-xs">Consolas</span>
+              <span
+                class="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-none font-semibold px-3 py-2 text-xs">Consolas</span>
             </div>
 
             <h3 class="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white font-['Montserrat'] mb-3">
               Reparación de Consolas
             </h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-              Laboratorio preparado para consolas de nueva generación. Resolvemos sobrecalentamiento, fallos de video HDMI y reparaciones de placa.
+              Laboratorio preparado para consolas de nueva generación. Resolvemos sobrecalentamiento, fallos de video
+              HDMI y reparaciones de placa.
             </p>
           </div>
 
           <ul class="space-y-3 flex-grow mb-8">
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>PlayStation 5, PS4, Xbox Series y Switch</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>PlayStation 5, PS4,
+                Xbox Series y Switch</span>
             </li>
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Mantenimiento Térmico con Metal Líquido</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Mantenimiento
+                Térmico con Metal Líquido</span>
             </li>
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Cambio de Puertos HDMI y Controladores de Video</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Cambio de Puertos
+                HDMI y Controladores de Video</span>
             </li>
           </ul>
 
-          <a routerLink="/servicios/reparacion-de-consolas" class="inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors duration-300">
-            Ver Detalles <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1 duration-300"></i>
+          <a routerLink="/servicios/reparacion-de-consolas"
+            class="inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors duration-300">
+            Ver Detalles <i
+              class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1 duration-300"></i>
           </a>
         </div>
 
         <!-- CARD 3: MICRO SOLDERING -->
-        <div class="group relative bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 lg:p-8 flex flex-col h-full hover:border-emerald-500/30 dark:hover:border-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300">
+        <div
+          class="group relative bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 lg:p-8 flex flex-col h-full hover:border-emerald-500/30 dark:hover:border-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300">
           <div>
             <div class="flex items-center justify-between mb-6">
-              <div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-500 dark:text-emerald-400 flex items-center justify-center text-xl transition-transform duration-300">
+              <div
+                class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-500 dark:text-emerald-400 flex items-center justify-center text-xl transition-transform duration-300">
                 <i class="fas fa-microchip"></i>
               </div>
-              <span class="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-none font-semibold px-3 py-2 text-xs">Laboratorio</span>
+              <span
+                class="badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-none font-semibold px-3 py-2 text-xs">Laboratorio</span>
             </div>
 
             <h3 class="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white font-['Montserrat'] mb-3">
               Micro Electrónica
             </h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-              Diagnosticamos y reparamos placas a nivel de microcomponente. Recuperamos placas en corto, daños por agua y fallos lógicos complejos.
+              Diagnosticamos y reparamos placas a nivel de microcomponente. Recuperamos placas en corto, daños por agua
+              y fallos lógicos complejos.
             </p>
           </div>
 
           <ul class="space-y-3 flex-grow mb-8">
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Búsqueda de Cortos con Cámara Térmica</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Búsqueda de Cortos
+                con Cámara Térmica</span>
             </li>
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Soldadura de Integrados (ICs, FPC, BGA)</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Soldadura de
+                Integrados (ICs, FPC, BGA)</span>
             </li>
             <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Reparación de Face ID y Touch ID</span>
+              <i class="fas fa-check text-emerald-500 dark:text-emerald-400 mt-1 text-xs"></i> <span>Reparación de Face
+                ID y Touch ID</span>
             </li>
           </ul>
 
-          <a routerLink="/servicios/servicio-tecnico-de-celulares-en-marcos-paz" class="inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors duration-300">
-            Ver Detalles <i class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1 duration-300"></i>
+          <a routerLink="/servicios/servicio-tecnico-de-celulares-en-marcos-paz"
+            class="inline-flex items-center text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors duration-300">
+            Ver Detalles <i
+              class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1 duration-300"></i>
           </a>
         </div>
 
@@ -890,64 +1016,82 @@
           Ver Todos los Servicios <i class="fas fa-layer-group"></i>
         </a>
       </div>
-      
+
     </div>
   </section>
 
-  <!-- MIGRATED: SPECIAL OFFERS (Product Grid) -->
-  <section class="py-16 bg-slate-50 dark:bg-slate-900 transition-colors duration-300 border-t border-slate-200 dark:border-slate-800 font-sans">
-    <div class="container mx-auto px-4 max-w-7xl">
-      <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4 font-['Montserrat']">Ofertas Especiales</h2>
-        <p class="text-slate-600 dark:text-slate-400">
-          Equipos nuevos y accesorios seleccionados para vos.
-        </p>
+  <!-- ========================================== -->
+  <!-- SECCIÓN: OFERTAS ESPECIALES                -->
+  <!-- ========================================== -->
+  <section class="py-16 bg-white dark:bg-slate-950 transition-colors duration-300">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+
+      <!-- Header de Ofertas (Ajusta según tu código) -->
+      <div class="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-8 gap-4">
+        <div class="text-center sm:text-left">
+          <h2 class="text-3xl font-bold text-slate-900 dark:text-white font-['Montserrat']">Ofertas Especiales</h2>
+          <p class="text-slate-600 dark:text-slate-400 mt-2">Equipos nuevos y accesorios seleccionados para vos.</p>
+        </div>
       </div>
 
-      <!-- Responsive Grid for Products -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Responsive Grid for Products (2 cols en mobile) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
         @for (product of specialOffers; track product.name) {
-          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm dark:shadow-md overflow-hidden flex flex-col hover:shadow-lg dark:hover:shadow-slate-900/50 transition-all duration-300 group">
-            
-            <div class="aspect-square sm:aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-900 relative">
-              <img [src]="product.image" [alt]="product.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-              @if (product.category) {
-              <div class="absolute top-3 left-3">
-                 <span class="badge bg-slate-900/70 text-white border-none font-semibold text-xs py-3 px-3 backdrop-blur-md shadow-sm">{{ product.category }}</span>
-              </div>
-              }
+        <div
+          class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl sm:rounded-2xl shadow-sm dark:shadow-md overflow-hidden flex flex-col hover:shadow-lg dark:hover:shadow-slate-900/50 transition-all duration-300 group">
+          <div class="aspect-square sm:aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-900 relative">
+            <img [src]="product.image" [alt]="product.name"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+            @if (product.category) {
+            <div class="absolute top-2 left-2 sm:top-3 sm:left-3">
+              <span
+                class="bg-slate-900/70 text-white font-semibold text-[9px] sm:text-xs py-1 px-2 sm:py-1.5 sm:px-3 rounded-md backdrop-blur-md shadow-sm">
+                {{ product.category }}
+              </span>
             </div>
-
-            <div class="p-5 flex flex-col flex-grow">
-              <h3 class="font-semibold text-slate-900 dark:text-white truncate text-lg mb-2" [title]="product.name">{{ product.name }}</h3>
-              <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 flex-grow mb-4" [title]="product.description">{{ product.description }}</p>
-              
-              <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-3">
-                <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400">{{ product.price }}</span>
-                <a [routerLink]="product.link" class="w-full text-center py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-emerald-500 hover:text-emerald-500 dark:hover:border-emerald-500 dark:hover:text-emerald-400 font-medium transition-all duration-300 text-sm">
-                  Ver Detalles <i class="fas fa-arrow-right ml-1 text-xs opacity-70"></i>
-                </a>
-              </div>
-            </div>
-
+            }
           </div>
+          <div class="p-3 sm:p-5 flex flex-col flex-grow">
+            <h3 class="font-semibold text-slate-900 dark:text-white truncate text-sm sm:text-lg mb-1 sm:mb-2"
+              [title]="product.name">{{ product.name }}</h3>
+            <p class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 line-clamp-2 flex-grow mb-2 sm:mb-4"
+              [title]="product.description">{{ product.description }}</p>
+            <div class="pt-2 sm:pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-2 sm:gap-3">
+              <span class="text-base sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{{ product.price
+                }}</span>
+              <a [routerLink]="product.link"
+                class="w-full text-center py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-emerald-500 hover:text-emerald-500 dark:hover:border-emerald-500 dark:hover:text-emerald-400 font-medium transition-all duration-300 text-[11px] sm:text-sm">
+                Ver Detalles <i class="fas fa-arrow-right ml-1 text-[9px] sm:text-xs opacity-70"></i>
+              </a>
+            </div>
+          </div>
+        </div>
         }
       </div>
 
+      <!-- Botón Ver Todos -->
       <div class="text-center mt-12">
         <a routerLink="/productos" [queryParams]="{ category: 'all' }"
           class="inline-flex items-center justify-center gap-3 bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white border border-slate-700 dark:border-slate-600 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 px-10 py-4 font-bold text-sm md:text-base">
           Ver Todos los Productos <i class="fas fa-arrow-right"></i>
         </a>
       </div>
+
     </div>
   </section>
 
-  <!-- PARTS PROMO SECTION -->
-  <section class="relative py-20 bg-white dark:bg-slate-800/50 overflow-hidden transition-colors duration-300">
-    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-5 dark:opacity-20 pointer-events-none"></div>
+
+  <!-- ========================================== -->
+  <!-- SECCIÓN: REPUESTOS PROMO                   -->
+  <!-- ========================================== -->
+  <section class="relative py-20 bg-slate-50 dark:bg-slate-900 overflow-hidden transition-colors duration-300">
+    <div
+      class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-5 dark:opacity-20 pointer-events-none">
+    </div>
     <div class="container mx-auto px-4 relative z-10 text-center max-w-4xl">
-      <span class="inline-block text-emerald-600 dark:text-emerald-400 font-semibold tracking-wide uppercase text-sm mb-4">Repuestos Originales</span>
+      <span
+        class="inline-block text-emerald-600 dark:text-emerald-400 font-semibold tracking-wide uppercase text-sm mb-4">Repuestos
+        Originales</span>
       <h2 class="text-3xl md:text-5xl font-bold mb-6 text-slate-900 dark:text-white font-['Montserrat'] tracking-tight">
         ¿Tu celular necesita vida nueva?
       </h2>
@@ -956,7 +1100,8 @@
         la mejor garantía del mercado. No pongas en riesgo tu equipo con copias
         baratas.
       </p>
-      <div class="flex justify-center gap-8 mb-10 text-base md:text-lg font-medium text-slate-700 dark:text-slate-300">
+      <div
+        class="flex flex-wrap justify-center gap-4 md:gap-8 mb-10 text-base md:text-lg font-medium text-slate-700 dark:text-slate-300">
         <span class="flex items-center gap-2"><i class="fas fa-certificate text-emerald-500"></i> Garantía Real</span>
         <span class="flex items-center gap-2"><i class="fas fa-boxes text-emerald-500"></i> Stock Inmediato</span>
       </div>
@@ -967,54 +1112,61 @@
     </div>
   </section>
 
-  <!-- MIGRATED: TECH BEST (Product Grid) -->
-  <section class="py-16 bg-slate-50 dark:bg-slate-900 transition-colors duration-300 font-sans">
-    <div class="container mx-auto px-4 max-w-7xl">
-      <div class="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-10 gap-4">
+
+  <!-- ========================================== -->
+  <!-- SECCIÓN: LO MEJOR EN TECNOLOGÍA            -->
+  <!-- ========================================== -->
+  <section class="py-16 bg-white dark:bg-slate-950 transition-colors duration-300 font-sans">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+
+      <!-- Header de Tech Best -->
+      <div class="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-8 gap-4">
         <div class="text-center sm:text-left">
           <h2 class="text-3xl font-bold text-slate-900 dark:text-white font-['Montserrat']">Lo mejor en tecnología</h2>
-          <p class="text-slate-600 dark:text-slate-400 mt-2">
-            Equipos usados seleccionados con garantía.
-          </p>
+          <p class="text-slate-600 dark:text-slate-400 mt-2">Equipos usados seleccionados con garantía.</p>
         </div>
         <a routerLink="/productos" [queryParams]="{ category: 'celulares' }"
           class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium transition-colors duration-300 whitespace-nowrap">
           Ver Todo <i class="fas fa-arrow-right ml-1 text-xs"></i>
         </a>
       </div>
-      
-      <!-- Responsive Grid for Tech Best -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+      <!-- Responsive Grid for Tech Best (2 cols en mobile) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
         @for (product of techBest; track product.name) {
-          <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm dark:shadow-md overflow-hidden flex flex-col hover:shadow-lg dark:hover:shadow-slate-900/50 transition-all duration-300 group">
-            
-            <div class="aspect-square sm:aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-900 relative">
-              <img [src]="product.image" [alt]="product.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-              @if (product.category) {
-              <div class="absolute top-3 left-3">
-                 <span class="badge bg-slate-900/70 text-white border-none font-semibold text-xs py-3 px-3 backdrop-blur-md shadow-sm">{{ product.category }}</span>
-              </div>
-              }
+        <div
+          class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl sm:rounded-2xl shadow-sm dark:shadow-md overflow-hidden flex flex-col hover:shadow-lg dark:hover:shadow-slate-900/50 transition-all duration-300 group">
+          <div class="aspect-square sm:aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-900 relative">
+            <img [src]="product.image" [alt]="product.name"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+            @if (product.category) {
+            <div class="absolute top-2 left-2 sm:top-3 sm:left-3">
+              <span
+                class="bg-slate-900/70 text-white font-semibold text-[9px] sm:text-xs py-1 px-2 sm:py-1.5 sm:px-3 rounded-md backdrop-blur-md shadow-sm">
+                {{ product.category }}
+              </span>
             </div>
-
-            <div class="p-5 flex flex-col flex-grow">
-              <h3 class="font-semibold text-slate-900 dark:text-white truncate text-lg mb-2" [title]="product.name">{{ product.name }}</h3>
-              <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 flex-grow mb-4" [title]="product.description">{{ product.description }}</p>
-              
-              <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-3">
-                <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400">{{ product.price }}</span>
-                <a [routerLink]="product.link" class="w-full text-center py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-emerald-500 hover:text-emerald-500 dark:hover:border-emerald-500 dark:hover:text-emerald-400 font-medium transition-all duration-300 text-sm">
-                  Me Interesa <i class="fas fa-arrow-right ml-1 text-xs opacity-70"></i>
-                </a>
-              </div>
-            </div>
-
+            }
           </div>
+          <div class="p-3 sm:p-5 flex flex-col flex-grow">
+            <h3 class="font-semibold text-slate-900 dark:text-white truncate text-sm sm:text-lg mb-1 sm:mb-2"
+              [title]="product.name">{{ product.name }}</h3>
+            <p class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 line-clamp-2 flex-grow mb-2 sm:mb-4"
+              [title]="product.description">{{ product.description }}</p>
+            <div class="pt-2 sm:pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-2 sm:gap-3">
+              <span class="text-base sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{{ product.price
+                }}</span>
+              <a [routerLink]="product.link"
+                class="w-full text-center py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:border-emerald-500 hover:text-emerald-500 dark:hover:border-emerald-500 dark:hover:text-emerald-400 font-medium transition-all duration-300 text-[11px] sm:text-sm">
+                Me Interesa <i class="fas fa-arrow-right ml-1 text-[9px] sm:text-xs opacity-70"></i>
+              </a>
+            </div>
+          </div>
+        </div>
         }
       </div>
 
     </div>
   </section>
 
-  <!-- BRANDS CAROUSEL (Bottom) -->
 </div>

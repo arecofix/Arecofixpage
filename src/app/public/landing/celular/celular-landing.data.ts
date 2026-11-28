@@ -165,28 +165,32 @@ export const REVIEWS = [
 
 export const PROCESS_STEPS = [
     {
-        title: '1. Recepción',
+        stepNumber: '1.',
+        title: 'Recepción',
         desc: 'Traés tu equipo a nuestra sede. Te generamos una orden de servicio única.',
         icon: 'fas fa-store',
         color: 'text-indigo-600',
         bg: 'bg-white'
     },
     {
-        title: '2. Reparación',
+        stepNumber: '2.',
+        title: 'Reparación',
         desc: 'Experiencia pura. Nuestros técnicos trabajan en tu equipo con repuestos de calidad.',
         icon: 'fas fa-tools',
         color: 'text-indigo-400',
         bg: 'bg-gray-800'
     },
     {
-        title: '3. Seguimiento App',
+        stepNumber: '3.',
+        title: 'Seguimiento App',
         desc: '¡Exclusivo! Seguí el estado de tu reparación en tiempo real desde nuestra App web.',
         icon: 'fas fa-mobile-alt',
         color: 'text-green-400',
         bg: 'bg-gray-800'
     },
     {
-        title: '4. A Disfrutar',
+        stepNumber: '4.',
+        title: 'A Disfrutar',
         desc: 'Retirás tu equipo funcionando como nuevo y con garantía escrita.',
         icon: 'fas fa-smile-beam',
         color: 'text-yellow-500',

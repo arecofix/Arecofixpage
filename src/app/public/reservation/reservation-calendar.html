@@ -1,250 +1,205 @@
-<!-- WIDGET DEL CALENDARIO INTERACTIVO (Sin wrappers redundantes, ya gestionados por el padre) -->
-<div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl h-full">
-  
-  <!-- HEADER CON INDICADOR DE PASOS -->
-        <div class="bg-gradient-to-r from-slate-800 to-slate-900 border-b border-slate-800 p-6">
-          <h2 class="text-white text-2xl font-bold mb-4">Reserva Tu Turno en 3 Pasos</h2>
-          
-          <!-- Indicador visual de pasos -->
-          <div class="flex items-center justify-between gap-2">
-            @for (step of steps(); track step.number; let last = $last) {
-              <div class="flex items-center gap-2 flex-1" [class.opacity-50]="step.number > currentStep()">
-                <!-- Botón del paso -->
-                <div [class]="'relative h-10 w-10 rounded-full border-2 flex items-center justify-center font-bold transition-all duration-300 ' + (
-                  step.number < currentStep() 
-                    ? 'bg-green-500 border-green-400 text-white' 
-                    : step.number === currentStep() 
-                    ? 'bg-amber-500 border-amber-400 text-slate-900' 
-                    : 'bg-slate-800 border-slate-700 text-slate-500'
-                )">
-                  @if (step.number < currentStep()) {
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                    </svg>
-                  } @else {
-                    {{ step.number }}
-                  }
-                </div>
-                
-                <!-- Línea de conexión -->
-                @if (!last) {
-                  <div [class]="'flex-1 h-1 rounded transition-all duration-300 ' + (
-                    step.number < currentStep() 
-                      ? 'bg-green-500' 
-                      : 'bg-slate-700'
-                  )"></div>
-                }
-              </div>
+<div
+  class="bg-white dark:bg-slate-800 lg:border lg:border-slate-200 dark:lg:border-slate-700 rounded-3xl lg:shadow-xl overflow-hidden flex flex-col w-full relative">
+
+  <!-- HEADER DEL CALENDARIO -->
+  <div class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 p-4 md:p-5">
+    <!-- Stepper -->
+    <div class="flex items-center justify-center gap-2 mb-3">
+      @for (step of steps(); track step.number; let last = $last) {
+      <div class="flex items-center gap-2" [class.opacity-40]="step.number > currentStep()">
+        <div [class]="'relative h-6 w-6 rounded-full flex items-center justify-center font-bold text-[10px] transition-all duration-300 ' + (
+            step.number < currentStep() 
+              ? 'bg-emerald-500 text-white' 
+              : step.number === currentStep() 
+              ? 'bg-amber-500 text-slate-900 shadow-sm' 
+              : 'bg-slate-200 dark:bg-slate-700 text-slate-500'
+          )">
+          @if (step.number < currentStep()) { <i class="fas fa-check"></i>
+            } @else {
+            {{ step.number }}
             }
+        </div>
+        @if (!last) {
+        <div
+          [class]="'w-6 h-0.5 rounded-full ' + (step.number < currentStep() ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700')">
+        </div>
+        }
+      </div>
+      }
+    </div>
+
+    <!-- Título del paso y Badge -->
+    <div class="flex items-center justify-between">
+      <h3 class="text-slate-900 dark:text-white font-bold text-sm md:text-base">
+        @if (currentStep() === 1) { Elegí el día }
+        @if (currentStep() === 2) { Elegí el horario }
+        @if (currentStep() === 3) { Completá tus datos }
+      </h3>
+
+      @if (currentStep() === 1) {
+      <span
+        class="text-[9px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-800/50">
+        Turnos disponibles
+      </span>
+      }
+    </div>
+  </div>
+
+  <!-- CONTENIDO DINÁMICO -->
+  <div class="p-4 md:p-5 flex-1 flex flex-col">
+
+    <!-- PASO 1 -->
+    @if (currentStep() === 1) {
+    <div class="animate-fade-in flex-1 flex flex-col">
+      <div class="flex items-center justify-between gap-4 mb-2">
+        <button (click)="prevMonth()" [disabled]="isCurrentMonth()"
+          class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors text-slate-500 disabled:opacity-30 disabled:cursor-not-allowed">
+          <i class="fas fa-chevron-left text-sm"></i>
+        </button>
+        <h4 class="text-slate-900 dark:text-white font-bold text-center flex-1 capitalize text-xs md:text-sm">{{
+          currentMonthYear() }}</h4>
+        <button (click)="nextMonth()"
+          class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors text-slate-500">
+          <i class="fas fa-chevron-right text-sm"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1 text-center mb-1">
+        @for (day of ['L', 'M', 'X', 'J', 'V', 'S', 'D']; track day) {
+        <div
+          class="h-6 flex items-center justify-center text-slate-400 dark:text-slate-500 font-bold text-[9px] uppercase">
+          {{ day }}</div>
+        }
+      </div>
+
+      <div class="grid grid-cols-7 gap-1">
+        @for (day of daysInMonth(); track $index) {
+        @if (day) {
+        <button (click)="selectDate(day)" [disabled]="isPastDate(day)" [class]="'relative h-9 md:h-11 rounded-md font-semibold text-xs transition-all duration-200 flex items-center justify-center ' + (
+                  isPastDate(day)
+                    ? 'bg-slate-50 dark:bg-slate-900/30 text-slate-300 dark:text-slate-600 cursor-not-allowed' 
+                    : isSelectedDate(day)
+                    ? 'bg-amber-500 text-slate-900 shadow-sm scale-105 ring-1 ring-amber-400'
+                    : isToday(day)
+                    ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/50'
+                    : 'bg-slate-50 dark:bg-slate-700/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600'
+                )">
+          {{ day.getDate() }}
+        </button>
+        } @else {
+        <div class="h-9 md:h-11"></div>
+        }
+        }
+      </div>
+    </div>
+    }
+
+    <!-- PASO 2 -->
+    @if (currentStep() === 2) {
+    <div class="animate-fade-in flex-1">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-[10px] text-slate-500 capitalize"><i class="fas fa-calendar-day text-amber-500 mr-1"></i> {{
+          formattedSelectedDate() }}</span>
+        <button (click)="currentStep.set(1)"
+          class="text-[10px] font-semibold text-slate-500 hover:text-amber-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+          <i class="fas fa-arrow-left mr-1"></i> Volver
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        @for (slot of AVAILABLE_SLOTS(); track slot) {
+        <button (click)="selectSlot(slot)" [class]="'py-2.5 px-2 rounded-lg font-bold text-sm transition-all duration-200 ' + (
+                selectedSlot() === slot
+                  ? 'bg-emerald-500 text-white shadow-sm ring-1 ring-emerald-400'
+                  : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+              )">
+          {{ slot }} <span class="text-[9px] font-normal opacity-70">hs</span>
+        </button>
+        }
+      </div>
+    </div>
+    }
+
+    <!-- PASO 3 -->
+    @if (currentStep() === 3) {
+    <div class="animate-fade-in flex-1 flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-[10px] text-slate-500 capitalize"><i class="fas fa-check-circle text-emerald-500 mr-1"></i> {{
+          formattedSelectedDate() }} · {{ selectedSlot() }} hs</span>
+        <button (click)="currentStep.set(2)"
+          class="text-[10px] font-semibold text-slate-500 hover:text-amber-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+          <i class="fas fa-arrow-left mr-1"></i> Volver
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-500 dark:text-slate-400 text-[9px] font-bold mb-0.5 uppercase">Nombre
+              *</label>
+            <input type="text" [(ngModel)]="customerName" placeholder="Juan Pérez"
+              class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:ring-1 focus:ring-amber-500 focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-slate-500 dark:text-slate-400 text-[9px] font-bold mb-0.5 uppercase">WhatsApp
+              *</label>
+            <input type="tel" [(ngModel)]="customerPhone" placeholder="11 1234-5678"
+              class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:ring-1 focus:ring-amber-500 focus:border-amber-500" />
           </div>
         </div>
 
-        <!-- CONTENIDO DE LOS PASOS -->
-        <div class="p-6 space-y-6">
-          
-          <!-- PASO 1: Selección de Día -->
-          @if (currentStep() >= 1) {
-            <div class="space-y-4 animate-in fade-in-0 duration-300" [class.opacity-50]="currentStep() > 1 && currentStep() !== 1">
-              <div class="flex items-center gap-2">
-                <span class="inline-block px-2.5 py-1 bg-amber-500/20 text-amber-300 text-xs font-bold rounded-full">PASO 1</span>
-                <h3 class="text-white font-bold">Elige el Día que Mejor te Quede</h3>
-              </div>
-
-              <!-- Navegación de meses -->
-              <div class="flex items-center justify-between gap-4 bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
-                <button (click)="prevMonth()" class="p-2 hover:bg-slate-700 rounded-lg transition-colors text-slate-400 hover:text-white">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                  </svg>
-                </button>
-                <h4 class="text-white font-bold text-center flex-1 capitalize">{{ currentMonthYear() }}</h4>
-                <button (click)="nextMonth()" class="p-2 hover:bg-slate-700 rounded-lg transition-colors text-slate-400 hover:text-white">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Encabezado de semana -->
-              <div class="grid grid-cols-7 gap-1 text-center">
-                @for (day of ['L', 'M', 'X', 'J', 'V', 'S', 'D']; track day) {
-                  <div class="h-8 flex items-center justify-center text-slate-500 font-semibold text-xs">{{ day }}</div>
-                }
-              </div>
-
-              <!-- Grilla de días -->
-              <div class="grid grid-cols-7 gap-1">
-                @for (day of daysInMonth(); track $index) {
-                  @if (day) {
-                    <button 
-                      (click)="selectDate(day)"
-                      [disabled]="isPastDate(day)"
-                      [class]="'relative h-10 rounded-lg font-medium text-sm transition-all duration-200 ' + (
-                        isSelectedDate(day)
-                          ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-slate-900 font-bold shadow-lg shadow-amber-500/30 scale-105'
-                          : isPastDate(day)
-                          ? 'bg-slate-800 text-slate-600 cursor-not-allowed opacity-30'
-                          : isToday(day)
-                          ? 'bg-slate-700 text-green-400 border border-green-500/50'
-                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/50'
-                      )"
-                      [attr.aria-label]="day.getDate() + ' de ' + currentMonthYear()">
-                      {{ day.getDate() }}
-                    </button>
-                  } @else {
-                    <div class="h-10"></div>
-                  }
-                }
-              </div>
-            </div>
-          }
-
-          <!-- PASO 2: Selección de Horario -->
-          @if (currentStep() >= 2) {
-            <div class="space-y-4 pt-4 border-t border-slate-700 animate-in fade-in-0 duration-300" [class.opacity-50]="currentStep() > 2 && currentStep() !== 2">
-              <div class="flex items-center gap-2">
-                <span class="inline-block px-2.5 py-1 bg-amber-500/20 text-amber-300 text-xs font-bold rounded-full">PASO 2</span>
-                <h3 class="text-white font-bold">Selecciona tu Horario</h3>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                @for (slot of AVAILABLE_SLOTS(); track slot) {
-                  <button
-                    (click)="selectSlot(slot)"
-                    [class]="'py-3 px-3 rounded-lg font-mono font-bold text-sm transition-all duration-200 ' + (
-                      selectedSlot() === slot
-                        ? 'bg-green-500 text-white shadow-lg shadow-green-500/30 scale-105'
-                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/50'
-                    )"
-                    [attr.aria-label]="'Seleccionar horario ' + slot">
-                    {{ slot }}
-                  </button>
-                }
-              </div>
-            </div>
-          }
-
-          <!-- PASO 3: Confirmación y Datos -->
-          @if (currentStep() >= 3) {
-            <div class="space-y-4 pt-4 border-t border-slate-700 animate-in fade-in-0 duration-300">
-              <div class="flex items-center gap-2">
-                <span class="inline-block px-2.5 py-1 bg-amber-500/20 text-amber-300 text-xs font-bold rounded-full">PASO 3</span>
-                <h3 class="text-white font-bold">Completa tus Datos y Confirma</h3>
-              </div>
-
-              <!-- Resumen visual con beneficio -->
-              <div class="p-4 bg-amber-500/5 border border-amber-500/30 rounded-xl space-y-3">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <p class="text-slate-400 text-sm">📅 Tu Reserva</p>
-                    <p class="text-white font-bold text-lg capitalize">{{ formattedSelectedDate() }}</p>
-                  </div>
-                  <div class="text-right">
-                    <p class="text-slate-400 text-sm">⏰ Horario</p>
-                    <p class="text-amber-300 font-bold text-lg font-mono">{{ selectedSlot() }}</p>
-                  </div>
-                </div>
-
-                <!-- Badge de descuento -->
-                <div class="p-2 bg-green-500/10 border border-green-500/30 rounded-lg flex items-center gap-2">
-                  <span class="text-green-400">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"></path>
-                    </svg>
-                  </span>
-                  <div>
-                    <p class="text-green-300 font-bold text-sm">10% OFF Aplicado 🎉</p>
-                    <p class="text-green-200 text-xs">Descuento en mano de obra confirmado</p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Formulario -->
-              <div class="space-y-3">
-                <div>
-                  <label class="block text-slate-300 text-sm font-semibold mb-2">Nombre y Apellido *</label>
-                  <input 
-                    type="text"
-                    name="name"
-                    [(ngModel)]="customerName"
-                    placeholder="Ej: Juan Pérez"
-                    class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-slate-300 text-sm font-semibold mb-2">WhatsApp / Teléfono *</label>
-                  <input 
-                    type="tel"
-                    name="phone"
-                    [(ngModel)]="customerPhone"
-                    placeholder="Ej: +54 9 11 1234 5678"
-                    class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-slate-300 text-sm font-semibold mb-2">Modelo del Equipo *</label>
-                  <input 
-                    type="text"
-                    name="deviceModel"
-                    [(ngModel)]="deviceModel"
-                    placeholder="Ej: iPhone 11, Samsung A54..."
-                    class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-slate-300 text-sm font-semibold mb-2">Falla Principal *</label>
-                  <input 
-                    type="text"
-                    name="issueDescription"
-                    [(ngModel)]="issueDescription"
-                    placeholder="Ej: Pantalla rota, no carga..."
-                    class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
-                  />
-                </div>
-
-                <label class="flex items-start gap-3 p-3 bg-slate-800/50 rounded-lg border border-slate-700/50 cursor-pointer hover:bg-slate-800 transition-colors">
-                  <input 
-                    type="checkbox"
-                    [(ngModel)]="agreeTerms"
-                    class="mt-1 w-4 h-4 rounded border-slate-600 text-amber-500 focus:ring-amber-500 cursor-pointer"
-                  />
-                  <span class="text-slate-300 text-sm">
-                    Confirmo que entiendo que se aplicará el <strong>10% de descuento</strong> en la mano de obra y que mi repuesto será reservado en el taller.
-                  </span>
-                </label>
-              </div>
-
-              <!-- Botón Principal de Acción -->
-              <button
-                (click)="confirmReservation()"
-                [disabled]="!isFormComplete() || isLoading()"
-                [class]="'w-full py-4 px-4 rounded-lg font-bold text-sm uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ' + (
-                  isFormComplete() && !isLoading()
-                    ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-900 shadow-lg shadow-amber-500/30 hover:shadow-amber-500/50 hover:-translate-y-0.5'
-                    : 'bg-slate-700 text-slate-500 cursor-not-allowed opacity-50'
-                )">
-                @if (isLoading()) {
-                  <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Procesando...
-                } @else {
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                  </svg>
-                  Confirmar Turno y Congelar Descuento
-                }
-              </button>
-            </div>
-          }
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-500 dark:text-slate-400 text-[9px] font-bold mb-0.5 uppercase">Equipo
+              *</label>
+            <input type="text" [(ngModel)]="deviceModel" placeholder="iPhone 11"
+              class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:ring-1 focus:ring-amber-500 focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-slate-500 dark:text-slate-400 text-[9px] font-bold mb-0.5 uppercase">Falla
+              *</label>
+            <select [(ngModel)]="issueDescription"
+              class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-900 dark:text-white text-xs focus:ring-1 focus:ring-amber-500 focus:border-amber-500 appearance-none">
+              <option value="" disabled selected>Falla...</option>
+              <option value="Pantalla">Pantalla / Módulo</option>
+              <option value="Batería">Batería</option>
+              <option value="Carga">Pin de carga</option>
+              <option value="Líquido">Daño por líquido</option>
+              <option value="No enciende">No enciende</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Footer con garantía -->
-        <div class="bg-slate-800/50 border-t border-slate-700/50 p-4 text-center text-slate-400 text-xs">
-          ✅ Tus datos están seguros • 🔒 Conexión encriptada • 📱 Confirmación vía WhatsApp
-        </div>
-      </div>
+        <label
+          class="flex items-start gap-2 p-2 bg-slate-50 dark:bg-slate-900/50 rounded-md border border-slate-200 dark:border-slate-700/50 cursor-pointer">
+          <input type="checkbox" [(ngModel)]="agreeTerms"
+            class="mt-0.5 w-3.5 h-3.5 rounded text-amber-500 focus:ring-amber-500 cursor-pointer shrink-0" />
+          <span class="text-slate-500 dark:text-slate-400 text-[10px] leading-tight">
+            Acepto el <strong class="text-slate-800 dark:text-slate-200">10% de descuento</strong> y confirmo mi turno.
+          </span>
+        </label>
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- FOOTER -->
+  @if (currentStep() === 3) {
+  <div class="p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
+    <button (click)="confirmReservation()" [disabled]="!isFormComplete() || isLoading()" [class]="'w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ' + (
+        isFormComplete() && !isLoading()
+          ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:-translate-y-0.5'
+          : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+      )">
+      @if (isLoading()) {
+      <i class="fas fa-spinner fa-spin text-base"></i>
+      <span>Procesando...</span>
+      } @else {
+
+      <span>Confirmar Turno</span>
+      }
+    </button>
+  </div>
+  }
+</div>

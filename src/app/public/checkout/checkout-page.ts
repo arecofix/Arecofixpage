@@ -42,6 +42,8 @@ import {
   ShippingQuote,
 } from '@app/features/orders/application/services/shipping.service';
 import { MercadoPagoService } from '@app/features/orders/application/services/mercadopago.service';
+import { ValidateStockUseCase } from '@app/features/orders/application/use-cases/validate-stock.use-case';
+import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
 import { Product } from '@app/features/products/domain/entities/product.entity';
 import { firstValueFrom, debounceTime, distinctUntilChanged } from 'rxjs';
 import { HydrationPreserveDirective } from '@app/shared/directives/hydration-preserve.directive';
@@ -93,6 +95,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
   branchService = inject(BranchService);
   shippingService = inject(ShippingService);
   mercadopagoService = inject(MercadoPagoService);
+  validateStockUseCase = inject(ValidateStockUseCase);
 
   private platformId = inject(PLATFORM_ID);
 
@@ -440,18 +443,27 @@ export class CheckoutPage implements OnInit, OnDestroy {
       return;
     }
 
-    // Validación atómica de stock
-    for (const item of cartItems) {
-      if (
-        item.product.stock !== undefined &&
-        item.product.stock !== null &&
-        item.product.stock < item.quantity
-      ) {
-        this.notificationService.showError(
-          `Stock insuficiente para "${item.product.name}". Disponible: ${item.product.stock}, solicitado: ${item.quantity}`,
-        );
-        return;
-      }
+    // Validación autoritativa de stock vía Use Case (resuelve inventario real por sucursal)
+    const targetBranchId =
+      this.branchService.getCurrentBranchId() || TENANT_CONSTANTS.DEFAULT_BRANCH_ID;
+    const stockValidation = await this.validateStockUseCase.execute({
+      branchId: targetBranchId,
+      items: cartItems.map((item) => ({
+        productId: item.product.id,
+        productName: item.product.name,
+        quantity: item.quantity,
+      })),
+    });
+
+    if (!stockValidation.ok) {
+      const errorMsg = stockValidation.conflicts
+        .map(
+          (c) =>
+            `Stock insuficiente para "${c.productName}". Disponible: ${c.available}, solicitado: ${c.requested}`,
+        )
+        .join('. ');
+      this.notificationService.showError(errorMsg);
+      return;
     }
 
     this.isProcessing.set(true);

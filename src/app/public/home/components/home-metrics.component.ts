@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
           @for (metric of metrics().items; track metric.label) {
             <div class="p-4">
               <h2
-                class="text-4xl lg:text-5xl font-extrabold text-gradient-blue mb-2 font-heading"
+                class="text-3xl lg:text-4xl font-normal font-ethnocentric tracking-wide text-gradient-blue mb-2"
               >
                 {{ metric.value }}
               </h2>

@@ -645,7 +645,7 @@ export const HOME_CONTENT: Record<'en' | 'es', HomeContent> = {
     },
 
     projects: {
-      title: 'Portfolio Destacado',
+      title: 'Proyectos Destacados',
       subtitle: 'Innovación aplicada al mundo real',
       items: [
         {
@@ -866,7 +866,7 @@ export const HOME_CONTENT: Record<'en' | 'es', HomeContent> = {
     },
 
     businessPillars: {
-      title: 'Sistemas Embebidos & IoT',
+      title: 'Nuestros Pilares de Negocio',
       subtitle:
         'Del código al componente: Soluciones Tecnológicas a Medida',
       items: [

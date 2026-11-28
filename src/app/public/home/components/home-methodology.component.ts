@@ -29,7 +29,7 @@ export interface MethodologySection {
           <!-- Columna Izquierda: Estática en mobile para evitar que flote y tape los pasos al scrollear; Sticky solo en desktop -->
           <div class="w-full lg:w-1/3 static lg:sticky lg:top-24 z-10">
             <h2
-              class="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 font-heading text-gray-900 dark:text-white"
+              class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider mb-4 md:mb-6 text-gray-900 dark:text-white"
             >
               {{ methodology().title }}
             </h2>
@@ -60,7 +60,7 @@ export interface MethodologySection {
               >
                 <div class="flex flex-col items-center gap-2 shrink-0">
                   <span
-                    class="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-linear-to-b from-blue-400 to-blue-600 font-mono"
+                    class="text-xl md:text-2xl font-normal font-ethnocentric tracking-wide text-transparent bg-clip-text bg-linear-to-b from-blue-400 to-blue-600"
                     >{{ step.number }}</span
                   >
                   <div class="hidden lg:block h-12 w-px bg-blue-500/30"></div>

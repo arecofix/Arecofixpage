@@ -68,15 +68,15 @@ export const publicRoutes: Routes = [
         redirectTo: 'prueba-gratis',
       },
       {
-        title: 'Reparación de Celulares en Marcos Paz | Servicio Técnico Arecofix',
+        title: 'Servicio Técnico de Celulares en Marcos Paz | Reparación y Arreglo Arecofix',
         path: 'celular',
         loadComponent: () => import('@app/public/landing/celular/celular-landing.component').then(m => m.CelularLandingComponent),
         data: {
           seo: {
-            title: 'Reparación de Celulares en Marcos Paz | Servicio Técnico Arecofix',
-            description: 'Servicio técnico especializado en la reparación de celulares iPhone en Marcos Paz. Arreglo de pantallas, cambio de módulos, baterías y pines de carga en el acto con repuestos de calidad original y garantía.',
-            imageUrl: 'assets/img/repair/cel.png',
-            keywords: 'reparacion de celulares marcos paz, servicio tecnico celulares, arreglo de pantallas, cambio de bateria, arecofix',
+            title: 'Servicio Técnico de Celulares en Marcos Paz | Reparación y Arreglo Arecofix',
+            description: 'Servicio técnico de celulares en Marcos Paz. Especialistas en reparación y arreglo en el día de pantallas, cambio de módulos, baterías y microelectrónica multimarca con garantía escrita.',
+            imageUrl: 'assets/img/branding/og-celular.webp',
+            keywords: 'servicio técnico de celulares en marcos paz, reparación de celulares en marcos paz, arreglo de celulares en marcos paz, taller de celulares marcos paz, cambio de pantalla marcos paz',
             schema: {
               '@context': 'https://schema.org',
               '@type': 'MobilePhoneRepair',

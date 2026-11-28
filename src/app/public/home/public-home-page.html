@@ -44,8 +44,7 @@
 
         <!-- Título -->
         <h1 id="hero-title"
-          class="w-full max-w-full text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[3.25rem] font-black mb-3 lg:mb-6 leading-tight tracking-tight text-gray-900 dark:text-white break-words"
-          style="font-family: var(--font-heading)">
+          class="font-ethnocentric w-full max-w-full text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[3.25rem] font-normal mb-3 lg:mb-6 leading-snug tracking-normal text-gray-900 dark:text-white break-words">
           {{ c.hero.title }}
         </h1>
 
@@ -130,7 +129,7 @@
         <!-- Botones CTA -->
         <div class="flex flex-col gap-3 w-full max-w-full sm:flex-row sm:gap-3 sm:w-auto sm:max-w-none mx-auto lg:mx-0">
           <a routerLink="/contacto"
-            class="w-full max-w-full sm:w-auto group flex items-center justify-center gap-2 px-6 py-4 text-white rounded-xl font-bold text-base shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 text-center"
+            class="w-full max-w-full sm:w-auto group flex items-center justify-center gap-2 px-6 py-4 text-white rounded-xl font-normal font-ethnocentric text-xs sm:text-sm tracking-wide shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 text-center"
             style="background-color: var(--color-brand-primary);"
             onmouseover="this.style.backgroundColor='var(--color-brand-primary-hover)'"
             onmouseout="this.style.backgroundColor='var(--color-brand-primary)'">
@@ -190,7 +189,7 @@
 
         <div
           class="absolute -top-2 -right-2 bg-white dark:bg-[#1A1A40] border border-gray-200 dark:border-[#183616] p-3 rounded-xl shadow-xl flex items-center gap-3 animate-float motion-reduce:animate-none z-10">
-          <div class="text-2xl font-black text-gray-900 dark:text-white">{{ c.hero.uptimeValue }}</div>
+          <div class="text-xl sm:text-2xl font-normal font-ethnocentric tracking-wide text-gray-900 dark:text-white">{{ c.hero.uptimeValue }}</div>
           <div class="text-[10px] leading-tight text-gray-500 dark:text-gray-400 font-mono uppercase max-w-[70px]">{{
             c.hero.uptimeLabel }}</div>
         </div>
@@ -217,8 +216,7 @@
 <section class="hidden lg:block py-24 md:py-32 bg-white dark:bg-[#0a0a0a]">
   <div class="container mx-auto px-4 max-w-screen-2xl">
     <div class="text-center mb-16 max-w-3xl mx-auto">
-      <h2 class="text-3xl md:text-5xl font-black text-gray-900 dark:text-white mb-4 tracking-tight">{{ c.projects.title
-        }}</h2>
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-4">{{ c.projects.title }}</h2>
       <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400">{{ c.projects.subtitle }}</p>
     </div>
 
@@ -244,7 +242,7 @@
           <div class="flex flex-wrap gap-2 mb-4">
             @for (tag of item.tags; track tag) {
             <span
-              class="px-2.5 py-1 text-[10px] font-mono uppercase tracking-widest bg-white dark:bg-[#0a0a0a] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-800 rounded-md">{{
+              class="px-2.5 py-1 text-[9px] sm:text-[10px] font-normal font-ethnocentric uppercase tracking-widest bg-white dark:bg-[#0a0a0a] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-800 rounded-md">{{
               tag }}</span>
             }
           </div>
@@ -276,8 +274,7 @@
 <section class="py-24 bg-gray-50 dark:bg-[#070e07] border-y border-gray-200 dark:border-gray-800">
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="text-center mb-16 max-w-3xl mx-auto">
-      <h2 class="text-3xl md:text-5xl font-black text-gray-900 dark:text-white mb-4 tracking-tight">{{ c.services.title
-        }}</h2>
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-4">{{ c.services.title }}</h2>
       <p class="text-lg text-gray-600 dark:text-gray-400">{{ c.services.subtitle }}</p>
     </div>
     <div class="flex flex-wrap justify-center gap-6">
@@ -313,7 +310,7 @@
 <section class="py-24 bg-gray-50 dark:bg-[#070e07]">
   <div class="container mx-auto px-4">
     <div class="text-center mb-16">
-      <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">{{ c.reviews.title }}</h2>
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-4">{{ c.reviews.title }}</h2>
       <p class="text-lg text-gray-600 dark:text-gray-400">{{ c.reviews.subtitle }}</p>
     </div>
     <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
@@ -346,7 +343,7 @@
 <section class="py-24 bg-white dark:bg-[#0a0a0a]">
   <div class="container mx-auto px-4 max-w-7xl">
     <div class="text-center mb-16 max-w-3xl mx-auto">
-      <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">{{ c.industries.title }}</h2>
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-4">{{ c.industries.title }}</h2>
       <p class="text-lg text-gray-600 dark:text-gray-400">{{ c.industries.subtitle }}</p>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -442,7 +439,7 @@
     </div>
     <div class="max-w-6xl mx-auto pt-16 border-t border-gray-200 dark:border-gray-800/50">
       <div class="text-center mb-8">
-        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ c.techStack.title }}</h3>
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-2">{{ c.techStack.title }}</h2>
         <p class="text-gray-600 dark:text-gray-400">{{ c.techStack.subtitle }}</p>
       </div>
       <div class="flex flex-wrap justify-center gap-4">
@@ -470,8 +467,7 @@
 <section class="py-24 bg-gray-50 dark:bg-[#070e07]">
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="text-center mb-16">
-      <h2 class="text-3xl md:text-5xl font-black text-gray-900 dark:text-white mb-4 tracking-tight">{{ c.faq.title }}
-      </h2>
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-4">{{ c.faq.title }}</h2>
       <p class="text-lg text-gray-600 dark:text-gray-400">Resolvé tus dudas antes de dar el siguiente paso.</p>
     </div>
     <div class="grid md:grid-cols-2 gap-6 items-start">
@@ -545,7 +541,7 @@
       </div>
       @if (currentStep() === 1) {
       <div class="animate-in">
-        <p class="text-emerald-300 text-xs font-mono uppercase tracking-widest mb-2">{{ c.quote.steps.stepLabel }} 1 / 3
+        <p class="text-emerald-300 text-[10px] sm:text-xs font-normal font-ethnocentric uppercase tracking-wider mb-2">{{ c.quote.steps.stepLabel }} 1 / 3
         </p>
         <h3 class="text-2xl font-black text-white mb-6">{{ c.quote.steps.problemQuestion }}</h3>
         <div class="space-y-3" role="radiogroup">
@@ -572,7 +568,7 @@
       }
       @if (currentStep() === 2) {
       <div class="animate-in">
-        <p class="text-emerald-300 text-xs font-mono uppercase tracking-widest mb-2">{{ c.quote.steps.stepLabel }} 2 / 3
+        <p class="text-emerald-300 text-[10px] sm:text-xs font-normal font-ethnocentric uppercase tracking-wider mb-2">{{ c.quote.steps.stepLabel }} 2 / 3
         </p>
         <h3 class="text-2xl font-black text-white mb-6">{{ c.quote.steps.sizeQuestion }}</h3>
         <div class="space-y-3" role="radiogroup">
@@ -602,7 +598,7 @@
       }
       @if (currentStep() === 3) {
       <div class="animate-in">
-        <p class="text-emerald-300 text-xs font-mono uppercase tracking-widest mb-2">{{ c.quote.steps.stepLabel }} 3 / 3
+        <p class="text-emerald-300 text-[10px] sm:text-xs font-normal font-ethnocentric uppercase tracking-wider mb-2">{{ c.quote.steps.stepLabel }} 3 / 3
         </p>
         <h3 class="text-2xl font-black text-white mb-2">{{ c.quote.steps.contactQuestion }}</h3>
         <p class="text-emerald-300/80 text-sm mb-6">{{ c.quote.steps.contactHint }}</p>

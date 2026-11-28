@@ -72,6 +72,28 @@
   --z-9998: 9998;
   --z-9999: 9999;
   --z-10000: 10000;
+
+  /* Ethnocentric Font Definition for Tailwind v4 */
+  --font-ethnocentric: "Ethnocentric", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ==========================================================================
+   ETHNOCENTRIC WEBFONT
+   Diseño: Ray Larabie (Typodermic Fonts)
+   Aviso de Licencia: Se requiere licencia comercial para producción.
+   https://typodermicfonts.com/ethnocentric/
+   ========================================================================== */
+@font-face {
+  font-family: 'Ethnocentric';
+  src: url('/assets/fonts/ethnocentric.woff2') format('woff2'),
+       url('/assets/fonts/ethnocentric.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-ethnocentric {
+  font-family: 'Ethnocentric', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* 
@@ -751,7 +773,8 @@ i[class*='fa-'] {
 
 /* Stencil Logo Text Styles */
 .stencil-logo {
-  font-family: 'Syncopate', 'Orbitron', 'Chakra Petch', system-ui, sans-serif;
+  font-family: 'Ethnocentric', 'Syncopate', 'Orbitron', 'Chakra Petch', system-ui, sans-serif;
+  font-weight: 400;
 }
 
 /* Angular CDK Virtual Scroll essential styles */
