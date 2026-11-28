@@ -42,7 +42,6 @@ import { timeoutInterceptor } from './core/interceptors/timeout.interceptor';
 import { guestSessionInterceptor } from './core/interceptors/guest-session.interceptor';
 import { ProductRepository } from './features/products/domain/repositories/product.repository';
 import { SupabaseProductRepository } from './features/products/infrastructure/repositories/supabase-product.repository';
-import { FlaskProductRepository } from './features/products/infrastructure/repositories/flask-product.repository';
 import { ProductStockRepository } from './features/products/domain/repositories/product-stock.repository';
 import { SupabaseProductStockRepository } from './features/products/infrastructure/repositories/supabase-product-stock.repository';
 import { PRODUCT_STOCK_REPOSITORY } from './core/di/tokens';
@@ -50,16 +49,12 @@ import { StockRepository } from './features/products/domain/repositories/stock.r
 import { SupabaseStockRepository } from './features/products/infrastructure/repositories/supabase-stock.repository';
 import { CategoryRepository } from './features/products/domain/repositories/category.repository';
 import { SupabaseCategoryRepository } from './features/products/infrastructure/repositories/supabase-category.repository';
-import { FlaskCategoryRepository } from './features/products/infrastructure/repositories/flask-category.repository';
 import { BrandRepository } from './features/products/domain/repositories/brand.repository';
 import { SupabaseBrandRepository } from './features/products/infrastructure/repositories/supabase-brand.repository';
-import { FlaskBrandRepository } from './features/products/infrastructure/repositories/flask-brand.repository';
 import { CustomerRepository } from './features/customers/domain/repositories/customer.repository';
 import { SupabaseCustomerRepository } from './features/customers/infrastructure/repositories/supabase-customer.repository';
-import { FlaskCustomerRepository } from './features/customers/infrastructure/repositories/flask-customer.repository';
 import { RepairRepository } from './features/repairs/domain/repositories/repair.repository';
 import { SupabaseRepairRepository } from './features/repairs/infrastructure/repositories/supabase-repair.repository';
-import { FlaskRepairRepository } from './features/repairs/infrastructure/repositories/flask-repair.repository';
 import { SupabaseAppServiceRepository } from './features/products/infrastructure/repositories/supabase-app-service.repository';
 import { AppServiceRepository } from './features/products/domain/repositories/app-service.repository';
 import { ServiceRepository } from './features/services/domain/repositories/service.repository';
@@ -76,12 +71,10 @@ import { ICustomerDeviceRepository } from './features/devices/domain/repositorie
 import { SupabaseCustomerDeviceRepository } from './features/devices/infrastructure/repositories/supabase-customer-device.repository';
 import { OrderRepository } from './features/orders/domain/repositories/order.repository';
 import { SupabaseOrderRepository } from './features/orders/infrastructure/repositories/supabase-order.repository';
-import { FlaskOrderRepository } from './features/orders/infrastructure/repositories/flask-order.repository';
 import { CartRepository } from './features/orders/domain/repositories/cart.repository';
 import { SupabaseCartRepository } from './features/orders/infrastructure/repositories/supabase-cart.repository';
 import { FinanceRepository } from './features/finance/domain/repositories/finance.repository';
 import { SupabaseFinanceRepository } from './features/finance/infrastructure/repositories/supabase-finance.repository';
-import { FlaskFinanceRepository } from './features/finance/infrastructure/repositories/flask-finance.repository';
 import { ProductReviewBaseRepository } from './features/products/domain/repositories/product-review.repository';
 import { SupabaseProductReviewRepository } from './features/products/infrastructure/repositories/supabase-product-review.repository';
 import { InvoiceRepository } from './features/sales/domain/repositories/invoice.repository';
@@ -198,28 +191,13 @@ export const appConfig: ApplicationConfig = {
     }),
 
     // Repositories
-    { 
-      provide: ProductRepository, 
-      useFactory: () => {
-        return isTauri ? inject(FlaskProductRepository) : inject(SupabaseProductRepository);
-      }
-    },
+    { provide: ProductRepository, useClass: SupabaseProductRepository },
     {
       provide: StockRepository,
       useClass: SupabaseStockRepository,
     },
-    { 
-      provide: CategoryRepository, 
-      useFactory: () => {
-        return isTauri ? inject(FlaskCategoryRepository) : inject(SupabaseCategoryRepository);
-      }
-    },
-    { 
-      provide: BrandRepository, 
-      useFactory: () => {
-        return isTauri ? inject(FlaskBrandRepository) : inject(SupabaseBrandRepository);
-      }
-    },
+    { provide: CategoryRepository, useClass: SupabaseCategoryRepository },
+    { provide: BrandRepository, useClass: SupabaseBrandRepository },
     {
       provide: AppServiceRepository,
       useClass: SupabaseAppServiceRepository,
@@ -236,37 +214,17 @@ export const appConfig: ApplicationConfig = {
       provide: ServiceLeadRepository,
       useClass: SupabaseServiceLeadRepository,
     },
-    { 
-      provide: RepairRepository, 
-      useFactory: () => {
-        return isTauri ? inject(FlaskRepairRepository) : inject(SupabaseRepairRepository);
-      }
-    },
-    { 
-      provide: CustomerRepository, 
-      useFactory: () => {
-        return isTauri ? inject(FlaskCustomerRepository) : inject(SupabaseCustomerRepository);
-      }
-    },
+    { provide: RepairRepository, useClass: SupabaseRepairRepository },
+    { provide: CustomerRepository, useClass: SupabaseCustomerRepository },
     { provide: AnalyticsRepository, useClass: SupabaseAnalyticsRepository },
     { provide: UserProfileRepository, useClass: SupabaseUserProfileRepository },
     { provide: AccountRepository, useClass: SupabaseAccountRepository },
-    { 
-      provide: OrderRepository, 
-      useFactory: () => {
-        return isTauri ? inject(FlaskOrderRepository) : inject(SupabaseOrderRepository);
-      }
-    },
+    { provide: OrderRepository, useClass: SupabaseOrderRepository },
     {
       provide: CartRepository,
       useClass: SupabaseCartRepository,
     },
-    { 
-      provide: FinanceRepository, 
-      useFactory: () => {
-        return isTauri ? inject(FlaskFinanceRepository) : inject(SupabaseFinanceRepository);
-      }
-    },
+    { provide: FinanceRepository, useClass: SupabaseFinanceRepository },
     {
       provide: ProductReviewBaseRepository,
       useClass: SupabaseProductReviewRepository,
