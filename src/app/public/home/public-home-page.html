@@ -5,7 +5,7 @@
        1. HERO — Split con dashboard window + floating cards
   ═══════════════════════════════════════════════════════ -->
 <section id="hero" aria-labelledby="hero-title"
-  class="relative w-full max-w-[100vw] overflow-hidden min-h-0 lg:min-h-[85vh] lg:flex lg:items-center pt-[90px] pb-24 lg:pt-28 lg:pb-24 text-gray-900 dark:text-[#e2e8f0] transition-colors duration-300"
+  class="relative w-full max-w-[100vw] overflow-hidden min-h-0 lg:min-h-[85vh] lg:flex lg:items-center pt-[90px] pb-24 lg:pt-18 lg:pb-24 text-gray-900 dark:text-[#e2e8f0] transition-colors duration-300"
   style="font-family: var(--font-body)">
 
   <!-- Fondo Grid -->
@@ -23,8 +23,11 @@
     <div class="grid lg:grid-cols-12 items-center gap-10 lg:gap-16 w-full min-w-0">
 
       <!-- Columna Izquierda (Textos, Carrusel y Botones) -->
-      <div class="lg:col-span-6 text-center lg:text-left min-w-0 w-full overflow-hidden lg:overflow-visible">
-
+      <div class="lg:col-span-6
+            text-center lg:text-left
+            min-w-0 w-full
+            overflow-hidden lg:overflow-visible
+            lg:pl-6 xl:pl-10 2xl:pl-16">
         <!-- Badge Disponible 
         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-4 lg:mb-7">
           <div
@@ -44,7 +47,7 @@
 
         <!-- Título -->
         <h1 id="hero-title"
-          class="font-ethnocentric w-full max-w-full text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[3.25rem] font-normal mb-3 lg:mb-6 leading-snug tracking-normal text-gray-900 dark:text-white break-words">
+          class="font-ethnocentric w-full max-w-full text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[2.75rem] font-normal mb-3 lg:mb-6 leading-snug tracking-normal text-gray-900 dark:text-white break-words">
           {{ c.hero.title }}
         </h1>
 
@@ -148,7 +151,7 @@
       </div>
 
       <!-- Columna Derecha (Desktop Mockup) -->
-      <div class="lg:col-span-6 relative hidden lg:block min-w-0 px-6 py-6">
+      <div class="lg:col-span-6 relative hidden lg:block min-w-0 pr-6 py-6">
         <div
           class="relative rounded-xl overflow-hidden border border-gray-200 dark:border-[#183616] shadow-2xl bg-white dark:bg-[#1A1A40] ring-1 ring-gray-900/5 dark:ring-white/5 transition-transform duration-500 hover:scale-[1.02]">
           <div
@@ -172,7 +175,7 @@
 
         <!-- Tarjetas flotantes (Desktop) -->
         <div
-          class="absolute -bottom-2 -left-2 bg-white dark:bg-[#1A1A40] border border-gray-200 dark:border-[#183616] p-4 rounded-xl shadow-xl flex items-center gap-3 animate-float motion-reduce:animate-none z-10"
+          class="absolute -bottom-2 -right-2 bg-white dark:bg-[#1A1A40] border border-gray-200 dark:border-[#183616] p-4 rounded-xl shadow-xl flex items-center gap-3 animate-float motion-reduce:animate-none z-10"
           style="animation-delay: 1s">
           <div class="w-10 h-10 rounded-full flex items-center justify-center text-white"
             style="background-color: var(--color-brand-primary)">
@@ -187,13 +190,7 @@
           </div>
         </div>
 
-        <div
-          class="absolute -top-2 -right-2 bg-white dark:bg-[#1A1A40] border border-gray-200 dark:border-[#183616] p-3 rounded-xl shadow-xl flex items-center gap-3 animate-float motion-reduce:animate-none z-10">
-          <div class="text-xl sm:text-2xl font-normal font-ethnocentric tracking-wide text-gray-900 dark:text-white">{{
-            c.hero.uptimeValue }}</div>
-          <div class="text-[10px] leading-tight text-gray-500 dark:text-gray-400 font-mono uppercase max-w-[70px]">{{
-            c.hero.uptimeLabel }}</div>
-        </div>
+
       </div>
 
     </div>
@@ -214,7 +211,7 @@
 <!-- ═══════════════════════════════════════════════════════
        3. PROJECTS — Cards anchas en desktop (oculto en mobile)
   ═══════════════════════════════════════════════════════ -->
-<section class="hidden lg:block py-24 md:py-32 bg-white dark:bg-[#0a0a0a]">
+<section class="hidden lg:block py-24 md:py-12 bg-white dark:bg-[#0a0a0a]">
   <div class="container mx-auto px-4 max-w-screen-2xl">
     <div class="text-center mb-16 max-w-3xl mx-auto">
       <h2
