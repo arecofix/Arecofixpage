@@ -7,64 +7,100 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ========================================================================== 
+   ARECOFIX — DESIGN SYSTEM
+   Fuente única de verdad para colores, tipografía y capas visuales.
+   ========================================================================== */
+
 @theme {
-  /* Brand Colors & Actions (Oficiales) */
+  /* Marca: verdes */
   --color-brand-primary: #4CAA47;
   --color-brand-primary-hover: #61D95B;
   --color-brand-secondary: #48AB87;
 
-  /* Estructurales y Fondos */
+  /* Estructura */
   --color-brand-dark: #1A1A40;
-  --color-brand-dark-alt: #1A1A1A;
   --color-brand-surface: #183616;
   --color-brand-border: #BDC0C1;
 
-  /* Semánticos y Alertas */
+  /* Estados semánticos */
   --color-brand-error: #AB4948;
   --color-brand-warning: #AB5448;
   --color-brand-info: #486EAB;
   --color-brand-accent: #5648AB;
 
-  /* Legacy mappings mapped strictly to Design System */
-  --color-brand-green: #4CAA47;
-  --color-brand-dark-blue: #1A1A40;
-  --color-brand-light-gray: #BDC0C1;
-  --color-brand-gray-purple: #1A1A40;
-  --color-brand-blue: #486EAB;
-  --color-brand-dark-blue-fav: #1A1A40;
-  --color-brand-green-alt: #61D95B;
+  /* Compatibilidad con nombres anteriores */
+  --color-brand-green: var(--color-brand-primary);
+  --color-brand-green-alt: var(--color-brand-primary-hover);
+  --color-brand-dark-blue: var(--color-brand-dark);
+  --color-brand-dark-blue-fav: var(--color-brand-dark);
+  --color-brand-gray-purple: var(--color-brand-dark);
+  --color-brand-light-gray: var(--color-brand-border);
+  --color-brand-blue: var(--color-brand-info);
 
-  /* High Contrast Colors */
-  --color-hc-bg: #1A1A1A;
-  --color-hc-text: #ffffff;
-  --color-hc-accent: #61D95B;
-  --color-hc-border: #BDC0C1;
+  /* DaisyUI / utilidades semánticas Tailwind */
+  --color-primary: var(--color-brand-primary);
+  --color-primary-content: #FFFFFF;
+  --color-secondary: var(--color-brand-secondary);
+  --color-secondary-content: #FFFFFF;
+  --color-accent: var(--color-brand-accent);
+  --color-accent-content: #FFFFFF;
+  --color-neutral: var(--color-brand-dark);
+  --color-neutral-content: #FFFFFF;
+  --color-info: var(--color-brand-info);
+  --color-success: var(--color-brand-primary);
+  --color-warning: var(--color-brand-warning);
+  --color-error: var(--color-brand-error);
 
-  /* DaisyUI / Tailwind Theme Overrides */
-  --color-primary: #4CAA47;
-  --color-primary-content: #ffffff;
-  --color-secondary: #48AB87;
-  --color-secondary-content: #ffffff;
-  --color-accent: #5648AB;
-  --color-accent-content: #ffffff;
-  --color-neutral: #1A1A40;
-  --color-neutral-content: #ffffff;
-
-  /* Dynamic Base Colors */
+  /* Tokens de superficie dinámicos según el tema */
   --color-base-100: var(--base-100);
   --color-base-200: var(--base-200);
   --color-base-300: var(--base-300);
   --color-base-content: var(--base-content);
+  --color-surface-dark: var(--color-brand-surface);
+  --color-card-dark: var(--color-brand-surface);
 
-  --color-info: #486EAB;
-  --color-success: #4CAA47;
-  --color-warning: #AB5448;
-  --color-error: #AB4948;
+  /* Tipografía */
+  --font-sans: var(--font-body);
+  --font-heading: "Montserrat", "Roboto", "Futura", sans-serif;
+  --font-body: "Montserrat", "Roboto", sans-serif;
+  --font-tech: "Ethnocentric", sans-serif;
+  --font-serif: "Playfair Display", "Merriweather", serif;
+  --font-script: "Pacifico", "Caveat", cursive;
+  --font-ethnocentric: "Ethnocentric", ui-sans-serif, system-ui, sans-serif;
 
-  --color-surface-dark: #183616;
-  --color-card-dark: #183616;
+  /* Alto contraste */
+  --color-hc-bg: #000000;
+  --color-hc-text: #FFFFFF;
+  --color-hc-accent: #61D95B;
+  --color-hc-border: #FFFFFF;
+}
 
-  /* Custom Z-Index */
+/* ========================================================================== 
+   01. TOKENS Y TEMAS
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Tema claro */
+  --base-100: #FFFFFF;
+  --base-200: #F3F4F6;
+  --base-300: #D1D5DB;
+  --base-content: #1A1A40;
+
+  /* Tipografía semántica */
+  --font-heading: "Montserrat", "Roboto", "Futura", sans-serif;
+  --font-body: "Montserrat", "Roboto", sans-serif;
+  --font-tech: "Ethnocentric", sans-serif;
+  --font-serif: "Playfair Display", "Merriweather", serif;
+  --font-script: "Pacifico", "Caveat", cursive;
+
+  /* Elevación y capas */
+  --shadow-soft: 0 4px 24px rgba(26, 26, 64, 0.08);
+  --shadow-card: 0 8px 28px rgba(26, 26, 64, 0.10);
+  --shadow-brand: 0 8px 24px rgba(76, 170, 71, 0.20);
+
   --z-1000: 1000;
   --z-1999: 1999;
   --z-2000: 2000;
@@ -72,84 +108,89 @@
   --z-9998: 9998;
   --z-9999: 9999;
   --z-10000: 10000;
-
-  /* Ethnocentric Font Definition for Tailwind v4 */
-  --font-ethnocentric: "Ethnocentric", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* ==========================================================================
-   ETHNOCENTRIC WEBFONT
-   Diseño: Ray Larabie (Typodermic Fonts)
-   Aviso de Licencia: Se requiere licencia comercial para producción.
-   https://typodermicfonts.com/ethnocentric/
+.dark,
+:root.dark,
+html.dark {
+  color-scheme: dark;
+  --base-100: #1A1A40;
+  --base-200: #183616;
+  --base-300: #183616;
+  --base-content: #BDC0C1;
+}
+
+/* Soporta también la clase aplicada directamente al body. */
+body.dark {
+  color-scheme: dark;
+}
+
+/* ========================================================================== 
+   02. FUENTES
+   Ethnocentric se reserva para identidad tecnológica y logotipos.
+   Las demás familias deben estar cargadas por el proyecto si se necesitan.
    ========================================================================== */
+
+/* Ethnocentric — diseño de Ray Larabie / Typodermic Fonts.
+   Verificar licencia comercial para uso en producción: https://typodermicfonts.com/ethnocentric/ */
 @font-face {
-  font-family: 'Ethnocentric';
-  src: url('/assets/fonts/ethnocentric.woff2') format('woff2'),
-       url('/assets/fonts/ethnocentric.woff') format('woff');
+  font-family: "Ethnocentric";
+  src: url("/assets/fonts/ethnocentric.woff2") format("woff2"),
+    url("/assets/fonts/ethnocentric.woff") format("woff");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-.font-ethnocentric {
-  font-family: 'Ethnocentric', ui-sans-serif, system-ui, sans-serif;
+.font-ethnocentric,
+.font-tech,
+.stencil-logo {
+  font-family: var(--font-tech);
+  font-weight: 400;
 }
 
-/* 
-   Dark Mode Overrides
-   We define these CSS variables so @theme picks them up dynamically.
-*/
-:root {
-  --base-100: #ffffff;
-  --base-200: #f3f4f6;
-  --base-300: #d1d5db;
-  --base-content: #1f2937;
-
-  /* Font Families Oficiales */
-  --font-heading: "Montserrat", "Roboto", "Futura", sans-serif;
-  --font-body: "Montserrat", "Roboto", sans-serif;
-  --font-tech: "Ethnocentric", sans-serif;
-  --font-serif: "Playfair Display", "Merriweather", serif;
-  --font-script: "Pacifico", "Caveat", cursive;
+.font-serif {
+  font-family: var(--font-serif);
 }
 
-.dark {
-  --base-100: #1A1A40;
-  /* Fondo Oscuro oficial */
-  --base-200: #183616;
-  /* Superficie (Cards, Navbar) */
-  --base-300: #183616;
-  /* Card BG */
-  --base-content: #BDC0C1;
+.font-script {
+  font-family: var(--font-script);
 }
 
-/* Global Styles */
-/* Cambia el clip por hidden y asegura el max-width */
+/* ========================================================================== 
+   03. BASE GLOBAL
+   ========================================================================== */
+
 html,
 body {
-  overflow-x: hidden;
-  max-width: 100vw;
   width: 100%;
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   font-family: var(--font-body);
-  background-color: var(--base-100, #ffffff);
-  color: var(--base-content, #1A1A40);
+  background-color: var(--base-100);
+  color: var(--base-content);
 }
 
-.dark,
-:root.dark,
-html.dark,
-html.dark body {
-  background-color: #1A1A40;
-  color: #BDC0C1;
+/* Fallback para navegadores sin overflow: clip. */
+@supports not (overflow: clip) {
+
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
 }
 
 app-root {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
   width: 100%;
+  min-height: 100%;
 }
 
 h1,
@@ -161,83 +202,192 @@ h6 {
   font-family: var(--font-heading);
 }
 
-/* 
-   Button Overrides 
-*/
 .bg-dark {
-  background-color: var(--color-brand-dark-blue-fav);
+  background-color: var(--color-brand-dark);
 }
 
-/* Glassmorphism Utilities */
-/* Glassmorphism Utilities */
+/* ========================================================================== 
+   04. COMPONENTES DE MARCA
+   ========================================================================== */
+
+/* Acción primaria */
+.btn-premium {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary));
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(76, 170, 71, 0.25);
+  transition: background 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.btn-premium:hover {
+  background: linear-gradient(135deg, var(--color-brand-primary-hover), var(--color-brand-primary));
+  color: #1A1A40;
+  box-shadow: 0 8px 25px rgba(76, 170, 71, 0.35);
+  transform: translateY(-2px);
+}
+
+.btn-premium:active {
+  transform: translateY(0);
+}
+
+.footer-link {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  color: #4B5563;
+  transition: color 200ms ease;
+}
+
+.footer-link:hover,
+.footer-link:focus-visible {
+  color: var(--color-brand-primary);
+}
+
+.dark .footer-link {
+  color: var(--color-brand-border);
+}
+
+.dark .footer-link:hover,
+.dark .footer-link:focus-visible {
+  color: var(--color-brand-primary-hover);
+}
+
+.dropdown-content li>a,
+.dropdown-content li>button,
+.dropdown-content li>span {
+  color: var(--base-content);
+}
+
+.dropdown-content li>a:hover,
+.dropdown-content li>button:hover {
+  background-color: var(--color-brand-primary);
+  color: #FFFFFF;
+}
+
+.card-modern {
+  border: 1px solid var(--base-300);
+  border-radius: 1rem;
+  background-color: var(--base-100);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.dark .card-modern {
+  background-color: var(--base-200);
+  border-color: rgba(189, 192, 193, 0.20);
+}
+
+.card-modern:hover {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 10px 30px rgba(76, 170, 71, 0.12);
+  transform: translateY(-4px);
+}
+
+/* Superficies translúcidas */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  /* Light mode default */
-  backdrop-filter: blur(16px);
+  border: 1px solid rgba(26, 26, 64, 0.10);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--base-content);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  color: #1f2937;
+  backdrop-filter: blur(16px);
 }
 
 .dark .glass-panel {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: white;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(24, 54, 22, 0.72);
+  color: #FFFFFF;
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.8);
-  /* Light mode default */
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(26, 26, 64, 0.08);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--base-content);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-  color: #1f2937;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
 .dark .glass-card {
-  background: rgba(30, 41, 59, 0.7);
-  /* Dark slate */
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  color: white;
+  border-color: rgba(255, 255, 255, 0.10);
+  background: rgba(24, 54, 22, 0.78);
+  color: #FFFFFF;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.18);
 }
 
 .glass-card:hover {
-  transform: translateY(-5px) translateZ(0);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-  border-color: rgba(78, 160, 54, 0.5);
-  /* Brand Green Border on Hover */
+  border-color: rgba(76, 170, 71, 0.55);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+  transform: translateY(-5px);
 }
 
+/* ========================================================================== 
+   05. GRADIENTES DE MARCA
+   ========================================================================== */
+
 .text-gradient {
-  background: linear-gradient(135deg, #4ea036 0%, #327cbe 100%);
+  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-primary-hover));
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .text-gradient-blue {
-  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  background: linear-gradient(135deg, var(--color-brand-info), var(--color-brand-accent));
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
-/* Animations */
+.text-gradient-premium {
+  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary), var(--color-brand-primary-hover));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: bgPan 6s ease-in-out infinite alternate;
+}
+
+@keyframes bgPan {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+::selection {
+  background-color: var(--color-brand-primary);
+  color: #FFFFFF;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 3px;
+}
+
+/* ========================================================================== 
+   06. ANIMACIONES Y UTILIDADES DE MOVIMIENTO
+   ========================================================================== */
+
 @keyframes float {
-  0% {
-    transform: translateY(0px);
+
+  0%,
+  100% {
+    transform: translateY(0);
   }
 
   50% {
     transform: translateY(-10px);
-  }
-
-  100% {
-    transform: translateY(0px);
   }
 }
 
@@ -246,7 +396,6 @@ h6 {
   will-change: transform;
 }
 
-/* Slow pulse for background decorations */
 @keyframes pulseSlow {
 
   0%,
@@ -266,235 +415,6 @@ h6 {
   will-change: opacity, transform;
 }
 
-/* Reduce motion for users who prefer it + improves perf on low-end devices */
-@media (prefers-reduced-motion: reduce) {
-
-  .animate-float,
-  .animate-pulse-slow,
-  .animate-fade-in-up,
-  .animate-fade-in,
-  .animate-slide-in-left,
-  .animate-accordion-open {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  .glass-card:hover {
-    transform: none;
-  }
-
-  .hover-scale:hover,
-  .hover-lift:hover {
-    transform: none;
-  }
-}
-
-.dropdown-content li>a,
-.dropdown-content li>button,
-.dropdown-content li>span {
-  color: var(--base-content);
-}
-
-.dropdown-content li>a:hover,
-.dropdown-content li>button:hover {
-  background-color: var(--color-brand-blue);
-  color: white;
-}
-
-/* HIGH CONTRAST MODE */
-.high-contrast {
-  background-color: var(--color-hc-bg);
-  color: var(--color-hc-text);
-}
-
-.high-contrast body {
-  background-color: var(--color-hc-bg);
-  color: var(--color-hc-text);
-}
-
-.high-contrast :where(.text-gray-900,
-  .text-gray-800,
-  .text-gray-700,
-  .text-gray-600,
-  .text-gray-500,
-  .text-gray-400,
-  .text-gray-300,
-  .text-gray-200,
-  .text-gray-100,
-  .text-white,
-  .text-black,
-  .text-slate-900,
-  .text-slate-800,
-  .text-slate-700,
-  .text-slate-600,
-  .text-slate-500,
-  .text-slate-400) {
-  color: var(--color-hc-text);
-}
-
-.high-contrast :where(.text-indigo-600,
-  .text-indigo-500,
-  .text-indigo-400,
-  .text-indigo-300,
-  .text-blue-600,
-  .text-purple-600,
-  .text-blue-400,
-  .text-cyan-300) {
-  color: var(--color-hc-accent);
-}
-
-.high-contrast :where(.bg-white,
-  .bg-gray-50,
-  .bg-gray-100,
-  .bg-gray-800,
-  .bg-gray-900,
-  .bg-slate-900,
-  .bg-slate-800,
-  .bg-black) {
-  background-color: black !important;
-  border: 1px solid white !important;
-}
-
-.high-contrast img,
-.high-contrast [style*="background-image"] {
-  filter: grayscale(100%) contrast(120%);
-  opacity: 1 !important;
-}
-
-.high-contrast :where(button, a.btn, .btn) {
-  background-color: black !important;
-  border: 2px solid var(--color-hc-accent) !important;
-  color: var(--color-hc-accent) !important;
-  font-weight: bold !important;
-}
-
-.high-contrast :where(button:hover, a.btn:hover) {
-  background-color: var(--color-hc-accent) !important;
-  color: black !important;
-}
-
-.high-contrast :where(.blur-3xl,
-  .bg-gradient-to-br,
-  .bg-gradient-to-t,
-  .bg-gradient-to-r,
-  .bg-gradient-to-b,
-  .bg-clip-text) {
-  background: none !important;
-  -webkit-text-fill-color: var(--color-hc-text) !important;
-}
-
-.high-contrast :where(input, textarea, select) {
-  background-color: black !important;
-  color: white !important;
-  border: 1px solid white !important;
-}
-
-/* PRINT STYLES */
-/* .print-container removed display:none to allow on-screen visibility */
-
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
-  /* Reset basic layout */
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    margin: 0 !important;
-    padding: 0 !important;
-    background-color: white;
-    overflow: visible;
-  }
-
-  /* Hide everything primarily */
-  body {
-    visibility: hidden;
-  }
-
-  /* Ensure specific UI elements are fully removed from layout to prevent interference */
-  app-sidebar,
-  app-header,
-  nav,
-  header,
-  footer,
-  .drawer-side,
-  .navbar,
-  .toast,
-  button:not(.print-container button),
-  .btn:not(.print-container .btn),
-  .no-print {
-    display: none !important;
-  }
-
-  /* Show Print Container */
-  .print-container {
-    display: block !important;
-    visibility: visible !important;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    min-height: 100vh;
-    margin: 0;
-    padding: 5mm;
-    background-color: white;
-    z-index: 9999;
-  }
-
-  /* Ensure children of print-container are visible */
-  .print-container * {
-    visibility: visible !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-    color: black !important;
-  }
-
-  /* Print Specific Styling Overrides */
-  .print-container .border {
-    border-color: #000 !important;
-    border-width: 1px !important;
-  }
-
-  .print-container .bg-gray-100,
-  .print-container .bg-gray-50,
-  .print-container .bg-base-200 {
-    background-color: #f3f4f6 !important;
-  }
-}
-
-/* FIX: Hide ReCaptcha Badge to prevent overlap with WhatsApp Button.
-   Legal: Ensure you have the ReCaptcha disclaimer visible on your forms if you hide the badge. */
-.grecaptcha-badge,
-.gcr-badge,
-iframe[title*="recaptcha"],
-body>div[style*="z-index"][style*="fixed"]>div>iframe[src*="google"] {
-  visibility: hidden !important;
-  display: none !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  position: absolute !important;
-  top: -100vh !important;
-  left: -100vw !important;
-}
-
-/* Ensure no other floating Google elements intrude */
-iframe[src*="google"][style*="bottom"] {
-  display: none !important;
-}
-
-/* Fix: Hide default details marker to avoid double arrows */
-details>summary::-webkit-details-marker {
-  display: none;
-}
-
-/* --- PREMIUM ANIMATIONS & UTILITIES --- */
-
-/* Fade In Up Entrance */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -507,7 +427,10 @@ details>summary::-webkit-details-marker {
   }
 }
 
-/* Fade In Down Entrance */
+.animate-fade-in-up {
+  animation: fadeInUp 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @keyframes fadeInDown {
   from {
     opacity: 0;
@@ -520,17 +443,10 @@ details>summary::-webkit-details-marker {
   }
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-
-}
-
 .animate-fade-in-down {
-  animation: fadeInDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-
+  animation: fadeInDown 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Simple Fade In */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -542,10 +458,9 @@ details>summary::-webkit-details-marker {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s ease-out forwards;
+  animation: fadeIn 200ms ease-out forwards;
 }
 
-/* Slide In from Left (mobile drawer) */
 @keyframes slideInLeft {
   from {
     transform: translateX(-100%);
@@ -557,10 +472,9 @@ details>summary::-webkit-details-marker {
 }
 
 .animate-slide-in-left {
-  animation: slideInLeft 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: slideInLeft 300ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
-/* Accordion expand animation */
 @keyframes accordionOpen {
   from {
     opacity: 0;
@@ -576,8 +490,8 @@ details>summary::-webkit-details-marker {
 }
 
 .animate-accordion-open {
-  animation: accordionOpen 0.25s ease-out forwards;
   overflow: hidden;
+  animation: accordionOpen 250ms ease-out forwards;
 }
 
 .delay-100 {
@@ -592,111 +506,146 @@ details>summary::-webkit-details-marker {
   animation-delay: 300ms;
 }
 
-/* Scale Up on Hover */
 .hover-scale {
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .hover-scale:hover {
   transform: scale(1.05);
 }
 
-/* Hover Lift (Subtle) */
 .hover-lift {
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+  transition: transform 300ms ease, box-shadow 300ms ease;
 }
 
 .hover-lift:hover {
   transform: translateY(-4px);
-  box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.1),
-    0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.10), 0 8px 10px -6px rgba(0, 0, 0, 0.10);
 }
 
-/* Premium Button */
-.btn-premium {
-  @apply relative overflow-hidden font-bold transition-all duration-300 ease-out;
-  background-size: 200% auto;
-  background-image: linear-gradient(to right,
-      #2563eb 0%,
-      #3b82f6 51%,
-      #1d4ed8 100%);
-  color: white;
-  border: none;
-  box-shadow: 0 4px 15px 0 rgba(37, 99, 235, 0.4);
-}
+@media (prefers-reduced-motion: reduce) {
 
-.btn-premium:hover {
-  background-position: right center;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px 0 rgba(37, 99, 235, 0.6);
-}
-
-/* Gradient Text Pro */
-.text-gradient-premium {
-  background: linear-gradient(to right, #3b82f6, #8b5cf6, #ec4899);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  background-size: 200% auto;
-  animation: bgPan 4s linear infinite;
-}
-
-@keyframes bgPan {
-  0% {
-    background-position: 0% 50%;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 
-  100% {
-    background-position: 100% 50%;
+  .animate-float,
+  .animate-pulse-slow,
+  .animate-fade-in-up,
+  .animate-fade-in-down,
+  .animate-fade-in,
+  .animate-slide-in-left,
+  .animate-accordion-open,
+  .text-gradient-premium {
+    animation: none !important;
+  }
+
+  .glass-card:hover,
+  .card-modern:hover,
+  .hover-scale:hover,
+  .hover-lift:hover,
+  .btn-premium:hover {
+    transform: none;
   }
 }
 
-/* Modern Card */
-.card-modern {
-  @apply bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-300;
+/* ========================================================================== 
+   07. MODO DE ALTO CONTRASTE
+   Activar colocando .high-contrast en html o body.
+   ========================================================================== */
+
+.high-contrast,
+html.high-contrast,
+body.high-contrast {
+  background-color: var(--color-hc-bg) !important;
+  color: var(--color-hc-text) !important;
 }
 
-.card-modern:hover {
-  @apply shadow-xl border-blue-500/30;
-  transform: translateY(-4px);
+.high-contrast :where(body, main, section, article, aside, header, footer) {
+  color: var(--color-hc-text);
 }
 
-/* --- MOBILE ZOOM FIX --- */
-/* iOS Safari automatically zooms in on inputs with a font-size smaller than 16px.
-   This rule ensures all inputs on mobile have at least 16px font-size to prevent this behavior. */
+.high-contrast :where(.text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600,
+  .text-gray-500, .text-gray-400, .text-gray-300, .text-gray-200,
+  .text-gray-100, .text-white, .text-black, .text-slate-900,
+  .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500,
+  .text-slate-400) {
+  color: var(--color-hc-text) !important;
+}
+
+.high-contrast :where(.text-indigo-600, .text-indigo-500, .text-indigo-400, .text-indigo-300,
+  .text-blue-600, .text-purple-600, .text-blue-400, .text-cyan-300) {
+  color: var(--color-hc-accent) !important;
+}
+
+.high-contrast :where(.bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-800,
+  .bg-gray-900, .bg-slate-900, .bg-slate-800, .bg-black) {
+  background-color: #000000 !important;
+  border: 1px solid #FFFFFF !important;
+}
+
+.high-contrast img,
+.high-contrast [style*="background-image"] {
+  filter: grayscale(100%) contrast(120%);
+  opacity: 1 !important;
+}
+
+.high-contrast :where(button, a.btn, .btn) {
+  border: 2px solid var(--color-hc-accent) !important;
+  background: #000000 !important;
+  color: var(--color-hc-accent) !important;
+  font-weight: 700 !important;
+}
+
+.high-contrast :where(button:hover, a.btn:hover, .btn:hover) {
+  background: var(--color-hc-accent) !important;
+  color: #000000 !important;
+}
+
+.high-contrast :where(.blur-3xl, .bg-gradient-to-br, .bg-gradient-to-t, .bg-gradient-to-r, .bg-gradient-to-b, .bg-clip-text) {
+  background: none !important;
+  -webkit-text-fill-color: var(--color-hc-text) !important;
+  color: var(--color-hc-text) !important;
+}
+
+.high-contrast :where(input, textarea, select) {
+  border: 1px solid #FFFFFF !important;
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+/* ========================================================================== 
+   08. RESPONSIVE Y COMPATIBILIDAD DE NAVEGADORES
+   ========================================================================== */
+
 @media screen and (max-width: 768px) {
 
   input,
   select,
   textarea {
+    /* Evita el zoom automático de Safari iOS al enfocar campos. */
     font-size: 16px !important;
   }
 }
 
-/* --- SAFARI SCROLL FIX --- */
-/* Fix for iOS Safari scroll getting stuck/bouncy behavior.
-   This is common with overflow-x-auto elements and carousels. */
 .overflow-x-auto,
 [class*="overflow-x"],
 .carousel,
 .scrollable-container {
-  /* Enable smooth scrolling momentum on iOS */
   -webkit-overflow-scrolling: touch;
-
-  /* Prevent overscroll bounce from causing layout shift */
   overscroll-behavior-x: contain;
   overscroll-behavior-y: auto;
 }
 
-/* Prevent scroll chaining on nested scrollable elements */
 .overflow-x-auto .overflow-x-auto {
   overscroll-behavior-x: none;
 }
 
-/* Ensure touch events work correctly on iOS */
 @supports (touch-action: manipulation) {
 
   .overflow-x-auto,
@@ -705,10 +654,8 @@ details>summary::-webkit-details-marker {
   }
 }
 
-/* Additional Safari-specific fixes for smooth scrolling */
 @supports (-webkit-touch-callout: none) {
 
-  /* iOS specific */
   .overflow-x-auto,
   [class*="overflow-x"],
   .carousel {
@@ -717,49 +664,30 @@ details>summary::-webkit-details-marker {
     -webkit-user-drag: none;
   }
 
-  /* Enable momentum scrolling */
   .overflow-x-auto * {
     -webkit-tap-highlight-color: transparent;
   }
 }
 
-/* Force block display on chatbot custom element */
+/* ========================================================================== 
+   09. INTEGRACIONES Y COMPONENTES EXTERNOS
+   Mantener estas reglas aisladas para no contaminar los componentes de marca.
+   ========================================================================== */
+
 react-mfe-app {
   display: block;
 }
 
-
-/* Ocultar widgets flotantes globales en p�ginas espec�ficas */
-body.hide-floating-widgets react-mfe-app,
-body.hide-floating-widgets app-accessibility-sidebar>button,
-body.hide-floating-widgets .floating-whatsapp {
+body.hide-floating-widgets :is(react-mfe-app,
+  app-accessibility-sidebar > button,
+  .floating-whatsapp,
+  app-whatsapp-button,
+  app-ai-chatbot) {
   display: none !important;
 }
 
-body.hide-floating-widgets app-whatsapp-button {
-  display: none !important;
-}
-
-body.hide-floating-widgets app-ai-chatbot {
-  display: none !important;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Global Chromium Font Detach Bug Fix */
-i[class*='fa-'] {
+/* Corrección de renderizado de iconos Font Awesome en Chromium. */
+i[class*="fa-"] {
   position: relative;
   z-index: 2;
   --fa-display: swap;
@@ -771,17 +699,11 @@ i[class*='fa-'] {
   z-index: 1;
 }
 
-/* Stencil Logo Text Styles */
-.stencil-logo {
-  font-family: 'Ethnocentric', 'Syncopate', 'Orbitron', 'Chakra Petch', system-ui, sans-serif;
-  font-weight: 400;
-}
-
-/* Angular CDK Virtual Scroll essential styles */
+/* Angular CDK Virtual Scroll: estilos estructurales requeridos. */
 cdk-virtual-scroll-viewport,
 .cdk-virtual-scroll-viewport {
-  display: block;
   position: relative;
+  display: block;
   overflow: auto;
   contain: strict;
   transform: translateZ(0);
@@ -793,11 +715,11 @@ cdk-virtual-scroll-viewport,
   position: absolute;
   top: 0;
   left: 0;
-  contain: content;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 100%;
+  contain: content;
 }
 
 .cdk-virtual-scroll-orientation-horizontal .cdk-virtual-scroll-content-wrapper {
@@ -808,15 +730,13 @@ cdk-virtual-scroll-viewport,
   position: absolute;
   top: 0;
   left: 0;
-  height: 1px;
   width: 1px;
+  height: 1px;
   transform-origin: top left;
   pointer-events: none;
 }
 
-/* ==========================================================================
-   WAW ACCESSIBILITY WIDGET & OVERLAP PREVENTION (GLOBAL STYLES)
-   ========================================================================== */
+/* Widget WAW de accesibilidad y prevención de superposición. */
 #waw-widget,
 .waw-panel,
 .waw {
@@ -828,18 +748,12 @@ cdk-virtual-scroll-viewport,
 }
 
 body.waw-panel-open app-accessibility-sidebar>button,
-body.accessibility-sidebar-open app-accessibility-sidebar>button {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
+body.accessibility-sidebar-open app-accessibility-sidebar>button,
 body.waw-panel-open app-ai-chatbot,
 body.accessibility-sidebar-open app-ai-chatbot {
   display: none !important;
-  opacity: 0 !important;
   visibility: hidden !important;
+  opacity: 0 !important;
   pointer-events: none !important;
 }
 
@@ -850,39 +764,123 @@ body.accessibility-sidebar-open app-ai-chatbot {
   display: none !important;
 }
 
-/* FASE 1 (MOBILE FIX): Limitar tamaño de SVGs internos y checkmarks de WAW */
 #waw-widget svg,
 #waw-widget .waw-check-icon,
 #waw-widget [class*="check"] {
-  max-width: 24px !important;
-  max-height: 24px !important;
+  display: inline-block !important;
   width: auto !important;
   height: auto !important;
-  display: inline-block !important;
+  max-width: 24px !important;
+  max-height: 24px !important;
 }
 
 #waw-widget .opcion__status svg,
 .waw .opcion__status svg {
+  display: block !important;
   width: 10px !important;
   height: 10px !important;
   max-width: 10px !important;
   max-height: 10px !important;
-  display: block !important;
 }
 
-/* FASE 1 (MOBILE FIX): Desaparición forzada del overlay si el panel está inactivo */
 body:not(.waw-panel-open) #waw-backdrop-overlay,
 body:not(.waw-panel-open) .waw-overlay,
 body:not(.waw-panel-open) .waw-custom-backdrop {
+  visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
-  visibility: hidden !important;
 }
 
-/* Touch Target Size (WCAG 2.5.8) */
-.footer-link,
-a.footer-link {
-  min-height: 24px !important;
-  display: inline-flex !important;
-  align-items: center !important;
+/* ========================================================================== 
+   10. IMPRESIÓN
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  body {
+    visibility: hidden;
+  }
+
+  app-sidebar,
+  app-header,
+  nav,
+  header,
+  footer,
+  .drawer-side,
+  .navbar,
+  .toast,
+  button:not(.print-container button),
+  .btn:not(.print-container .btn),
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block !important;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 5mm;
+    visibility: visible !important;
+    background: #FFFFFF !important;
+    z-index: 9999;
+  }
+
+  .print-container * {
+    visibility: visible !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-container .border {
+    border-color: #000000 !important;
+    border-width: 1px !important;
+  }
+
+  .print-container .bg-gray-100,
+  .print-container .bg-gray-50,
+  .print-container .bg-base-200 {
+    background-color: #F3F4F6 !important;
+  }
+}
+
+/* ========================================================================== 
+   11. AJUSTES MENORES DE ELEMENTOS NATIVOS Y SERVICIOS
+   ========================================================================== */
+
+/* Si se oculta el distintivo de reCAPTCHA, el sitio debe mostrar su aviso legal
+   y la información de privacidad correspondiente en los formularios. */
+.grecaptcha-badge,
+.gcr-badge,
+iframe[title*="recaptcha"] {
+  position: absolute !important;
+  top: -100vh !important;
+  left: -100vw !important;
+  width: 0 !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+details>summary::-webkit-details-marker {
+  display: none;
 }

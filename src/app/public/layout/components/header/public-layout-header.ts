@@ -59,7 +59,7 @@ const DEFAULT_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0, viewpor
     CommonModule,
     FormsModule,
     NavItemRecursiveComponent,
-    ThemeToggleComponent,
+
     AutoFocusDirective,
     NgOptimizedImage,
     HasPermissionDirective,

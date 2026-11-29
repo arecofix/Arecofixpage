@@ -10,12 +10,16 @@
       <!-- Columna 1: Identidad + Redes Sociales -->
       <div class="flex flex-col items-start gap-3.5 sm:gap-5 w-full lg:w-5/12 text-left">
         <!-- Logo -->
-        <a routerLink="/" class="cursor-pointer transition-opacity hover:opacity-85 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-md" aria-label="Arecofix - Volver al Inicio">
-          <img src="assets/img/brands/logo/logo-pag.png" width="180" height="40" alt="Logo Arecofix" class="h-8 sm:h-9 w-auto object-contain" />
+        <a routerLink="/"
+          class="cursor-pointer transition-opacity hover:opacity-85 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-green-500 rounded-md"
+          aria-label="Arecofix - Volver al Inicio">
+          <img src="assets/img/brands/logo/logo-pag.png" width="180" height="40" alt="Logo Arecofix"
+            class="h-8 sm:h-9 w-auto object-contain" />
         </a>
 
         <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 max-w-sm leading-relaxed">
-          Especialistas en soluciones tecnológicas, microelectrónica y servicio técnico integral multimarca.
+          Especialistas en soluciones tecnológicas, microsoldadura y servicio técnico integral multimarca de sistemas
+          embebidos.
         </p>
 
         <!-- Redes Sociales: Iconografía minimalista monocromática -->
@@ -56,7 +60,7 @@
         <!-- Enlaces Rápidos / Legales -->
         <nav aria-label="Enlaces Legales y Ayuda" class="flex flex-col gap-2 sm:gap-3 text-left">
           <h3
-            class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white border-b-2 border-indigo-500 pb-0.5 sm:pb-1 w-max">
+            class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white border-b-2 border-green-500 pb-0.5 sm:pb-1 w-max">
             Enlaces Rápidos
           </h3>
           <ul class="space-y-1.5 sm:space-y-2.5 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
@@ -90,25 +94,25 @@
         <!-- Información de Contacto -->
         <div class="footer-contact flex flex-col gap-2 sm:gap-3 text-left">
           <h3
-            class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white border-b-2 border-indigo-500 pb-0.5 sm:pb-1 w-max">
+            class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white border-b-2 border-green-500 pb-0.5 sm:pb-1 w-max">
             Contacto
           </h3>
           <ul class="space-y-1.5 sm:space-y-2.5 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
             <li class="flex items-start gap-2.5">
-              <i class="fa-solid fa-location-dot text-indigo-500 mt-0.5 shrink-0" aria-hidden="true"></i>
+              <i class="fa-solid fa-location-dot text-green-500 mt-0.5 shrink-0" aria-hidden="true"></i>
               <span>Jorge Newbery 69, Marcos Paz, Bs. As.</span>
             </li>
             <li class="flex items-center gap-2.5">
-              <i class="fa-solid fa-phone text-indigo-500 shrink-0" aria-hidden="true"></i>
+              <i class="fa-solid fa-phone text-green-500 shrink-0" aria-hidden="true"></i>
               <a [href]="'https://wa.me/' + whatsappNumber" target="_blank" rel="noopener noreferrer"
-                class="min-h-[24px] inline-flex items-center hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors focus-visible:outline-hidden focus-visible:underline">
+                class="min-h-[24px] inline-flex items-center hover:text-green-600 dark:hover:text-green-400 transition-colors focus-visible:outline-hidden focus-visible:underline">
                 +{{ whatsappNumber }}
               </a>
             </li>
             <li class="flex items-center gap-2.5">
-              <i class="fa-solid fa-envelope text-indigo-500 shrink-0" aria-hidden="true"></i>
+              <i class="fa-solid fa-envelope text-green-500 shrink-0" aria-hidden="true"></i>
               <a href="mailto:info@arecofix.com.ar"
-                class="min-h-[24px] inline-flex items-center hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors focus-visible:outline-hidden focus-visible:underline">
+                class="min-h-[24px] inline-flex items-center hover:text-green-600 dark:hover:text-green-400 transition-colors focus-visible:outline-hidden focus-visible:underline">
                 info@arecofix.com.ar
               </a>
             </li>
@@ -124,16 +128,17 @@
       class="pt-4 sm:pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 text-xs text-gray-500 dark:text-gray-400">
       <p>
         &copy; <a href="https://portfolio.arecofix.com.ar" target="_blank" rel="noopener noreferrer"
-          class="font-normal text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:underline">
-          {{ currentYear }} <span class="font-ethnocentric tracking-wide">Arecofix</span></a>. Todos los derechos reservados.
+          class="font-normal text-gray-900 dark:text-white hover:text-green-600 dark:hover:text-green-400 transition-colors underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:underline">
+          {{ currentYear }} <span class="font-ethnocentric tracking-wide">Arecofix</span></a>. Todos los derechos
+        reservados.
       </p>
       <div class="flex items-center gap-5">
         <button (click)="openAccessibilityMenu($event)" type="button"
-          class="hover:text-indigo-600 dark:hover:text-indigo-400 inline-flex items-center gap-1.5 focus-visible:outline-hidden focus-visible:underline cursor-pointer min-h-[24px] py-1">
+          class="hover:text-green-600 dark:hover:text-green-400 inline-flex items-center gap-1.5 focus-visible:outline-hidden focus-visible:underline cursor-pointer min-h-[24px] py-1">
           <i class="fa-solid fa-universal-access" aria-hidden="true"></i> Accesibilidad
         </button>
         <a routerLink="/sitemap"
-          class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors focus-visible:outline-hidden focus-visible:underline min-h-[24px] inline-flex items-center py-1">
+          class="hover:text-green-600 dark:hover:text-green-400 transition-colors focus-visible:outline-hidden focus-visible:underline min-h-[24px] inline-flex items-center py-1">
           Mapa del sitio
         </a>
       </div>
