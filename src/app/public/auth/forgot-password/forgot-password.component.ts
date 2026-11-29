@@ -19,6 +19,7 @@ import { AuthService } from '@app/core/services/auth.service';
 export class ForgotPasswordComponent {
   form: FormGroup;
   loading = false;
+  showPassword = false;
   error = '';
   success = '';
   currentYear = new Date().getFullYear();
@@ -48,13 +49,17 @@ export class ForgotPasswordComponent {
     return this.form.get('newPassword');
   }
 
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
   async resetPassword() {
     this.error = '';
     this.success = '';
 
     if (this.step === 'EMAIL') {
       if (this.email?.invalid) {
-        this.error = 'Por favor ingresa un email válido.';
+        this.error = 'Por favor ingresá un email válido.';
         return;
       }
       this.loading = true;
@@ -66,7 +71,7 @@ export class ForgotPasswordComponent {
           this.error = this.parseAuthError(err);
         } else {
           this.savedEmail = emailValue;
-          this.success = 'Código enviado. Revisa tu bandeja de entrada.';
+          this.success = 'Código enviado. Revisá tu bandeja de entrada.';
           this.step = 'CODE';
           this.form
             .get('code')
@@ -79,7 +84,7 @@ export class ForgotPasswordComponent {
       }
     } else if (this.step === 'CODE') {
       if (this.code?.invalid) {
-        this.error = 'Por favor ingresa el código de 6 dígitos.';
+        this.error = 'Por favor ingresá el código de 6 dígitos.';
         return;
       }
       this.loading = true;
@@ -93,7 +98,7 @@ export class ForgotPasswordComponent {
         if (err) {
           this.error = this.parseAuthError(err);
         } else {
-          this.success = 'Código verificado. Ingresa tu nueva contraseña.';
+          this.success = 'Código verificado. Ingresá tu nueva contraseña.';
           this.step = 'PASSWORD';
           this.form
             .get('newPassword')
@@ -118,7 +123,7 @@ export class ForgotPasswordComponent {
           this.error = this.parseAuthError(err);
         } else {
           this.success =
-            'Contraseña actualizada exitosamente. Ya puedes iniciar sesión.';
+            'Contraseña actualizada exitosamente. Ya podés iniciar sesión.';
           this.form.reset();
         }
       } catch (err) {

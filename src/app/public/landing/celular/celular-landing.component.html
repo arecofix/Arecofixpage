@@ -1,8 +1,10 @@
 <div class="bg-slate-50 dark:bg-slate-950 min-h-screen font-sans transition-colors duration-300">
-  <!-- HERO SECTION -->
-  <section class="relative min-h-[calc(100vh-4rem)] flex items-center overflow-hidden bg-white dark:bg-slate-950">
+  <!-- ========================================== -->
+  <!-- HERO SECTION (SIN SCROLL INTERNO Y FIX NAVBAR) -->
+  <!-- ========================================== -->
+  <section class="relative flex min-h-screen items-center overflow-hidden bg-white dark:bg-slate-950">
 
-    <!-- Elementos decorativos de fondo (Clean UI) -->
+    <!-- Elementos decorativos de fondo -->
     <div
       class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none">
     </div>
@@ -10,72 +12,70 @@
       class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-orange-500/10 blur-3xl pointer-events-none">
     </div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+    <!-- Contenedor principal (Sin overflow-x-hidden interno) -->
+    <div class="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-12 lg:py-0">
 
-      <!-- Grid Layout: 1 columna en móvil (centrado), 2 en escritorio (izq/der) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-32 xl:gap-48 items-center">
 
-        <!-- COLUMNA IZQUIERDA: Contenido Semántico y CTAs -->
-        <div class="flex flex-col text-center lg:text-left">
+        <!-- ========================================== -->
+        <!-- COLUMNA IZQUIERDA: Textos y Botones        -->
+        <!-- ========================================== -->
+        <div class="flex flex-col text-center lg:text-left lg:pr-12">
 
-          <!-- Breadcrumbs (Ocultos en móvil para limpiar la vista) -->
-          <div class="hidden lg:block mb-8">
+          <!-- Breadcrumbs (Con padding-top en desktop para esquivar el navbar) -->
+          <div class="hidden lg:block mb-8 pt-24">
             <app-breadcrumbs [items]="breadcrumbItems"></app-breadcrumbs>
           </div>
 
-          <!-- Píldora de ubicación -->
-          <div class="flex justify-center lg:justify-start mb-6">
+          <!-- Badge de ubicación (Oculto en mobile) -->
+          <div class="hidden lg:flex justify-center lg:justify-start mb-4">
             <span
-              class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] md:text-xs font-bold tracking-widest uppercase shadow-sm border border-slate-200 dark:border-slate-700">
+              class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold tracking-widest uppercase shadow-sm border border-slate-200 dark:border-slate-700">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               Marcos Paz y Zona Oeste
             </span>
           </div>
 
-          <!-- SEO H1: Keyword Principal Exacta y Visual -->
+          <!-- SEO H1 (Tipografía fluida) -->
           <h1
-            class="text-3xl sm:text-4xl lg:text-5xl font-normal text-slate-900 dark:text-white mb-4 leading-[1.15] font-ethnocentric tracking-wide uppercase">
-            Servicio Técnico de <span class="text-emerald-500 dark:text-emerald-400">Celulares</span> en Marcos Paz
+            class="text-[clamp(1.8rem,6vw,3.5rem)] font-normal text-slate-900 dark:text-white mb-5 leading-[1.1] font-ethnocentric tracking-wide uppercase">
+            Servicio Técnico de <br class="hidden sm:block">
+            <span class="text-emerald-500 dark:text-emerald-400">Celulares</span> en Marcos Paz
           </h1>
 
-          <!-- SEO H2: Keywords Secundarias y Gancho de Ventas -->
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-200 mb-4 font-sans normal-case">
-            Tu iPhone roto, resuelto hoy. <br class="hidden sm:block"> Reparación y arreglo de celulares.
-          </h2>
-
-          <!-- SEO Párrafo: Descripción rica en texto -->
+          <!-- Párrafo Consolidado -->
           <p
-            class="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-6 max-w-lg mx-auto lg:mx-0 leading-relaxed">
-            Reparación de pantallas, batería y pin de carga. <strong class="text-slate-800 dark:text-white">Diagnóstico
-              sin cargo</strong> y <strong class="text-slate-800 dark:text-white">garantía escrita</strong>.
-            Especialistas en microelectrónica y cambio de módulos.
+            class="text-[clamp(1rem,2.5vw,1.15rem)] text-slate-600 dark:text-slate-300 mb-6 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+            Tu iPhone roto, resuelto hoy. Reparación de pantallas, batería y pin de carga con <strong
+              class="text-slate-800 dark:text-white font-semibold">diagnóstico sin cargo</strong> y <strong
+              class="text-slate-800 dark:text-white font-semibold">garantía escrita</strong>.
           </p>
 
-          <!-- Badge de la App -->
+          <!-- Pill de la App -->
           <div class="flex justify-center lg:justify-start mb-8">
-            <div
-              class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 rounded-full border border-emerald-200 dark:border-emerald-800/50">
+            <a routerLink="/seguimiento"
+              class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 rounded-full border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 transition-colors">
               <i class="fas fa-mobile-alt"></i>
-              <span>Seguí tu reparación en tiempo real desde la app</span>
-            </div>
+              <span>Seguí tu reparación en tiempo real</span>
+            </a>
           </div>
 
-          <!-- Botones de Acción (Arreglado para no colapsar el grid) -->
-          <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start w-full">
+          <!-- Botones de Acción -->
+          <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm mx-auto lg:max-w-none lg:mx-0">
             <a [href]="'https://wa.me/' + whatsappNumber" target="_blank"
-              class="btn border-none bg-orange-500 hover:bg-orange-600 text-white rounded-full shadow-lg shadow-orange-500/30 hover:-translate-y-0.5 transition-all duration-300 w-full sm:w-auto px-8 py-3 h-auto min-h-0">
-              <i class="fa-brands fa-whatsapp text-xl mr-2"></i>
-              <span class="font-bold text-base">Cotizar mi iPhone ahora</span>
+              class="flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-full shadow-lg shadow-orange-500/30 hover:-translate-y-0.5 transition-all duration-300">
+              <i class="fa-brands fa-whatsapp text-xl leading-none"></i>
+              <span class="font-bold text-sm sm:text-base">Cotizar mi iPhone ahora</span>
             </a>
 
             <a routerLink="/turnos"
-              class="btn border-2 border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-white rounded-full w-full sm:w-auto px-8 py-3 h-auto min-h-0 transition-colors">
-              <i class="far fa-calendar-alt mr-2"></i>
-              <span class="font-bold text-base">Agendar turno online</span>
+              class="flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 border-2 border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-white rounded-full transition-colors">
+              <i class="far fa-calendar-alt text-lg leading-none"></i>
+              <span class="font-bold text-sm sm:text-base">Agendar turno online</span>
             </a>
           </div>
 
-          <!-- Trust Badges (Diseño de 3 columnas limpio en móvil) -->
+          <!-- Trust Badges -->
           <div
             class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-2 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
             <div class="flex flex-col items-center lg:items-start">
@@ -91,7 +91,7 @@
                 <i class="fas fa-shield-alt text-emerald-500 text-sm"></i>
                 <span class="font-bold text-sm">30 DÍAS</span>
               </div>
-              <span class="text-[10px] sm:text-xs text-slate-500">Garantía escrita</span>
+              <span class="text-[10px] sm:text-xs text-slate-500">Garantía</span>
             </div>
 
             <div class="flex flex-col items-center lg:items-start">
@@ -105,15 +105,15 @@
 
         </div>
 
-        <!-- COLUMNA DERECHA: Imagen (Proporción respetada) -->
-        <div class="hidden lg:block relative w-full h-[500px] xl:h-[600px] lg:translate-x-12">
+        <!-- ========================================== -->
+        <!-- COLUMNA DERECHA: Imagen                    -->
+        <!-- ========================================== -->
+        <div class="hidden lg:block relative w-full h-[500px] xl:h-[600px] lg:pl-12">
 
-
-          <!-- CAMBIO CLAVE: 'object-contain' en lugar de 'object-cover' -->
           <img ngSrc="assets/img/services/q-portrait.png" priority fill
-            class="object-contain object-right drop-shadow-2xl" ... />
+            class="object-contain object-right drop-shadow-2xl"
+            alt="Servicio técnico de reparación de celulares en Marcos Paz" />
 
-          <!-- Badge flotante -->
           <div
             class="absolute bottom-10 left-1/2 -translate-x-1/2 lg:left-50 lg:translate-x-0 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 flex items-center gap-3 z-10 w-max">
             <div
@@ -125,7 +125,9 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">por Arecofix</p>
             </div>
           </div>
+
         </div>
+
       </div>
     </div>
   </section>

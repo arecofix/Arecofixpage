@@ -51,12 +51,12 @@ export const publicRoutes: Routes = [
         canActivate: [tauriRootRedirectGuard],
         loadComponent: () => import('./home/public-home-page').then(m => m.PublicHomePage),
         data: {
-            seo: {
-                title: 'Consultoría IT & Software Factory | Arecofix',
-                description: 'Especialistas en desarrollo de software, sistemas de gestión SaaS y consultoría IT para transformar tu negocio.',
-                imageUrl: 'assets/img/branding/inicio.jpg',
-                keywords: 'software marcos paz, sistemas de gestion, saas, desarrollo de aplicaciones, desarrollo web argentina, arecofix, tecnologia argentina'
-            }
+          seo: {
+            title: 'Consultoría IT & Software Solutions | Arecofix',
+            description: 'Creamos software a medida, plataformas SaaS y arquitectura tecnológica para automatizar procesos, reducir costos operativos y escalar empresas.',
+            imageUrl: 'assets/img/branding/inicio.webp',
+            keywords: 'desarrollo de software en buenos aires, sistemas de gestion, saas, desarrollo de aplicaciones, desarrollo web argentina, arecofix, tecnologia argentina'
+          }
         }
       },
       {
@@ -74,7 +74,7 @@ export const publicRoutes: Routes = [
         data: {
           seo: {
             title: 'Servicio Técnico de Celulares en Marcos Paz | Reparación y Arreglo Arecofix',
-            description: 'Servicio técnico de celulares en Marcos Paz. Especialistas en reparación y arreglo en el día de pantallas, cambio de módulos, baterías y microelectrónica multimarca con garantía escrita.',
+            description: 'Servicio técnico de celulares en Marcos Paz. Especialistas en reparación y arreglo en el día de pantallas, cambio de módulos, baterías y microsoldadura de celulares iphone con garantía escrita.',
             imageUrl: 'assets/img/branding/og-celular.webp',
             keywords: 'servicio técnico de celulares en marcos paz, reparación de celulares en marcos paz, arreglo de celulares en marcos paz, taller de celulares marcos paz, cambio de pantalla marcos paz',
             schema: {
@@ -83,7 +83,7 @@ export const publicRoutes: Routes = [
               '@id': 'https://arecofix.com.ar',
               'name': 'Arecofix Servicio Técnico',
               'image': 'https://arecofix.com.ar/assets/img/branding/logo/logo-normal1.PNG',
-              'description': 'Servicio técnico especializado en reparación de celulares en Marcos Paz. Cursos de reparación.',
+              'description': 'Servicio técnico especializado en reparación de celulares en Marcos Paz. Arreglos con garantia.',
               'priceRange': '$$',
               'address': {
                 '@type': 'PostalAddress',
@@ -158,7 +158,7 @@ export const publicRoutes: Routes = [
         }
       },
       {
-        title: 'Login',
+        title: 'Iniciar Sesion',
         path: 'login',
         canActivate: [noAuthGuard],
         loadComponent: () =>
@@ -167,7 +167,7 @@ export const publicRoutes: Routes = [
           ),
       },
       {
-        title: 'Register',
+        title: 'Registrarse',
         path: 'register',
         canActivate: [noAuthGuard],
         loadComponent: () =>
@@ -205,30 +205,30 @@ export const publicRoutes: Routes = [
             (m) => m.PortfolioComponent
           ),
         data: {
-            seo: {
-                title: 'Ezequiel Enrico Areco - Java Backend Engineer | Portfolio',
-                description: 'Desarrollador Backend enfocado en APIs robustas con Java, Spring Boot y Project Loom. Con experiencia en persistencia JPA/Hibernate, bases de datos SQL, Docker y Git.',
-                imageUrl: 'assets/img/portfolio/ezequiel-enrico-areco.jpeg',
-                keywords: 'java developer, spring boot, project loom, hibernate, jpa, backend engineer, databases, docker, git, ezequiel enrico areco',
-                type: 'profile',
-                schema: {
-                  '@context': 'https://schema.org',
-                  '@type': 'Person',
-                  'name': 'Ezequiel Enrico Areco',
-                  'jobTitle': 'Java Backend Engineer',
-                  'url': 'https://arecofix.com.ar/portfolio',
-                  'image': 'https://arecofix.com.ar/assets/img/portfolio/ezequiel-enrico-areco.jpeg',
-                  'sameAs': [
-                    'https://www.linkedin.com/in/ezequiel-enrico/',
-                    'https://github.com/arecofix'
-                  ],
-                  'knowsAbout': ['Java', 'Spring Boot', 'Project Loom', 'Hibernate', 'JPA', 'SQL Databases', 'Docker', 'Git'],
-                  'worksFor': {
-                    '@type': 'Organization',
-                    'name': 'Arecofix'
-                  }
-                }
+          seo: {
+            title: 'Ezequiel Enrico Areco - Java Backend Engineer | Portfolio',
+            description: 'Desarrollador Backend enfocado en APIs robustas con Java, Spring Boot y Project Loom. Con experiencia en persistencia JPA/Hibernate, bases de datos SQL, Docker y Git.',
+            imageUrl: 'assets/img/portfolio/ezequiel-enrico-areco.jpeg',
+            keywords: 'java developer, spring boot, project loom, hibernate, jpa, backend engineer, databases, docker, git, ezequiel enrico areco',
+            type: 'profile',
+            schema: {
+              '@context': 'https://schema.org',
+              '@type': 'Person',
+              'name': 'Ezequiel Enrico Areco',
+              'jobTitle': 'Java Backend Engineer',
+              'url': 'https://arecofix.com.ar/portfolio',
+              'image': 'https://arecofix.com.ar/assets/img/portfolio/ezequiel-enrico-areco.jpeg',
+              'sameAs': [
+                'https://www.linkedin.com/in/ezequiel-enrico/',
+                'https://github.com/arecofix'
+              ],
+              'knowsAbout': ['Java', 'Spring Boot', 'Project Loom', 'Hibernate', 'JPA', 'SQL Databases', 'Docker', 'Git'],
+              'worksFor': {
+                '@type': 'Organization',
+                'name': 'Arecofix'
+              }
             }
+          }
         }
       },
       {
@@ -272,9 +272,9 @@ export const publicRoutes: Routes = [
         data: {
           seo: {
             title: 'Servicios de Tecnología y Reparación | Arecofix',
-            description: 'Soluciones integrales: Reparación de Celulares, Desarrollo de Software, Cámaras de Seguridad y Soporte IT para empresas.',
+            description: 'Soluciones integrales: Reparación de Celulares, Desarrollo de Software, Instalacion de Cámaras de Seguridad y Soporte IT para empresas.',
             imageUrl: 'assets/img/branding/inicio.jpg',
-            keywords: 'servicios informaticos, reparacion celulares, desarrollo software, soporte it, camaras seguridad'
+            keywords: 'servicios informaticos, reparacion celulares, desarrollo software, soporte it, Electricidad Industrial'
           }
         }
       },
@@ -458,7 +458,7 @@ export const publicRoutes: Routes = [
           import('@app/public/privacy/privacy.component').then(
             (m) => m.PrivacyComponent
           ),
-           data: {
+        data: {
           seo: {
             title: 'Política de Privacidad | Arecofix',
             description: 'Conocé cómo protegemos tus datos y tu privacidad en Arecofix.',
@@ -477,7 +477,7 @@ export const publicRoutes: Routes = [
           seo: {
             title: 'Términos y Condiciones | Arecofix',
             description: 'Términos y condiciones de uso de nuestros servicios y sitio web.',
-            imageUrl: 'assets/img/branding/inicio.jpg'
+            imageUrl: 'assets/img/branding/inicio.webp'
           }
         }
       },
@@ -492,7 +492,7 @@ export const publicRoutes: Routes = [
           seo: {
             title: 'Blog de Tecnología | Arecofix',
             description: 'Noticias, guías y tutoriales sobre tecnología, reparaciones y desarrollo de software.',
-            imageUrl: 'assets/img/branding/inicio.jpg',
+            imageUrl: 'assets/img/branding/inicio.webp',
             type: 'website'
           }
         }
@@ -540,7 +540,7 @@ export const publicRoutes: Routes = [
           seo: {
             title: 'Comunidad FixTécnicos | Arecofix',
             description: 'Recursos y herramientas exclusivas para técnicos reparadores.',
-            imageUrl: 'assets/img/branding/inicio.jpg'
+            imageUrl: 'assets/img/branding/inicio.webp'
           }
         }
       },
@@ -551,91 +551,91 @@ export const publicRoutes: Routes = [
           import('@app/public/recursos/recursos.component').then(
             (m) => m.RecursosComponent
           ),
-          data: {
+        data: {
           seo: {
             title: 'Centro de Recursos | Arecofix',
             description: 'Descargas, drivers y manuales para reparaciones y software.',
-            imageUrl: 'assets/img/branding/inicio.jpg'
+            imageUrl: 'assets/img/branding/inicio.webp'
           }
         }
       },
       {
-        title: 'Zona Norte - Sudamericana Enlozados',
-        path: 'Zona-Norte',
-        loadComponent: () => import('@app/public/zona-norte/zona-norte-layout.component').then(m => m.ZonaNorteLayoutComponent),
+        title: 'Electricista Matriculado en Marcos paz - Electricistas Industriales',
+        path: 'Electricista',
+        loadComponent: () => import('@app/public/electricista/electricista-layout.component').then(m => m.ZonaNorteLayoutComponent),
         canActivate: [TenantIsolationGuard],
         children: [
           {
             path: '',
-            loadComponent: () => import('@app/public/zona-norte/pages/home/zona-norte-home.component').then(m => m.ZonaNorteHomeComponent),
+            loadComponent: () => import('@app/public/electricista/pages/home/electricista-home.component').then(m => m.ZonaNorteHomeComponent),
             data: {
-              title: 'Sudamericana Enlozados | Plomería y Restauración de Baños',
+              title: 'Arecofix | Plomería y Electricidad Domiciliaria',
               seo: {
-                title: 'Sudamericana Enlozados | Plomería y Restauración de Baños en Zona Norte',
-                description: 'Especialistas en enlozado de bañeras, jacuzzis, sanitarios, azulejos y pulido de parquet. 15 años de experiencia. Servicio en todo el país.',
-                imageUrl: 'assets/img/branches/zona-norte/hero-1.jpg',
-                keywords: 'enlozado bañeras, plomeria zona norte, restauracion baños, pulido parquet, azulejos, sanitarios, jacuzzi, hidromasajes',
+                title: 'Electricistas | Plomería e Instalaciones Electricas en Zona Oeste',
+                description: 'Especialistas en instalaciones electricas, Tableros, Enchufes, Cables de Tension y Electricidad Trifase. 15 años de experiencia. Servicio en todo el país.',
+                imageUrl: 'assets/img/branches/Electricista/inicio.webp',
+                keywords: 'Especialistas en instalaciones electricas, Tableros, Enchufes, Cables de Tension y Electricidad Trifase. 15 años de experiencia',
                 type: 'website'
               }
             }
           },
           {
             path: 'servicios',
-            loadComponent: () => import('@app/public/zona-norte/pages/servicios/zona-norte-servicios.component').then(m => m.ZonaNorteServiciosComponent),
+            loadComponent: () => import('@app/public/electricista/pages/servicios/electricista-servicios.component').then(m => m.ZonaNorteServiciosComponent),
             data: {
-              title: 'Servicios | Sudamericana Enlozados',
+              title: 'Servicios | Arecofix Electricista Domiciliario',
               seo: {
-                title: 'Nuestros Servicios | Sudamericana Enlozados',
-                description: 'Conocé todos nuestros servicios: enlozado de bañeras, restauración de sanitarios, instalación de azulejos y pulido de parquet.',
-                imageUrl: 'assets/img/branches/zona-norte/servicios-hero.jpg'
+                title: 'Nuestros Servicios | arecofix',
+                description: 'Conocé todos nuestros servicios: teloarreglo, HogarSoluciones, Soluciones del Hogar',
+                imageUrl: 'assets/img/branches/inicio.webp'
               }
             }
           },
           {
             path: 'galeria',
-            loadComponent: () => import('@app/public/zona-norte/pages/galeria/zona-norte-galeria.component').then(m => m.ZonaNorteGaleriaComponent),
+            loadComponent: () => import('@app/public/electricista/pages/galeria/electricista-galeria.component').then(m => m.ZonaNorteGaleriaComponent),
             data: {
-              title: 'Galería | Sudamericana Enlozados',
+              title: 'Galería | Arecofix',
               seo: {
-                title: 'Galería de Trabajos | Sudamericana Enlozados',
+                title: 'Galería de Trabajos | arecofix',
                 description: 'Mirá nuestros trabajos realizados: hoteles 5 estrellas, consorcios, residencias y más.',
-                imageUrl: 'assets/img/branches/zona-norte/galeria-hero.jpg'
+                imageUrl: 'assets/img/branches/inicio.webp'
               }
             }
           },
           {
             path: 'nosotros',
-            loadComponent: () => import('@app/public/zona-norte/pages/nosotros/zona-norte-nosotros.component').then(m => m.ZonaNorteNosotrosComponent),
+            loadComponent: () => import('@app/public/electricista/pages/nosotros/electricista-nosotros.component').then(m => m.ZonaNorteNosotrosComponent),
             data: {
-              title: 'Nosotros | Sudamericana Enlozados',
+              title: 'Nosotros | Arecofix',
               seo: {
-                title: 'Sobre Nosotros | Sudamericana Enlozados',
+                title: 'Sobre Nosotros | hogar soluciones',
                 description: 'Conocé nuestra historia, 15 años de experiencia y por qué somos líderes en enlozado y restauración de baños.',
-                imageUrl: 'assets/img/branches/zona-norte/nosotros-hero.jpg'
+                imageUrl: 'assets/img/branches/Electricista/nosotros-hero.jpg'
               }
             }
           },
           {
             path: 'productos',
-            loadComponent: () => import('@app/public/zona-norte/pages/productos/zona-norte-productos.component').then(m => m.ZonaNorteProductosComponent),
+            loadComponent: () => import('@app/public/electricista/pages/productos/electricista-productos.component').then(m => m.ZonaNorteProductosComponent),
             data: {
-              title: 'Productos | Sudamericana Enlozados',
+              title: 'Productos | Arecofix',
               seo: {
-                title: 'Nuestros Productos | Sudamericana Enlozados',
+                title: 'Nuestros Productos | Arecofix',
                 description: 'Productos profesionales de alta calidad para enlozado, restauración y mantenimiento de baños y pisos.',
-                imageUrl: 'assets/img/branches/zona-norte/productos-hero.jpg'
+                imageUrl: 'assets/img/branches/Electricista/productos-hero.jpg'
               }
             }
           },
           {
             path: 'contacto',
-            loadComponent: () => import('@app/public/zona-norte/pages/contacto/zona-norte-contacto.component').then(m => m.ZonaNorteContactoComponent),
+            loadComponent: () => import('@app/public/electricista/pages/contacto/electricista-contacto.component').then(m => m.ZonaNorteContactoComponent),
             data: {
-              title: 'Contacto | Sudamericana Enlozados',
+              title: 'Contacto | Arecofix',
               seo: {
-                title: 'Contacto | Sudamericana Enlozados',
+                title: 'Contacto | Arecofix',
                 description: 'Contactanos para tu presupuesto de enlozado de bañeras, restauración de sanitarios o pulido de parquet. Beazley 3735, Pompeya.',
-                imageUrl: 'assets/img/branches/zona-norte/contacto-hero.jpg'
+                imageUrl: 'assets/img/branches/Electricista/contacto-hero.jpg'
               }
             }
           }

@@ -1,242 +1,212 @@
-<!-- Minimalist SaaS Login Page — Arecofix Workspace -->
-<div class="min-h-screen flex bg-white dark:bg-[#0a0a0a] font-sans selection:bg-indigo-500/30">
-  
+<div class="min-h-screen flex bg-white dark:bg-[#0a0a0a] font-['Montserrat'] selection:bg-[#4CAA47]/25">
+
   <!-- Left Panel: Branding & Context (Desktop Only) -->
-  <div class="hidden lg:flex lg:w-[45%] bg-slate-900 relative overflow-hidden flex-col justify-between p-12 border-r border-slate-800">
-    <!-- Subtle Top-Left Glow -->
-    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-      <div class="absolute top-[-20%] left-[-10%] w-[70%] h-[50%] bg-indigo-500/10 rounded-full blur-[120px]"></div>
+  <div
+    class="hidden lg:flex lg:w-[45%] bg-[#1A1A40] relative overflow-hidden flex-col justify-between p-12 border-r border-[#183616]">
+
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-24 -left-20 w-[75%] h-[55%] bg-[#4CAA47]/15 rounded-full blur-[120px]"></div>
+      <div class="absolute -bottom-24 -right-20 w-[60%] h-[50%] bg-[#48AB87]/10 rounded-full blur-[110px]"></div>
     </div>
 
-    <div class="relative z-10">
-      <div class="flex items-center gap-3 mb-16">
-        <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
-          <i class="fas fa-tools text-white text-lg"></i>
-        </div>
-        <span class="text-white font-bold text-xl tracking-tight">Arecofix</span>
-      </div>
-
-      <h1 class="text-4xl font-medium text-white tracking-tight leading-tight max-w-md">
-        Potenciamos tu tecnología.<br/>
-        <span class="text-indigo-400">Impulsamos tu comercio.</span>
+    <div class="relative z-10 pt-12 xl:pt-36">
+      <h1 class="text-4xl font-semibold text-white tracking-tight leading-tight max-w-md">
+        Potenciamos tu tecnología.<br />
+        <span class="text-[#61D95B]">Impulsamos tu comercio.</span>
       </h1>
-      
-      <p class="mt-6 text-slate-400 text-sm leading-relaxed max-w-md">
-        Todo lo que necesitás en una sola plataforma. Desde tecnología y repuestos de confianza, hasta el sistema de gestión más ágil para tu mostrador.
+
+      <p class="mt-5 text-slate-300 text-sm leading-relaxed max-w-md">
+        Todo lo que necesitás en una sola plataforma. Desde tecnología y repuestos de confianza, hasta el sistema de
+        gestión más ágil para tu mostrador.
       </p>
-      
-      <div class="mt-10 space-y-6 max-w-md">
+
+      <div class="mt-9 space-y-6 max-w-md">
         <div class="flex items-start gap-4 text-slate-300">
-          <span class="text-xl">🛍️</span>
+          <span class="text-xl leading-none pt-0.5" aria-hidden="true">🛍️</span>
           <div>
             <span class="block font-semibold text-white mb-1">Tienda y Servicio Técnico</span>
-            <span class="text-sm">Comprá repuestos con total seguridad y hacé el seguimiento de tus reparaciones en tiempo real.</span>
+            <span class="text-sm leading-relaxed">Comprá repuestos con total seguridad y hacé el seguimiento de tus
+              reparaciones en tiempo real.</span>
           </div>
         </div>
         <div class="flex items-start gap-4 text-slate-300">
-          <span class="text-xl">🚀</span>
+          <span class="text-xl leading-none pt-0.5" aria-hidden="true">🚀</span>
           <div>
             <span class="block font-semibold text-white mb-1">Gestión para Negocios</span>
-            <span class="text-sm">Controlá tu stock, administrá tu caja y facturá en segundos. Compatible con lector USB.</span>
+            <span class="text-sm leading-relaxed">Controlá tu stock, administrá tu caja y facturá en segundos.
+              Compatible con lector USB.</span>
           </div>
         </div>
         <div class="flex items-start gap-4 text-slate-300">
-          <span class="text-xl">💻</span>
+          <span class="text-xl leading-none pt-0.5" aria-hidden="true">💻</span>
           <div>
             <span class="block font-semibold text-white mb-1">Acceso Total</span>
-            <span class="text-sm">Toda tu información sincronizada, ya sea desde la app de escritorio o desde cualquier navegador.</span>
+            <span class="text-sm leading-relaxed">Toda tu información sincronizada, ya sea desde la app de escritorio o
+              desde cualquier navegador.</span>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="relative z-10 text-xs text-slate-500 font-medium">
-      &copy; {{ currentYear }} <span class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-orange-500">Arecofix</span>. Todos los derechos reservados.
     </div>
   </div>
 
   <!-- Right Panel: Login Form -->
-  <div class="w-full lg:w-[55%] flex items-start justify-center p-6 sm:p-12 relative overflow-y-auto">
-    
-    <div class="w-full max-w-[400px] mt-10 lg:mt-20">
-      <!-- Mobile/Tablet Logo (Hidden on Desktop) -->
-      <div class="lg:hidden flex items-center gap-2 mb-10">
-        <div class="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center">
-          <i class="fas fa-layer-group text-white text-sm"></i>
-        </div>
-        <span class="text-slate-900 dark:text-white font-bold tracking-tight">Arecofix</span>
-      </div>
+  <div
+    class="w-full lg:w-[55%] flex items-start justify-center p-6 sm:p-12 relative overflow-y-auto bg-slate-50 dark:bg-[#0f0f11]">
+    <div class="w-full max-w-[400px] mt-42 sm:mt-10 lg:mt-46">
 
-      <div class="mb-8 text-left">
-        <h2 class="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">Iniciar sesión</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">Ingresá tus credenciales para acceder al sistema.</p>
+      <div class="mb-7 text-left">
+        <h2 class="text-2xl font-bold text-[#1A1A40] dark:text-white tracking-tight">Iniciar sesión</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Ingresá tus credenciales para acceder al sistema.
+        </p>
       </div>
 
       <!-- Alerts -->
       @if (error) {
-        <div class="mb-6 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-md flex items-center gap-3">
-          <i class="fas fa-exclamation-circle text-red-600 dark:text-red-400 text-sm"></i>
-          <p class="text-red-800 dark:text-red-300 text-sm">{{ error }}</p>
-        </div>
+      <div role="alert"
+        class="mb-6 p-3 bg-red-50 dark:bg-[#AB4948]/10 border border-red-200 dark:border-[#AB4948]/30 rounded-lg flex items-start gap-3">
+        <i class="fas fa-exclamation-circle text-[#AB4948] text-sm mt-0.5"></i>
+        <p class="text-red-900 dark:text-red-300 text-sm">{{ error }}</p>
+      </div>
       }
 
       @if (success) {
-        <div class="mb-6 p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-md flex items-center gap-3">
-          <i class="fas fa-check-circle text-emerald-600 dark:text-emerald-400 text-sm"></i>
-          <p class="text-emerald-800 dark:text-emerald-300 text-sm">{{ success }}</p>
-        </div>
+      <div role="status"
+        class="mb-6 p-3 bg-emerald-50 dark:bg-[#4CAA47]/10 border border-emerald-200 dark:border-[#4CAA47]/30 rounded-lg flex items-start gap-3">
+        <i class="fas fa-check-circle text-[#378A33] dark:text-[#61D95B] text-sm mt-0.5"></i>
+        <p class="text-emerald-900 dark:text-emerald-300 text-sm">{{ success }}</p>
+      </div>
       }
 
       <!-- Standard Login View -->
-      <form [formGroup]="form" (ngSubmit)="handleLogin()" class="space-y-5 animate-fade-in">
-          
-          <div class="space-y-4">
-            <!-- Email -->
-            <div>
-              <label for="email" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Correo electrónico</label>
-              <input
-                type="email"
-                id="email"
-                formControlName="email"
-                name="email"
-                autocomplete="username"
-                placeholder="nombre@empresa.com"
-                class="w-full px-3 py-2.5 bg-white dark:bg-transparent border border-slate-300 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-600"
-                [class.border-red-500]="email?.invalid && (email?.touched || email?.dirty)"
-                [class.dark:border-red-500]="email?.invalid && (email?.touched || email?.dirty)"
-              />
-            </div>
-
-            <!-- Password -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Contraseña</label>
-                <a
-                  routerLink="/forgot-password"
-                  class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 transition-colors inline-block p-1 -m-1"
-                >
-                  ¿Olvidaste tu contraseña?
-                </a>
-              </div>
-              <div class="relative">
-                <input
-                  [type]="showPassword ? 'text' : 'password'"
-                  id="password"
-                  name="password"
-                  formControlName="password"
-                  autocomplete="current-password"
-                  placeholder="••••••••"
-                  class="w-full px-3 py-2.5 bg-white dark:bg-transparent border border-slate-300 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-600 pr-10"
-                  [class.border-red-500]="password?.invalid && (password?.touched || password?.dirty)"
-                  [class.dark:border-red-500]="password?.invalid && (password?.touched || password?.dirty)"
-                />
-                <button
-                  type="button"
-                  aria-label="Mostrar u ocultar contraseña"
-                  (click)="togglePasswordVisibility()"
-                  class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-                >
-                  <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
-                </button>
-              </div>
-            </div>
+      <form [formGroup]="form" (ngSubmit)="handleLogin()" class="space-y-5" novalidate>
+        <div class="space-y-4">
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-1.5">Correo
+              electrónico</label>
+            <input type="email" id="email" formControlName="email" name="email" autocomplete="username"
+              placeholder="nombre@empresa.com"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1A1A40] border border-slate-300 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#378A33]/30 focus:border-[#378A33] transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              [class.border-[#AB4948]]="email?.invalid && (email?.touched || email?.dirty)" />
+            @if (email?.invalid && (email?.touched || email?.dirty)) {
+            <p class="mt-1.5 text-xs text-[#AB4948] font-medium">Ingresá un correo electrónico válido.</p>
+            }
           </div>
 
-          <!-- Remember Me -->
-          <label for="rememberMe" class="flex items-center gap-2 cursor-pointer group w-fit">
-            <input
-              type="checkbox"
-              id="rememberMe"
-              formControlName="rememberMe"
-              class="w-4 h-4 text-indigo-600 bg-white dark:bg-[#0a0a0a] border-slate-300 dark:border-slate-700 rounded focus:ring-indigo-500 focus:ring-offset-0 cursor-pointer transition-colors"
-            />
-            <span class="text-sm font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200 transition-colors">Mantener sesión iniciada</span>
-          </label>
-
-          <!-- Submit -->
-          <button
-            type="submit"
-            [disabled]="loading"
-            class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm py-2.5 rounded-md transition-colors flex items-center justify-center gap-2"
-          >
-            @if (!loading) {
-              Ingresar al workspace
-            } @else {
-              <i class="fas fa-circle-notch fa-spin"></i> Autenticando...
+          <!-- Password -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="password"
+                class="block text-sm font-medium text-slate-800 dark:text-slate-300">Contraseña</label>
+              <a routerLink="/forgot-password"
+                class="text-xs font-semibold text-[#2E7D2B] dark:text-[#61D95B] hover:underline focus-visible:outline-none focus-visible:underline inline-block py-0.5">
+                ¿Olvidaste tu contraseña?
+              </a>
+            </div>
+            <div class="relative">
+              <input [type]="showPassword ? 'text' : 'password'" id="password" name="password"
+                formControlName="password" autocomplete="current-password" placeholder="••••••••"
+                class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1A1A40] border border-slate-300 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#378A33]/30 focus:border-[#378A33] transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 pr-11"
+                [class.border-[#AB4948]]="password?.invalid && (password?.touched || password?.dirty)" />
+              <button type="button" aria-label="Mostrar u ocultar contraseña" (click)="togglePasswordVisibility()"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#378A33]/40 transition-colors">
+                <i class="fas text-sm" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+              </button>
+            </div>
+            @if (password?.invalid && (password?.touched || password?.dirty)) {
+            <p class="mt-1.5 text-xs text-[#AB4948] font-medium">La contraseña es obligatoria.</p>
             }
-          </button>
-        </form>
-
-        <!-- Divider -->
-        <div class="mt-8 flex items-center gap-4">
-          <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
-          <span class="text-xs text-slate-500 font-medium">o continuar con</span>
-          <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+          </div>
         </div>
 
-        <!-- Social Buttons (Minimalist) -->
-        <div class="mt-6 grid grid-cols-3 gap-3">
-          <button
-            type="button"
-            (click)="loginWithGoogle()"
-            [disabled]="socialLoading['google'] || loading"
-            aria-label="Iniciar sesión con Google"
-            class="flex items-center justify-center py-2 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors disabled:opacity-50"
-            title="Google"
-          >
-            @if (!socialLoading['google']) {
-              <svg class="w-4 h-4" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-              </svg>
-            } @else {
-              <i class="fas fa-circle-notch fa-spin text-slate-500"></i>
-            }
-          </button>
+        <!-- Remember Me -->
+        <label for="rememberMe" class="flex items-center gap-2.5 cursor-pointer group w-fit select-none">
+          <input type="checkbox" id="rememberMe" formControlName="rememberMe"
+            class="w-4 h-4 accent-[#378A33] bg-white dark:bg-[#1A1A40] border-slate-300 dark:border-slate-700 rounded focus-visible:ring-2 focus-visible:ring-[#378A33]/40 cursor-pointer" />
+          <span
+            class="text-sm font-medium text-slate-700 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200 transition-colors">
+            Mantener sesión iniciada
+          </span>
+        </label>
 
-          <button
-            type="button"
-            (click)="loginWithFacebook()"
-            [disabled]="socialLoading['facebook'] || loading"
-            aria-label="Iniciar sesión con Facebook"
-            class="flex items-center justify-center py-2 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors disabled:opacity-50 text-[#1877F2] dark:text-[#1877F2]"
-            title="Facebook"
-          >
-            @if (!socialLoading['facebook']) {
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
-              </svg>
-            } @else {
-              <i class="fas fa-circle-notch fa-spin text-slate-500"></i>
-            }
-          </button>
+        <!-- Submit Button -->
+        <button type="submit" [disabled]="loading"
+          class="w-full bg-[#3E9939] hover:bg-[#33822F] dark:bg-[#4CAA47] dark:hover:bg-[#57BD52] text-white disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-sm py-2.5 px-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#3E9939] transition-colors flex items-center justify-center gap-2">
+          @if (!loading) {
+          Ingresar al sistema
+          } @else {
+          <i class="fas fa-circle-notch fa-spin"></i> Autenticando...
+          }
+        </button>
+      </form>
 
-          <button
-            type="button"
-            (click)="loginWithGithub()"
-            [disabled]="socialLoading['github'] || loading"
-            aria-label="Iniciar sesión con GitHub"
-            class="flex items-center justify-center py-2 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors disabled:opacity-50 text-slate-900 dark:text-white"
-            title="GitHub"
-          >
-            @if (!socialLoading['github']) {
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.379.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z" />
-              </svg>
-            } @else {
-              <i class="fas fa-circle-notch fa-spin text-slate-500"></i>
-            }
-          </button>
-        </div>
+      <!-- Divider -->
+      <div class="mt-7 flex items-center gap-4">
+        <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+        <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">o continuar con</span>
+        <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+      </div>
 
-        <div class="mt-8 text-center">
-          <p class="text-sm text-slate-500">
-            ¿No tienes cuenta?
-            <a [routerLink]="['/register']" [queryParams]="{ returnUrl: returnUrl }" class="font-medium text-slate-900 dark:text-white hover:underline transition-all inline-block p-1 -m-1">Regístrate</a>
-          </p>
-        </div>
+      <!-- Social Buttons -->
+      <div class="mt-5 grid grid-cols-3 gap-3">
+        <button type="button" (click)="loginWithGoogle()" [disabled]="socialLoading['google'] || loading"
+          aria-label="Iniciar sesión con Google"
+          class="flex items-center justify-center py-2.5 bg-white dark:bg-transparent border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100/80 dark:hover:bg-[#1A1A40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3E9939]/40 transition-colors disabled:opacity-50"
+          title="Google">
+          @if (!socialLoading['google']) {
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="#FBBC05"
+              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="#EA4335"
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+          </svg>
+          } @else {
+          <i class="fas fa-circle-notch fa-spin text-slate-500"></i>
+          }
+        </button>
+
+        <button type="button" (click)="loginWithFacebook()" [disabled]="socialLoading['facebook'] || loading"
+          aria-label="Iniciar sesión con Facebook"
+          class="flex items-center justify-center py-2.5 bg-white dark:bg-transparent border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100/80 dark:hover:bg-[#1A1A40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3E9939]/40 transition-colors disabled:opacity-50 text-[#1877F2]"
+          title="Facebook">
+          @if (!socialLoading['facebook']) {
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+          </svg>
+          } @else {
+          <i class="fas fa-circle-notch fa-spin text-slate-500"></i>
+          }
+        </button>
+
+        <button type="button" (click)="loginWithGithub()" [disabled]="socialLoading['github'] || loading"
+          aria-label="Iniciar sesión con GitHub"
+          class="flex items-center justify-center py-2.5 bg-white dark:bg-transparent border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100/80 dark:hover:bg-[#1A1A40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3E9939]/40 transition-colors disabled:opacity-50 text-slate-900 dark:text-white"
+          title="GitHub">
+          @if (!socialLoading['github']) {
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.379.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z" />
+          </svg>
+          } @else {
+          <i class="fas fa-circle-notch fa-spin text-slate-500"></i>
+          }
+        </button>
+      </div>
+
+      <div class="mt-7 text-center pb-8">
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          ¿No tenés cuenta?
+          <a [routerLink]="['/register']" [queryParams]="{ returnUrl: returnUrl }"
+            class="font-semibold text-[#2E7D2B] dark:text-[#61D95B] hover:underline focus-visible:outline-none focus-visible:underline">
+            Registrate
+          </a>
+        </p>
+      </div>
     </div>
   </div>
 </div>

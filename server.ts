@@ -234,7 +234,7 @@ export function app(): express.Express {
           '/posts', '/portfolio', '/gsm', '/privacy', '/terms', '/sitemap',
           '/fixtecnicos', '/recursos', '/tracking', '/checkout', '/perfil',
           '/login', '/register', '/admin', '/upgrade-required', '/diagnostico',
-          '/Zona-Norte',
+          '/electricista',
         ];
         const isBranchRoute = /^\/[a-zA-Z0-9_-]+(\/admin(\/.*)?)?$/.test(pathname);
         const isKnownRoute = isBranchRoute || validPrefixes.some(
