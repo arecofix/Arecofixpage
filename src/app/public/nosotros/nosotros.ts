@@ -237,7 +237,7 @@ export class NosotrosComponent {
         },
         {
           id: 'academy',
-          number: '03',
+          number: '',
           name: 'Academy',
           descriptor: 'Formación y conocimiento técnico',
           description:
@@ -246,7 +246,7 @@ export class NosotrosComponent {
         },
         {
           id: 'tech',
-          number: '04',
+          number: '',
           name: 'Tech',
           descriptor: 'Desarrollo e ingeniería tecnológica',
           description:
@@ -348,7 +348,7 @@ export class NosotrosComponent {
         },
       ],
 
-      methodIndex: '05',
+      methodIndex: '',
       methodEyebrow: 'NUESTRA FORMA DE TRABAJAR',
       methodTitle: 'Primero entender. Después proponer.',
       methodIntro:
@@ -380,7 +380,7 @@ export class NosotrosComponent {
         },
       ],
 
-      valuesIndex: '06',
+      valuesIndex: '',
       valuesEyebrow: 'LO QUE NO NEGOCIAMOS',
       valuesTitle: 'Principios que se notan en el trabajo.',
       valuesIntro:
@@ -424,7 +424,7 @@ export class NosotrosComponent {
         },
       ],
 
-      faqIndex: '07',
+      faqIndex: '',
       faqEyebrow: 'ANTES DE CONTACTARNOS',
       faqTitle: 'Lo que suele ser importante saber.',
       faqIntro:
@@ -538,7 +538,7 @@ export class NosotrosComponent {
         },
         {
           id: 'academy',
-          number: '03',
+          number: '',
           name: 'Academy',
           descriptor: 'Technical learning and knowledge',
           description:
@@ -547,7 +547,7 @@ export class NosotrosComponent {
         },
         {
           id: 'tech',
-          number: '04',
+          number: '',
           name: 'Tech',
           descriptor: 'Technology development and engineering',
           description:
@@ -681,7 +681,7 @@ export class NosotrosComponent {
         },
       ],
 
-      valuesIndex: '06',
+      valuesIndex: '',
       valuesEyebrow: 'WHAT WE STAND BY',
       valuesTitle: 'Principles that show up in the work.',
       valuesIntro:
@@ -725,7 +725,7 @@ export class NosotrosComponent {
         },
       ],
 
-      faqIndex: '07',
+      faqIndex: '',
       faqEyebrow: 'BEFORE YOU CONTACT US',
       faqTitle: 'A few things worth knowing.',
       faqIntro:

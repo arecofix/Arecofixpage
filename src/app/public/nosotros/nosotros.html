@@ -70,7 +70,7 @@
     <!-- HISTORY: company origin and evolution -->
     <section id="about-history" class="about-section about-history" aria-labelledby="history-title">
       <div class="about-section__heading">
-        <p class="about-section__index">{{ content.historyIndex }}</p>
+
         <div>
           <p class="about-eyebrow">{{ content.historyEyebrow }}</p>
           <h2 class="text-xl sm:text-2xl lg:text-3xl
@@ -141,11 +141,16 @@
     <!-- BUSINESS ECOSYSTEM -->
     <section id="about-ecosystem" class="about-section about-ecosystem" aria-labelledby="ecosystem-title">
       <div class="about-section__heading">
-        <p class="about-section__index">{{ content.ecosystemIndex }}</p>
+
         <div>
           <p class="about-eyebrow">{{ content.ecosystemEyebrow }}</p>
-          <h2 id="ecosystem-title" class="about-heading">{{ content.ecosystemTitle }}</h2>
-          <p class="about-section__intro">{{ content.ecosystemIntro }}</p>
+          <h2 id="ecosystem-title" class="about-heading about-ecosystem__title">
+            {{ content.ecosystemTitle }}
+          </h2>
+          <p class="about-section__intro about-ecosystem__intro">
+            Cada unidad atiende una necesidad diferente. Juntas permiten acompañar a una persona o a una organización en
+            distintas etapas: resolver, equiparse, aprender o desarrollar algo nuevo.
+          </p>
         </div>
       </div>
 
@@ -166,14 +171,25 @@
       </div>
 
       <div class="about-management">
+
         <span class="about-management__symbol" aria-hidden="true">
           <i class="fa-solid fa-diagram-project"></i>
         </span>
-        <div>
-          <p class="about-management__title">{{ content.managementTitle }}</p>
-          <p class="about-management__text">{{ content.managementText }}</p>
+
+        <div class="about-management__content">
+          <p class="about-management__title">
+            {{ content.managementTitle }}
+          </p>
+
+          <p class="about-management__text">
+            {{ content.managementText }}
+          </p>
         </div>
-        <span class="about-management__label">{{ content.managementLabel }}</span>
+
+        <span class="about-management__label">
+          {{ content.managementLabel }}
+        </span>
+
       </div>
     </section>
 
@@ -183,7 +199,9 @@
         <p class="about-section__index">{{ content.techIndex }}</p>
         <div>
           <p class="about-eyebrow">{{ content.techEyebrow }}</p>
-          <h2 id="tech-title" class="about-heading">{{ content.techTitle }}</h2>
+          <h2 class="about-heading about-tech__title">
+            {{ content.techTitle }}
+          </h2>
           <p class="about-section__intro">{{ content.techIntro }}</p>
         </div>
       </div>
@@ -219,7 +237,9 @@
         <p class="about-section__index">{{ content.founderIndex }}</p>
         <div>
           <p class="about-eyebrow">{{ content.founderEyebrow }}</p>
-          <h2 id="founder-title" class="about-heading">{{ content.founderTitle }}</h2>
+          <h2 id="founder-title" class="about-heading about-founder__title">
+            {{ content.founderTitle }}
+          </h2>
         </div>
       </div>
 

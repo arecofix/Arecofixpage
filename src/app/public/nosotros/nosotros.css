@@ -720,13 +720,22 @@
     line-height: 1.75;
 }
 
+
+/* =====================================================
+   MANAGEMENT — RESPONSIVE LAYOUT
+   ===================================================== */
+
 .about-management {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 2.7rem minmax(0, 1fr) auto;
+    grid-template-areas: "symbol content label";
     align-items: center;
     gap: 1rem;
+
+    min-width: 0;
     margin-top: 1rem;
     padding: 1.25rem 1.4rem;
+
     border: 1px solid var(--about-border);
     border-left: 3px solid var(--about-primary);
     border-radius: 0.7rem;
@@ -734,35 +743,112 @@
 }
 
 .about-management__symbol {
+    grid-area: symbol;
+
     display: grid;
     width: 2.7rem;
     aspect-ratio: 1;
     place-items: center;
+
     border-radius: 0.65rem;
     background: var(--about-bg);
     color: var(--about-primary);
 }
 
+.about-management__content {
+    grid-area: content;
+    min-width: 0;
+}
+
 .about-management__title {
-    margin: 0 0 0.15rem;
+    margin: 0 0 0.2rem;
     color: var(--about-ink);
     font-size: 0.9rem;
     font-weight: 750;
+    line-height: 1.4;
 }
 
 .about-management__text {
     max-width: 65rem;
     margin: 0;
     color: var(--about-muted);
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     line-height: 1.7;
 }
 
 .about-management__label {
-    color: var(--about-muted);
-    font-size: 0.52rem;
+    grid-area: label;
+    max-width: 12rem;
+
+    color: var(--about-readable-accent);
+    font-family: var(--font-tech, "Montserrat", sans-serif);
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
     text-align: right;
 }
+
+/* TABLET AND MOBILE */
+@media (max-width: 767px) {
+
+    .about-management {
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        grid-template-areas:
+            "symbol content"
+            ". label";
+
+        align-items: start;
+        column-gap: 0.85rem;
+        row-gap: 0.65rem;
+
+        padding: 1rem;
+    }
+
+    .about-management__symbol {
+        width: 2.25rem;
+    }
+
+    .about-management__content {
+        width: 100%;
+    }
+
+    .about-management__title {
+        font-size: 0.85rem;
+    }
+
+    .about-management__text {
+        font-size: 0.76rem;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .about-management__label {
+        justify-self: start;
+        max-width: 100%;
+        text-align: left;
+        font-size: 0.52rem;
+    }
+}
+
+/* VERY SMALL SCREENS */
+@media (max-width: 380px) {
+
+    .about-management {
+        column-gap: 0.7rem;
+        padding: 0.85rem;
+    }
+
+    .about-management__text {
+        font-size: 0.72rem;
+    }
+
+    .about-management__label {
+        font-size: 0.48rem;
+        letter-spacing: 0.04em;
+    }
+}
+
 
 /* --------------------------------------------------------------------------
    07. TECH SPECIALIZATIONS
@@ -1638,5 +1724,59 @@
     .about-button:hover,
     .about-unit:hover {
         transform: none;
+    }
+}
+
+/* Founder heading — single line on desktop */
+@media (min-width: 1024px) {
+    .about-founder .about-founder__title {
+        max-width: none;
+        width: 100%;
+        white-space: nowrap;
+
+        font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+    }
+}
+
+/* Tech heading — single line on desktop */
+@media (min-width: 1024px) {
+    .about-tech__title {
+        max-width: none;
+        width: 100%;
+        white-space: nowrap;
+
+        font-size: clamp(1.8rem, 2.8vw, 2.85rem);
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+    }
+}
+
+/* Ecosystem heading — single line on desktop */
+@media (min-width: 1200px) {
+    .about-ecosystem__title {
+        max-width: none;
+        width: 100%;
+        white-space: nowrap;
+
+        font-size: clamp(1.6rem, 2.2vw, 2.4rem);
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+    }
+}
+
+/* Ecosystem introduction — single line on wide desktop */
+
+@media (min-width: 1440px) {
+    .about-ecosystem__intro {
+        width: 100%;
+        max-width: none;
+        margin-top: 1rem;
+
+        font-size: 0.9rem;
+        line-height: 1.65;
+
+        white-space: nowrap;
     }
 }
