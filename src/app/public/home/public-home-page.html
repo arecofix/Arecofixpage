@@ -274,9 +274,16 @@
 <section class="py-24 bg-gray-50 dark:bg-[#070e07] border-y border-gray-200 dark:border-gray-800">
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="text-center mb-16 max-w-3xl mx-auto">
-      <h2
-        class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-4">
-        {{ c.services.title }}</h2>
+      <h2 class="text-2xl sm:text-3xl md:text-4xl
+              lg:text-3xl xl:text-4xl
+              font-normal font-ethnocentric
+              uppercase
+              tracking-normal lg:tracking-wide
+              whitespace-normal lg:whitespace-nowrap
+              text-gray-900 dark:text-white
+              mb-4">
+        {{ c.services.title }}
+      </h2>
       <p class="text-lg text-gray-600 dark:text-gray-400">{{ c.services.subtitle }}</p>
     </div>
     <div class="flex flex-wrap justify-center gap-6">
@@ -347,10 +354,20 @@
 <section class="py-24 bg-white dark:bg-[#0a0a0a]">
   <div class="container mx-auto px-4 max-w-7xl">
     <div class="text-center mb-16 max-w-3xl mx-auto">
-      <h2
-        class="text-2xl sm:text-3xl md:text-4xl font-normal font-ethnocentric uppercase tracking-wider text-gray-900 dark:text-white mb-4">
-        {{ c.industries.title }}</h2>
-      <p class="text-lg text-gray-600 dark:text-gray-400">{{ c.industries.subtitle }}</p>
+      <h2 class="text-2xl sm:text-3xl md:text-4xl
+              lg:text-3xl xl:text-4xl
+              font-normal font-ethnocentric
+              uppercase
+              tracking-normal lg:tracking-wide
+              whitespace-normal lg:whitespace-nowrap
+              text-gray-900 dark:text-white
+              mb-4">
+        {{ c.industries.title }}
+      </h2>
+
+      <p class="text-lg text-gray-600 dark:text-gray-400">
+        {{ c.industries.subtitle }}
+      </p>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       @for (item of c.industries.items; track item.title) {
@@ -501,12 +518,19 @@
 <!-- ═══════════════════════════════════════════════════════
        11. BUSINESS PILLARS — Ecosistema
   ═══════════════════════════════════════════════════════ -->
+<!-- BUSINESS PILLARS -->
 @defer (on viewport; prefetch on idle) {
 <app-home-pillars [businessPillars]="c.businessPillars" />
 } @placeholder {
-<div class="h-96 bg-gray-50 dark:bg-[#183616]/20 animate-pulse motion-reduce:animate-none" aria-hidden="true"></div>
+<div class="h-96
+           bg-base-200
+           animate-pulse
+           motion-reduce:animate-none" aria-hidden="true">
+</div>
 } @error {
-<div class="text-center py-12 text-sm text-red-500" role="alert">No se pudo cargar la sección de pillars.</div>
+<div class="text-center py-12 text-sm text-brand-error" role="alert">
+  No se pudo cargar la sección de pilares.
+</div>
 }
 
 <!-- ═══════════════════════════════════════════════════════

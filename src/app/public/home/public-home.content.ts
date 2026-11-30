@@ -966,15 +966,15 @@ export const HOME_CONTENT: Record<'en' | 'es', HomeContent> = {
         problemQuestion: '¿Qué necesitás construir?',
         problemOptions: [
           {
-            value: 'web',
-            label: 'Aplicación Web',
-            description: 'Dashboards, portales, SaaS, e-commerce',
-            icon: 'fas fa-globe',
+            value: 'embebidos',
+            label: 'Robótica & Automatización',
+            description: 'Robots, sensores inteligentes, IoT, monitoreo de máquinas y dispositivos electrónicos a medida.',
+            icon: 'fas fa-robot',
           },
           {
             value: 'mobile',
-            label: 'App Mobile',
-            description: 'iOS y Android con código compartido',
+            label: 'Aplicacion web, Mobile',
+            description: 'iOS & Android. Dashboards, portales, SaaS, e-commerce',
             icon: 'fas fa-mobile-screen',
           },
           {
