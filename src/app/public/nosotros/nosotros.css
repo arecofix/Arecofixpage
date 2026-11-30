@@ -1,9 +1,8 @@
-/* ==========================================================================
-   ARECOFIX — NOSOTROS
-   Component-scoped stylesheet
-   Brand tokens: #4CAA47 · #183616 · #61D95B · #AB5448
-                 #486EAB · #5648AB · #48AB87 · #AB4948 · #BDC0C1
-   ========================================================================== */
+/* ==========================================================================\n   ARECOFIX — NOSOTROS\n   Component-scoped stylesheet\n   Design system: Arecofix official brand palette\n   Primary #4CAA47 · Hover #61D95B · Secondary #48AB87\n   Dark #1A1A40 · Surface #183616 · Gray #BDC0C1\n   Info #486EAB · Accent #5648AB · Warning #AB5448 · Error #AB4948\n   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   01. HOST AND DESIGN TOKENS
+   -------------------------------------------------------------------------- */
 
 :host {
     display: block;
@@ -11,18 +10,25 @@
 }
 
 .about-page {
+    /* Brand colors */
     --about-primary: var(--color-brand-primary, #4CAA47);
     --about-primary-hover: var(--color-brand-primary-hover, #61D95B);
     --about-secondary: var(--color-brand-secondary, #48AB87);
     --about-dark: var(--color-brand-dark, #1A1A40);
+    --about-surface-brand: var(--color-brand-surface, #183616);
+    --about-gray: var(--color-brand-border, #BDC0C1);
     --about-info: var(--color-brand-info, #486EAB);
     --about-accent: var(--color-brand-accent, #5648AB);
+    --about-warning: var(--color-brand-warning, #AB5448);
+    --about-error: var(--color-brand-error, #AB4948);
 
+    /* Light theme semantic tokens */
     --about-bg: var(--base-100, #FFFFFF);
     --about-surface: var(--base-200, #F3F4F6);
     --about-surface-raised: #F8FAF7;
-    --about-ink: var(--base-content, #1A1A40);
+    --about-ink: #1A1A40;
     --about-muted: #183616;
+    --about-readable-accent: #183616;
     --about-border: rgba(24, 54, 22, 0.16);
     --about-border-strong: rgba(24, 54, 22, 0.28);
     --about-soft-brand: rgba(76, 170, 71, 0.09);
@@ -39,20 +45,40 @@
     transition: background-color 220ms ease, color 220ms ease;
 }
 
-.dark .about-page,
-[data-theme="dark"] .about-page,
+/*
+ * Angular component styles are encapsulated. :host-context() is intentional:
+ * the theme class/data attribute normally lives on html or body, outside this
+ * component's template boundary.
+ */
+:host-context(.dark) .about-page,
+:host-context([data-theme="dark"]) .about-page,
+.about-page.dark,
 .about-page[data-theme="dark"] {
+    color-scheme: dark;
+
     --about-bg: #1A1A40;
     --about-surface: #183616;
-    --about-surface-raised: rgba(24, 54, 22, 0.58);
+    --about-surface-raised: rgba(24, 54, 22, 0.72);
     --about-ink: #FFFFFF;
     --about-muted: #BDC0C1;
+    --about-readable-accent: #61D95B;
     --about-border: rgba(189, 192, 193, 0.16);
     --about-border-strong: rgba(189, 192, 193, 0.28);
     --about-soft-brand: rgba(76, 170, 71, 0.13);
     --about-soft-secondary: rgba(72, 171, 135, 0.12);
     --about-shadow: 0 22px 60px rgba(0, 0, 0, 0.20);
 }
+
+.about-page,
+.about-page *,
+.about-page *::before,
+.about-page *::after {
+    box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   02. GLOBAL COMPONENT BASE
+   -------------------------------------------------------------------------- */
 
 .about-page__texture {
     position: absolute;
@@ -63,12 +89,14 @@
         linear-gradient(to right, rgba(24, 54, 22, 0.045) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(24, 54, 22, 0.045) 1px, transparent 1px);
     background-size: 72px 72px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 72%);
     mask-image: linear-gradient(to bottom, #000 0%, transparent 72%);
     pointer-events: none;
 }
 
-.dark .about-page__texture,
-[data-theme="dark"] .about-page__texture,
+:host-context(.dark) .about-page__texture,
+:host-context([data-theme="dark"]) .about-page__texture,
+.about-page.dark .about-page__texture,
 .about-page[data-theme="dark"] .about-page__texture {
     background-image:
         linear-gradient(to right, rgba(189, 192, 193, 0.045) 1px, transparent 1px),
@@ -102,16 +130,10 @@
     opacity: 0.07;
 }
 
-.about-page *,
-.about-page *::before,
-.about-page *::after {
-    box-sizing: border-box;
-}
-
 .about-shell {
     position: relative;
     z-index: 1;
-    width: min(100% - 2.5rem, 1180px);
+    width: min(calc(100% - 4rem), 1400px);
     margin-inline: auto;
     padding-block: clamp(3.5rem, 7vw, 6.5rem);
 }
@@ -143,6 +165,12 @@
     font-family: var(--font-heading, "Montserrat", "Roboto", sans-serif);
 }
 
+.about-page p,
+.about-page li,
+.about-page figcaption {
+    overflow-wrap: break-word;
+}
+
 .about-eyebrow,
 .about-micro-label,
 .about-section__index,
@@ -164,12 +192,13 @@
     align-items: center;
     gap: 0.65rem;
     margin-bottom: 1rem;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
 }
 
 .about-eyebrow__mark {
     width: 1.8rem;
     height: 2px;
+    flex: 0 0 auto;
     background: var(--about-primary);
 }
 
@@ -178,7 +207,7 @@
     margin-bottom: 0;
     font-size: clamp(1.8rem, 3.2vw, 2.85rem);
     font-weight: 700;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.035em;
     line-height: 1.13;
 }
 
@@ -190,45 +219,49 @@
     line-height: 1.75;
 }
 
+/* --------------------------------------------------------------------------
+   03. HERO — WIDE EDITORIAL COMPOSITION
+   -------------------------------------------------------------------------- */
+
 .about-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 0.75fr);
+    grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 0.68fr);
     align-items: center;
-    gap: clamp(1.75rem, 3.5vw, 4rem);
-    min-height: 34rem;
-    padding-block: clamp(1rem, 3vw, 2.5rem) clamp(4rem, 8vw, 7rem);
+    gap: clamp(1.5rem, 2.6vw, 2.75rem);
+    min-height: 31rem;
+    padding-block: clamp(1rem, 3vw, 2.5rem) clamp(4rem, 8vw, 5rem);
 }
 
 .about-hero__copy {
+    width: 100%;
     max-width: none;
     min-width: 0;
 }
 
 .about-hero__title {
+    width: 100%;
     max-width: none;
     margin-bottom: 1.5rem;
-
-    font-family: var(--font-heading);
-    font-size: clamp(2.5rem, 3.7vw, 4rem);
-    font-weight: 750;
-
-    letter-spacing: -0.02em;
+    font-family: var(--font-heading, "Montserrat", "Roboto", sans-serif);
+    font-size: clamp(2.75rem, 3.65vw, 3.65rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
     line-height: 1.08;
-
-    text-wrap: pretty;
+    text-wrap: balance;
 }
 
 .about-hero__title span {
     display: block;
+    margin-top: 0.12em;
     color: var(--about-primary);
 }
 
 .about-hero__lead {
-    max-width: 43rem;
+    max-width: 58ch;
     margin-bottom: 2rem;
     color: var(--about-muted);
-    font-size: clamp(1rem, 1.35vw, 1.17rem);
-    line-height: 1.85;
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+    line-height: 1.8;
 }
 
 .about-hero__actions,
@@ -237,55 +270,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-}
-
-.about-button {
-    display: inline-flex;
-    min-height: 3rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.7rem;
-    padding: 0.75rem 1.15rem;
-    border: 1px solid transparent;
-    border-radius: 0.65rem;
-    font-size: 0.83rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-decoration: none;
-    transition:
-        color 180ms ease,
-        background-color 180ms ease,
-        border-color 180ms ease,
-        transform 180ms ease,
-        box-shadow 180ms ease;
-}
-
-.about-button:hover {
-    transform: translateY(-2px);
-}
-
-.about-button--primary {
-    border-color: var(--about-primary);
-    background: var(--about-primary);
-    color: var(--about-dark) !important;
-    box-shadow: 0 8px 22px rgba(76, 170, 71, 0.17);
-}
-
-.about-button--primary:hover {
-    border-color: var(--about-primary-hover);
-    background: var(--about-primary-hover);
-    color: var(--about-dark) !important;
-}
-
-.about-button--secondary {
-    border-color: var(--about-border-strong);
-    background: transparent;
-    color: var(--about-ink) !important;
-}
-
-.about-button--secondary:hover {
-    border-color: var(--about-primary);
-    background: var(--about-soft-brand);
 }
 
 .about-hero__facts {
@@ -315,7 +299,7 @@
     color: var(--about-ink);
     font-size: 1.15rem;
     font-weight: 750;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.025em;
 }
 
 .about-hero__fact-label {
@@ -326,10 +310,15 @@
     text-transform: none;
 }
 
+/* Hero right-hand manifesto card */
 .about-hero__aside {
     position: relative;
+    top: -54px;
+    width: 100%;
+    max-width: 22rem;
     min-width: 0;
-    padding: clamp(1.2rem, 2.8vw, 2rem);
+    justify-self: end;
+    padding: 1.25rem;
     border: 1px solid var(--about-border);
     border-radius: 1.1rem;
     background:
@@ -361,6 +350,7 @@
 .about-status__dot {
     width: 0.42rem;
     height: 0.42rem;
+    flex: 0 0 auto;
     border-radius: 50%;
     background: var(--about-primary);
 }
@@ -368,10 +358,10 @@
 .about-orbit {
     position: relative;
     display: grid;
-    width: min(100%, 19rem);
+    width: min(100%, 16rem);
     aspect-ratio: 1;
     place-items: center;
-    margin: 1rem auto 0.5rem;
+    margin: 0.7rem auto 0.25rem;
 }
 
 .about-orbit__ring {
@@ -468,12 +458,69 @@
 .about-hero__aside-index {
     display: block;
     margin-top: 1.25rem;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
     font-family: var(--font-tech, "Ethnocentric", sans-serif);
     font-size: 0.55rem;
     letter-spacing: 0.08em;
     text-align: right;
 }
+
+/* --------------------------------------------------------------------------
+   04. BUTTONS
+   -------------------------------------------------------------------------- */
+
+.about-button {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 0.75rem 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 0.65rem;
+    font-size: 0.83rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+        color 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.about-button:hover {
+    transform: translateY(-2px);
+}
+
+.about-button--primary {
+    border-color: var(--about-primary);
+    background: var(--about-primary);
+    color: var(--about-dark) !important;
+    box-shadow: 0 8px 22px rgba(76, 170, 71, 0.17);
+}
+
+.about-button--primary:hover {
+    border-color: var(--about-primary-hover);
+    background: var(--about-primary-hover);
+    color: var(--about-dark) !important;
+}
+
+.about-button--secondary {
+    border-color: var(--about-border-strong);
+    background: transparent;
+    color: var(--about-ink) !important;
+}
+
+.about-button--secondary:hover {
+    border-color: var(--about-primary);
+    background: var(--about-soft-brand);
+}
+
+/* --------------------------------------------------------------------------
+   05. SECTION STRUCTURE AND HISTORY
+   -------------------------------------------------------------------------- */
 
 .about-section {
     padding-block: clamp(3.5rem, 7vw, 6.2rem);
@@ -490,7 +537,7 @@
 
 .about-section__index {
     padding-top: 0.35rem;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
     font-size: 0.7rem;
 }
 
@@ -565,6 +612,28 @@
     background: var(--about-primary);
 }
 
+/* Keep long section headings on one line on wide screens only. */
+@media (min-width: 1200px) {
+
+    /* Only the history title is intentionally kept on one line. */
+    .about-history .about-heading {
+        max-width: none;
+        white-space: nowrap;
+        font-size: clamp(1.8rem, 2.35vw, 2.5rem);
+        letter-spacing: -0.025em;
+    }
+}
+
+@media (min-width: 1024px) {
+    .about-history {
+        margin-top: -32px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   06. BUSINESS UNITS AND MANAGEMENT
+   -------------------------------------------------------------------------- */
+
 .about-units {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -633,12 +702,12 @@
     margin-bottom: 0.2rem;
     font-size: 1.45rem;
     font-weight: 750;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
 }
 
 .about-unit__descriptor {
     margin-bottom: 0.9rem;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 1.5;
@@ -695,6 +764,10 @@
     text-align: right;
 }
 
+/* --------------------------------------------------------------------------
+   07. TECH SPECIALIZATIONS
+   -------------------------------------------------------------------------- */
+
 .about-tech__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -703,6 +776,7 @@
 
 .about-tech-card {
     --area-accent: var(--about-primary);
+
     display: flex;
     min-height: 22rem;
     flex-direction: column;
@@ -730,14 +804,16 @@
 }
 
 .about-tech-card__number {
+    color: var(--about-muted);
     font-family: var(--font-tech, "Ethnocentric", sans-serif);
     font-size: 0.62rem;
     letter-spacing: 0.08em;
 }
 
+/* Small status text uses a readable semantic accent, not blue/purple. */
 .about-tech-card__status {
     margin-bottom: 0.65rem;
-    color: var(--area-accent);
+    color: var(--about-readable-accent);
     font-size: 0.51rem;
     letter-spacing: 0.06em;
 }
@@ -746,7 +822,7 @@
     margin-bottom: 0.8rem;
     font-size: 1.25rem;
     font-weight: 750;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.025em;
 }
 
 .about-tech-card__description {
@@ -801,6 +877,10 @@
     color: var(--about-info);
 }
 
+/* --------------------------------------------------------------------------
+   08. FOUNDER AND CAREER
+   -------------------------------------------------------------------------- */
+
 .about-founder__card {
     display: grid;
     grid-template-columns: minmax(14rem, 0.72fr) minmax(0, 1.28fr);
@@ -837,7 +917,7 @@
     padding: 0.65rem 0.8rem;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 0.5rem;
-    background: rgba(26, 26, 64, 0.82);
+    background: rgba(26, 26, 64, 0.88);
     color: #FFFFFF;
     font-size: 0.68rem;
     font-weight: 600;
@@ -854,7 +934,7 @@
 
 .about-founder__role {
     margin-bottom: 0.8rem;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
     font-size: 0.56rem;
 }
 
@@ -862,7 +942,7 @@
     margin-bottom: 1rem;
     font-size: clamp(1.8rem, 3vw, 2.5rem);
     font-weight: 750;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.04em;
     line-height: 1.1;
 }
 
@@ -903,7 +983,7 @@
 .about-founder__links a:hover {
     border-color: var(--about-primary);
     background: var(--about-soft-brand);
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
 }
 
 .about-founder__links a i:last-child {
@@ -926,7 +1006,7 @@
     margin-bottom: 0.8rem;
     font-size: 1.45rem;
     font-weight: 750;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
     line-height: 1.2;
 }
 
@@ -964,7 +1044,7 @@
 
 .about-career__period {
     padding-top: 0.16rem;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
     font-size: 0.53rem;
 }
 
@@ -981,6 +1061,10 @@
     line-height: 1.65;
 }
 
+/* --------------------------------------------------------------------------
+   09. METHOD AND VALUES
+   -------------------------------------------------------------------------- */
+
 .about-method__steps {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -995,7 +1079,7 @@
 .about-method__number {
     display: block;
     margin-bottom: 1.3rem;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
     font-family: var(--font-tech, "Ethnocentric", sans-serif);
     font-size: 0.62rem;
 }
@@ -1004,7 +1088,7 @@
     margin-bottom: 0.65rem;
     font-size: 1rem;
     font-weight: 750;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
 }
 
 .about-method__step p {
@@ -1051,6 +1135,10 @@
     line-height: 1.75;
 }
 
+/* --------------------------------------------------------------------------
+   10. FAQ
+   -------------------------------------------------------------------------- */
+
 .about-faq__list {
     max-width: 58rem;
     margin-inline: auto;
@@ -1091,7 +1179,7 @@
     place-items: center;
     border: 1px solid var(--about-border);
     border-radius: 50%;
-    color: var(--about-primary);
+    color: var(--about-readable-accent);
     transition: transform 180ms ease, background-color 180ms ease;
 }
 
@@ -1126,6 +1214,10 @@
     line-height: 1.8;
 }
 
+/* --------------------------------------------------------------------------
+   11. CREDENTIALS
+   -------------------------------------------------------------------------- */
+
 .about-credentials {
     padding: clamp(2rem, 4vw, 3rem);
     border: 1px solid var(--about-border);
@@ -1145,6 +1237,10 @@
     line-height: 1.7;
 }
 
+/* --------------------------------------------------------------------------
+   12. FINAL CALL TO ACTION
+   -------------------------------------------------------------------------- */
+
 .about-cta {
     position: relative;
     overflow: hidden;
@@ -1152,8 +1248,7 @@
     padding: clamp(2rem, 6vw, 4.5rem);
     border: 1px solid rgba(76, 170, 71, 0.34);
     border-radius: 1rem;
-    background:
-        linear-gradient(110deg, rgba(24, 54, 22, 0.96), rgba(26, 26, 64, 0.98));
+    background: linear-gradient(110deg, rgba(24, 54, 22, 0.96), rgba(26, 26, 64, 0.98));
     color: #FFFFFF;
 }
 
@@ -1188,7 +1283,7 @@
     color: #FFFFFF;
     font-size: clamp(2rem, 4vw, 3.5rem);
     font-weight: 750;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.04em;
     line-height: 1.08;
 }
 
@@ -1223,10 +1318,33 @@
     user-select: none;
 }
 
-@media (max-width: 1023px) {
+/* --------------------------------------------------------------------------
+   13. RESPONSIVE — TABLET AND COMPACT DESKTOP
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .about-shell {
+        width: min(calc(100% - 3rem), 1100px);
+    }
+
     .about-hero {
-        grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.78fr);
-        gap: 2rem;
+        grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 0.8fr);
+        gap: 1.5rem;
+    }
+
+    .about-hero__title {
+        font-size: clamp(2.4rem, 3.5vw, 3.1rem);
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+    }
+
+    .about-hero__aside {
+        top: -24px;
+        padding: 1rem;
+    }
+
+    .about-orbit {
+        width: min(100%, 15rem);
     }
 
     .about-units {
@@ -1254,11 +1372,19 @@
     .about-values__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .about-section__heading .about-heading {
+        max-width: none;
+    }
 }
+
+/* --------------------------------------------------------------------------
+   14. RESPONSIVE — MOBILE
+   -------------------------------------------------------------------------- */
 
 @media (max-width: 767px) {
     .about-shell {
-        width: min(100% - 2rem, 42rem);
+        width: min(calc(100% - 2rem), 42rem);
         padding-block: 2.6rem 3.5rem;
     }
 
@@ -1272,6 +1398,7 @@
     .about-hero__title {
         max-width: 13ch;
         font-size: clamp(2.35rem, 11vw, 3.7rem);
+        letter-spacing: -0.025em;
     }
 
     .about-hero__lead {
@@ -1279,7 +1406,9 @@
     }
 
     .about-hero__aside {
+        top: 0;
         max-width: 31rem;
+        justify-self: center;
     }
 
     .about-orbit {
@@ -1304,6 +1433,10 @@
         padding-block: 3.2rem;
     }
 
+    .about-history {
+        margin-top: 0;
+    }
+
     .about-section__heading {
         grid-template-columns: 2rem minmax(0, 1fr);
         gap: 0.6rem;
@@ -1311,7 +1444,12 @@
     }
 
     .about-heading {
+        max-width: none;
         font-size: clamp(1.65rem, 7vw, 2.25rem);
+    }
+
+    .about-section__heading .about-heading {
+        white-space: normal;
     }
 
     .about-section__intro {
@@ -1482,6 +1620,10 @@
     }
 }
 
+/* --------------------------------------------------------------------------
+   15. ACCESSIBILITY AND REDUCED MOTION
+   -------------------------------------------------------------------------- */
+
 @media (prefers-reduced-motion: reduce) {
 
     .about-page *,
@@ -1496,123 +1638,5 @@
     .about-button:hover,
     .about-unit:hover {
         transform: none;
-    }
-}
-
-
-/* =====================================================
-   ABOUT HERO — WIDE EDITORIAL COMPOSITION
-   ===================================================== */
-
-@media (min-width: 1200px) {
-
-    /* Más superficie horizontal para toda la página */
-    .about-shell {
-        width: min(calc(100% - 4rem), 1400px);
-    }
-
-    /* El texto recupera protagonismo */
-    .about-hero {
-        display: grid;
-        grid-template-columns:
-            minmax(0, 1.9fr) minmax(17rem, 0.68fr);
-
-        align-items: center;
-        gap: clamp(1.5rem, 2.6vw, 2.75rem);
-
-        min-height: 31rem;
-        padding-block: 2rem 5rem;
-    }
-
-    .about-hero__copy {
-        width: 100%;
-        max-width: none;
-        min-width: 0;
-    }
-
-    /* Titular editorial más amplio y legible */
-    .about-hero__title {
-        width: 100%;
-        max-width: none;
-
-        font-family: var(--font-heading, "Montserrat", sans-serif);
-        font-size: clamp(2.75rem, 3.65vw, 3.65rem);
-        font-weight: 700;
-
-        letter-spacing: -0.015em;
-        line-height: 1.08;
-
-        text-wrap: balance;
-        margin-bottom: 1.5rem;
-    }
-
-    .about-hero__title span {
-        display: block;
-        margin-top: 0.12em;
-        color: var(--about-primary);
-    }
-
-    .about-hero__lead {
-        max-width: 58ch;
-        font-size: clamp(1rem, 1.2vw, 1.15rem);
-        line-height: 1.8;
-    }
-
-    /* Gráfico más compacto */
-    .about-hero__aside {
-        width: 100%;
-        max-width: 22rem;
-        justify-self: end;
-        padding: 1.25rem;
-    }
-
-    .about-orbit {
-        width: min(100%, 16rem);
-        margin-block: 0.7rem 0.25rem;
-    }
-}
-
-
-/* Notebooks y escritorios compactos */
-@media (min-width: 1024px) and (max-width: 1199px) {
-
-    .about-shell {
-        width: min(calc(100% - 3rem), 1100px);
-    }
-
-    .about-hero {
-        grid-template-columns:
-            minmax(0, 1.4fr) minmax(16rem, 0.8fr);
-
-        gap: 1.5rem;
-    }
-
-    .about-hero__title {
-        max-width: none;
-        font-size: clamp(2.4rem, 3.5vw, 3.1rem);
-        letter-spacing: -0.01em;
-        line-height: 1.1;
-    }
-
-    .about-hero__aside {
-        padding: 1rem;
-    }
-
-    .about-orbit {
-        width: min(100%, 15rem);
-    }
-}
-
-@media (min-width: 1200px) {
-    .about-hero__aside {
-        position: relative;
-        top: -54px;
-    }
-}
-
-/* Ajuste de posición de la sección Historia */
-@media (min-width: 1024px) {
-    .about-history {
-        margin-top: -32px;
     }
 }
