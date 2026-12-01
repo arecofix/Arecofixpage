@@ -68,19 +68,19 @@ export const publicRoutes: Routes = [
         redirectTo: 'prueba-gratis',
       },
       {
-        title: 'Servicio Técnico de Celulares en Marcos Paz | Reparación y Arreglo Arecofix',
+        title: 'Servicio técnico de Celulares en Marcos Paz | Reparación de Módulos y Baterías',
         path: 'celular',
         loadComponent: () => import('@app/public/landing/celular/celular-landing.component').then(m => m.CelularLandingComponent),
         data: {
           seo: {
-            title: 'Servicio Técnico de Celulares en Marcos Paz | Reparación y Arreglo Arecofix',
-            description: 'Servicio técnico de celulares en Marcos Paz. Especialistas en reparación y arreglo en el día de pantallas, cambio de módulos, baterías y microsoldadura de celulares iphone con garantía escrita.',
+            title: 'Servicio técnico de Celulares en Marcos Paz | Reparación de Módulos y Baterías',
+            description: 'Reparación de celulares en Marcos Paz en el día. Cambio de módulos, baterías, pines de carga y microsoldadura en celulares iPhone, Samsung y más con garantía escrita.',
             imageUrl: 'assets/img/branding/og-celular.webp',
             keywords: 'servicio técnico de celulares en marcos paz, reparación de celulares en marcos paz, arreglo de celulares en marcos paz, taller de celulares marcos paz, cambio de pantalla marcos paz',
             schema: {
               '@context': 'https://schema.org',
               '@type': 'MobilePhoneRepair',
-              '@id': 'https://arecofix.com.ar',
+              '@id': 'https://arecofix.com.ar/celular',
               'name': 'Arecofix Servicio Técnico',
               'image': 'https://arecofix.com.ar/assets/img/branding/logo/logo-normal1.PNG',
               'description': 'Servicio técnico especializado en reparación de celulares en Marcos Paz. Arreglos con garantia.',
@@ -98,7 +98,7 @@ export const publicRoutes: Routes = [
                 'latitude': -34.767191,
                 'longitude': -58.817973
               },
-              'url': 'https://www.arecofix.com.ar/celular',
+              'url': 'https://arecofix.com.ar/celular',
               'telephone': '+5491125960900',
               'openingHoursSpecification': [
                 {

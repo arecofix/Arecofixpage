@@ -68,7 +68,7 @@ interface GalleryItem {
     BreadcrumbsComponent,
     NgOptimizedImage,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './celular-landing.component.html',
 })
 export class CelularLandingComponent {
