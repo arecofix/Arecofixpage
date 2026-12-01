@@ -19,7 +19,7 @@
         <p class="about-hero__lead">{{ content.heroIntro }}</p>
 
         <div class="about-hero__actions">
-          <a class="about-button about-button--primary" href="#about-history">
+          <a class="about-button about-button--primary" href="#about-history" (click)="scrollToHistory($event)">
             {{ content.historyLink }}
             <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
           </a>

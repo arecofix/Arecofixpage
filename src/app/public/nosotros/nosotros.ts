@@ -787,6 +787,15 @@ export class NosotrosComponent {
     this.expandedFaqIndex = this.expandedFaqIndex === index ? null : index;
   }
 
+  scrollToHistory(event: MouseEvent): void {
+    event.preventDefault();
+
+    document.getElementById('about-history')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+
   private updateSeo(content: AboutPageContent): void {
     this.title.setTitle(content.seoTitle);
     this.meta.updateTag({ name: 'description', content: content.seoDescription });
@@ -794,3 +803,4 @@ export class NosotrosComponent {
     this.meta.updateTag({ property: 'og:description', content: content.seoDescription });
   }
 }
+

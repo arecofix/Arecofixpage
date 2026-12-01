@@ -171,6 +171,15 @@ export class CursosComponent implements OnInit {
         }
     });
 
+    scrollToSection(event: MouseEvent, sectionId: string): void {
+        event.preventDefault();
+
+        document.getElementById(sectionId)?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
     paginationData = computed<iPagination | null>(() => {
         const data = this.productsRs.value();
         if (!data || typeof data !== 'object' || !('data' in data)) return null;
@@ -376,6 +385,8 @@ export class CursosComponent implements OnInit {
         this.isRegistrationOpen.set(false);
         this.selectedCourse.set(null);
     }
+
+
 
     async submitRegistration() {
         const form = this.registrationForm;
