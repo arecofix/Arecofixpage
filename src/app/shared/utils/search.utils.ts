@@ -31,6 +31,17 @@ export class SearchUtils {
     'pegamento': ['b7000', 't7000', 't8000', 'uv', 'cinta', 'adhesivo'],
   };
 
+  /**
+   * Sanitizes a search term for safe interpolation into PostgREST `.or()` / `.ilike.` filters.
+   * Strips characters that break PostgREST filter grammar (commas, parentheses, wildcards).
+   */
+  public static sanitizePostgrestTerm(term: string): string {
+    return (term || '')
+      .replace(/[,()*%]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   /** Normalizes text by removing accents and converting to lowercase. */
   public static normalize(text: string): string {
     return (text || '')

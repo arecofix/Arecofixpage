@@ -6,6 +6,7 @@ import { SupabaseErrorHandlerService } from '@app/core/services/supabase-error-h
 import { Observable, from, map } from 'rxjs';
 import { ImageOptimizerService } from '@app/core/services/image-optimizer.service';
 import { SupabaseStorageService } from '@app/core/services/supabase-storage.service';
+import { SearchUtils } from '@app/shared/utils/search.utils';
 
 /**
  * DTO optimizado para el listado general de reparaciones.
@@ -125,10 +126,18 @@ export class RepairsRepository {
     }
 
     if (filters?.searchTerm) {
-      const term = `%${filters.searchTerm}%`;
-      query = query.or(
-        `tracking_code.ilike.${term}`
-      );
+      const sanitized = SearchUtils.sanitizePostgrestTerm(filters.searchTerm);
+      if (sanitized) {
+        const parts = [
+          `tracking_code.ilike.%${sanitized}%`,
+          `issue_description.ilike.%${sanitized}%`,
+        ];
+        const numericMatch = sanitized.replace(/^#/, '');
+        if (/^\d+$/.test(numericMatch)) {
+          parts.push(`repair_number.eq.${numericMatch}`);
+        }
+        query = query.or(parts.join(','));
+      }
     }
 
     // Paginación obligatoria mediante .range()

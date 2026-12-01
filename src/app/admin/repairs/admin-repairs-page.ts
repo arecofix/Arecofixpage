@@ -18,12 +18,13 @@ import { RepairStatusUtils } from '@app/features/repairs/domain/utils/repair-sta
 import { BranchContextService } from '@app/core/services/branch-context.service';
 import { TranslationService } from '@app/core/services/translation.service';
 import { OfflineSyncService } from '@app/core/services/offline-sync.service';
+import { SearchInputComponent } from '@app/shared/components/search-input/search-input.component';
 
 @Component({
   selector: 'app-admin-repairs-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, ScrollingModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [CommonModule, RouterLink, FormsModule, ScrollingModule, SearchInputComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-repairs-page.html',
 })
 export class AdminRepairsPage implements OnInit {
@@ -81,29 +82,14 @@ export class AdminRepairsPage implements OnInit {
   hasMore = signal(true);
   loadingMore = signal(false);
 
-  private searchTimeout?: ReturnType<typeof setTimeout>;
+  private loadSeq = 0;
 
   // Mapped repairs with precalculated UI properties to avoid template function calls
   mappedRepairs = computed(() => {
-    const term = this.searchTerm().toLowerCase();
     const type = this.filterType();
 
     return this.repairs()
-      .filter((repair) => {
-        // Basic type filtering still in-memory for immediate UX if needed,
-        // but search is now server-side
-        const type = this.filterType();
-        const matchesType =
-          type === 'all' ||
-          repair.device_type?.toLowerCase()?.includes(type.toLowerCase()) ||
-          (type === 'smartphone' &&
-            (!repair.device_type ||
-              repair.device_type.toLowerCase().includes('celular') ||
-              repair.device_type.toLowerCase().includes('phone') ||
-              repair.device_type.toLowerCase().includes('móvil')));
-
-        return matchesType;
-      })
+      .filter((repair) => this.matchesDeviceType(repair.device_type, type))
       .map((repair) => {
         // Pre-calculate warranty status
         let warrantyLabel = 'N/A';
@@ -162,6 +148,8 @@ export class AdminRepairsPage implements OnInit {
   }
 
   async loadRepairs(append = false) {
+    const requestSeq = ++this.loadSeq;
+
     if (append) {
       this.loadingMore.set(true);
     } else {
@@ -178,6 +166,9 @@ export class AdminRepairsPage implements OnInit {
         this.searchTerm(),
       );
 
+      // Ignore stale out-of-order responses
+      if (requestSeq !== this.loadSeq) return;
+
       if (append) {
         this.repairs.set([...this.repairs(), ...data]);
       } else {
@@ -186,10 +177,13 @@ export class AdminRepairsPage implements OnInit {
 
       this.hasMore.set(data.length === this.pageSize());
     } catch (e) {
+      if (requestSeq !== this.loadSeq) return;
       this.error.set('Error al cargar las reparaciones: ' + (e as Error).message);
     } finally {
-      this.loading.set(false);
-      this.loadingMore.set(false);
+      if (requestSeq === this.loadSeq) {
+        this.loading.set(false);
+        this.loadingMore.set(false);
+      }
     }
   }
 
@@ -201,10 +195,28 @@ export class AdminRepairsPage implements OnInit {
 
   onSearch(term: string) {
     this.searchTerm.set(term);
-    if (this.searchTimeout) clearTimeout(this.searchTimeout);
-    this.searchTimeout = setTimeout(() => {
-      this.loadRepairs();
-    }, 400);
+    this.loadRepairs();
+  }
+
+  clearFilters() {
+    this.searchTerm.set('');
+    this.filterType.set('all');
+    this.loadRepairs();
+  }
+
+  private matchesDeviceType(deviceType: string | undefined, filter: string): boolean {
+    if (filter === 'all') return true;
+    const normalized = (deviceType || '').toLowerCase();
+    if (normalized.includes(filter.toLowerCase())) return true;
+    if (filter === 'smartphone') {
+      return (
+        !deviceType ||
+        normalized.includes('celular') ||
+        normalized.includes('phone') ||
+        normalized.includes('móvil')
+      );
+    }
+    return false;
   }
 
   async deleteRepair(id: string) {

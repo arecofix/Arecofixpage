@@ -1,1 +1,19 @@
-// Cursos page styles
+:host {
+    display: block;
+}
+
+.font-display {
+    font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif);
+}
+
+// Afinado fino para selects y rangos en modo claro/oscuro sin inflar el CSS
+#cursos-list {
+    .range-info {
+        --range-shdw: #3b82f6;
+    }
+}
+
+// Previene desplazamientos o desbordes en grids densos dentro de contenedores flex
+.grid>* {
+    min-width: 0;
+}

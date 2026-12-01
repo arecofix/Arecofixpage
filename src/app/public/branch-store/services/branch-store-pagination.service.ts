@@ -366,7 +366,7 @@ export class BranchStorePaginationService {
    */
   private getBranchName(branchSlug: string): string {
     const branchNames: Record<string, string> = {
-      'electricista': 'Sudamericana Enlozados',
+      'electricista': 'Electricista en Marcos Paz',
       'soluciones-del-hogar': 'Soluciones del Hogar',
       'default': 'Sucursal'
     };

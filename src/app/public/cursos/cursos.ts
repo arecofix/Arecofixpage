@@ -1,13 +1,12 @@
 import { Component, OnInit, computed, signal, inject, ChangeDetectionStrategy, DestroyRef, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { rxResource, toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap, timeout, catchError, of, combineLatest, take, filter } from 'rxjs';
+import { switchMap, timeout, catchError, of, take, filter } from 'rxjs';
 
 import { SeoService } from '@app/core/services/seo.service';
 import { CoursesService, Course } from '@app/core/services/courses.service';
-import { CourseLevel } from '@app/features/courses/domain/entities/course.entity';
 import { CategoryService } from '@app/public/categories/services';
 import { ProductService } from '@app/public/products/services';
 import { PaginationService, iPagination } from '@app/shared/components/pagination';
@@ -20,14 +19,23 @@ import { ProductCard } from '@app/public/products/components';
 import { Pagination } from '@app/shared/components/pagination';
 import { IsErrorComponent } from '@app/shared/components/resource-status';
 
+
+interface RouteSeoData {
+    title?: string;
+    description?: string;
+    keywords?: string;
+    imageUrl?: string;
+    type?: string;
+}
+
 @Component({
     selector: 'app-cursos',
     standalone: true,
     imports: [
-        CommonModule, 
-        RouterModule, 
+        CommonModule,
+        RouterModule,
         FormsModule,
-        ProductCard, 
+        ProductCard,
         Pagination,
         IsErrorComponent
     ],
@@ -36,6 +44,7 @@ import { IsErrorComponent } from '@app/shared/components/resource-status';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CursosComponent implements OnInit {
+    private route = inject(ActivatedRoute);
     private seoService = inject(SeoService);
     private coursesService = inject(CoursesService);
     private categoryService = inject(CategoryService);
@@ -48,7 +57,7 @@ export class CursosComponent implements OnInit {
     private tenant$ = toObservable(this.tenantService.currentTenant);
 
     whatsappNumber = environment.contact.whatsappNumber;
-    
+
     // Signals for State
     courses = signal<Course[]>([]);
     isLoadingCourses = signal(true);
@@ -58,6 +67,10 @@ export class CursosComponent implements OnInit {
     searchQuery = signal('');
     selectedLevel = signal<string>('');
     maxPrice = signal<number | null>(null);
+
+    // Sidebar Filters
+    showFilters = signal(true);
+
     sort = signal('created_at');
     order = signal<'asc' | 'desc'>('desc');
 
@@ -84,12 +97,12 @@ export class CursosComponent implements OnInit {
                 theme: 'from-slate-900 via-slate-800 to-[#0f172a]'
             }];
         }
-        
+
         // Prioritize featured courses for the slider
         const featured = courses.filter(c => c.is_featured);
         const others = courses.filter(c => !c.is_featured);
         const sliderCourses = [...featured, ...others].slice(0, 3);
-        
+
         return sliderCourses.map((c, i) => ({
             title: c.title,
             subtitle: c.level === 'basic' ? 'Nivel Inicial' : (c.level === 'advanced' ? 'Especialización Avanzada' : 'Formación Profesional'),
@@ -103,28 +116,28 @@ export class CursosComponent implements OnInit {
 
     // Static Content
     benefits = signal([
-        { 
-            icon: 'fas fa-certificate', 
-            title: 'Certificación Oficial', 
+        {
+            icon: 'fas fa-certificate',
+            title: 'Certificación Oficial',
             description: 'Recibí un diploma avalado para validar tus conocimientos.',
             color: 'text-blue-500 bg-blue-50 dark:bg-blue-900/20'
         },
-        { 
-            icon: 'fas fa-tools', 
-            title: '100% Práctico', 
-            description: 'Aprende metiendo mano desde la primera clase en nuestros laboratorios.',
+        {
+            icon: 'fas fa-tools',
+            title: '100% Práctico',
+            description: 'Aprendé practicando desde el primer día con enfoque real de taller.',
             color: 'text-green-500 bg-green-50 dark:bg-green-900/20'
         },
-        { 
-            icon: 'fas fa-users', 
-            title: 'Grupos Reducidos', 
+        {
+            icon: 'fas fa-users',
+            title: 'Grupos Reducidos',
             description: 'Atención personalizada con cupos limitados por comisión.',
             color: 'text-purple-500 bg-purple-50 dark:bg-purple-900/20'
         },
-        { 
-            icon: 'fas fa-briefcase', 
-            title: 'Salida Laboral', 
-            description: 'Bolsa de trabajo exclusiva y asesoramiento para emprender.',
+        {
+            icon: 'fas fa-briefcase',
+            title: 'Salida Laboral',
+            description: 'Orientación práctica y herramientas para trabajar o emprender.',
             color: 'text-orange-500 bg-orange-50 dark:bg-orange-900/20'
         }
     ]);
@@ -145,7 +158,7 @@ export class CursosComponent implements OnInit {
                     if (!category || !('data' in category) || !category.data?.[0]?.id) {
                         return of({ data: [], meta: { total: 0 } });
                     }
-                    
+
                     return this.productService.getData({
                         category_id: category.data[0].id,
                         _page: page,
@@ -161,9 +174,9 @@ export class CursosComponent implements OnInit {
     paginationData = computed<iPagination | null>(() => {
         const data = this.productsRs.value();
         if (!data || typeof data !== 'object' || !('data' in data)) return null;
-        
+
         // Helper to safely extract pagination info
-        const { data: items, ...meta } = data as { data: unknown[], [key: string]: unknown }; 
+        const { data: items, ...meta } = data as { data: unknown[], [key: string]: unknown };
         return meta as unknown as iPagination;
     });
 
@@ -206,8 +219,8 @@ export class CursosComponent implements OnInit {
         const price = this.maxPrice();
 
         if (search) {
-            list = list.filter(c => 
-                c.title?.toLowerCase().includes(search) || 
+            list = list.filter(c =>
+                c.title?.toLowerCase().includes(search) ||
                 c.description?.toLowerCase().includes(search) ||
                 c.duration?.toLowerCase().includes(search) ||
                 c.schedule?.toLowerCase().includes(search)
@@ -223,10 +236,46 @@ export class CursosComponent implements OnInit {
         }
 
         return list;
-    });
+    }); toggleFilters(): void {
+        this.showFilters.update(visible => !visible);
+    }
+
+
 
     setSEO() {
-        
+        const routeSeo = (this.route.snapshot.data?.['seo'] as RouteSeoData | undefined) ?? {};
+
+        const title = routeSeo.title || 'Cursos de Reparación de Celulares y Oficios | Arecofix Academy';
+        const description =
+            routeSeo.description ||
+            'Convertite en técnico profesional. Cursos de reparación de celulares, soldadura y electrónica aplicada en Marcos Paz. Certificación y salida laboral.';
+        const keywords =
+            routeSeo.keywords ||
+            'cursos reparacion de celulares, curso soldadura celulares, capacitacion tecnica marcos paz, arecofix academy';
+        const imageUrl = routeSeo.imageUrl || 'https://arecofix.com.ar/assets/img/cursos/academy/academy.jpg';
+
+        const seoApi = this.seoService as unknown as {
+            updateSeo?: (cfg: Record<string, unknown>) => void;
+            setSeo?: (cfg: Record<string, unknown>) => void;
+            setMeta?: (cfg: Record<string, unknown>) => void;
+        };
+
+        const payload = {
+            title,
+            description,
+            keywords,
+            imageUrl,
+            url: 'https://arecofix.com.ar/academy',
+            type: routeSeo.type || 'website'
+        };
+
+        if (typeof seoApi.updateSeo === 'function') {
+            seoApi.updateSeo(payload);
+        } else if (typeof seoApi.setSeo === 'function') {
+            seoApi.setSeo(payload);
+        } else if (typeof seoApi.setMeta === 'function') {
+            seoApi.setMeta(payload);
+        }
     }
 
     loadCourses() {
@@ -241,7 +290,7 @@ export class CursosComponent implements OnInit {
         ).subscribe({
             next: (res: { data: Course[] | null, error: unknown }) => {
                 const coursesData = res.data || [];
-                
+
                 // Enhance data if needed and filter out pending/inactive
                 const processedCourses = coursesData
                     .filter((c: Course) => {
@@ -252,19 +301,19 @@ export class CursosComponent implements OnInit {
                     })
                     .map((c: Course) => {
                         const titleLower = (c.title || '').toLowerCase();
-                        
+
                         // User preferences for featured content
                         const isRepairCourse = titleLower.includes('reparaci') || titleLower.includes('celular');
                         const isPythonCourse = titleLower.includes('python');
                         const isEnglishCourse = titleLower.includes('ingle') || titleLower.includes('inglé');
-                        
+
                         let shouldBeFeatured = c.is_featured;
-                        
+
                         // Force promote
                         if (isRepairCourse || isPythonCourse || isEnglishCourse) {
                             shouldBeFeatured = true;
                         }
-                        
+
                         return {
                             ...c,
                             rating: c.rating || 4.9,
@@ -300,8 +349,6 @@ export class CursosComponent implements OnInit {
         if (url.includes('curso-reparacion-de-celulares.jpg')) return 'assets/img/cursos/academy/curso-reparacion-de-celulares.jpg';
         return url;
     }
-
-    // getMockCourses removed
 
     // Modal Logic
     openRegistration(course: Course) {
@@ -347,8 +394,14 @@ export class CursosComponent implements OnInit {
                 ...form
             });
 
-            if (response.error) throw new Error(typeof response.error === 'string' ? response.error : (response.error as { message?: string })?.message || 'Error de registro');
-            
+            if (response.error) {
+                throw new Error(
+                    typeof response.error === 'string'
+                        ? response.error
+                        : (response.error as { message?: string })?.message || 'Error de registro'
+                );
+            }
+
             this.registrationSuccess.set(true);
         } catch (err) {
             console.error(err);

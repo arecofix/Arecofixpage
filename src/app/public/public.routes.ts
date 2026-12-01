@@ -300,7 +300,7 @@ export const publicRoutes: Routes = [
         pathMatch: 'full'
       },
       {
-        title: 'Academy',
+        title: 'Cursos de Reparación de Celulares y Oficios | Arecofix Academy',
         path: 'academy',
         loadComponent: () =>
           import('@app/public/cursos/cursos').then(
@@ -308,8 +308,9 @@ export const publicRoutes: Routes = [
           ),
         data: {
           seo: {
-            title: 'Cursos & Oficios | Arecofix Academy',
-            description: 'Convertite en técnico profesional. Cursos presenciales de reparación de celulares y tablets en Marcos Paz. Certificación y salida laboral.',
+            title: 'Cursos de Reparación de Celulares y Oficios | Arecofix Academy',
+            description: 'Convertite en técnico profesional. Cursos presenciales de reparación de celulares, soldadura y electrónica aplicada en Marcos Paz. Certificación y salida laboral.',
+            keywords: 'cursos reparacion de celulares, curso microsoldadura, cursos oficios marcos paz, arecofix academy',
             imageUrl: 'https://arecofix.com.ar/assets/img/cursos/academy/academy.jpg',
             type: 'website'
           }

@@ -62,4 +62,44 @@ describe('AdminRepairsPage', () => {
     expect(component.summary().inWorkshop).toBe(2);
     expect(component.summary().thisMonthProfit).toBe(50000);
   });
+
+  it('should trigger server search on onSearch and reset on clearFilters', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    mockRepairService.getAdminList.mockClear();
+    await component.onSearch('Juan Perez');
+    expect(component.searchTerm()).toBe('Juan Perez');
+    expect(mockRepairService.getAdminList).toHaveBeenCalledWith(25, 0, 'Juan Perez');
+
+    component.filterType.set('notebook');
+    await component.clearFilters();
+    expect(component.searchTerm()).toBe('');
+    expect(component.filterType()).toBe('all');
+    expect(mockRepairService.getAdminList).toHaveBeenCalledWith(25, 0, '');
+  });
+
+  it('should ignore stale responses from out-of-order search requests', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    let resolveFirst!: (val: any[]) => void;
+    let resolveSecond!: (val: any[]) => void;
+    mockRepairService.getAdminList
+      .mockReturnValueOnce(new Promise((r) => { resolveFirst = r; }))
+      .mockReturnValueOnce(new Promise((r) => { resolveSecond = r; }));
+
+    component.searchTerm.set('old');
+    const firstLoad = component.loadRepairs();
+    component.searchTerm.set('new');
+    const secondLoad = component.loadRepairs();
+
+    resolveSecond([{ id: 'r-new', tracking_code: 'NEW-1', current_status_id: 1, created_at: '', updated_at: '', device_type: 'smartphone', device_model: 'iPhone', issue_description: 'Screen' }]);
+    await secondLoad;
+
+    resolveFirst([{ id: 'r-old', tracking_code: 'OLD-1', current_status_id: 1, created_at: '', updated_at: '', device_type: 'smartphone', device_model: 'Moto', issue_description: 'Battery' }]);
+    await firstLoad;
+
+    expect(component.repairs().map((r) => r.id)).toEqual(['r-new']);
+  });
 });

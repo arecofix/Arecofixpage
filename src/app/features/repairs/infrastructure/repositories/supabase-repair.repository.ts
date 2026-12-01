@@ -1,12 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, from, map, switchMap, of } from 'rxjs';
 import { RepairRepository } from '../../domain/repositories/repair.repository';
-import { Repair, CreateRepairDto, UpdateRepairDto, RepairPart, RepairChecklist } from '../../domain/entities/repair.entity';
+import { Repair, CreateRepairDto, UpdateRepairDto, RepairPart, RepairChecklist, RepairStatus } from '../../domain/entities/repair.entity';
 import { LoggerService } from '@app/core/services/logger.service';
 import { BaseRepository } from '@app/core/repositories/base.repository';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
 import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
 import { SupabaseStorageService } from '@app/core/services/supabase-storage.service';
+import { SearchUtils } from '@app/shared/utils/search.utils';
 import { RepairOrderMapper } from '../mappers/repair-order.mapper';
 
 @Injectable({
@@ -256,9 +257,18 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
     }
 
     getAdminList(params: { branch_id?: string, includeOrphans?: boolean, limit?: number, offset?: number, searchTerm?: string }): Observable<Repair[]> {
+        return from(this.fetchAdminList(params));
+    }
+
+    private async fetchAdminList(params: { branch_id?: string, includeOrphans?: boolean, limit?: number, offset?: number, searchTerm?: string }): Promise<Repair[]> {
         const limit = params.limit || 50;
         const offset = params.offset || 0;
-        
+        const sanitizedTerm = SearchUtils.sanitizePostgrestTerm(params.searchTerm || '');
+
+        const matchingClientIds = sanitizedTerm
+            ? await this.resolveMatchingClientIds(sanitizedTerm)
+            : [];
+
         let query = this.supabase.from(this.tableName)
             .select(`
                 *,
@@ -271,27 +281,103 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
             .order('created_at', { ascending: false });
 
         query = this.applyTenantFilter(query);
-        if (params.branch_id) {
-           if (params.includeOrphans) {
-             query = query.or(`branch_id.eq.${params.branch_id},branch_id.is.null`);
-           } else {
-             query = query.eq('branch_id', params.branch_id);
-           }
-        }
-        
-        if (params.searchTerm) {
-            query = query.or(`tracking_code.ilike.%${params.searchTerm}%`);
+
+        const searchOr = sanitizedTerm
+            ? this.buildSearchOrFilter(sanitizedTerm, matchingClientIds)
+            : '';
+
+        // PostgREST overwrites repeated .or() calls, so combine branch+orphans and search into a single .or().
+        if (params.branch_id && params.includeOrphans) {
+            if (searchOr) {
+                query = query.or(
+                    `and(branch_id.eq.${params.branch_id},or(${searchOr})),and(branch_id.is.null,or(${searchOr}))`
+                );
+            } else {
+                query = query.or(`branch_id.eq.${params.branch_id},branch_id.is.null`);
+            }
+        } else {
+            if (params.branch_id) {
+                query = query.eq('branch_id', params.branch_id);
+            }
+            if (searchOr) {
+                query = query.or(searchOr);
+            }
         }
 
-        return from(query).pipe(
-            map(({ data, error }) => {
-                if (error) {
-                    console.error('[SupabaseRepairRepository] getAdminList error:', error);
-                    return [];
-                }
-                return data ? data.map(r => this.mapFromDb(r)) : [];
+        const { data, error } = await query;
+        if (error) {
+            this.errorHandler.handleError(error, 'getAdminList');
+            throw error;
+        }
+        return data ? data.map(r => this.mapFromDb(r)) : [];
+    }
+
+    /**
+     * Resolves profile IDs matching a search query (name, phone, DNI, or email)
+     * within the current tenant so `repairs` can be filtered by `client_id`.
+     */
+    private async resolveMatchingClientIds(sanitizedTerm: string): Promise<string[]> {
+        const tenantId = this.tenantService.getTenantId();
+        const words = sanitizedTerm.split(' ').filter(w => w.length >= 2).slice(0, 3);
+        const tokens = words.length > 0 ? words : [sanitizedTerm];
+
+        const orConditions = [
+            `phone.ilike.%${sanitizedTerm}%`,
+            `dni.ilike.%${sanitizedTerm}%`,
+            `email.ilike.%${sanitizedTerm}%`,
+            ...tokens.flatMap(w => [`first_name.ilike.%${w}%`, `last_name.ilike.%${w}%`]),
+        ];
+
+        let profileQuery = this.supabase
+            .from('profiles')
+            .select('id, first_name, last_name, phone, email, dni')
+            .is('deleted_at', null)
+            .or(orConditions.join(','))
+            .limit(100);
+
+        if (tenantId && tenantId !== TENANT_CONSTANTS.FALLBACK_ID) {
+            profileQuery = profileQuery.eq('tenant_id', tenantId);
+        }
+
+        const { data, error } = await profileQuery;
+        if (error || !data) return [];
+
+        if (words.length <= 1) {
+            return data.map((p: { id: string }) => p.id);
+        }
+
+        // For multi-word queries (e.g. "Juan Perez"), require all words to appear across the profile fields
+        const normalizedWords = words.map(w => SearchUtils.normalize(w));
+        return data
+            .filter((p: Record<string, unknown>) => {
+                const haystack = SearchUtils.normalize(
+                    `${p['first_name'] || ''} ${p['last_name'] || ''} ${p['phone'] || ''} ${p['email'] || ''} ${p['dni'] || ''}`
+                );
+                return normalizedWords.every(w => haystack.includes(w));
             })
-        );
+            .map((p: { id: string }) => p.id);
+    }
+
+    /**
+     * Builds a PostgREST `.or()` filter expression covering tracking code,
+     * numeric repair number, issue description, and matched client IDs.
+     */
+    private buildSearchOrFilter(sanitizedTerm: string, clientIds: string[]): string {
+        const parts: string[] = [
+            `tracking_code.ilike.%${sanitizedTerm}%`,
+            `issue_description.ilike.%${sanitizedTerm}%`,
+        ];
+
+        const numericMatch = sanitizedTerm.replace(/^#/, '');
+        if (/^\d+$/.test(numericMatch)) {
+            parts.push(`repair_number.eq.${numericMatch}`);
+        }
+
+        if (clientIds.length > 0) {
+            parts.push(`client_id.in.(${clientIds.join(',')})`);
+        }
+
+        return parts.join(',');
     }
 
     async uploadImage(file: File): Promise<string> {
@@ -397,9 +483,10 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
         const endOfMonth = new Date(y, m + 1, 0, 23, 59, 59, 999).toISOString();
 
         try {
-            // Use parallel queries for better performance
+            // Live workshop counts reflect all active repairs regardless of creation month;
+            // only monthly profit is scoped to the target month.
             const [countsRes, profitRes] = await Promise.all([
-                this.getRepairCounts(branch_id, includeOrphans, startOfMonth, endOfMonth),
+                this.getRepairCounts(branch_id, includeOrphans),
                 this.getMonthProfit(branch_id, startOfMonth, endOfMonth, includeOrphans)
             ]);
 
@@ -413,14 +500,13 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
         }
     }
 
-    private async getRepairCounts(branch_id?: string, includeOrphans?: boolean, startOfMonth?: string, endOfMonth?: string) {
-        // Status keys: 1=Recibido, 2=En Presupuesto, 5=Listo, 6=Entregado
-        // We want: 
-        // - In Workshop: status < 5
-        // - Ready: status == 5
-        // - Pending Parts: status == 2 (assuming 2 is pending parts as per previous logic)
-
-        let baseQuery = this.applyTenantFilter(this.supabase.from(this.tableName).select('current_status_id, created_at'));
+    private async getRepairCounts(branch_id?: string, includeOrphans?: boolean) {
+        let baseQuery = this.applyTenantFilter(
+            this.supabase
+                .from(this.tableName)
+                .select('current_status_id')
+                .lte('current_status_id', RepairStatus.READY_FOR_PICKUP)
+        );
         
         if (branch_id) {
             if (includeOrphans) {
@@ -429,19 +515,15 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
                 baseQuery = baseQuery.eq('branch_id', branch_id);
             }
         }
-        
-        if (startOfMonth && endOfMonth) {
-            baseQuery = baseQuery.gte('created_at', startOfMonth).lte('created_at', endOfMonth);
-        }
 
         const { data, error } = await (baseQuery as unknown as PromiseLike<{ data: Record<string, unknown>[], error: unknown }>);
         if (error) throw error;
 
         const results = data || [];
         return {
-            inWorkshop: results.filter((r: Record<string, unknown>) => (r['current_status_id'] as number) < 5).length,
-            readyToPickup: results.filter((r: Record<string, unknown>) => (r['current_status_id'] as number) === 5).length,
-            pendingParts: results.filter((r: Record<string, unknown>) => (r['current_status_id'] as number) === 2).length,
+            inWorkshop: results.filter((r) => Number(r['current_status_id']) < RepairStatus.READY_FOR_PICKUP).length,
+            readyToPickup: results.filter((r) => Number(r['current_status_id']) === RepairStatus.READY_FOR_PICKUP).length,
+            pendingParts: results.filter((r) => Number(r['current_status_id']) === RepairStatus.SUPPLY_MANAGEMENT).length,
         };
     }
 
