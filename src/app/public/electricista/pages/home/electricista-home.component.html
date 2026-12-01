@@ -1,173 +1,215 @@
-<div class="electricista-home">
-  <!-- Hero Section -->
-  <section class="hero-section">
-    <div class="hero-carousel">
-      <div class="carousel-slide" *ngFor="let image of heroImages; let i = index"
-        [class.active]="i === currentImageIndex">
-        <img [src]="image.url" [alt]="image.title"
-          onerror="this.src='assets/img/branches/electricista/hero-placeholder.jpg'">
-        <div class="hero-overlay">
-          <div class="hero-content">
-            <h1 class="hero-title">{{ image.title }}</h1>
-            <p class="hero-subtitle">{{ image.subtitle }}</p>
-            <div class="hero-actions">
-              <button class="btn btn-primary btn-lg" (click)="contactarWhatsApp()">
-                <i class="fab fa-whatsapp"></i>
-                Consultar Ahora
-              </button>
-              <a routerLink="/Electricista/servicios" class="btn btn-secondary btn-lg">
-                <i class="fas fa-tools"></i>
-                Ver Servicios
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Carousel controls -->
-      <button class="carousel-control prev" (click)="prevImage()">
-        <i class="fas fa-chevron-left"></i>
-      </button>
-      <button class="carousel-control next" (click)="nextImage()">
-        <i class="fas fa-chevron-right"></i>
-      </button>
-
-      <!-- Indicators -->
-      <div class="carousel-indicators">
-        <button *ngFor="let image of heroImages; let i = index" class="indicator"
-          [class.active]="i === currentImageIndex" (click)="goToImage(i)"></button>
-      </div>
+<main class="electricista-home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__background" aria-hidden="true">
+      <span class="hero__orb hero__orb--one"></span>
+      <span class="hero__orb hero__orb--two"></span>
+      <div class="hero__circuit hero__circuit--one"></div>
+      <div class="hero__circuit hero__circuit--two"></div>
     </div>
-  </section>
 
-  <!-- Estadísticas -->
-  <section class="stats-section">
-    <div class="container">
-      <div class="stats-grid">
-        <div class="stat-item" *ngFor="let stat of estadisticas">
-          <div class="stat-number">{{ stat.numero }}</div>
-          <div class="stat-text">{{ stat.texto }}</div>
-        </div>
-      </div>
-    </div>
-  </section>
+    <div class="container hero__layout">
+      <div class="hero__content">
+        <p class="eyebrow">
+          <span class="eyebrow__dot"></span>
+          Servicio de electricidad
+        </p>
 
-  <!-- Servicios Principales -->
-  <section class="services-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Nuestros Servicios</h2>
-        <p class="section-subtitle">Calidad y profesionalismo en cada trabajo</p>
-      </div>
+        <h1 id="hero-title">
+          Soluciones eléctricas
+          <span>para tu hogar y comercio.</span>
+        </h1>
 
-      <div class="services-grid">
-        <div class="service-card" *ngFor="let servicio of servicios">
-          <div class="service-image">
-            <img [src]="servicio.imagen" [alt]="servicio.titulo"
-              onerror="this.src='assets/img/branches/electricista/service-placeholder.jpg'">
-            <div class="service-icon">
-              <i class="fas" [class]="servicio.icono"></i>
-            </div>
-          </div>
-          <div class="service-content">
-            <h3 class="service-title">{{ servicio.titulo }}</h3>
-            <p class="service-description">{{ servicio.descripcion }}</p>
-            <ul class="service-features">
-              <li *ngFor="let feature of servicio.caracteristicas">
-                <i class="fas fa-check-circle"></i>
-                {{ feature }}
-              </li>
-            </ul>
-            <button class="btn btn-primary"
-              (click)="contactarWhatsApp('Quiero información sobre {{ servicio.titulo }}')">
-              <i class="fas fa-info-circle"></i>
-              Consultar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+        <p class="hero__description">
+          Instalaciones, reparaciones y mantenimiento eléctrico.
+          Te ayudamos a resolver problemas y mejorar tu instalación
+          con un trabajo claro y planificado.
+        </p>
 
-  <!-- Proyectos Destacados -->
-  <section class="projects-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Proyectos Destacados</h2>
-        <p class="section-subtitle">Trabajos que nos enorgullecen</p>
-      </div>
-
-      <div class="projects-grid">
-        <div class="project-card" *ngFor="let proyecto of proyectos">
-          <div class="project-image">
-            <img [src]="proyecto.imagen" [alt]="proyecto.titulo"
-              onerror="this.src='assets/img/branches/electricista/project-placeholder.jpg'">
-            <div class="project-overlay">
-              <span class="project-category">{{ proyecto.categoria }}</span>
-            </div>
-          </div>
-          <div class="project-content">
-            <h3 class="project-title">{{ proyecto.titulo }}</h3>
-            <p class="project-description">{{ proyecto.descripcion }}</p>
-            <button class="btn btn-outline"
-              (click)="contactarWhatsApp('Quiero información sobre el proyecto: {{ proyecto.titulo }}')">
-              <i class="fas fa-search"></i>
-              Ver Detalles
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonios -->
-  <section class="testimonials-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Qué Dicen Nuestros Clientes</h2>
-        <p class="section-subtitle">La confianza de quienes nos eligen</p>
-      </div>
-
-      <div class="testimonials-grid">
-        <div class="testimonial-card" *ngFor="let testimonio of testimonios">
-          <div class="testimonial-stars">
-            <i class="fas fa-star" *ngFor="let star of getStars(testimonio.calificacion); let i = index"
-              [class.filled]="star === 1"></i>
-          </div>
-          <p class="testimonial-text">"{{ testimonio.texto }}"</p>
-          <div class="testimonial-author">
-            <div class="author-info">
-              <h4 class="author-name">{{ testimonio.nombre }}</h4>
-              <p class="author-role">{{ testimonio.cargo }}</p>
-              <p class="author-company">{{ testimonio.empresa }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Llamada a la Acción -->
-  <section class="cta-section">
-    <div class="container">
-      <div class="cta-content">
-        <h2 class="cta-title">¿Listo para transformar tus espacios?</h2>
-        <p class="cta-subtitle">Contactanos hoy mismo y solicitá un presupuesto sin compromiso</p>
-        <div class="cta-actions">
-          <button class="btn btn-primary btn-lg" (click)="contactarWhatsApp()">
-            <i class="fab fa-whatsapp"></i>
-            WhatsApp
+        <div class="hero__actions">
+          <button class="button button--primary" type="button" (click)="contactarWhatsApp()">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+            Solicitar presupuesto
           </button>
-          <button class="btn btn-secondary btn-lg" (click)="llamarTelefono()">
-            <i class="fas fa-phone"></i>
-            Llamar Ahora
-          </button>
-          <a routerLink="/Electricista/contacto" class="btn btn-outline btn-lg">
-            <i class="fas fa-envelope"></i>
-            Formulario
+
+          <a class="button button--secondary" href="#servicios">
+            Conocer servicios
+            <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
           </a>
         </div>
+
+        <ul class="hero__highlights" aria-label="Características del servicio">
+          <li>
+            <i class="fa-solid fa-check" aria-hidden="true"></i>
+            Atención de consultas
+          </li>
+          <li>
+            <i class="fa-solid fa-check" aria-hidden="true"></i>
+            Presupuesto previo
+          </li>
+          <li>
+            <i class="fa-solid fa-check" aria-hidden="true"></i>
+            Hogares y comercios
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero__visual" aria-label="Ilustración de instalación eléctrica">
+        <div class="electric-card">
+          <div class="electric-card__top">
+            <span class="electric-card__status">
+              <span></span>
+              Instalaciones y mantenimiento
+            </span>
+            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          </div>
+
+          <div class="electric-card__symbol" aria-hidden="true">
+            <i class="fa-solid fa-plug-circle-bolt"></i>
+          </div>
+
+          <div class="electric-card__bottom">
+            <span>Servicio eléctrico</span>
+            <strong>Hogar · Comercio</strong>
+          </div>
+        </div>
+
+        <div class="floating-note floating-note--top">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
+          <span>Electricidad domiciliaria</span>
+        </div>
+
+        <div class="floating-note floating-note--bottom">
+          <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+          <span>Reparación y mantenimiento</span>
+        </div>
       </div>
     </div>
   </section>
-</div>
+
+  <section class="trust-strip" aria-label="Modalidad de trabajo">
+    <div class="container trust-strip__items">
+      <div>
+        <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+        <span>Evaluación del trabajo</span>
+      </div>
+      <div>
+        <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+        <span>Presupuesto previo</span>
+      </div>
+      <div>
+        <i class="fa-solid fa-comments" aria-hidden="true"></i>
+        <span>Comunicación clara</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section services" id="servicios" aria-labelledby="services-title">
+    <div class="container">
+      <header class="section-heading">
+        <p class="eyebrow">Qué podemos hacer</p>
+        <h2 id="services-title">Servicios de electricidad</h2>
+        <p>
+          Trabajos eléctricos para resolver fallas, renovar instalaciones
+          y adaptar los espacios a nuevas necesidades.
+        </p>
+      </header>
+
+      <div class="services-grid">
+        @for (service of services; track service.id) {
+        <article class="service-card">
+          <div class="service-card__icon">
+            <i [class]="'fa-solid ' + service.icon" aria-hidden="true"></i>
+          </div>
+
+          <h3>{{ service.title }}</h3>
+          <p class="service-card__description">{{ service.description }}</p>
+
+          <ul>
+            @for (task of service.tasks; track task) {
+            <li>
+              <i class="fa-solid fa-check" aria-hidden="true"></i>
+              <span>{{ task }}</span>
+            </li>
+            }
+          </ul>
+
+          <button class="text-link" type="button" (click)="consultarServicio(service.title)">
+            Consultar este servicio
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section process" aria-labelledby="process-title">
+    <div class="container process__layout">
+      <div class="process__intro">
+        <p class="eyebrow">Cómo trabajamos</p>
+        <h2 id="process-title">De la consulta a la solución.</h2>
+        <p>
+          Cada trabajo comienza con una evaluación. Conversamos sobre
+          lo que necesitás, definimos el alcance y coordinamos antes de realizarlo.
+        </p>
+        <button class="button button--dark" type="button" (click)="contactarWhatsApp()">
+          Hacer una consulta
+          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <ol class="process-list">
+        @for (step of processSteps; track step.number) {
+        <li class="process-step">
+          <span class="process-step__number">{{ step.number }}</span>
+          <div>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+          </div>
+        </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="safety" aria-labelledby="safety-title">
+    <div class="container safety__content">
+      <div class="safety__icon" aria-hidden="true">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <p class="eyebrow">La seguridad importa</p>
+        <h2 id="safety-title">Una instalación eléctrica requiere atención profesional.</h2>
+        <p>
+          No manipules cables, tableros ni conexiones energizadas.
+          Ante olor a quemado, chispas, humo o calentamiento anormal,
+          alejate del área y solicitá asistencia calificada. Si existe
+          riesgo inmediato, contactá a los servicios de emergencia.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="contacto" aria-labelledby="cta-title">
+    <div class="container cta__content">
+      <p class="eyebrow">Hablemos de tu proyecto</p>
+      <h2 id="cta-title">¿Necesitás un electricista?</h2>
+      <p>
+        Contanos qué sucede o qué instalación querés realizar.
+        Te orientamos sobre los próximos pasos.
+      </p>
+
+      <div class="cta__actions">
+        <button class="button button--primary" type="button" (click)="contactarWhatsApp()">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+          Escribir por WhatsApp
+        </button>
+
+        <button class="button button--light" type="button" (click)="llamarTelefono()">
+          <i class="fa-solid fa-phone" aria-hidden="true"></i>
+          Llamar
+        </button>
+      </div>
+    </div>
+  </section>
+</main>

@@ -11,10 +11,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./electricista-layout.component.scss'],
 })
-export class ZonaNorteLayoutComponent {
+export class ElectricistaLayoutComponent {
   // Datos de la sucursal Zona Norte
   sucursal = {
-    nombre: 'Sudamericana Enlozados',
+    nombre: 'Electricistas en Marcos Paz',
     subtitulo: 'Especialistas en Plomería y Restauración',
     telefono: '(011) 15-6304-9494',
     email: 'enlosud@hotmail.com',
@@ -40,7 +40,7 @@ export class ZonaNorteLayoutComponent {
 
   // Información de la empresa
   empresa = {
-    nombre: 'Sudamericana Enlozados',
+    nombre: 'Electricistas en Marcos Paz',
     fundado: '2018',
     descripcion:
       'Con más de 15 años de experiencia, somos líderes en enlozado de bañeras, restauración de sanitarios y pulido de parquet.',

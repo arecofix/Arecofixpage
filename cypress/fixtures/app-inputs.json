@@ -2970,7 +2970,7 @@
     "selector": "input"
   },
   {
-    "file": "public/zona-norte/pages/contacto/zona-norte-contacto.component.html",
+    "file": "public/electricista/pages/contacto/electricista-contacto.component.html",
     "tagName": "input",
     "type": "text",
     "id": "nombre",
@@ -2980,7 +2980,7 @@
     "selector": "input#nombre"
   },
   {
-    "file": "public/zona-norte/pages/contacto/zona-norte-contacto.component.html",
+    "file": "public/electricista/pages/contacto/electricista-contacto.component.html",
     "tagName": "input",
     "type": "tel",
     "id": "telefono",
@@ -2990,7 +2990,7 @@
     "selector": "input#telefono"
   },
   {
-    "file": "public/zona-norte/pages/contacto/zona-norte-contacto.component.html",
+    "file": "public/electricista/pages/contacto/electricista-contacto.component.html",
     "tagName": "input",
     "type": "email",
     "id": "email",
@@ -3000,7 +3000,7 @@
     "selector": "input#email"
   },
   {
-    "file": "public/zona-norte/pages/contacto/zona-norte-contacto.component.html",
+    "file": "public/electricista/pages/contacto/electricista-contacto.component.html",
     "tagName": "select",
     "type": null,
     "id": "tipoServicio",
@@ -3010,7 +3010,7 @@
     "selector": "select#tipoServicio"
   },
   {
-    "file": "public/zona-norte/pages/contacto/zona-norte-contacto.component.html",
+    "file": "public/electricista/pages/contacto/electricista-contacto.component.html",
     "tagName": "textarea",
     "type": null,
     "id": "mensaje",
@@ -3020,7 +3020,7 @@
     "selector": "textarea#mensaje"
   },
   {
-    "file": "public/zona-norte/pages/productos/zona-norte-productos.component.html",
+    "file": "public/electricista/pages/productos/electricista-productos.component.html",
     "tagName": "input",
     "type": "text",
     "id": "search",
@@ -3030,7 +3030,7 @@
     "selector": "input#search"
   },
   {
-    "file": "public/zona-norte/pages/productos/zona-norte-productos.component.html",
+    "file": "public/electricista/pages/productos/electricista-productos.component.html",
     "tagName": "select",
     "type": null,
     "id": "category",
@@ -3040,7 +3040,7 @@
     "selector": "select#category"
   },
   {
-    "file": "public/zona-norte/pages/productos/zona-norte-productos.component.html",
+    "file": "public/electricista/pages/productos/electricista-productos.component.html",
     "tagName": "select",
     "type": null,
     "id": "brand",
@@ -3050,7 +3050,7 @@
     "selector": "select#brand"
   },
   {
-    "file": "public/zona-norte/pages/productos/zona-norte-productos.component.html",
+    "file": "public/electricista/pages/productos/electricista-productos.component.html",
     "tagName": "select",
     "type": null,
     "id": "priceRange",
@@ -3060,7 +3060,7 @@
     "selector": "select#priceRange"
   },
   {
-    "file": "public/zona-norte/pages/productos/zona-norte-productos.component.html",
+    "file": "public/electricista/pages/productos/electricista-productos.component.html",
     "tagName": "select",
     "type": null,
     "id": "sort",
@@ -3070,7 +3070,7 @@
     "selector": "select#sort"
   },
   {
-    "file": "public/zona-norte/zona-norte.component.html",
+    "file": "public/electricista/electricista.component.html",
     "tagName": "input",
     "type": "text",
     "id": "nombre",
@@ -3080,7 +3080,7 @@
     "selector": "input#nombre"
   },
   {
-    "file": "public/zona-norte/zona-norte.component.html",
+    "file": "public/electricista/electricista.component.html",
     "tagName": "input",
     "type": "tel",
     "id": "telefono",
@@ -3090,7 +3090,7 @@
     "selector": "input#telefono"
   },
   {
-    "file": "public/zona-norte/zona-norte.component.html",
+    "file": "public/electricista/electricista.component.html",
     "tagName": "input",
     "type": "email",
     "id": "email",
@@ -3100,7 +3100,7 @@
     "selector": "input#email"
   },
   {
-    "file": "public/zona-norte/zona-norte.component.html",
+    "file": "public/electricista/electricista.component.html",
     "tagName": "textarea",
     "type": null,
     "id": "consulta",

@@ -562,12 +562,14 @@ export const publicRoutes: Routes = [
       {
         title: 'Electricista Matriculado en Marcos paz - Electricistas Industriales',
         path: 'Electricista',
-        loadComponent: () => import('@app/public/electricista/electricista-layout.component').then(m => m.ZonaNorteLayoutComponent),
+        loadComponent: () => import('@app/public/electricista/pages/home/electricista-home.component').then(m => m.ZonaNorteHomeComponent),
         canActivate: [TenantIsolationGuard],
         children: [
           {
             path: '',
-            loadComponent: () => import('@app/public/electricista/pages/home/electricista-home.component').then(m => m.ZonaNorteHomeComponent),
+            loadComponent: () =>
+              import('@app/public/electricista/pages/home/electricista-home.component')
+                .then(m => m.ZonaNorteHomeComponent),
             data: {
               title: 'Arecofix | Plomería y Electricidad Domiciliaria',
               seo: {
@@ -581,7 +583,9 @@ export const publicRoutes: Routes = [
           },
           {
             path: 'servicios',
-            loadComponent: () => import('@app/public/electricista/pages/servicios/electricista-servicios.component').then(m => m.ZonaNorteServiciosComponent),
+            loadComponent: () =>
+              import('@app/public/electricista/pages/servicios/electricista-servicios.component')
+                .then(m => m.ZonaNorteServiciosComponent),
             data: {
               title: 'Servicios | Arecofix Electricista Domiciliario',
               seo: {
@@ -593,7 +597,9 @@ export const publicRoutes: Routes = [
           },
           {
             path: 'galeria',
-            loadComponent: () => import('@app/public/electricista/pages/galeria/electricista-galeria.component').then(m => m.ZonaNorteGaleriaComponent),
+            loadComponent: () =>
+              import('@app/public/electricista/pages/galeria/electricista-galeria.component')
+                .then(m => m.ZonaNorteGaleriaComponent),
             data: {
               title: 'Galería | Arecofix',
               seo: {
@@ -605,7 +611,9 @@ export const publicRoutes: Routes = [
           },
           {
             path: 'nosotros',
-            loadComponent: () => import('@app/public/electricista/pages/nosotros/electricista-nosotros.component').then(m => m.ZonaNorteNosotrosComponent),
+            loadComponent: () =>
+              import('@app/public/electricista/pages/nosotros/electricista-nosotros.component')
+                .then(m => m.ZonaNorteNosotrosComponent),
             data: {
               title: 'Nosotros | Arecofix',
               seo: {
@@ -617,7 +625,9 @@ export const publicRoutes: Routes = [
           },
           {
             path: 'productos',
-            loadComponent: () => import('@app/public/electricista/pages/productos/electricista-productos.component').then(m => m.ZonaNorteProductosComponent),
+            loadComponent: () =>
+              import('@app/public/electricista/pages/productos/electricista-productos.component')
+                .then(m => m.ZonaNorteProductosComponent),
             data: {
               title: 'Productos | Arecofix',
               seo: {
@@ -629,7 +639,9 @@ export const publicRoutes: Routes = [
           },
           {
             path: 'contacto',
-            loadComponent: () => import('@app/public/electricista/pages/contacto/electricista-contacto.component').then(m => m.ZonaNorteContactoComponent),
+            loadComponent: () =>
+              import('@app/public/electricista/pages/contacto/electricista-contacto.component')
+                .then(m => m.ZonaNorteContactoComponent),
             data: {
               title: 'Contacto | Arecofix',
               seo: {

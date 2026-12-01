@@ -7,10 +7,10 @@ export const branchSlugMatcher: UrlMatcher = (segments: UrlSegment[], group: Url
   if (segments.length === 0) return null;
 
   const reservedSlugs = [
-    'admin', 'login', 'register', 'perfil', 'nosotros', 'contacto', 
-    'servicios', 'academy', 'checkout', 'posts', 'tracking', 'blog', 
+    'admin', 'login', 'register', 'perfil', 'nosotros', 'contacto',
+    'servicios', 'academy', 'checkout', 'posts', 'tracking', 'blog',
     'portfolio', 'productos', 'categories', 'repuestos', 'gsm', 'fixtecnicos', 'recursos',
-    'celular', 'diagnostico', 'privacy', 'terms', 'sitemap', 'zona-norte', 'prueba-gratis', 'prueba',
+    'celular', 'diagnostico', 'privacy', 'terms', 'sitemap', 'electricista', 'prueba-gratis', 'prueba',
     'forgot-password', '404', 'reserva'
   ];
 

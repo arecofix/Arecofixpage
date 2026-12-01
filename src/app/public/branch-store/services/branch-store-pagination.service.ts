@@ -56,11 +56,11 @@ export interface ProductFilters {
   providedIn: 'root'
 })
 export class BranchStorePaginationService {
-  
+
   constructor(
     private authService: AuthService,
     private tenantService: TenantService
-  ) {}
+  ) { }
 
   /**
    * Obtiene productos paginados para una sucursal específica
@@ -72,7 +72,7 @@ export class BranchStorePaginationService {
     limit: number = 12,
     filters: ProductFilters = {}
   ): Observable<PaginatedProducts> {
-    
+
     // Validar acceso a la sucursal
     if (!this.validateBranchAccess(branchSlug)) {
       return throwError(() => new Error('Acceso denegado a esta sucursal'));
@@ -100,7 +100,7 @@ export class BranchStorePaginationService {
     limit: number,
     filters: ProductFilters
   ): Observable<any> {
-    
+
     const supabase = this.authService.getSupabaseClient();
     const currentTenant = this.tenantService.getCurrentTenant();
     const tenantId = currentTenant?.id || '';
@@ -198,13 +198,13 @@ export class BranchStorePaginationService {
     page: number,
     limit: number
   ): PaginatedProducts {
-    
+
     const { data, count } = response;
     const total = count || 0;
     const totalPages = Math.ceil(total / limit);
 
     // Aplicar márgenes de ganancia a productos globales
-    const processedData = data.map((product: any) => 
+    const processedData = data.map((product: any) =>
       this.applyBranchPricing(product, branchSlug)
     );
 
@@ -233,10 +233,10 @@ export class BranchStorePaginationService {
   private applyBranchPricing(product: any, branchSlug: string): Product {
     const branchMargin = this.getBranchMargin(branchSlug);
     const isGlobalProduct = !product.branch_id;
-    
+
     if (isGlobalProduct && branchMargin > 0) {
       const adjustedPrice = Math.round(product.price * (1 + branchMargin / 100));
-      const adjustedSalePrice = product.sale_price 
+      const adjustedSalePrice = product.sale_price
         ? Math.round(product.sale_price * (1 + branchMargin / 100))
         : undefined;
 
@@ -258,7 +258,7 @@ export class BranchStorePaginationService {
     page: number,
     limit: number
   ): Observable<PaginatedProducts> {
-    
+
     // Productos de ejemplo para fallback
     const mockProducts: Product[] = [
       {
@@ -331,7 +331,7 @@ export class BranchStorePaginationService {
     // Branch Admin solo puede acceder a su sucursal
     const currentProfile = this.authService.getCurrentProfile();
     const userBranchSlug = this.getBranchSlugFromId(currentProfile?.branch_id);
-    
+
     return userBranchSlug === branchSlug;
   }
 
@@ -340,7 +340,7 @@ export class BranchStorePaginationService {
    */
   private getBranchIdFromSlug(branchSlug: string): string {
     const branchMap: Record<string, string> = {
-      'zona-norte': 'zona-norte-id',
+      'electricista': 'electricista-id',
       'soluciones-del-hogar': 'soluciones-del-hogar-id',
       'default': 'default-branch-id'
     };
@@ -352,9 +352,9 @@ export class BranchStorePaginationService {
    */
   private getBranchSlugFromId(branchId?: string): string | null {
     if (!branchId) return null;
-    
+
     const slugMap: Record<string, string> = {
-      'zona-norte-id': 'zona-norte',
+      'electricista-id': 'electricista',
       'soluciones-del-hogar-id': 'soluciones-del-hogar',
       'default-branch-id': 'default'
     };
@@ -366,7 +366,7 @@ export class BranchStorePaginationService {
    */
   private getBranchName(branchSlug: string): string {
     const branchNames: Record<string, string> = {
-      'zona-norte': 'Sudamericana Enlozados',
+      'electricista': 'Sudamericana Enlozados',
       'soluciones-del-hogar': 'Soluciones del Hogar',
       'default': 'Sucursal'
     };
@@ -378,7 +378,7 @@ export class BranchStorePaginationService {
    */
   private getBranchMargin(branchSlug: string): number {
     const branchMargins: Record<string, number> = {
-      'zona-norte': 20,
+      'electricista': 20,
       'soluciones-del-hogar': 15,
       'default': 10
     };

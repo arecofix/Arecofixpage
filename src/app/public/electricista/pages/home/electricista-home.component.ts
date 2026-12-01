@@ -1,198 +1,159 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+
+interface ServiceItem {
+  readonly id: string;
+  readonly icon: string;
+  readonly title: string;
+  readonly description: string;
+  readonly tasks: readonly string[];
+}
+
+interface ProcessStep {
+  readonly number: string;
+  readonly title: string;
+  readonly description: string;
+}
 
 @Component({
   selector: 'app-electricista-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './electricista-home.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./electricista-home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ZonaNorteHomeComponent {
-  // Hero carousel images
-  heroImages = [
-    {
-      url: 'assets/img/branches/electricista/hero-1.jpg',
-      title: 'Enlozado Profesional de Bañeras',
-      subtitle: 'Restauración completa en 3 horas',
-    },
-    {
-      url: 'assets/img/branches/electricista/hero-2.jpg',
-      title: 'Jacuzzis y Hidromasajes',
-      subtitle: 'Calidad de lujo para tu hogar',
-    },
-    {
-      url: 'assets/img/branches/electricista/hero-3.jpg',
-      title: 'Pulido de Parquet',
-      subtitle: 'Suelos como nuevos',
-    },
-    {
-      url: 'assets/img/branches/electricista/hero-4.jpg',
-      title: 'Azulejos y Sanitarios',
-      subtitle: 'Soluciones integrales para baños',
-    },
-  ];
+  /**
+   * Datos de contacto de la sucursal.
+   * Confirmá que estos números correspondan al servicio eléctrico antes de publicar.
+   */
+  private readonly whatsappNumber = '5491563049494';
+  private readonly phoneNumber = '0111563049494';
 
-  // Servicios principales
-  servicios = [
+  readonly services: readonly ServiceItem[] = [
     {
-      icono: 'fa-bath',
-      titulo: 'Enlozado de Bañeras',
-      descripcion:
-        'Restauración profesional de bañeras, jacuzzis e hidromasajes con resina de origen alemán.',
-      caracteristicas: [
-        'Trabajo en 3 horas',
-        'Resina alemana',
-        'Garantía de calidad',
-        'Todas las marcas',
+      id: 'instalaciones',
+      icon: 'fa-plug',
+      title: 'Instalaciones eléctricas',
+      description:
+        'Instalación y adecuación de circuitos eléctricos para viviendas, comercios y espacios de trabajo.',
+      tasks: [
+        'Instalación de tomacorrientes e interruptores',
+        'Nuevos puntos de luz y luminarias',
+        'Cableado y tendido de circuitos',
+        'Ampliaciones y reformas eléctricas',
       ],
-      imagen: 'assets/img/branches/electricista/servicio-banera.jpg',
     },
     {
-      icono: 'fa-toilet',
-      titulo: 'Sanitarios',
-      descripcion:
-        'Restauración completa de inodoros, bidets, piletas y bachas con cambio de color el mismo día.',
-      caracteristicas: [
-        'Cambio de color',
-        'Reparación de grietas',
-        'Todas las marcas',
-        'Resultado duradero',
+      id: 'reparaciones',
+      icon: 'fa-screwdriver-wrench',
+      title: 'Reparaciones domiciliarias',
+      description:
+        'Diagnóstico y solución de fallas eléctricas habituales para recuperar el funcionamiento de la instalación.',
+      tasks: [
+        'Cortes de energía en circuitos',
+        'Interruptores y tomas que no funcionan',
+        'Luces que parpadean o no encienden',
+        'Detección de fallas y conexiones defectuosas',
       ],
-      imagen: 'assets/img/branches/electricista/servicio-sanitarios.jpg',
     },
     {
-      icono: 'fa-th-large',
-      titulo: 'Azulejos',
-      descripcion:
-        'Instalación y restauración profesional de azulejos con pastina y acabados perfectos.',
-      caracteristicas: [
-        'Instalación completa',
-        'Cambio de rotos',
-        'Pastina especial',
-        'Cotización por m²',
+      id: 'tableros',
+      icon: 'fa-table-cells',
+      title: 'Tableros y protecciones',
+      description:
+        'Revisión, ordenamiento y adecuación de tableros eléctricos y sus dispositivos de protección.',
+      tasks: [
+        'Revisión de tableros eléctricos',
+        'Reemplazo de térmicas defectuosas',
+        'Instalación o revisión de disyuntores',
+        'Identificación y organización de circuitos',
       ],
-      imagen: 'assets/img/branches/electricista/servicio-azulejos.jpg',
     },
     {
-      icono: 'fa-tree',
-      titulo: 'Pulido de Parquet',
-      descripcion:
-        'Renovación completa de pisos de madera con 3 procesos de lijado y 3 manos de laca.',
-      caracteristicas: [
-        '3 procesos de lijado',
-        '3 manos de laca',
-        'Alto tránsito',
-        'Terminación brillante o satinada',
+      id: 'iluminacion',
+      icon: 'fa-lightbulb',
+      title: 'Iluminación',
+      description:
+        'Soluciones de iluminación interior y exterior, desde el recambio hasta la instalación de nuevos puntos.',
+      tasks: [
+        'Instalación de artefactos y luminarias',
+        'Iluminación LED',
+        'Sensores y temporizadores',
+        'Iluminación de patios y espacios comunes',
       ],
-      imagen: 'assets/img/branches/electricista/servicio-parquet.jpg',
+    },
+    {
+      id: 'mantenimiento',
+      icon: 'fa-house-circle-check',
+      title: 'Mantenimiento eléctrico',
+      description:
+        'Controles preventivos para detectar anomalías y reducir el riesgo de interrupciones o fallas.',
+      tasks: [
+        'Inspección visual de instalaciones',
+        'Revisión de conexiones accesibles',
+        'Detección de calentamientos anormales',
+        'Recomendaciones de mejora',
+      ],
+    },
+    {
+      id: 'comercios',
+      icon: 'fa-store',
+      title: 'Electricidad para comercios',
+      description:
+        'Trabajos eléctricos para locales y oficinas, coordinados según las necesidades del espacio.',
+      tasks: [
+        'Adecuación de tomas y circuitos',
+        'Instalación de iluminación comercial',
+        'Revisión de tableros',
+        'Ampliaciones y mantenimiento',
+      ],
     },
   ];
 
-  // Proyectos destacados
-  proyectos = [
+  readonly processSteps: readonly ProcessStep[] = [
     {
-      titulo: 'Hotel 5 Estrellas - Palermo',
-      descripcion: 'Restauración completa de 20 bañeras de lujo',
-      imagen: 'assets/img/branches/electricista/proyecto-1.jpg',
-      categoria: 'Hoteles',
+      number: '01',
+      title: 'Contanos qué necesitás',
+      description:
+        'Describí la falla o el trabajo que querés realizar y, si podés, enviá fotos o videos.',
     },
     {
-      titulo: 'Consorcio - Belgrano',
-      descripcion: 'Enlozado de sanitarios en 10 unidades',
-      imagen: 'assets/img/branches/electricista/proyecto-2.jpg',
-      categoria: 'Consorcios',
+      number: '02',
+      title: 'Evaluamos el trabajo',
+      description:
+        'Revisamos la información y coordinamos una visita cuando sea necesario para diagnosticar.',
     },
     {
-      titulo: 'Residencia Privada - Barrio Norte',
-      descripcion: 'Pulido de parquet en toda la vivienda',
-      imagen: 'assets/img/branches/electricista/proyecto-3.jpg',
-      categoria: 'Residencial',
+      number: '03',
+      title: 'Recibís un presupuesto',
+      description:
+        'Te explicamos el trabajo propuesto, los materiales necesarios y las condiciones antes de comenzar.',
     },
     {
-      titulo: 'Hospital - CABA',
-      descripcion: 'Restauración de baños institucionales',
-      imagen: 'assets/img/branches/electricista/proyecto-4.jpg',
-      categoria: 'Institucional',
-    },
-  ];
-
-  // Estadísticas
-  estadisticas = [
-    { numero: '15+', texto: 'Años de Experiencia' },
-    { numero: '2000+', texto: 'Proyectos Completados' },
-    { numero: '50+', texto: 'Hoteles 5 Estrellas' },
-    { numero: '100%', texto: 'Satisfacción Garantizada' },
-  ];
-
-  // Testimonios
-  testimonios = [
-    {
-      nombre: 'Carlos Mendoza',
-      cargo: 'Gerente de Hotel',
-      empresa: 'Hotel Boutique Palermo',
-      texto:
-        'Excelente trabajo profesional. Restauraron todas nuestras bañeras en tiempo récord con una calidad increíble.',
-      calificacion: 5,
-    },
-    {
-      nombre: 'Ana Rodríguez',
-      cargo: 'Administradora',
-      empresa: 'Consorcio Belgrano',
-      texto:
-        'Muy responsables y serios. El trabajo quedó impecable y cumplieron con los plazos acordados.',
-      calificacion: 5,
-    },
-    {
-      nombre: 'Martín Pérez',
-      cargo: 'Propietario',
-      empresa: 'Residencia Privada',
-      texto:
-        'Mi parquet quedó como nuevo. El equipo muy profesional y cuidadoso con los detalles.',
-      calificacion: 5,
+      number: '04',
+      title: 'Realizamos el servicio',
+      description:
+        'Una vez aprobado el presupuesto, coordinamos la ejecución y verificamos el funcionamiento.',
     },
   ];
 
-  currentImageIndex = 0;
+  contactarWhatsApp(message?: string): void {
+    const defaultMessage =
+      'Hola, quiero consultar por un servicio de electricidad domiciliaria.';
+    const text = encodeURIComponent(message ?? defaultMessage);
+    const url = `https://wa.me/${this.whatsappNumber}?text=${text}`;
 
-  constructor() { }
-
-  // Carousel methods
-  nextImage() {
-    this.currentImageIndex =
-      (this.currentImageIndex + 1) % this.heroImages.length;
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
-  prevImage() {
-    this.currentImageIndex =
-      (this.currentImageIndex - 1 + this.heroImages.length) %
-      this.heroImages.length;
-  }
-
-  goToImage(index: number) {
-    this.currentImageIndex = index;
-  }
-
-  // Contact methods
-  contactarWhatsApp(mensaje?: string) {
-    const texto =
-      mensaje ||
-      'Hola, quiero consultar sobre los servicios de Sudamericana Enlozados';
-    window.open(
-      `https://wa.me/5491563049494?text=${encodeURIComponent(texto)}`,
-      '_blank',
+  consultarServicio(serviceTitle: string): void {
+    this.contactarWhatsApp(
+      `Hola, quiero consultar por el servicio de ${serviceTitle}. ¿Podrían asesorarme?`,
     );
   }
 
-  llamarTelefono() {
-    window.open('tel:0111563049494', '_self');
-  }
-
-  // Generar estrellas para testimonios
-  getStars(calificacion: number): number[] {
-    return Array(5)
-      .fill(0)
-      .map((_, i) => (i < calificacion ? 1 : 0));
+  llamarTelefono(): void {
+    window.location.href = `tel:${this.phoneNumber}`;
   }
 }

@@ -3,7 +3,7 @@ import path from 'path';
 
 const rootDir = process.cwd();
 const srcDir = path.join(rootDir, 'src');
-const destDir = path.join(rootDir, 'public', 'assets', 'img', 'branches', 'zona-norte');
+const destDir = path.join(rootDir, 'public', 'assets', 'img', 'branches', 'electricista');
 const sourceJpg = path.join(rootDir, 'public', 'assets', 'img', 'branding', 'inicio.jpg');
 const sourceAcademy = path.join(rootDir, 'public', 'assets', 'img', 'branding', 'academy.jpg');
 const sourceLogo = path.join(rootDir, 'public', 'assets', 'img', 'branding', 'LOGO_ARECOFIX.png');
@@ -34,10 +34,10 @@ function findMatches(dir, regex, results = new Set()) {
 }
 
 // 1. Zona Norte assets
-const pattern = /assets\/img\/branches\/zona-norte\/([^'"`\s\)]+)/g;
+const pattern = /assets\/img\/branches\/electricista\/([^'"`\s\)]+)/g;
 const matchedFiles = findMatches(srcDir, pattern);
 
-console.log(`Found ${matchedFiles.size} unique image references for zona-norte.`);
+console.log(`Found ${matchedFiles.size} unique image references for electricista.`);
 
 for (const relFile of matchedFiles) {
   const cleanPath = relFile.split('?')[0].split('#')[0];
