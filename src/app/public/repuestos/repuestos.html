@@ -1,288 +1,346 @@
 <!-- Mobile Filter Drawer Wrapper -->
 <div class="drawer lg:drawer-open">
-  <input id="repuestos-filter-drawer" type="checkbox" class="drawer-toggle" />
-  
-  <div class="drawer-content flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-    <!-- HERO SECTION -->
-    <header class="relative bg-gray-900 text-white overflow-hidden isolate">
-       <div class="absolute inset-0 bg-linear-to-r from-blue-900 to-indigo-900 opacity-80"></div>
-       <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-       <div class="absolute top-0 -right-4 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+    <input id="repuestos-filter-drawer" type="checkbox" class="drawer-toggle" />
 
-       <div class="relative container mx-auto px-4 py-16 text-center">
-            <!-- Breadcrumbs -->
-           <div class="text-sm breadcrumbs text-blue-200 justify-center mb-6 flex">
-                <ul>
-                <li><a routerLink="/">Inicio</a></li>
-                <li><a routerLink="/productos">Productos</a></li>
-                <li class="font-semibold text-white">Repuestos</li>
-                </ul>
+    <div class="drawer-content flex flex-col min-h-screen bg-brand-50 dark:bg-brand-900 transition-colors duration-300">
+        <!-- HERO SECTION -->
+        <header class="relative bg-brand-900 text-white overflow-hidden isolate">
+            <div class="absolute inset-0 bg-linear-to-r from-brand-800 to-brand-900 opacity-90"></div>
+            <div
+                class="absolute -top-24 -left-24 w-96 h-96 bg-brand-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob">
+            </div>
+            <div
+                class="absolute top-0 -right-4 w-72 h-72 bg-brand-teal rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000">
             </div>
 
-            <h1 class="text-4xl md:text-5xl font-black mb-6 tracking-tight">
-                Repuestos <span class="text-blue-400">Profesionales</span>
-            </h1>
-            <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-10 leading-relaxed font-light">
-                La mayor variedad de módulos, baterías y repuestos técnicos en Argentina. <br class="hidden md:block"/> Precios especiales para gremio y envíos a todo el país.
-            </p>
+            <div class="relative container mx-auto px-4 py-16 text-center">
+                <!-- Breadcrumbs -->
+                <nav aria-label="Breadcrumb" class="text-sm breadcrumbs text-brand-200 justify-center mb-6 flex">
+                    <ul>
+                        <li><a routerLink="/">Inicio</a></li>
+                        <li><a routerLink="/productos">Productos</a></li>
+                        <li class="font-semibold text-white" aria-current="page">Repuestos</li>
+                    </ul>
+                </nav>
 
-            <!-- Search Bar (Floating) -->
-            <div class="max-w-2xl mx-auto relative group z-20">
-                 <div class="absolute -inset-1 bg-linear-to-r from-blue-500 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
-                 <div class="relative flex items-center bg-white dark:bg-gray-800 rounded-full shadow-2xl overflow-hidden">
-                     <div class="pl-6 text-gray-400">
-                         <i class="fas fa-search text-lg"></i>
-                     </div>
-                     <input 
-                         [ngModel]="searchQueryValue" 
-                         (ngModelChange)="searchQueryValue = $event" 
-                         (ngModelChange)="onSearch($event)" 
-                         type="text" 
-                         placeholder="Buscar repuesto (ej: Módulo iPhone 11)..." 
-                         class="w-full bg-transparent border-none text-gray-900 dark:text-white placeholder-gray-500 px-4 py-5 focus:ring-0 text-lg mobile-search-input" 
-                     />
-                     <button class="hidden sm:block mr-2 px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-bold transition-colors">
-                         Buscar
-                     </button>
-                 </div>
-             </div>
-       </div>
-    </header>
+                <h1 class="font-display text-4xl md:text-5xl font-black mb-6 tracking-tight">
+                    Repuestos <span class="text-brand-400">Profesionales</span>
+                </h1>
+                <p class="text-lg md:text-xl text-brand-gray max-w-3xl mx-auto mb-10 leading-relaxed font-light">
+                    Amplia variedad de módulos, baterías y repuestos técnicos en Argentina.<br
+                        class="hidden md:block" />
+                    Precios especiales para gremio y envíos a todo el país.
+                </p>
 
-    <!-- Main Content -->
-     <div class="flex-1 container mx-auto px-4 py-12">
-         
-         <!-- Toolbar -->
-          <div class="flex flex-col sm:flex-row justify-between items-center mb-8 pb-4 border-b border-gray-200 dark:border-gray-800 gap-4">
-             <div class="w-full sm:w-auto flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                 <div class="text-gray-600 dark:text-gray-400 font-medium text-sm">
-                      @if (productsRs.value()) {
-                         Mostrando <span class="text-gray-900 dark:text-white font-bold">{{ productsRs.value()?.items }}</span> repuestos
-                       } @else {
-                         Cargando catálogo...
-                       }
-                 </div>
-                 
-                 <label for="repuestos-filter-drawer" class="btn btn-sm btn-outline rounded-full w-full sm:w-auto lg:hidden">
-                    <i class="fas fa-sliders-h mr-2"></i> Filtros
-                 </label>
-             </div>
-            
-             <div class="flex items-center gap-3 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-                <!-- Badges Filter Quick Access (Optional) -->
-                <div class="flex gap-2 mr-4">
-                     <button (click)="applyFilter('category', 'all')" 
-                        [class.btn-primary]="currentCategory() === 'all'"
-                        [class.btn-ghost]="currentCategory() !== 'all'"
-                        class="btn btn-sm rounded-full">Todo</button>
+                <!-- Search Bar (Floating) -->
+                <div class="max-w-2xl mx-auto relative group z-20">
+                    <div
+                        class="absolute -inset-1 bg-linear-to-r from-brand-400 to-brand-teal rounded-full blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200">
+                    </div>
+                    <div
+                        class="relative flex items-center bg-white dark:bg-brand-800 rounded-full shadow-2xl overflow-hidden">
+                        <div class="pl-6 text-brand-gray">
+                            <i class="fas fa-search text-lg" aria-hidden="true"></i>
+                        </div>
+                        <input [ngModel]="searchQuery()" (ngModelChange)="onSearch($event)" type="search"
+                            placeholder="Buscar repuesto (ej: Módulo iPhone 11)..." aria-label="Buscar repuestos"
+                            class="w-full bg-transparent border-none text-brand-900 dark:text-white placeholder-brand-gray px-4 py-5 focus:ring-0 text-lg mobile-search-input" />
+                        <button type="button" (click)="onSearch(searchQuery())" aria-label="Ejecutar búsqueda"
+                            class="hidden sm:block mr-2 px-6 py-2 bg-brand-500 hover:bg-brand-400 text-white rounded-full font-bold transition-colors">
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="flex-1 container mx-auto px-4 py-12">
+            <!-- Toolbar -->
+            <div
+                class="flex flex-col sm:flex-row justify-between items-center mb-8 pb-4 border-b border-brand-gray dark:border-brand-700 gap-4">
+                <div class="w-full sm:w-auto flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <p class="text-brand-700 dark:text-brand-gray font-medium text-sm" aria-live="polite">
+                        @if (productsRs.value(); as result) {
+                        Mostrando <span class="text-brand-900 dark:text-white font-bold">{{ result.items }}</span>
+                        repuestos
+                        } @else {
+                        Cargando catálogo...
+                        }
+                    </p>
+
+                    <label for="repuestos-filter-drawer"
+                        class="btn btn-sm btn-outline rounded-full w-full sm:w-auto lg:hidden border-brand-500 text-brand-500 hover:bg-brand-500 hover:text-white">
+                        <i class="fas fa-sliders-h mr-2" aria-hidden="true"></i> Filtros
+                    </label>
                 </div>
 
-                <select [ngModel]="currentSortValue" (ngModelChange)="currentSortValue = $event"
-                    class="select select-bordered select-sm rounded-full bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-700 focus:border-blue-500 focus:ring-blue-500 min-w-[180px]">
-                    <option value="relevance">Relevancia</option>
-                    <option value="price-asc">Precio: Menor a Mayor</option>
-                    <option value="price-desc">Precio: Mayor a Menor</option>
-                    <option value="created_at-desc">Más Nuevos</option>
-                </select>
+                <div class="flex items-center gap-3 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                    <div class="flex gap-2 mr-4">
+                        <button type="button" (click)="applyFilter('category', 'all')" class="btn btn-sm rounded-full"
+                            [ngClass]="{
+                'bg-brand-500 text-white border-brand-500 hover:bg-brand-400': currentCategory() === 'all',
+                'btn-ghost': currentCategory() !== 'all'
+              }">
+                            Todo
+                        </button>
+                    </div>
+
+                    <select [ngModel]="currentSort()" (ngModelChange)="applyFilter('sort', $event)"
+                        aria-label="Ordenar resultados"
+                        class="select select-bordered select-sm rounded-full bg-white dark:bg-brand-800 border-brand-gray dark:border-brand-700 focus:border-brand-500 focus:ring-brand-500 min-w-[180px]">
+                        <option value="relevance">Relevancia</option>
+                        <option value="price-asc">Precio: Menor a Mayor</option>
+                        <option value="price-desc">Precio: Mayor a Menor</option>
+                        <option value="created_at-desc">Más Nuevos</option>
+                    </select>
+                </div>
             </div>
-         </div>
 
-         <!-- Products Grid -->
-         <main class="min-h-[400px]">
-            @if (!isInitialized() || productsRs.isLoading()) {
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    @for(i of [1,2,3,4,5,6,7,8]; track i) {
-                        <div class="animate-pulse bg-gray-200 dark:bg-gray-800 rounded-3xl h-[350px] w-full"></div>
+            <!-- Products Grid -->
+            <main class="min-h-[400px]">
+                @if (!isInitialized() || productsRs.isLoading()) {
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" aria-hidden="true">
+                    @for (i of skeletonItems; track i) {
+                    <div class="animate-pulse bg-brand-gray/40 dark:bg-brand-800 rounded-3xl h-[350px] w-full"></div>
                     }
-                 </div>
-            } @else if (productsRs.error() || initError()) {
-                 <div class="alert alert-error">
-                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                } @else if (productsRs.error() || initError()) {
+                <div class="alert bg-brand-red/10 border border-brand-red text-brand-red" role="alert">
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
                     <span>{{ initError() || 'Hubo un problema al cargar los repuestos.' }}</span>
-                 </div>
-            } @else if (productsRs.value()) {
-                 @if (productsRs.value()?.data?.length === 0) {
-                     <div class="text-center py-20">
-                         <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                             <i class="fas fa-box-open text-3xl text-gray-400"></i>
-                         </div>
-                         <h3 class="text-xl font-bold text-gray-900 dark:text-white">Sin resultados</h3>
-                         <p class="text-gray-500">No encontramos repuestos con esos criterios.</p>
-                         <button (click)="applyFilter('category', 'all'); onSearch('')" class="btn btn-link text-blue-600">Ver todo</button>
-                     </div>
-                 } @else {
-                     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-6">
-                        @for (product of productsRs.value()?.data; track product.id; let i = $index) {
-                            <product-card [product]="product" [isPriority]="i < 4" (quickView)="openQuickView($event)"/>
-                        }
-                     </div>
+                </div>
+                } @else if (productsRs.value(); as result) {
+                @if (result.data.length === 0) {
+                <div class="text-center py-20">
+                    <div
+                        class="w-20 h-20 bg-brand-gray/30 dark:bg-brand-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-box-open text-3xl text-brand-gray" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-brand-900 dark:text-white">Sin resultados</h3>
+                    <p class="text-brand-700 dark:text-brand-gray">No encontramos repuestos con esos criterios.</p>
+                    <button type="button" (click)="resetFilters()" class="btn btn-link text-brand-500">Ver todo</button>
+                </div>
+                } @else {
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-6">
+                    @for (product of result.data; track product.id; let i = $index) {
+                    <product-card [product]="product" [isPriority]="i < 4" (quickView)="openQuickView($event)" />
+                    }
+                </div>
 
-                     <!-- Pagination -->
-                      @if (paginationData()) {
-                        <div class="mt-12 flex justify-center">
-                          <pagination
-                            [pages]="productsRs.value()?.pages || 0"
-                            [currentPage]="paginationService.currentPage() || 1"
-                          />
-                        </div>
-                      }
-                 }
-            }
-         </main>
-    </div>
+                @if (paginationData(); as pagination) {
+                <div class="mt-12 flex justify-center">
+                    <pagination [pages]="pagination.pages" [currentPage]="paginationService.currentPage() || 1" />
+                </div>
+                }
+                }
+                }
+            </main>
+        </div>
 
-     <!-- SEO & Info Footer -->
-    <div class="bg-gray-100 dark:bg-gray-900/50 py-16 border-t border-gray-200 dark:border-gray-800">
-        <div class="container mx-auto px-4">
-             <!-- Features Grid -->
-             <div class="grid md:grid-cols-3 gap-8 text-center md:text-left mb-16">
-                 <div>
-                     <h3 class="font-bold text-gray-900 dark:text-white mb-2"><i class="fas fa-tools text-blue-500 mr-2"></i> Para Técnicos</h3>
-                     <p class="text-sm text-gray-500">Accede a precios de gremio exclusivos y soporte técnico especializado.</p>
-                 </div>
-                 <div>
-                     <h3 class="font-bold text-gray-900 dark:text-white mb-2"><i class="fas fa-globe-americas text-blue-500 mr-2"></i> Todo El País</h3>
-                     <p class="text-sm text-gray-500">Envíos asegurados a cualquier punto de Argentina a través de Andreani.</p>
-                 </div>
-                 <div>
-                     <h3 class="font-bold text-gray-900 dark:text-white mb-2"><i class="fas fa-medal text-blue-500 mr-2"></i> Calidad AAA</h3>
-                     <p class="text-sm text-gray-500">Seleccionamos los mejores proveedores para garantizar bajas tasas de RMA.</p>
-                 </div>
-             </div>
-             
-             <!-- SEO Content Block -->
-             <div class="prose prose-sm dark:prose-invert max-w-none text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-800 pt-10">
-                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4">Repuestos de Celulares en Argentina: Tu Proveedor de Confianza</h2>
-                <p>
-                    Si estás buscando <strong>dónde comprar repuestos de celulares en Buenos Aires</strong> o necesitás un proveedor confiable que realice envíos a todo el país, has llegado al lugar indicado. 
-                    Somos la <strong>impotadora de repuestos número 1 en Merlo</strong> y zona oeste, expandiéndonos como el principal <strong>mayorista de repuestos oficial para celulares en Marcos Paz</strong> y alrededores.
-                </p>
-                <div class="grid md:grid-cols-2 gap-8 mt-6">
+        <!-- SEO & Info Footer -->
+        <section class="bg-brand-100 dark:bg-brand-800/50 py-16 border-t border-brand-gray dark:border-brand-700">
+            <div class="container mx-auto px-4">
+                <!-- Features Grid -->
+                <div class="grid md:grid-cols-3 gap-8 text-center md:text-left mb-16">
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">¿Por qué elegir nuestros repuestos?</h3>
-                        <p>
-                            Contamos con el stock más amplio de <strong>repuestos para celulares en Argentina</strong>. Desde módulos de pantalla (display + táctil), baterías originales, flex de carga, cámaras, hasta herramientas de precisión para técnicos. 
-                            Todos nuestros productos pasan por un riguroso control de calidad para asegurar que tus reparaciones sean duraderas y profesionales.
+                        <h3 class="font-bold text-brand-900 dark:text-white mb-2">
+                            <i class="fas fa-tools text-brand-500 mr-2" aria-hidden="true"></i> Para Técnicos
+                        </h3>
+                        <p class="text-sm text-brand-700 dark:text-brand-gray">
+                            Precios especiales para gremio y soporte técnico especializado.
                         </p>
                     </div>
                     <div>
-                         <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">Envíos y Distribución</h3>
-                         <p>
-                             No importa si estás en CABA, Córdoba, Rosario o Tierra del Fuego. Realizamos envíos rápidos y seguros a todo el territorio nacional. 
-                             Si buscás <strong>repuestos de celulares en Buenos Aires</strong> con entrega inmediata o envío en el día, consultanos.
-                         </p>
+                        <h3 class="font-bold text-brand-900 dark:text-white mb-2">
+                            <i class="fas fa-globe-americas text-brand-500 mr-2" aria-hidden="true"></i> Envíos
+                            Nacionales
+                        </h3>
+                        <p class="text-sm text-brand-700 dark:text-brand-gray">
+                            Envíos asegurados a todo el país mediante operadores logísticos de confianza.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-brand-900 dark:text-white mb-2">
+                            <i class="fas fa-medal text-brand-500 mr-2" aria-hidden="true"></i> Control de Calidad
+                        </h3>
+                        <p class="text-sm text-brand-700 dark:text-brand-gray">
+                            Seleccionamos proveedores para reducir fallas y devoluciones (RMA).
+                        </p>
                     </div>
                 </div>
-             </div>
-        </div>
-    </div>
-  </div>
 
-  <!-- SIDEBAR DRAWER (Filters) -->
-  <div class="drawer-side z-40">
-    <label for="repuestos-filter-drawer" aria-label="close sidebar" class="drawer-overlay backdrop-blur-sm"></label>
-    <aside class="menu p-6 w-80 max-w-[90vw] min-h-full bg-white dark:bg-gray-800 text-base-content border-r border-gray-200 dark:border-gray-700">
-        <div class="flex justify-between items-center mb-8">
-            <h3 class="text-xl font-bold text-gray-900 dark:text-white">Filtrar Repuestos</h3>
-            <label for="repuestos-filter-drawer" class="btn btn-sm btn-circle btn-ghost">✕</label>
-        </div>
-
-        <div class="space-y-6">
-            <!-- Categories -->
-             <div>
-                <h4 class="font-bold text-gray-900 dark:text-white mb-3 text-sm uppercase tracking-wider">Categoría</h4>
-                <ul class="menu bg-base-100 w-full p-0 gap-1">
-                    <li>
-                        <button (click)="applyFilter('category', 'all')" 
-                        [class.active]="currentCategory() === 'all'"
-                        class="rounded-lg">
-                        Todas
-                        </button>
-                    </li>
-                    @for (c of visibleCategories(); track c.id) {
-                    <li>
-                        <button (click)="applyFilter('category', c.id)"
-                        [class.active]="currentCategory() === c.id"
-                        class="rounded-lg">
-                        {{c.name}}
-                        </button>
-                    </li>
-                    }
-                </ul>
-             </div>
-
-             <!-- Brands -->
-             <div>
-                <h4 class="font-bold text-gray-900 dark:text-white mb-3 text-sm uppercase tracking-wider">Marca</h4>
-                <select [ngModel]="currentBrandValue" (ngModelChange)="currentBrandValue = $event"
-                    class="select select-bordered w-full bg-white dark:bg-gray-700">
-                    <option value="all">Todas las Marcas</option>
-                    @for (b of brands(); track b.id) { <option [value]="b.id">{{b.name}}</option> }
-                </select>
-             </div>
-
-             <!-- Price -->
-              <div>
-                <h4 class="font-bold text-gray-900 dark:text-white mb-3 text-sm uppercase tracking-wider">Precio Máximo</h4>
-                <div class="relative">
-                    <span class="absolute left-3 top-3 text-gray-400">$</span>
-                    <input [ngModel]="currentMaxPriceValue" (ngModelChange)="currentMaxPriceValue = $event" type="number" min="0" placeholder="Ej: 50.000"
-                    class="input input-bordered w-full pl-8 bg-white dark:bg-gray-700" />
+                <!-- SEO Content Block -->
+                <div
+                    class="prose prose-sm dark:prose-invert max-w-none text-brand-700 dark:text-brand-gray border-t border-brand-gray dark:border-brand-700 pt-10">
+                    <h2 class="font-display text-2xl font-bold text-brand-900 dark:text-brand-100 mb-4">
+                        Repuestos e Insumos para Celulares en Marcos Paz y Todo el País
+                    </h2>
+                    <p>
+                        Encontrá <strong>repuestos de celulares</strong> seleccionados para técnicos y público general
+                        en
+                        <strong>Marcos Paz</strong> y <strong>Zona Oeste</strong>, con envíos a toda Argentina.
+                        Trabajamos con
+                        opciones pensadas para el taller y venta por cantidad.
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-8 mt-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-brand-900 dark:text-brand-100 mb-2">
+                                Módulos, baterías y componentes de taller
+                            </h3>
+                            <p>
+                                Contamos con <strong>módulos de pantalla</strong>, <strong>baterías</strong>, pines y
+                                placas de carga,
+                                cámaras, flex e insumos para reparación. Revisamos cada lote para reducir fallas y
+                                agilizar el trabajo
+                                en el servicio técnico.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-brand-900 dark:text-brand-100 mb-2">
+                                Retiro local y envíos nacionales
+                            </h3>
+                            <p>
+                                Podés retirar tus pedidos en <strong>Marcos Paz</strong> o coordinar envíos a cualquier
+                                provincia.
+                                Consultá disponibilidad de stock, compatibilidades y condiciones para técnicos antes de
+                                confirmar tu
+                                compra.
+                            </p>
+                        </div>
+                    </div>
                 </div>
-              </div>
+            </div>
+        </section>
+    </div>
 
-              <div class="pt-4">
-                  <button (click)="applyFilter('category', 'all'); applyFilter('brand', 'all'); applyFilter('price', null); onSearch('')" 
-                          class="btn btn-outline w-full rounded-full">
-                      Limpiar Filtros
-                  </button>
-              </div>
-        </div>
-    </aside>
-  </div>
+    <!-- SIDEBAR DRAWER (Filters) -->
+    <div class="drawer-side z-40">
+        <label for="repuestos-filter-drawer" aria-label="Cerrar filtros"
+            class="drawer-overlay backdrop-blur-sm"></label>
+        <aside
+            class="menu p-6 w-80 max-w-[90vw] min-h-full bg-white dark:bg-brand-800 text-base-content border-r border-brand-gray dark:border-brand-700">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-xl font-bold text-brand-900 dark:text-white">Filtrar Repuestos</h3>
+                <label for="repuestos-filter-drawer" class="btn btn-sm btn-circle btn-ghost"
+                    aria-label="Cerrar">✕</label>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Categories -->
+                <div>
+                    <h4 class="font-bold text-brand-900 dark:text-white mb-3 text-sm uppercase tracking-wider">Categoría
+                    </h4>
+                    <ul class="menu bg-base-100 w-full p-0 gap-1">
+                        <li>
+                            <button type="button" (click)="applyFilter('category', 'all')"
+                                [class.active]="currentCategory() === 'all'" class="rounded-lg">
+                                Todas
+                            </button>
+                        </li>
+                        @for (c of visibleCategories(); track c.id) {
+                        <li>
+                            <button type="button" (click)="applyFilter('category', c.id)"
+                                [class.active]="currentCategory() === c.id" class="rounded-lg">
+                                {{ c.name }}
+                            </button>
+                        </li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Brands -->
+                <div>
+                    <h4 class="font-bold text-brand-900 dark:text-white mb-3 text-sm uppercase tracking-wider">Marca
+                    </h4>
+                    <select [ngModel]="currentBrand()" (ngModelChange)="applyFilter('brand', $event)"
+                        aria-label="Filtrar por marca"
+                        class="select select-bordered w-full bg-white dark:bg-brand-700 border-brand-gray dark:border-brand-600">
+                        <option value="all">Todas las Marcas</option>
+                        @for (b of brands(); track b.id) {
+                        <option [value]="b.id">{{ b.name }}</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Price -->
+                <div>
+                    <h4 class="font-bold text-brand-900 dark:text-white mb-3 text-sm uppercase tracking-wider">Precio
+                        Máximo</h4>
+                    <div class="relative">
+                        <span class="absolute left-3 top-3 text-brand-gray" aria-hidden="true">$</span>
+                        <input [ngModel]="currentMaxPrice()" (ngModelChange)="onPriceChange($event)" type="number"
+                            inputmode="numeric" min="0" step="1000" placeholder="Ej: 50000" aria-label="Precio máximo"
+                            class="input input-bordered w-full pl-8 bg-white dark:bg-brand-700 border-brand-gray dark:border-brand-600" />
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="button" (click)="resetFilters()"
+                        class="btn btn-outline w-full rounded-full border-brand-500 text-brand-500 hover:bg-brand-500 hover:text-white">
+                        Limpiar Filtros
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
 </div>
 
-<!-- Quick View Modal (Identical to other pages) -->
+<!-- Quick View Modal -->
 @if (isQuickViewOpen()) {
 <div class="modal modal-open z-50 animate-fade-in">
-  <div class="modal-box relative max-w-4xl bg-white dark:bg-gray-800 rounded-3xl p-0 overflow-hidden shadow-2xl">
-    <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 z-10 bg-white/50 backdrop-blur-md" (click)="closeQuickView()">✕</button>
-    
-    @if (quickViewProduct(); as p) {
+    <div class="modal-box relative max-w-4xl bg-white dark:bg-brand-800 rounded-3xl p-0 overflow-hidden shadow-2xl">
+        <button type="button"
+            class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 z-10 bg-white/50 backdrop-blur-md"
+            aria-label="Cerrar vista rápida" (click)="closeQuickView()">
+            ✕
+        </button>
+
+        @if (quickViewProduct(); as p) {
         <div class="flex flex-col md:flex-row h-full">
-            <div class="w-full md:w-1/2 bg-gray-50 dark:bg-gray-700/30 p-8 flex items-center justify-center relative">
-                <img [src]="p.image_url || 'assets/img/no-image.svg'" class="max-h-[300px] object-contain drop-shadow-xl" [alt]="p.name"/>
-                @if((p.stock ?? 0) <= 0) {
-                     <span class="absolute top-8 left-8 badge badge-error text-white font-bold p-3">Sin Stock</span>
-                }
+            <div class="w-full md:w-1/2 bg-brand-50 dark:bg-brand-700/30 p-8 flex items-center justify-center relative">
+                <img [src]="p.image_url || 'assets/img/no-image.svg'"
+                    class="max-h-[300px] object-contain drop-shadow-xl" [alt]="p.name" />
+                @if ((p.stock ?? 0) <= 0) { <span
+                    class="absolute top-8 left-8 badge bg-brand-red text-white font-bold p-3">Sin Stock</span>
+                    }
             </div>
-            
+
             <div class="w-full md:w-1/2 p-8 flex flex-col">
                 <div class="mb-auto">
-                    <h3 class="font-black text-2xl md:text-3xl mb-2 text-gray-900 dark:text-white leading-tight">{{ p.name }}</h3>
+                    <h3 class="font-black text-2xl md:text-3xl mb-2 text-brand-900 dark:text-white leading-tight">{{
+                        p.name }}</h3>
                     <div class="flex items-baseline gap-3 mb-6">
-                        <span class="text-4xl font-bold text-blue-600">{{ p.price | currency }}</span>
-                        @if(p.regular_price && p.regular_price > p.price) {
-                            <span class="text-lg text-gray-400 line-through">{{ p.regular_price | currency }}</span>
+                        <span class="text-4xl font-bold text-brand-500">{{ p.price | currency }}</span>
+                        @if (p.regular_price && p.regular_price > p.price) {
+                        <span class="text-lg text-brand-gray line-through">{{ p.regular_price | currency }}</span>
                         }
                     </div>
-                    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">{{ p.description || 'Repuesto original garantizado.' }}</p>
-                    
+                    <p class="text-brand-700 dark:text-brand-gray mb-6 leading-relaxed">
+                        {{ p.description || 'Repuesto para servicio técnico.' }}
+                    </p>
+
                     <div class="flex flex-wrap gap-2 mb-8">
-                        <span class="badge badge-lg badge-outline"><i class="fas fa-shield-check mr-2 text-green-500"></i> Garantía 30 días</span>
-                        <span class="badge badge-lg badge-outline"><i class="fas fa-truck mr-2 text-blue-500"></i> Envío Full</span>
+                        <span class="badge badge-lg badge-outline border-brand-teal text-brand-teal">
+                            <i class="fas fa-shield-alt mr-2" aria-hidden="true"></i> Garantía 30 días
+                        </span>
+                        <span class="badge badge-lg badge-outline border-brand-info text-brand-info">
+                            <i class="fas fa-truck mr-2" aria-hidden="true"></i> Envío nacional
+                        </span>
                     </div>
                 </div>
-                
-                <button class="btn btn-primary btn-lg w-full rounded-2xl shadow-xl shadow-blue-600/30 gap-3" (click)="addToCart(p)">
-                   <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+
+                <button type="button"
+                    class="btn btn-lg w-full rounded-2xl shadow-xl shadow-brand-500/30 gap-3 bg-brand-500 hover:bg-brand-400 text-white border-none"
+                    (click)="addToCart(p)">
+                    <i class="fas fa-shopping-cart" aria-hidden="true"></i> Agregar al Carrito
                 </button>
             </div>
         </div>
-    }
-  </div>
-  <form method="dialog" class="modal-backdrop bg-black/50 backdrop-blur-sm">
-    <button (click)="closeQuickView()">close</button>
-  </form>
+        }
+    </div>
+    <button type="button" class="modal-backdrop bg-black/50 backdrop-blur-sm" aria-label="Cerrar modal"
+        (click)="closeQuickView()">
+    </button>
 </div>
 }

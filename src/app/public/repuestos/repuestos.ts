@@ -1,324 +1,487 @@
-import { Component, inject, OnInit, OnDestroy, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    DOCUMENT,
+    OnDestroy,
+    OnInit,
+    Signal,
+    computed,
+    effect,
+    inject,
+    signal,
+    untracked,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterLink, Params } from '@angular/router';
-import { rxResource, toObservable } from '@angular/core/rxjs-interop';
-import { Observable, map, of, Subject, switchMap, firstValueFrom, filter, take } from 'rxjs';
-import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
-// import { IsEmptyComponent, IsLoadingComponent } from '@app/shared/components/resource-status';
+import { Meta, Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { rxResource, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import {
+    Subject,
+    debounceTime,
+    distinctUntilChanged,
+    filter,
+    firstValueFrom,
+    of,
+    take,
+    takeUntil,
+} from 'rxjs';
+
 import { CategoryService } from '@app/public/categories/services';
 import { ProductService } from '@app/public/products/services';
-import { ProductsResponse, Product } from '@app/public/products/interfaces';
+import { Product, ProductsResponse } from '@app/public/products/interfaces';
 import { ProductCard } from '@app/public/products/components';
 import { Pagination, PaginationService, iPagination } from '@app/shared/components/pagination';
 import { iCategory } from '@app/public/categories/interfaces';
 import { BrandRepository } from '@app/features/products/domain/repositories/brand.repository';
 import { Brand } from '@app/features/products/domain/entities/brand.entity';
-import { environment } from '../../../environments/environment';
 import { CartService } from '@app/shared/services/cart.service';
-import { SeoService } from '@app/core/services/seo.service';
 import { TenantService } from '@app/core/services/tenant.service';
 
+/* ------------------------------------------------------------------ */
+/*  Constantes                                                         */
+/* ------------------------------------------------------------------ */
+const PAGE_SIZE = 12;
+const CATEGORY_FETCH_PAGE_SIZE = 500;
+const SEARCH_DEBOUNCE_MS = 400;
+const FILTER_DEBOUNCE_MS = 600;
+const REPUESTOS_SLUG = 'repuestos';
+const SCHEMA_ID = 'repuestos-collection-schema';
+const SKELETON_ITEMS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+
+const REPUESTOS_KEYWORDS = [
+    'repuesto', 'modulo', 'módulo', 'bateria', 'batería', 'display', 'screen', 'pantalla',
+    'flex', 'pin', 'microfono', 'micrófono', 'camara', 'cámara', 'lente', 'touch', 'bandeja',
+    'sim', 'buzzer', 'speaker', 'altavoz', 'parlante', 'vibrador', 'sensor', 'boton', 'tecla',
+    'home', 'volumen', 'power', 'tapa', 'huella', 'placa',
+] as const;
+
+const EMPTY_PAGE: ProductsResponse = { data: [], items: 0, pages: 0, first: 1, last: 1 };
+
+/* ------------------------------------------------------------------ */
+/*  Tipos                                                              */
+/* ------------------------------------------------------------------ */
+type FilterKey = 'category' | 'brand' | 'price' | 'sort';
+type FilterValue = string | number | null;
+
+/** `Params` de Angular es `Record<string, any>`; lo restringimos. */
+type RouteParams = Record<string, string | number | null>;
+
+/** Query params que viajan al backend. */
+type ProductQuery = Record<string, string | number | string[]>;
+
+/** FIX #1: valor inicial tipado para que `toSignal` resuelva el overload. */
+const EMPTY_ROUTE_PARAMS: RouteParams = {};
+
+/** FIX #3: `params` en rxResource, no `request`. */
+interface ProductsRequest {
+    initialized: boolean;
+    categoryIds: readonly string[];
+    routeParams: RouteParams;
+}
+
+/* ================================================================== */
+/*  Componente                                                         */
+/* ================================================================== */
 @Component({
     selector: 'app-repuestos',
     standalone: true,
     imports: [CommonModule, FormsModule, ProductCard, Pagination, RouterLink],
     templateUrl: './repuestos.html',
     styleUrl: './repuestos.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepuestosComponent implements OnInit, OnDestroy {
-    whatsappNumber = environment.contact.whatsappNumber;
-    private router = inject(Router);
-    private route = inject(ActivatedRoute);
-    private categoryService = inject(CategoryService);
-    private productService = inject(ProductService);
-    private brandRepo = inject(BrandRepository);
-    private cartService = inject(CartService);
-    private seoService = inject(SeoService);
-    private tenantService = inject(TenantService);
-    public paginationService = inject(PaginationService);
+    /* ---------------- Dependencias ---------------- */
+    private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
+    private readonly categoryService = inject(CategoryService);
+    private readonly productService = inject(ProductService);
+    private readonly brandRepo = inject(BrandRepository);
+    private readonly cartService = inject(CartService);
+    private readonly tenantService = inject(TenantService);
+    private readonly document = inject(DOCUMENT);
 
-    // Create observable in injection context (field initializer)
-    private tenant$ = toObservable(this.tenantService.currentTenant);
+    /* FIX #5: Title + Meta estándar en lugar de SeoService. */
+    private readonly titleService = inject(Title);
+    private readonly metaService = inject(Meta);
 
-    // Initial Data State
-    categories = signal<iCategory[]>([]);
-    brands = signal<Brand[]>([]);
-    repuestosCategoryIds = signal<string[]>([]); // The core "Repuestos" definition
-    repuestosRootId = signal<string | null>(null);
-    isInitialized = signal(false);
-    initError = signal<string | null>(null);
+    public readonly paginationService = inject(PaginationService);
 
-    // Search Logic (Debounced navigation)
-    private searchSubject = new Subject<string>();
-    private destroy$ = new Subject<void>();
+    /* ---------------- Expuesto al template ---------------- */
+    readonly skeletonItems = SKELETON_ITEMS;
 
-    // UI Signals
-    searchQuery = signal('');
-    routeParams = signal<Record<string, string | number | null>>({});
+    /* ---------------- Estado ---------------- */
+    readonly categories = signal<iCategory[]>([]);
+    readonly brands = signal<Brand[]>([]);
+    readonly repuestosCategoryIds = signal<readonly string[]>([]);
+    readonly repuestosRootId = signal<string | null>(null);
+    readonly isInitialized = signal(false);
+    readonly initError = signal<string | null>(null);
+    readonly searchQuery = signal('');
+    readonly quickViewProduct = signal<Product | null>(null);
 
-    currentCategory = computed(() => this.routeParams()['category'] || 'all');
-    currentBrand = computed(() => this.routeParams()['brand'] || 'all');
-    currentMaxPrice = computed(() => this.routeParams()['price'] || null);
-    currentSort = computed(() => this.routeParams()['sort'] || 'relevance');
-    
-    // Quick View Logic
-    isQuickViewOpen = signal(false);
+    /* ---------------- Ciclo de vida ---------------- */
+    private readonly destroy$ = new Subject<void>();
+    private readonly searchSubject = new Subject<string>();
+    private readonly priceSubject = new Subject<number | null>();
+    private readonly tenant$ = toObservable(this.tenantService.currentTenant);
 
-    // Propiedades para ngModel binding
-    get searchQueryValue(): string {
-        return this.searchQuery();
-    }
-    
-    set searchQueryValue(value: string) {
-        this.searchQuery.set(value);
-    }
-    
-    get currentCategoryValue(): string {
-        return String(this.currentCategory());
-    }
-    
-    set currentCategoryValue(value: string) {
-        this.applyFilter('category', value);
-    }
-    
-    get currentBrandValue(): string {
-        return String(this.currentBrand());
-    }
-    
-    set currentBrandValue(value: string) {
-        this.applyFilter('brand', value);
-    }
-    
-    get currentMaxPriceValue(): number | null {
-        const value = this.currentMaxPrice();
-        return value !== null ? Number(value) : null;
-    }
-    
-    set currentMaxPriceValue(value: number | null) {
-        this.applyFilter('price', value);
-    }
-    
-    get currentSortValue(): string {
-        return String(this.currentSort());
-    }
-    
-    set currentSortValue(value: string) {
-        this.applyFilter('sort', value);
-    }
-    quickViewProduct = signal<Product | null>(null);
+    /** Índice padre → hijos para cálculo O(1) de descendientes. */
+    private childIndex = new Map<string, iCategory[]>();
 
-    // Visible Categories for Sidebar
-    visibleCategories = computed(() => {
+    /* ---------------- Ruta como signal ---------------- */
+    /* FIX #1: `initialValue` tipado explícitamente + tipo de retorno anotado. */
+    readonly routeParams: Signal<RouteParams> = toSignal(
+        this.route.queryParams,
+        { initialValue: EMPTY_ROUTE_PARAMS },
+    );
+
+    /* ---------------- Derivados ---------------- */
+    readonly currentCategory = computed(() => String(this.routeParams()['category'] ?? 'all'));
+    readonly currentBrand = computed(() => String(this.routeParams()['brand'] ?? 'all'));
+    readonly currentMaxPrice = computed<number | null>(() => {
+        const value = this.routeParams()['price'];
+        return value != null && value !== '' ? Number(value) : null;
+    });
+    readonly currentSort = computed(() => String(this.routeParams()['sort'] ?? 'relevance'));
+    readonly isQuickViewOpen = computed(() => this.quickViewProduct() !== null);
+
+    readonly visibleCategories = computed(() => {
         const rootId = this.repuestosRootId();
         if (!rootId) return [];
-        return this.categories().filter(c => c.parent_id === rootId);
+        return this.categories().filter((c) => c.parent_id === rootId);
     });
 
-    constructor() {
-        // Handle Search Debounce -> Update URL
-        this.searchSubject.pipe(
-            debounceTime(500),
-            distinctUntilChanged(),
-            takeUntil(this.destroy$)
-        ).subscribe(term => {
-            this.router.navigate([], {
-                relativeTo: this.route,
-                queryParams: { search: term || null, _page: 1 },
-                queryParamsHandling: 'merge'
-            });
-        });
+    /* ---------------- Productos ---------------- */
+    /* FIX #3: `params` (no `request`) + `stream({ params })`. */
+    readonly productsRs = rxResource<ProductsResponse, ProductsRequest>({
+        params: () => ({
+            initialized: this.isInitialized(),
+            categoryIds: this.repuestosCategoryIds(),
+            routeParams: this.routeParams(),
+        }),
+        stream: ({ params }) => {
+            if (!params.initialized || params.categoryIds.length === 0) {
+                return of(EMPTY_PAGE);
+            }
+            return this.productService.getData(
+                this.buildProductQuery(params.routeParams, params.categoryIds),
+            );
+        },
+    });
 
-        // Sync Input with URL
-        this.route.queryParams
-            .pipe(takeUntil(this.destroy$))
-            .subscribe((params: Params) => {
-                this.routeParams.set(params);
-                if (params['search'] !== this.searchQuery()) {
-                    this.searchQuery.set(params['search'] || '');
-                }
-            });
+    readonly paginationData = computed<iPagination | null>(() => {
+        const data = this.productsRs.value();
+        if (!data) return null;
+        const { data: _products, ...pagination } = data;
+        return pagination as iPagination;
+    });
+
+    /* ---------------- Constructor ---------------- */
+    constructor() {
+        this.bindSearchSync();
+        this.bindDebouncedSearch();
+        this.bindDebouncedPrice();
+        this.bindSchemaEffect();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.destroy$.next();
         this.destroy$.complete();
     }
 
-    // Resource Stream: Depends on Signals (CategoryIDs) and Route Params
-    productsRs = rxResource({
-        stream: () => {
-            // 1. Dependency: Route Params
-           return this.route.queryParams.pipe(
-                // 2. Dependency: Ensure Categories are loaded
-                switchMap(params => {
-                    if (!this.isInitialized()) return of(null);
-                    
-                    const page = params['_page'] || 1;
-                    const search = params['search'];
-                    const categoryId = params['category']; // Specific selected sub-category
-                    const brandId = params['brand'];
-                    const maxPrice = params['price'];
-                    const sort = params['sort'] as string | undefined;
-
-                    const serviceParams: Record<string, string | number | string[]> = {
-                        _page: page,
-                        _per_page: 12,
-                        _sort: sort === 'relevance' ? undefined : sort?.split('-')[0] || 'created_at',
-                        _order: sort?.split('-')[1] || 'desc'
-                    } as Record<string, string | number | string[]>;
-
-                    // Filter Logic
-                    if (search) serviceParams['q'] = search; // Use 'q' for name OR description
-
-                    if (brandId && brandId !== 'all') serviceParams['brand_id'] = brandId;
-                    if (maxPrice) serviceParams['max_price'] = maxPrice;
-
-                    // Category Logic
-                    if (categoryId && categoryId !== 'all') {
-                        // User selected a specific sub-category
-                        // We must include this category AND its children
-                        serviceParams['category_ids'] = this.getAllChildIds(categoryId as string, this.categories());
-                    } else {
-                        // User is viewing "All Repuestos" -> Use the massive calculated list
-                        serviceParams['category_ids'] = this.repuestosCategoryIds();
-                    }
-
-                    // Safety Check: If no IDs found (heuristic failed), return empty
-                    if (!serviceParams['category_ids'] || (serviceParams['category_ids'] as string[]).length === 0) {
-                         return of({ data: [], items: 0, pages: 0, first: 1, last: 1 } as ProductsResponse);
-                    }
-
-                    return this.productService.getData(serviceParams);
-                })
-            );
-        }
-    });
-
-    paginationData = computed<iPagination | null>(() => {
-        const data = this.productsRs.value();
-        if (!data) return null;
-        // Handle the case where switchMap returns null (not initialized) or empty
-        if (!('data' in data)) return null;
-
-        const { data: products, ...pagination } = data as ProductsResponse;
-        return pagination as iPagination;
-    });
-
-    async ngOnInit() {
-        const tenant = this.tenantService.currentTenant();
-        if (tenant) {
-            await this.loadCategories();
-            await this.loadBrands();
-        } else {
-            this.tenant$
-                .pipe(
-                    filter((t): t is NonNullable<typeof t> => !!t),
-                    take(1),
-                    takeUntil(this.destroy$)
-                )
-                .subscribe(async () => {
-                    await this.loadCategories();
-                    await this.loadBrands();
-                });
-        }
+    async ngOnInit(): Promise<void> {
+        this.setSeo();
+        await this.ensureTenantReady();
+        await Promise.all([this.loadCategories(), this.loadBrands()]);
     }
 
-    onSearch(term: string) {
-        this.searchQuery.set(term); // Update UI immediately
-        this.searchSubject.next(term); // Debounce URL update
+    /* ==================================================================
+     * Handlers de UI
+     * ================================================================== */
+
+    onSearch(term: string): void {
+        this.searchQuery.set(term);
+        this.searchSubject.next(term);
     }
 
-    applyFilter(type: string, value: string | number | null) {
-        const queryParams: Record<string, string | number | null | undefined> = { _page: 1 }; // Reset page on filter change
+    onPriceChange(value: number | null): void {
+        this.priceSubject.next(value);
+    }
+
+    applyFilter(type: FilterKey, value: FilterValue): void {
+        const queryParams: Record<string, string | number | null> = { _page: 1 };
         queryParams[type] = value === 'all' ? null : value;
-        
+
         this.router.navigate([], {
             relativeTo: this.route,
             queryParams,
-            queryParamsHandling: 'merge'
+            queryParamsHandling: 'merge',
         });
     }
 
-    openQuickView(product: Product) {
-        this.quickViewProduct.set(product);
-        this.isQuickViewOpen.set(true);
+    resetFilters(): void {
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { category: null, brand: null, price: null, search: null, _page: 1 },
+            queryParamsHandling: 'merge',
+        });
     }
 
-    closeQuickView() {
-        this.isQuickViewOpen.set(false);
+    openQuickView(product: Product): void {
+        this.quickViewProduct.set(product);
+    }
+
+    closeQuickView(): void {
         this.quickViewProduct.set(null);
     }
 
-    addToCart(product: Product) {
+    addToCart(product: Product): void {
         this.cartService.addToCart(product);
         this.closeQuickView();
     }
 
-    async loadCategories() {
-        this.categoryService.getData({ _page: 1, _per_page: 500 })
-          .pipe(take(1), takeUntil(this.destroy$))
-          .subscribe((res: { data: iCategory[] }) => {
-            const allCategories = res.data;
+    /* ==================================================================
+     * Carga inicial
+     * ================================================================== */
+
+    private async ensureTenantReady(): Promise<void> {
+        if (this.tenantService.currentTenant()) return;
+        await firstValueFrom(
+            this.tenant$.pipe(
+                filter((t): t is NonNullable<typeof t> => !!t),
+                take(1),
+            ),
+        );
+    }
+
+    private async loadCategories(): Promise<void> {
+        try {
+            const res = await firstValueFrom(
+                this.categoryService.getData({ _page: 1, _per_page: CATEGORY_FETCH_PAGE_SIZE }),
+            );
+            const allCategories = res.data as iCategory[];
             this.categories.set(allCategories);
+            this.childIndex = this.buildChildIndex(allCategories);
 
-            let repuestosCat = allCategories.find((c: iCategory) => c.slug.toLowerCase() === 'repuestos');
-            let allIds = new Set<string>();
+            const { ids, rootId, error } = this.resolveRepuestosCategories(allCategories);
 
-            if (repuestosCat) {
-                // If "repuestos" exists, use ONLY this category and its descendants
-                allIds.add(repuestosCat.id);
-                const treeIds = this.getAllChildIds(repuestosCat.id, allCategories);
-                treeIds.forEach(id => allIds.add(id));
+            if (error) {
+                this.initError.set(error);
             } else {
-                // Fallback Heuristic Strategy
-                const keywords = [
-                    'repuesto', 'modulo', 'módulo', 'bateria', 'batería', 'display', 'screen', 'pantalla', 
-                    'flex', 'pin', 'microfono', 'micrófono', 
-                    'camara', 'cámara', 'lente', 'touch', 'bandeja', 'sim', 'buzzer', 'speaker', 
-                    'altavoz', 'parlante', 'vibrador', 'sensor', 'boton', 'tecla', 'home', 'volumen', 'power',
-                    'tapa', 'huella', 'placa'
-                ];
-                
-                const relevantCategories = allCategories.filter((c: iCategory) => 
-                    keywords.some(k => c.name.toLowerCase().includes(k) || c.slug.toLowerCase().includes(k))
-                );
-
-                if (relevantCategories.length > 0) {
-                    repuestosCat = relevantCategories[0];
-                    relevantCategories.forEach((cat: iCategory) => {
-                        allIds.add(cat.id);
-                        const treeIds = this.getAllChildIds(cat.id, allCategories);
-                        treeIds.forEach(id => allIds.add(id));
-                    });
-                }
-            }
-
-            if (allIds.size > 0) {
-                this.repuestosRootId.set(repuestosCat?.id || null);
-                this.repuestosCategoryIds.set(Array.from(allIds));
+                this.repuestosRootId.set(rootId);
+                this.repuestosCategoryIds.set(ids);
                 this.initError.set(null);
-                this.isInitialized.set(true);
-                this.productsRs.reload(); // Trigger stream now that we have categories
-            } else {
-                 this.initError.set('No se encontraron categorías de repuestos.');
-                 this.isInitialized.set(true); 
             }
+        } catch {
+            this.initError.set('No se pudieron cargar las categorías de repuestos.');
+        } finally {
+            this.isInitialized.set(true);
+        }
+    }
+
+    private async loadBrands(): Promise<void> {
+        try {
+            const brands = await firstValueFrom(
+                this.brandRepo.getAll({ column: 'name', ascending: true }),
+            );
+            this.brands.set(brands);
+        } catch {
+            this.brands.set([]);
+        }
+    }
+
+    /* ==================================================================
+     * Lógica de categorías
+     * ================================================================== */
+
+    private resolveRepuestosCategories(allCategories: iCategory[]): {
+        ids: string[];
+        rootId: string | null;
+        error: string | null;
+    } {
+        const ids = new Set<string>();
+        let rootId: string | null = null;
+
+        const repuestosCat = allCategories.find(
+            (c) => c.slug.toLowerCase() === REPUESTOS_SLUG,
+        );
+
+        if (repuestosCat) {
+            rootId = repuestosCat.id;
+            this.getAllChildIds(repuestosCat.id).forEach((id) => ids.add(id));
+        } else {
+            const matches = allCategories.filter((c) =>
+                REPUESTOS_KEYWORDS.some(
+                    (k) =>
+                        c.name.toLowerCase().includes(k) || c.slug.toLowerCase().includes(k),
+                ),
+            );
+            if (matches.length > 0) {
+                rootId = matches[0].id;
+                matches.forEach((cat) =>
+                    this.getAllChildIds(cat.id).forEach((id) => ids.add(id)),
+                );
+            }
+        }
+
+        if (ids.size === 0) {
+            return { ids: [], rootId: null, error: 'No se encontraron categorías de repuestos.' };
+        }
+        return { ids: Array.from(ids), rootId, error: null };
+    }
+
+    private buildChildIndex(categories: iCategory[]): Map<string, iCategory[]> {
+        const index = new Map<string, iCategory[]>();
+        for (const c of categories) {
+            if (!c.parent_id) continue;
+            const list = index.get(c.parent_id) ?? [];
+            list.push(c);
+            index.set(c.parent_id, list);
+        }
+        return index;
+    }
+
+    /** BFS: incluye el propio id + todos sus descendientes. */
+    private getAllChildIds(parentId: string): string[] {
+        const result: string[] = [parentId];
+        const queue: string[] = [parentId];
+
+        while (queue.length > 0) {
+            const current = queue.shift()!;
+            const children = this.childIndex.get(current) ?? [];
+            for (const child of children) {
+                result.push(child.id);
+                queue.push(child.id);
+            }
+        }
+        return result;
+    }
+
+    /* ==================================================================
+     * Query de productos
+     * ================================================================== */
+
+    private buildProductQuery(
+        params: RouteParams,
+        defaultCategoryIds: readonly string[],
+    ): ProductQuery {
+        const page = Number(params['_page']) || 1;
+        const search = params['search'] as string | undefined;
+        const categoryId = params['category'] as string | undefined;
+        const brandId = params['brand'] as string | undefined;
+        const maxPrice = params['price'];
+        const sort = (params['sort'] as string | undefined) ?? 'relevance';
+
+        /* FIX #4: defaults para evitar `string | undefined` en índices. */
+        const sortParts =
+            sort === 'relevance' ? (['created_at', 'desc'] as const) : sort.split('-');
+        const sortField = sortParts[0] ?? 'created_at';
+        const sortOrder = sortParts[1] ?? 'desc';
+
+        const query: ProductQuery = {
+            _page: page,
+            _per_page: PAGE_SIZE,
+            _sort: sortField,
+            _order: sortOrder,
+        };
+
+        if (search) query['q'] = search;
+        if (brandId && brandId !== 'all') query['brand_id'] = brandId;
+        if (maxPrice) query['max_price'] = maxPrice;
+
+        query['category_ids'] =
+            categoryId && categoryId !== 'all'
+                ? this.getAllChildIds(categoryId)
+                : [...defaultCategoryIds];
+
+        return query;
+    }
+
+    /* ==================================================================
+     * Bindings reactivos
+     * ================================================================== */
+
+    private bindSearchSync(): void {
+        effect(() => {
+            const urlSearch = String(this.routeParams()['search'] ?? '');
+            untracked(() => {
+                if (urlSearch !== this.searchQuery()) {
+                    this.searchQuery.set(urlSearch);
+                }
+            });
         });
     }
 
-    async loadBrands() {
-        const brands = await firstValueFrom(this.brandRepo.getAll({ column: 'name', ascending: true }));
-        this.brands.set(brands);
+    private bindDebouncedSearch(): void {
+        this.searchSubject
+            .pipe(debounceTime(SEARCH_DEBOUNCE_MS), distinctUntilChanged(), takeUntil(this.destroy$))
+            .subscribe((term) => {
+                this.router.navigate([], {
+                    relativeTo: this.route,
+                    queryParams: { search: term || null, _page: 1 },
+                    queryParamsHandling: 'merge',
+                });
+            });
     }
 
-    getAllChildIds(parentId: string, allCategories: iCategory[]): string[] {
-        let ids = [parentId];
-        const children = allCategories.filter(c => c.parent_id === parentId);
-        children.forEach(child => {
-            ids = [...ids, ...this.getAllChildIds(child.id, allCategories)];
+    private bindDebouncedPrice(): void {
+        this.priceSubject
+            .pipe(debounceTime(FILTER_DEBOUNCE_MS), distinctUntilChanged(), takeUntil(this.destroy$))
+            .subscribe((price) => {
+                this.router.navigate([], {
+                    relativeTo: this.route,
+                    queryParams: { price: price || null, _page: 1 },
+                    queryParamsHandling: 'merge',
+                });
+            });
+    }
+
+    private bindSchemaEffect(): void {
+        effect(() => {
+            const data = this.productsRs.value();
+            if (data) this.injectCollectionSchema(data);
         });
-        return ids;
+    }
+
+    /* ==================================================================
+     * SEO + Structured Data
+     * ================================================================== */
+
+    /* FIX #5: Title/Meta estándar. */
+    private setSeo(): void {
+        this.titleService.setTitle('Repuestos para Celulares | Envíos a Todo el País');
+        this.metaService.updateTag({
+            name: 'description',
+            content:
+                'Repuestos para celulares en Marcos Paz y todo el país: módulos, baterías, pines de carga, cámaras y más. Precios para técnicos y envíos nacionales.',
+        });
+    }
+
+    private injectCollectionSchema(products: ProductsResponse): void {
+        this.document.getElementById(SCHEMA_ID)?.remove();
+
+        const schema = {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Repuestos para celulares',
+            description: 'Catálogo de repuestos profesionales para celulares en Argentina.',
+            mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: products.items,
+                itemListElement: products.data.slice(0, 10).map((p, i) => ({
+                    '@type': 'ListItem',
+                    position: i + 1,
+                    name: p.name,
+                })),
+            },
+        };
+
+        const script = this.document.createElement('script');
+        script.id = SCHEMA_ID;
+        script.type = 'application/ld+json';
+        script.textContent = JSON.stringify(schema);
+        this.document.head.appendChild(script);
     }
 }

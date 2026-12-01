@@ -134,13 +134,13 @@ export const publicRoutes: Routes = [
         loadChildren: () => import('@app/public/products/products.routes'),
       },
       {
-        title: 'Repuestos',
+        title: 'Mayorista y Venta de Repuestos para Celulares | Envíos a Todo el País',
         path: 'repuestos',
         loadComponent: () => import('@app/public/repuestos/repuestos').then((m) => m.RepuestosComponent),
         data: {
           seo: {
-            title: 'Mayorista de Repuestos para Celulares | Envíos a todo el país',
-            description: 'El mayor catálogo de repuestos para celulares. Módulos, baterías, pines de carga y más. Venta mayorista y minorista con envíos a toda Argentina.',
+            title: 'Mayorista y Venta de Repuestos para Celulares | Envíos a Todo el País',
+            description: 'Catálogo de repuestos e insumos para celulares: módulos, baterías, pines de carga y herramientas. Venta a técnicos y público en Marcos Paz con envíos a toda Argentina.',
             imageUrl: 'assets/img/branding/og-repuestos.png'
           }
         }
