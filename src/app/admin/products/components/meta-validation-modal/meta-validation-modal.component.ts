@@ -4,6 +4,7 @@ import {
   Output,
   EventEmitter,
   ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -65,7 +66,7 @@ import { RouterLink } from '@angular/router';
             </div>
           } @else {
             <div
-              class="alert alert-warning shadow-sm mb-6 border-none bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200"
+              class="alert alert-warning shadow-sm mb-4 border-none bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200"
             >
               <i class="fas fa-exclamation-circle text-xl"></i>
               <div>
@@ -73,14 +74,23 @@ import { RouterLink } from '@angular/router';
                   Se encontraron problemas en {{ results.length }} productos.
                 </h4>
                 <p class="text-sm opacity-90">
-                  Para evitar errores en Meta Business Suite, corrige los
-                  siguientes puntos antes del próximo export.
+                  Exporta el catálogo unificado, completá los datos faltantes en Excel y volvé a importarlo para corregirlos masivamente.
                 </p>
               </div>
             </div>
 
+            <!-- Issue Breakdown Summary -->
+            <div class="flex flex-wrap gap-2 mb-6">
+              @for (item of issueBreakdown; track item.issue) {
+                <span class="badge badge-warning badge-outline gap-1.5 py-3 px-3 text-xs font-bold">
+                  <span>{{ item.issue }}:</span>
+                  <span class="font-black">{{ item.count }}</span>
+                </span>
+              }
+            </div>
+
             <div class="space-y-4">
-              @for (res of results; track res.id) {
+              @for (res of visibleResults; track res.id) {
                 <div
                   class="group border border-gray-100 dark:border-gray-700 rounded-xl p-4 hover:border-indigo-300 dark:hover:border-indigo-500/50 transition-all hover:shadow-md bg-white dark:bg-gray-800"
                 >
@@ -122,20 +132,40 @@ import { RouterLink } from '@angular/router';
                 </div>
               }
             </div>
+
+            @if (results.length > visibleLimit()) {
+              <div class="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  (click)="showMore()"
+                  class="btn btn-sm btn-outline rounded-xl"
+                >
+                  Mostrar más ({{ visibleLimit() }} de {{ results.length }})
+                </button>
+              </div>
+            }
           }
         </div>
 
         <!-- Footer -->
         <div
-          class="p-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/80 flex justify-end gap-3"
+          class="p-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/80 flex flex-wrap justify-end gap-3"
         >
-          <button (click)="close.emit()" class="btn btn-ghost px-8">
+          <button (click)="close.emit()" class="btn btn-ghost px-6">
             Cerrar
           </button>
           @if (results.length > 0) {
             <button
+              type="button"
+              (click)="exportCatalog.emit()"
+              class="btn btn-outline btn-success px-6"
+            >
+              <i class="fas fa-file-export mr-2"></i>
+              Exportar Catálogo (CSV / Meta)
+            </button>
+            <button
               (click)="close.emit()"
-              class="btn btn-primary px-8 shadow-lg shadow-indigo-500/20"
+              class="btn btn-primary px-6 shadow-lg shadow-indigo-500/20"
             >
               Entendido, iré a corregir
             </button>
@@ -144,7 +174,7 @@ import { RouterLink } from '@angular/router';
       </div>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
       @keyframes fade-in {
@@ -164,4 +194,27 @@ import { RouterLink } from '@angular/router';
 export class MetaValidationModalComponent {
   @Input() results: { id: string; name: string; issues: string[] }[] = [];
   @Output() close = new EventEmitter<void>();
+  @Output() exportCatalog = new EventEmitter<void>();
+
+  visibleLimit = signal(50);
+
+  get visibleResults(): { id: string; name: string; issues: string[] }[] {
+    return this.results.slice(0, this.visibleLimit());
+  }
+
+  get issueBreakdown(): { issue: string; count: number }[] {
+    const counts = new Map<string, number>();
+    for (const item of this.results) {
+      for (const issue of item.issues) {
+        counts.set(issue, (counts.get(issue) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([issue, count]) => ({ issue, count }))
+      .sort((a, b) => b.count - a.count);
+  }
+
+  showMore(): void {
+    this.visibleLimit.update((v) => v + 50);
+  }
 }

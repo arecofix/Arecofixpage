@@ -211,6 +211,19 @@
     line-height: 1.13;
 }
 
+.about-history__title {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(1.8rem, 3.2vw, 2.85rem);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-wrap: balance;
+}
+
 .about-section__intro {
     max-width: 64ch;
     margin: 1rem 0 0;
@@ -530,9 +543,21 @@
 
 .about-section__heading {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: 0;
+    margin-bottom: clamp(2rem, 4vw, 3.2rem);
+}
+
+/* Solo los encabezados que realmente tienen índice */
+.about-section__heading:has(> .about-section__index) {
     grid-template-columns: 3.5rem minmax(0, 1fr);
     gap: clamp(1rem, 2vw, 2rem);
-    margin-bottom: clamp(2rem, 4vw, 3.2rem);
+}
+
+/* Evita que el contenido del grid exceda su columna */
+.about-section__heading>div {
+    min-width: 0;
 }
 
 .about-section__index {
@@ -612,17 +637,6 @@
     background: var(--about-primary);
 }
 
-/* Keep long section headings on one line on wide screens only. */
-@media (min-width: 1200px) {
-
-    /* Only the history title is intentionally kept on one line. */
-    .about-history .about-heading {
-        max-width: none;
-        white-space: nowrap;
-        font-size: clamp(1.8rem, 2.35vw, 2.5rem);
-        letter-spacing: -0.025em;
-    }
-}
 
 @media (min-width: 1024px) {
     .about-history {
@@ -1459,9 +1473,6 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .about-section__heading .about-heading {
-        max-width: none;
-    }
 }
 
 /* --------------------------------------------------------------------------
@@ -1779,4 +1790,89 @@
 
         white-space: nowrap;
     }
+}
+
+/* ==========================================================================
+   ECOSYSTEM — RESPONSIVE HEADING FIX
+   ========================================================================== */
+
+/* El encabezado del ecosistema no necesita columna para el índice. */
+
+/* Introducción */
+.about-ecosystem__intro {
+    display: block;
+    width: 100%;
+    max-width: 64ch;
+    margin-top: 1rem;
+
+    font-size: 0.98rem;
+    line-height: 1.75;
+    font-weight: 400;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-wrap: pretty;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+    .about-section__heading {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        margin-bottom: 1.8rem;
+    }
+
+    .about-section__heading:has(> .about-section__index) {
+        grid-template-columns: 2rem minmax(0, 1fr);
+        gap: 0.6rem;
+    }
+}
+
+/* HISTORY — MOBILE ALIGNMENT */
+@media (max-width: 767px) {
+    #about-history .about-section__heading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    #about-history .about-eyebrow {
+        justify-content: center;
+    }
+
+    #about-history .about-history__title {
+        width: 100%;
+        max-width: 100%;
+        text-align: center;
+        margin-inline: auto;
+    }
+}
+
+.about-hero__copy {
+    width: 100%;
+    text-align: center;
+}
+
+.about-hero__copy>.about-eyebrow {
+    justify-content: center;
+}
+
+.about-hero__title {
+    width: 100%;
+    max-width: none;
+    margin-inline: auto;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.about-hero__lead {
+    max-width: 42rem;
+    margin-inline: auto;
+    text-align: center;
+}
+
+.about-hero__actions {
+    justify-content: center;
 }

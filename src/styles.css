@@ -69,7 +69,7 @@
   --color-brand-surface: var(--color-brand-900);
   --color-brand-border: #BDC0C1;
   /* gris estructura */
-  --color-brand-muted: #D1D5DB;
+  --color-brand-muted: #444354;
   /* NUEVO: gris texto secundario en light */
   --color-brand-error: #AB4948;
   --color-brand-warning: #AB5448;

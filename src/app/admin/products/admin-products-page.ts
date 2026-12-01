@@ -326,7 +326,7 @@ export class AdminProductsPage implements OnInit {
 
   async exportProducts() {
     try {
-      await this.productImportService.exportProductsToCSV();
+      await this.productImportService.exportUnifiedCatalogCSV();
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
       this.error.set('Error al exportar: ' + msg);
@@ -334,12 +334,7 @@ export class AdminProductsPage implements OnInit {
   }
 
   async exportMetaCatalog() {
-    try {
-      await this.productImportService.exportToMetaCSV();
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      this.error.set('Error al exportar para Meta: ' + msg);
-    }
+    return this.exportProducts();
   }
 
   async runMetaValidation() {

@@ -49,27 +49,22 @@ export class AdminProductImportService {
     private stockService = inject(StockManagementService);
     private branchContextService = inject(BranchContextService);
 
-    async exportProductsToCSV(): Promise<void> {
-        const products = await this.adminProductService.getProducts();
+    /**
+     * Canonical unified export compatible with both Meta Commerce Manager (CSV/Feed)
+     * and readable Excel price lists / re-import.
+     */
+    async exportUnifiedCatalogCSV(): Promise<void> {
+        const [products, brands, categories] = await Promise.all([
+            this.adminProductService.getProducts(),
+            this.adminProductService.getBrands(),
+            this.adminProductService.getCategories(),
+        ]);
         if (!products.length) return;
 
-        const headers = [
-            'id', 'name', 'slug', 'description', 'price',
-            'stock', 'category_id', 'brand_id', 'image_url',
-            'is_active', 'is_featured', 'sku', 'barcode'
-        ];
-
-        this.csvService.exportToCsv(products as any, 'products_export', headers as any);
-    }
-
-    async exportToMetaCSV(): Promise<void> {
-        const products = await this.adminProductService.getProducts();
-        if (!products.length) return;
-
-        const brands = await this.adminProductService.getBrands();
         const brandMap = new Map(brands.map(b => [b.id, b.name]));
+        const categoryMap = new Map(categories.map(c => [c.id, c.name]));
 
-        const metaProducts = products.map(p => {
+        const unifiedRows = products.map(p => {
             let imageLink = p.image_url || '';
             if (imageLink && !imageLink.startsWith('http')) {
                 const cleanPath = imageLink.startsWith('/') ? imageLink.substring(1) : imageLink;
@@ -85,21 +80,42 @@ export class AdminProductImportService {
 
             return {
                 id: p.id,
-                title: title,
+                title,
                 description: (p.description || title).substring(0, 9000),
-                availability: availability,
+                availability,
                 condition: 'new',
                 price: formattedPrice,
                 link: productLink,
                 image_link: imageLink,
                 brand: brandMap.get(p.brand_id || '') || environment.appName,
-                quantity_to_sell_on_facebook: p.stock || 0,
-                google_product_category: ''
+                quantity_to_sell_on_facebook: p.stock ?? 0,
+                google_product_category: '',
+                category: categoryMap.get(p.category_id || '') || '',
+                sku: p.sku || '',
+                barcode: p.barcode || '',
+                cost_price: p.cost_price ?? 0,
+                is_active: p.is_active ?? true,
+                is_featured: p.is_featured ?? false,
+                slug: p.slug || '',
             };
         });
 
-        const headers = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'brand', 'quantity_to_sell_on_facebook', 'google_product_category'];
-        this.csvService.exportToCsv(metaProducts as any, `meta_catalog_${new Date().toISOString().split('T')[0]}`, headers as any);
+        const headers = [
+            'id', 'title', 'description', 'availability', 'condition', 'price',
+            'link', 'image_link', 'brand', 'quantity_to_sell_on_facebook',
+            'google_product_category', 'category', 'sku', 'barcode',
+            'cost_price', 'is_active', 'is_featured', 'slug',
+        ];
+        const dateTag = new Date().toISOString().split('T')[0];
+        this.csvService.exportToCsv(unifiedRows as any, `catalogo_arecofix_${dateTag}`, headers as any);
+    }
+
+    async exportProductsToCSV(): Promise<void> {
+        return this.exportUnifiedCatalogCSV();
+    }
+
+    async exportToMetaCSV(): Promise<void> {
+        return this.exportUnifiedCatalogCSV();
     }
 
     async validateProductsForMeta(): Promise<{ id: string, name: string, issues: string[] }[]> {
@@ -153,43 +169,56 @@ export class AdminProductImportService {
 
     async importProductsFromCSV(file: File): Promise<ImportReport> {
         const parseResult = await this.csvService.parse<CsvRow>(file, (values, headers) => {
-            const raw: Record<string, any> = {};
+            const raw: Record<string, string | null> = {};
             headers.forEach((h: string, i: number) => {
-                let v = values[i]?.trim();
-                if (v === '' || v === undefined) {
-                    raw[h] = null;
-                } else if (['price', 'stock', 'min_stock_alert', 'cost_price'].includes(h)) {
-                    raw[h] = Number(v);
-                } else if (['is_active', 'is_featured'].includes(h)) {
-                    raw[h] = v.toLowerCase() === 'true';
-                } else {
-                    raw[h] = v;
-                }
+                const key = h.trim().toLowerCase();
+                const v = values[i]?.trim();
+                raw[key] = v === '' || v === undefined ? null : v;
             });
 
-            const name = (raw['name'] as string)?.trim();
-            const price = raw['price'];
-            if (!name || price === null || price === undefined || isNaN(Number(price))) {
+            const name = (raw['title'] || raw['name'] || raw['nombre'] || '').trim();
+            const parsedPrice = this._parsePrice(raw['price'] || raw['precio']);
+            if (!name || parsedPrice === null) {
                 return null;
             }
 
-            const id = raw['id'] && raw['id'] !== 'new' && raw['id'] !== '' ? raw['id'] : undefined;
+            const rawId = raw['id'];
+            const id = rawId && rawId !== 'new' && rawId !== '' ? rawId : undefined;
+
+            const rawStock = raw['quantity_to_sell_on_facebook'] ?? raw['stock'];
+            const availability = (raw['availability'] || '').toLowerCase();
+            const parsedStock = rawStock !== null && rawStock !== undefined && !isNaN(Number(rawStock))
+                ? Number(rawStock)
+                : availability === 'out of stock'
+                    ? 0
+                    : undefined;
+
+            const rawCost = raw['cost_price'];
+            const parsedCost = rawCost !== null && rawCost !== undefined ? this._parsePrice(rawCost) ?? undefined : undefined;
+
+            const parseOptionalBool = (val: string | null | undefined): boolean | undefined => {
+                if (val === null || val === undefined) return undefined;
+                const lower = val.toLowerCase();
+                if (lower === 'true' || lower === '1' || lower === 'si' || lower === 'sí') return true;
+                if (lower === 'false' || lower === '0' || lower === 'no') return false;
+                return undefined;
+            };
 
             return {
                 id,
                 name,
-                price: Number(price),
-                stock: raw['stock'] != null ? Number(raw['stock']) : undefined,
+                price: parsedPrice,
+                stock: parsedStock,
                 sku: raw['sku'] || undefined,
                 barcode: raw['barcode'] || undefined,
-                description: raw['description'] || undefined,
-                category_id: raw['category_id'] || undefined,
-                brand_id: raw['brand_id'] || undefined,
-                image_url: raw['image_url'] || undefined,
+                description: raw['description'] || raw['descripcion'] || undefined,
+                category_id: raw['category'] || raw['category_id'] || raw['categoria'] || undefined,
+                brand_id: raw['brand'] || raw['brand_id'] || raw['marca'] || undefined,
+                image_url: raw['image_link'] || raw['image_url'] || undefined,
                 slug: raw['slug'] || undefined,
-                cost_price: raw['cost_price'] != null ? Number(raw['cost_price']) : undefined,
-                is_active: raw['is_active'] != null ? Boolean(raw['is_active']) : true,
-                is_featured: raw['is_featured'] != null ? Boolean(raw['is_featured']) : false,
+                cost_price: parsedCost,
+                is_active: parseOptionalBool(raw['is_active']),
+                is_featured: parseOptionalBool(raw['is_featured']),
             } as CsvRow;
         });
 
@@ -227,57 +256,51 @@ export class AdminProductImportService {
         categories.forEach(c => { catByName.set(this._normaliseName(c.name), c.id); catById.add(c.id); });
 
         const details: string[] = [];
-        const brandNamesToCreate = new Set<string>();
-        const catNamesToCreate = new Set<string>();
+        const brandNamesToCreate = new Map<string, string>();
+        const catNamesToCreate = new Map<string, string>();
 
         for (const row of csvRows) {
             if (row.brand_id) {
-                if (this._isUuid(row.brand_id)) {
-                    if (!brandById.has(row.brand_id)) { }
-                } else {
+                if (!this._isUuid(row.brand_id)) {
                     const normName = this._normaliseName(row.brand_id);
-                    if (!brandByName.has(normName)) {
-                        brandNamesToCreate.add(normName);
+                    if (!brandByName.has(normName) && !brandNamesToCreate.has(normName)) {
+                        brandNamesToCreate.set(normName, row.brand_id.trim());
                     }
                 }
             }
             if (row.category_id) {
-                if (this._isUuid(row.category_id)) {
-                    if (!catById.has(row.category_id)) { }
-                } else {
+                if (!this._isUuid(row.category_id)) {
                     const normName = this._normaliseName(row.category_id);
-                    if (!catByName.has(normName)) {
-                        catNamesToCreate.add(normName);
+                    if (!catByName.has(normName) && !catNamesToCreate.has(normName)) {
+                        catNamesToCreate.set(normName, row.category_id.trim());
                     }
                 }
             }
         }
 
-        await Promise.all(Array.from(brandNamesToCreate).map(async (normName) => {
+        await Promise.all(Array.from(brandNamesToCreate.entries()).map(async ([normName, displayName]) => {
             try {
-                const displayName = normName.charAt(0).toUpperCase() + normName.slice(1);
                 const newBrand = await firstValueFrom(
-                    this.brandRepo.create({ name: displayName, slug: StringUtils.slugify(normName), is_active: true } as any)
+                    this.brandRepo.create({ name: displayName, slug: StringUtils.slugify(displayName), is_active: true } as any)
                 );
                 brandByName.set(normName, newBrand.id);
                 brandById.add(newBrand.id);
                 details.push(`ℹ️ Marca creada automáticamente: ${displayName}`);
             } catch (e: any) {
-                details.push(`⚠️ No se pudo crear la marca "${normName}": ${e.message ?? e}`);
+                details.push(`⚠️ No se pudo crear la marca "${displayName}": ${e.message ?? e}`);
             }
         }));
 
-        await Promise.all(Array.from(catNamesToCreate).map(async (normName) => {
+        await Promise.all(Array.from(catNamesToCreate.entries()).map(async ([normName, displayName]) => {
             try {
-                const displayName = normName.charAt(0).toUpperCase() + normName.slice(1);
                 const newCat = await firstValueFrom(
-                    this.categoryRepo.create({ name: displayName, slug: StringUtils.slugify(normName), type: 'product', is_active: true } as any)
+                    this.categoryRepo.create({ name: displayName, slug: StringUtils.slugify(displayName), type: 'product', is_active: true } as any)
                 );
                 catByName.set(normName, newCat.id);
                 catById.add(newCat.id);
                 details.push(`ℹ️ Categoría creada automáticamente: ${displayName}`);
             } catch (e: any) {
-                details.push(`⚠️ No se pudo crear la categoría "${normName}": ${e.message ?? e}`);
+                details.push(`⚠️ No se pudo crear la categoría "${displayName}": ${e.message ?? e}`);
             }
         }));
 
@@ -286,6 +309,8 @@ export class AdminProductImportService {
         const usedSlugsInBatch = new Set<string>();
 
         for (const row of csvRows) {
+            const brandId = this._resolveId(row.brand_id, brandById, brandByName);
+            const catId = this._resolveId(row.category_id, catById, catByName);
             const found = this._findExisting(row, byId, bySku, byName);
 
             if (found) {
@@ -295,33 +320,19 @@ export class AdminProductImportService {
                 if (this._isGenericRepuesto(found.name) && row.name && !this._isGenericRepuesto(row.name)) {
                     update.newName = row.name;
                 }
+                if (row.description !== undefined) update.description = row.description;
+                if (row.stock !== undefined) update.stock = Math.min(row.stock, 99999);
+                if (brandId !== undefined) update.brand_id = brandId;
+                if (catId !== undefined) update.category_id = catId;
+                if (row.image_url !== undefined) update.image_url = row.image_url;
+                if (row.sku !== undefined) update.sku = row.sku;
+                if (row.barcode !== undefined) update.barcode = row.barcode;
+                if (row.cost_price !== undefined) update.cost_price = row.cost_price;
+                if (row.is_active !== undefined) update.is_active = row.is_active;
+                if (row.is_featured !== undefined) update.is_featured = row.is_featured;
 
                 priceUpdates.push(update);
             } else {
-                let brandId: string | undefined = undefined;
-                if (row.brand_id) {
-                    if (this._isUuid(row.brand_id) && brandById.has(row.brand_id)) {
-                        brandId = row.brand_id;
-                    } else {
-                        const norm = this._isUuid(row.brand_id)
-                            ? undefined  
-                            : brandByName.get(this._normaliseName(row.brand_id));
-                        brandId = norm;
-                    }
-                }
-
-                let catId: string | undefined = undefined;
-                if (row.category_id) {
-                    if (this._isUuid(row.category_id) && catById.has(row.category_id)) {
-                        catId = row.category_id;
-                    } else {
-                        const norm = this._isUuid(row.category_id)
-                            ? undefined
-                            : catByName.get(this._normaliseName(row.category_id));
-                        catId = norm;
-                    }
-                }
-
                 let baseSlug = row.slug || StringUtils.slugify(row.name);
                 let slug = baseSlug;
                 let counter = 1;
@@ -428,6 +439,43 @@ export class AdminProductImportService {
     private _isGenericRepuesto(name: string): boolean {
         const n = (name || '').trim().toLowerCase();
         return n === 'repuesto' || n.startsWith('repuesto ') || n.endsWith(' repuesto');
+    }
+
+    private _resolveId(
+        rawValue: string | undefined,
+        validIds: Set<string>,
+        nameMap: Map<string, string>,
+    ): string | undefined {
+        if (!rawValue) return undefined;
+        if (this._isUuid(rawValue)) {
+            return validIds.has(rawValue) ? rawValue : undefined;
+        }
+        return nameMap.get(this._normaliseName(rawValue));
+    }
+
+    /**
+     * Parses prices from plain numbers ("15000"), Meta format ("15000.00 ARS"),
+     * or Argentine/US formatted currency ("$ 15.000,50").
+     */
+    private _parsePrice(rawValue: string | null | undefined): number | null {
+        if (!rawValue) return null;
+        const cleaned = rawValue.replace(/[A-Za-z$\s]/g, '').trim();
+        if (!cleaned) return null;
+
+        // If both '.' and ',' appear, determine decimal separator by last occurrence
+        let normalized = cleaned;
+        const lastComma = cleaned.lastIndexOf(',');
+        const lastDot = cleaned.lastIndexOf('.');
+        if (lastComma > -1 && lastDot > -1) {
+            normalized = lastComma > lastDot
+                ? cleaned.replace(/\./g, '').replace(',', '.')
+                : cleaned.replace(/,/g, '');
+        } else if (lastComma > -1) {
+            normalized = cleaned.replace(',', '.');
+        }
+
+        const num = Number(normalized);
+        return isNaN(num) ? null : num;
     }
 
     private _isUuid(text: string): boolean {

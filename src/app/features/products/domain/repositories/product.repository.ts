@@ -22,6 +22,17 @@ export interface BulkPriceUpdate {
     price: number;
     /** Optional: if provided, replaces the name only when current name matches 'repuesto' */
     newName?: string;
+    /** Optional metadata fields synced during full catalog CSV import */
+    description?: string;
+    stock?: number;
+    brand_id?: string;
+    category_id?: string;
+    image_url?: string;
+    sku?: string;
+    barcode?: string;
+    cost_price?: number;
+    is_active?: boolean;
+    is_featured?: boolean;
 }
 
 export abstract class ProductRepository {

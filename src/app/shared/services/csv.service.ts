@@ -78,24 +78,30 @@ export class CsvService {
       
       reader.onload = (e: ProgressEvent<FileReader>) => {
         try {
-          const csv = e.target?.result as string;
-          if (!csv) {
+          const rawCsv = e.target?.result as string;
+          if (!rawCsv) {
             reject(new Error('Empty file'));
             return;
           }
-          
-          const lines = csv.split(/\r\n|\n/);
-          const headers = lines[0].split(',').map(h => h.trim());
-          
+
+          // Strip UTF-8 BOM if present (e.g. files exported by Excel or buildCsvContent)
+          const csv = rawCsv.replace(/^\uFEFF/, '');
+          const delimiter = this.detectDelimiter(csv);
+          const records = this.splitCsvRecords(csv, delimiter);
+
+          if (records.length === 0) {
+            reject(new Error('Empty file'));
+            return;
+          }
+
+          const headers = records[0].map((h) => h.trim());
           const data: Partial<T>[] = [];
           let errorCount = 0;
 
-          for (let i = 1; i < lines.length; i++) {
-            const line = lines[i].trim();
-            if (!line) continue;
+          for (let i = 1; i < records.length; i++) {
+            const values = records[i];
+            if (values.length === 1 && values[0] === '') continue;
 
-            const values = this.parseLine(line);
-            
             if (values.length !== headers.length) {
               this.logger.warn('CsvService', `Skipping line ${i + 1}: Column count mismatch`);
               errorCount++;
@@ -173,30 +179,69 @@ export class CsvService {
     URL.revokeObjectURL(url);
   }
 
-  private parseLine(line: string): string[] {
-    const result: string[] = [];
-    let current = '';
+  private detectDelimiter(csv: string): ',' | ';' {
+    const firstNewline = csv.search(/\r?\n/);
+    const headerLine = firstNewline === -1 ? csv : csv.slice(0, firstNewline);
     let inQuotes = false;
-    
-    for (let i = 0; i < line.length; i++) {
-      const char = line[i];
-      
+    let commas = 0;
+    let semicolons = 0;
+
+    for (let i = 0; i < headerLine.length; i++) {
+      const ch = headerLine[i];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (!inQuotes) {
+        if (ch === ',') commas++;
+        else if (ch === ';') semicolons++;
+      }
+    }
+    return semicolons > commas ? ';' : ',';
+  }
+
+  /**
+   * RFC-4180-compatible CSV parser supporting quoted multiline fields,
+   * escaped quotes (""), and auto-detected ',' or ';' delimiters.
+   */
+  private splitCsvRecords(csv: string, delimiter: ',' | ';'): string[][] {
+    const records: string[][] = [];
+    let currentRow: string[] = [];
+    let currentField = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < csv.length; i++) {
+      const char = csv[i];
+      const nextChar = csv[i + 1];
+
       if (char === '"') {
-        if (inQuotes && line[i + 1] === '"') {
-          current += '"';
-          i++; // Skip escaped quote
+        if (inQuotes && nextChar === '"') {
+          currentField += '"';
+          i++;
         } else {
           inQuotes = !inQuotes;
         }
-      } else if (char === ',' && !inQuotes) {
-        result.push(current.trim());
-        current = '';
+      } else if (char === delimiter && !inQuotes) {
+        currentRow.push(currentField.trim());
+        currentField = '';
+      } else if ((char === '\r' || char === '\n') && !inQuotes) {
+        if (char === '\r' && nextChar === '\n') i++;
+        currentRow.push(currentField.trim());
+        if (currentRow.some((cell) => cell !== '')) {
+          records.push(currentRow);
+        }
+        currentRow = [];
+        currentField = '';
       } else {
-        current += char;
+        currentField += char;
       }
     }
-    
-    result.push(current.trim());
-    return result;
+
+    if (currentField.length > 0 || currentRow.length > 0) {
+      currentRow.push(currentField.trim());
+      if (currentRow.some((cell) => cell !== '')) {
+        records.push(currentRow);
+      }
+    }
+
+    return records;
   }
 }

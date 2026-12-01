@@ -39,12 +39,7 @@
           <li class="menu-title px-4 py-2 text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ t().products.actions.tools }}</li>
           <li>
             <a (click)="exportProducts()" [class.opacity-50]="loading() || importing()" class="py-3">
-              <i class="fas fa-file-export w-5 text-gray-400"></i> {{ t().products.actions.exportCsv }}
-            </a>
-          </li>
-          <li>
-            <a (click)="exportMetaCatalog()" [class.opacity-50]="loading() || importing()" class="py-3">
-              <i class="fas fa-rss w-5 text-indigo-500"></i> Catálogo XML/Feed
+              <i class="fas fa-file-export w-5 text-emerald-500"></i> Exportar Catálogo (CSV / Meta)
             </a>
           </li>
           <li>
@@ -473,6 +468,7 @@
             @if (showValidationModal()) {
               <app-meta-validation-modal
                 [results]="validationResults()"
+                (exportCatalog)="exportProducts()"
                 (close)="showValidationModal.set(false)">
               </app-meta-validation-modal>
             }

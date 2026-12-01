@@ -340,12 +340,27 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
     const processUpdates = async () => {
       let updated = 0;
       let errors = 0;
+      const now = new Date().toISOString();
       for (const item of updates) {
-        // 👇 EQUIVALENTE A POSTMAN (PETICIÓN PATCH/PUT para actualizar datos):
-        // PATCH https://<TU_SUPABASE_URL>/rest/v1/products?id=eq.<id>
+        const payload: Record<string, unknown> = {
+          price: item.price,
+          updated_at: now,
+        };
+        if (item.newName !== undefined) payload['name'] = item.newName;
+        if (item.description !== undefined) payload['description'] = item.description;
+        if (item.stock !== undefined) payload['stock'] = item.stock;
+        if (item.brand_id !== undefined) payload['brand_id'] = item.brand_id;
+        if (item.category_id !== undefined) payload['category_id'] = item.category_id;
+        if (item.image_url !== undefined) payload['image_url'] = item.image_url;
+        if (item.sku !== undefined) payload['sku'] = item.sku;
+        if (item.barcode !== undefined) payload['barcode'] = item.barcode;
+        if (item.cost_price !== undefined) payload['cost_price'] = item.cost_price;
+        if (item.is_active !== undefined) payload['is_active'] = item.is_active;
+        if (item.is_featured !== undefined) payload['is_featured'] = item.is_featured;
+
         const { error } = await this.supabase
           .from('products')
-          .update({ price: item.price, name: item.newName, updated_at: new Date().toISOString() })
+          .update(payload)
           .eq('id', item.id);
         if (error) errors++; else updated++;
       }
