@@ -207,10 +207,10 @@ export class CourseDetailComponent implements OnInit {
     this.hoursPerWeek = this.course.hours_per_week ?? 'A tu ritmo';
     this.publishDate = this.course.created_at
       ? new Date(this.course.created_at).toLocaleDateString('es-AR', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        })
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
       : 'Recientemente actualizado';
 
     // Instructor profile — all from DB, no fallback images from keyword
@@ -228,13 +228,13 @@ export class CourseDetailComponent implements OnInit {
     // Audience from DB
     this.audienceList =
       Array.isArray(this.course.audience_list) &&
-      this.course.audience_list.length > 0
+        this.course.audience_list.length > 0
         ? this.course.audience_list
         : [
-            'Queres aprender una nueva habilidad desde cero.',
-            'Buscas una salida laboral rapida y rentable.',
-            'Deseas emprender tu propio negocio.',
-          ];
+          'Queres aprender una nueva habilidad desde cero.',
+          'Buscas una salida laboral rapida y rentable.',
+          'Deseas emprender tu propio negocio.',
+        ];
 
     if (this.course) this.setSEO(this.course);
     await this.loadModulesWithContents(this.course!.id);

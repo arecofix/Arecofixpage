@@ -183,7 +183,7 @@ export class NosotrosComponent {
       heroTitle: 'Empezamos resolviendo problemas.',
       heroAccent: 'La historia siguió creciendo.',
       heroIntro:
-        'Arecofix nació en 2020 como un emprendimiento personal de servicio técnico. Con el trabajo llegaron nuevas preguntas, nuevos conocimientos y otras formas de acercar la tecnología. Hoy, esa evolución reúne distintas actividades bajo una misma identidad.',
+        'Expertos en aprovechar el apalancamiento que da la tecnologia.',
       historyLink: 'Conocer nuestra historia',
       contactLink: 'Hablar con nosotros',
       heroFacts: [
@@ -201,26 +201,26 @@ export class NosotrosComponent {
       historyEyebrow: 'EL ORIGEN',
       historyTitle: 'Una historia que se fue construyendo en el trabajo.',
       historyLead:
-        'Arecofix comenzó en 2020 como un emprendimiento personal orientado al servicio técnico. La idea era concreta: resolver problemas cotidianos de tecnología con atención cercana, criterio técnico y responsabilidad.',
+        'Arecofix nació en 2020 como un emprendimiento personal de servicio técnico. Con el tiempo aparecieron nuevas necesidades conseguir componentes, aprender a hacer mejor las  cosas, organizar sistemas y formar a otros.',
       historyBody:
-        'El trabajo diario fue mostrando que detrás de cada reparación también había otras necesidades: conseguir componentes y herramientas, aprender a hacer mejor las cosas, entender cómo funcionaban los sistemas y encontrar maneras de organizar mejor una operación.',
+        'y asi fue como nos convertimos en la única empresa dedicada a resolver problemas cotidianos de tecnología con atención cercana, criterio técnico y responsabilidad.',
       historyEvolution:
         'Con el tiempo se sumaron la formación técnica, la comercialización de productos y el desarrollo de software. No fue un cambio repentino ni una colección de actividades sin relación: cada paso amplió el campo de trabajo y conectó conocimientos que antes parecían separados.',
       historyClosing:
-        'Hoy esas actividades conviven en cuatro unidades con funciones propias y una dirección compartida. Arecofix sigue creciendo desde Marcos Paz, sin perder de vista el origen práctico que le dio forma: escuchar una necesidad y trabajar hasta encontrar una respuesta posible.',
+        'Hoy esas actividades conviven bajo una misma identidad.',
       videoTitle: 'Video institucional de Arecofix',
       videoCaption: 'Un recorrido audiovisual por la identidad y el trabajo de Arecofix.',
 
       ecosystemIndex: '02',
       ecosystemEyebrow: 'CÓMO NOS ORGANIZAMOS',
-      ecosystemTitle: 'Cuatro unidades, distintas maneras de estar cerca de la tecnología.',
+      ecosystemTitle: 'Cuatro unidades, distintas formas de estar cerca de la tecnología.',
       ecosystemIntro:
-        'Cada unidad atiende una necesidad diferente. Juntas permiten acompañar a una persona o a una organización en distintas etapas: resolver, equiparse, aprender o desarrollar algo nuevo.',
+        'Cada una responde a una necesidad diferente. Juntas permiten acompañar a una persona o a una organización en distintas etapas: resolver, equiparse, aprender o desarrollar algo nuevo.',
       units: [
         {
           id: 'service',
           number: '01',
-          name: 'Service',
+          name: 'Servicio',
           descriptor: 'Atención técnica y mantenimiento',
           description:
             'Es el punto de partida de Arecofix. Diagnóstico, reparación y mantenimiento con comunicación clara sobre el problema, las alternativas y el alcance del trabajo.',
@@ -229,7 +229,7 @@ export class NosotrosComponent {
         {
           id: 'store',
           number: '02',
-          name: 'Store',
+          name: 'Tienda',
           descriptor: 'Productos, componentes y herramientas',
           description:
             'Acerca tecnología, accesorios, repuestos y herramientas para quienes necesitan equiparse, mantener sus dispositivos o llevar adelante sus propios trabajos.',
@@ -238,7 +238,7 @@ export class NosotrosComponent {
         {
           id: 'academy',
           number: '',
-          name: 'Academy',
+          name: 'Academia',
           descriptor: 'Formación y conocimiento técnico',
           description:
             'Transforma la experiencia práctica en aprendizaje. Promueve la formación, el intercambio de conocimientos y el desarrollo de habilidades aplicables.',
@@ -384,36 +384,36 @@ export class NosotrosComponent {
       valuesEyebrow: 'LO QUE NO NEGOCIAMOS',
       valuesTitle: 'Principios que se notan en el trabajo.',
       valuesIntro:
-        'Más que frases para una pared, son criterios para tomar decisiones y construir relaciones de confianza.',
+        'Más que frases para una pared, es el criterio que usamos para tomar decisiones.',
       values: [
         {
           title: 'Claridad y transparencia',
           description:
-            'Explicamos lo que sabemos, lo que falta comprobar y qué implica cada alternativa. La confianza necesita información entendible.',
+            'Explicamos lo que sabemos, lo que falta comprobar y qué implica cada alternativa.',
           icon: 'fa-solid fa-magnifying-glass',
         },
         {
           title: 'Rigor técnico',
           description:
-            'Damos importancia al diagnóstico, las pruebas, la documentación y las buenas prácticas. Hacerlo funcionar es importante; entender cómo y por qué también.',
+            'Damos importancia al diagnóstico, las pruebas y las buenas prácticas. Hacerlo funcionar importa. Entender cómo y por qué también.',
           icon: 'fa-solid fa-compass-drafting',
         },
         {
           title: 'Aprendizaje compartido',
           description:
-            'El conocimiento crece cuando se transmite. La formación y el intercambio técnico forman parte de la identidad de Arecofix.',
+            'El conocimiento crece cuando se transmite. La formación forma parte de la identidad de Arecofix.',
           icon: 'fa-solid fa-book-open',
         },
         {
           title: 'Innovación con propósito',
           description:
-            'Incorporamos herramientas cuando resuelven algo concreto. No buscamos complejidad por sí misma: buscamos utilidad.',
+            'Incorporamos herramientas cuando resuelven algo concreto. Buscamos utilidad, no complejidad innecesaria.',
           icon: 'fa-solid fa-lightbulb',
         },
         {
           title: 'Responsabilidad tecnológica',
           description:
-            'Cuidamos los equipos, la información y los recursos. Promovemos la reparación y la prolongación de la vida útil cuando son opciones adecuadas.',
+            'Cuidamos los equipos, la información y los recursos. Preferimos reparar y prolongar la vida útil cuando es una opción adecuada.',
           icon: 'fa-solid fa-leaf',
         },
         {
