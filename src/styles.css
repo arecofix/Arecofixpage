@@ -28,6 +28,10 @@
 @import "tailwindcss";
 @import "../public/assets/css/react-mfe.css";
 
+:root {
+  --header-height: 4rem;
+}
+
 @plugin "daisyui" {
   themes: light, dark;
 }
