@@ -1,446 +1,490 @@
-<div class="max-w-5xl mx-auto px-4 pb-12 text-gray-800 dark:text-white">
-  
-  <!-- Header -->
-  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center py-6 gap-4 sticky top-0 z-20 bg-gray-50 dark:bg-[#0f172a]/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 mb-6">
+<div class="max-w-5xl mx-auto px-4 pb-12 text-base-content">
+
+  <!-- ═══ Header ═══════════════════════════════════════ -->
+  <div
+    class="flex flex-col sm:flex-row justify-between items-start sm:items-center py-6 gap-4 sticky top-0 z-20 bg-base-200/95 backdrop-blur-sm border-b border-base-300 mb-6">
     <div>
-      <h2 class="text-3xl font-bold bg-clip-text text-transparent bg-linear-to-r from-indigo-500 to-purple-600">
+      <h2 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
         {{ id ? 'Editar Producto' : 'Nuevo Producto' }}
       </h2>
-      <p class="text-sm text-gray-500 dark:text-gray-400">Complete la información para publicar.</p>
+      <p class="text-sm text-neutral/70">Complete la información para publicar.</p>
     </div>
 
     <div class="flex gap-3">
       <a routerLink="/admin/products" class="btn btn-ghost">Cancelar</a>
-      <button type="submit" (click)="save()" class="btn btn-primary px-8 shadow-lg shadow-indigo-500/30" [disabled]="saving() || uploading()">
-        @if (uploading()) {
-          <span class="loading loading-spinner text-white"></span>
-        } @else if (saving()) {
-          <span class="loading loading-spinner text-white"></span>
+      <!-- P0 fix 1.7: type="button", no "submit" fuera del form -->
+      <button type="button" (click)="save()" class="btn btn-primary px-8 shadow-lg shadow-primary/30"
+        [disabled]="saving() || uploading()" [attr.aria-busy]="saving() || uploading()">
+        @if (saving() || uploading()) {
+        <span class="loading loading-spinner text-primary-content"></span>
         } @else {
-          <i class="fas fa-save mr-2"></i> Guardar
+        <i class="fas fa-save mr-2"></i> Guardar
         }
       </button>
     </div>
   </div>
 
+  <!-- P0 fix accesibilidad: role + aria-live en el error -->
   @if (error()) {
-    <div class="alert alert-error mb-6 shadow-lg animate-fade-in">
-      <i class="fas fa-exclamation-triangle"></i>
-      <span>{{ error() }}</span>
-    </div>
+  <div role="alert" aria-live="polite" class="alert alert-error mb-6 shadow-lg animate-fade-in">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>{{ error() }}</span>
+  </div>
   }
 
-  <!-- Form Content - Single Page Layout -->
-  <form class="space-y-6 pb-20">
-    
-    <!-- Section 1: General (Fast Data Entry) -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-base-200 p-6 md:p-8">
-      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-2 flex items-center gap-2">
-        <i class="fas fa-info-circle text-indigo-500"></i> Información General
+  <!-- ═══ Form ════════════════════════════════════════ -->
+  <form class="space-y-6 pb-20" novalidate>
+
+    <!-- ─── Sección 1: Información General ─────────── -->
+    <section class="bg-base-100 rounded-xl shadow-xl border border-base-300 p-6 md:p-8">
+      <h3 class="text-lg font-bold mb-6 border-b border-base-300 pb-2 flex items-center gap-2">
+        <i class="fas fa-info-circle text-primary"></i> Información General
       </h3>
-      
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        <!-- Column 1: Core Info -->
+
+        <!-- Columna 1 -->
         <div class="space-y-6">
           <div class="form-control">
-            <label class="label font-semibold">Nombre del Producto <span class="text-error">*</span></label>
-            <input type="text" [(ngModel)]="formVal.name" (blur)="generateSlug()" name="name" 
-              class="input input-bordered w-full focus:input-primary text-lg font-bold" placeholder="Ej: iPhone 14 Pro" required autofocus tabindex="1" />
+            <label for="field-name" class="label font-semibold">
+              Nombre del Producto <span class="text-error">*</span>
+            </label>
+            <input id="field-name" type="text" [(ngModel)]="formVal.name" (blur)="generateSlug()" name="name"
+              class="input input-bordered w-full focus:input-primary text-lg font-bold" placeholder="Ej: iPhone 14 Pro"
+              required />
           </div>
 
-          <!-- Bloque de Precio y Moneda con Selector y Live Preview -->
-          <div class="bg-gray-50/70 dark:bg-gray-800/40 p-4 rounded-xl border border-gray-200 dark:border-gray-700 space-y-4">
+          <!-- Bloque de precio -->
+          <div class="bg-base-200/70 p-4 rounded-xl border border-base-300 space-y-4">
             <div class="form-control">
               <div class="flex justify-between items-center mb-1.5 flex-wrap gap-2">
-                <label class="label font-semibold p-0">Precio de Venta <span class="text-error">*</span></label>
-                
-                <!-- Selector de Moneda Accesible (Segmented Control) -->
-                <div class="inline-flex rounded-lg p-0.5 bg-gray-200 dark:bg-gray-700" role="radiogroup" aria-label="Moneda del Producto">
-                  <button type="button"
-                          role="radio"
-                          [attr.aria-checked]="formVal.currency === 'ARS'"
-                          (click)="setCurrency('ARS')"
-                          class="px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer"
-                          [class.bg-white]="formVal.currency === 'ARS'"
-                          [class.dark:bg-gray-900]="formVal.currency === 'ARS'"
-                          [class.text-indigo-600]="formVal.currency === 'ARS'"
-                          [class.shadow-sm]="formVal.currency === 'ARS'"
-                          [class.text-gray-600]="formVal.currency !== 'ARS'"
-                          [class.dark:text-gray-400]="formVal.currency !== 'ARS'">
+                <label for="field-price" class="label font-semibold p-0">
+                  Precio de Venta <span class="text-error">*</span>
+                </label>
+
+                <!-- Moneda: único control -->
+                <div class="inline-flex rounded-lg p-0.5 bg-base-300" role="radiogroup"
+                  aria-label="Moneda del Producto">
+                  <button type="button" role="radio" [attr.aria-checked]="currency() === 'ARS'"
+                    (click)="setCurrency('ARS')"
+                    class="px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer"
+                    [class.bg-base-100]="currency() === 'ARS'" [class.text-primary]="currency() === 'ARS'"
+                    [class.shadow-sm]="currency() === 'ARS'" [class.text-base-content]="currency() !== 'ARS'"
+                    [class.opacity-70]="currency() !== 'ARS'">
                     AR$ (Pesos)
                   </button>
-                  <button type="button"
-                          role="radio"
-                          [attr.aria-checked]="formVal.currency === 'USD'"
-                          (click)="setCurrency('USD')"
-                          class="px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer"
-                          [class.bg-white]="formVal.currency === 'USD'"
-                          [class.dark:bg-gray-900]="formVal.currency === 'USD'"
-                          [class.text-indigo-600]="formVal.currency === 'USD'"
-                          [class.shadow-sm]="formVal.currency === 'USD'"
-                          [class.text-gray-600]="formVal.currency !== 'USD'"
-                          [class.dark:text-gray-400]="formVal.currency !== 'USD'">
+                  <button type="button" role="radio" [attr.aria-checked]="currency() === 'USD'"
+                    (click)="setCurrency('USD')"
+                    class="px-2.5 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer"
+                    [class.bg-base-100]="currency() === 'USD'" [class.text-primary]="currency() === 'USD'"
+                    [class.shadow-sm]="currency() === 'USD'" [class.text-base-content]="currency() !== 'USD'"
+                    [class.opacity-70]="currency() !== 'USD'">
                     U$D (Dólares)
                   </button>
                 </div>
               </div>
 
-              <!-- Input con símbolo reactivo -->
               <div class="relative w-full">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 font-bold text-sm">
-                  {{ formVal.currency === 'USD' ? 'U$D' : 'AR$' }}
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral/70 font-bold text-sm">
+                  {{ currency() === 'USD' ? 'U$D' : 'AR$' }}
                 </span>
-                <input type="number" [(ngModel)]="formVal.price" (ngModelChange)="onPriceOrCurrencyChanged()" name="price" tabindex="2"
-                  class="input input-bordered w-full pl-14 text-lg font-bold text-gray-900 dark:text-white"
+                <input id="field-price" type="number" [ngModel]="price()" (ngModelChange)="onPriceChanged($event)"
+                  name="price" class="input input-bordered w-full pl-14 text-lg font-bold text-base-content"
                   [class.input-error]="priceValidationError()" placeholder="0.00" min="0" step="0.01" />
               </div>
 
               @if (priceValidationError()) {
-                <span class="text-xs text-error mt-1 flex items-center gap-1">
-                  <i class="fas fa-circle-exclamation text-[10px]"></i> {{ priceValidationError() }}
-                </span>
+              <span class="text-xs text-error mt-1 flex items-center gap-1">
+                <i class="fas fa-circle-exclamation text-[10px]"></i> {{ priceValidationError() }}
+              </span>
               }
             </div>
 
-            <!-- Previsualización en Vivo de la Tienda -->
-            <div class="bg-white dark:bg-gray-900/60 p-3 rounded-lg border border-dashed border-gray-200 dark:border-gray-700">
-              <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+            <!-- Preview en vivo -->
+            <div class="bg-base-100 p-3 rounded-lg border border-dashed border-base-300">
+              <div class="flex items-center justify-between text-xs text-neutral/70 mb-1">
                 <span class="font-medium">Previsualización en Tienda:</span>
-                <span class="text-[10px] bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5 rounded font-mono">
+                <span class="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-mono">
                   Cotiz. ref: 1 USD ≈ {{ exchangeRate() }} ARS
                 </span>
               </div>
               <div class="flex items-baseline gap-2 flex-wrap">
-                <span class="text-base font-black text-gray-900 dark:text-white">
+                <span class="text-base font-black text-base-content">
                   {{ previewMainPrice() }}
                 </span>
                 @if (previewConvertedPrice()) {
-                  <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">
-                    {{ previewConvertedPrice() }}
-                  </span>
+                <span class="text-xs text-secondary font-bold">
+                  {{ previewConvertedPrice() }}
+                </span>
                 }
               </div>
             </div>
 
-            <!-- Stock y Alerta de Stock Mínimo -->
+            <!-- Stock -->
             <div class="grid grid-cols-2 gap-3 pt-1">
               <div class="form-control">
-                <label class="label font-semibold text-xs">Stock</label>
-                <input type="number" [(ngModel)]="formVal.stock" name="stock" tabindex="3"
+                <label for="field-stock" class="label font-semibold text-xs">Stock</label>
+                <input id="field-stock" type="number" [(ngModel)]="formVal.stock" name="stock"
                   class="input input-bordered w-full text-base font-mono" placeholder="0" min="0" />
               </div>
               <div class="form-control">
-                <label class="label font-semibold text-xs">Alerta Stock Mín.</label>
-                <input type="number" [(ngModel)]="formVal.min_stock_alert" name="min_stock_alert"
+                <label for="field-min-stock" class="label font-semibold text-xs">Alerta Stock Mín.</label>
+                <input id="field-min-stock" type="number" [(ngModel)]="formVal.min_stock_alert" name="min_stock_alert"
                   class="input input-bordered w-full text-base font-mono" placeholder="5" min="0" />
               </div>
             </div>
           </div>
 
           <div class="form-control">
-            <label class="label font-semibold">Descripción</label>
-            <textarea [(ngModel)]="formVal.description" name="description" tabindex="5"
-              class="textarea textarea-bordered h-24 focus:textarea-primary text-base" placeholder="Detalles del producto..."></textarea>
+            <label for="field-description" class="label font-semibold">Descripción</label>
+            <textarea id="field-description" [(ngModel)]="formVal.description" name="description"
+              class="textarea textarea-bordered h-24 focus:textarea-primary text-base"
+              placeholder="Detalles del producto..."></textarea>
           </div>
         </div>
 
-        <!-- Column 2: Identifiers & Config -->
+        <!-- Columna 2 -->
         <div class="space-y-6">
-           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-             <div class="form-control">
-                <label class="label font-semibold">SKU / Código</label>
-                <input type="text" [(ngModel)]="formVal.sku" name="sku" tabindex="4"
-                  class="input input-bordered w-full font-mono uppercase" placeholder="APL-14P" />
-             </div>
-             
-             <div class="form-control">
-                <label class="label font-semibold">Código de Barras</label>
-                <div class="join w-full">
-                  <input type="text" [(ngModel)]="formVal.barcode" name="barcode" tabindex="6"
-                    class="input input-bordered join-item w-full font-mono" placeholder="UPC/EAN" />
-                  <button type="button" class="btn join-item btn-square bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 border-none" tabindex="-1" (click)="generateBarcode()" title="Generar">
-                    <i class="fas fa-random text-gray-500 dark:text-gray-300"></i>
-                  </button>
-                </div>
-             </div>
-           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="form-control">
+              <label for="field-sku" class="label font-semibold">SKU / Código</label>
+              <input id="field-sku" type="text" [(ngModel)]="formVal.sku" name="sku"
+                class="input input-bordered w-full font-mono uppercase" placeholder="APL-14P" />
+            </div>
 
-           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-             <div class="form-control">
-                <label class="label font-semibold">Marca</label>
-                <select [(ngModel)]="formVal.brand_id" name="brand_id" tabindex="7" class="select select-bordered w-full">
-                  <option value="">Ninguna...</option>
-                  @for(brand of brands(); track brand.id) {
-                    <option [value]="brand.id">{{ brand.name }}</option>
-                  }
-                </select>
-             </div>
+            <div class="form-control">
+              <label for="field-barcode" class="label font-semibold">Código de Barras</label>
+              <div class="join w-full">
+                <input id="field-barcode" type="text" [(ngModel)]="formVal.barcode" name="barcode"
+                  class="input input-bordered join-item w-full font-mono" placeholder="UPC/EAN" />
+                <button type="button" tabindex="-1" (click)="generateBarcode()"
+                  class="btn join-item btn-square bg-base-200 hover:bg-base-300 border-none"
+                  aria-label="Generar código de barras">
+                  <i class="fas fa-random text-base-content/70"></i>
+                </button>
+              </div>
+            </div>
+          </div>
 
-             <div class="form-control">
-                <label class="label font-semibold">Categoría</label>
-                <select [(ngModel)]="formVal.category_id" name="category_id" tabindex="8" class="select select-bordered w-full">
-                  <option value="">Ninguna...</option>
-                  @for(cat of categories(); track cat.id) {
-                    <option [value]="cat.id">{{ cat.name }}</option>
-                  }
-                </select>
-             </div>
-           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="form-control">
+              <label for="field-brand" class="label font-semibold">Marca</label>
+              <select id="field-brand" [(ngModel)]="formVal.brand_id" name="brand_id"
+                class="select select-bordered w-full">
+                <option value="">Ninguna...</option>
+                @for (brand of brands(); track brand.id) {
+                <option [value]="brand.id">{{ brand.name }}</option>
+                }
+              </select>
+            </div>
 
-           <div class="form-control">
-              <label class="label font-semibold">
-                Categoría de Mercado Libre (ID)
-                <a href="https://api.mercadolibre.com/sites/MLA/categories" target="_blank" class="text-xs text-indigo-500 font-normal hover:underline ml-2">Ver Categorías</a>
+            <div class="form-control">
+              <label for="field-category" class="label font-semibold">Categoría</label>
+              <select id="field-category" [(ngModel)]="formVal.category_id" name="category_id"
+                class="select select-bordered w-full">
+                <option value="">Ninguna...</option>
+                @for (cat of categories(); track cat.id) {
+                <option [value]="cat.id">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-control">
+            <label for="field-ml-category" class="label font-semibold">
+              Categoría de Mercado Libre (ID)
+              <a href="https://api.mercadolibre.com/sites/MLA/categories" target="_blank" rel="noopener"
+                class="text-xs text-primary font-normal hover:underline ml-2">
+                Ver Categorías
+              </a>
+            </label>
+            <input id="field-ml-category" type="text" [(ngModel)]="formVal.ml_category_id" name="ml_category_id"
+              class="input input-bordered w-full font-mono text-sm" placeholder="Ej: MLA1055"
+              aria-describedby="help-ml-category" />
+            <p id="help-ml-category" class="text-[10px] text-neutral/60 mt-1">
+              Requerido para sincronizar con Mercado Libre
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="form-control">
+              <label for="field-condition" class="label font-semibold">Condición</label>
+              <select id="field-condition" [(ngModel)]="formVal.condition" name="condition"
+                class="select select-bordered w-full">
+                <option value="Nuevo">Nuevo</option>
+                <option value="Usado">Usado</option>
+                <option value="Reacondicionado">Reacondicionado</option>
+              </select>
+            </div>
+
+            <div class="form-control">
+              <label for="field-colors" class="label font-semibold">Colores (Opcional)</label>
+              <input id="field-colors" type="text" [(ngModel)]="formVal.specifications['colors']" name="colors"
+                class="input input-bordered w-full" placeholder="Negro, Blanco, Azul..."
+                aria-describedby="help-colors" />
+              <p id="help-colors" class="text-[10px] text-neutral/60 mt-1">Separar por comas (,)</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="form-control">
+              <label
+                class="label cursor-pointer justify-start gap-4 p-4 border border-base-300 rounded-xl hover:bg-base-200 transition-colors">
+                <input type="checkbox" [(ngModel)]="formVal.is_active" name="is_active" class="toggle toggle-success" />
+                <span class="label-text font-bold">Publicado (Visible)</span>
               </label>
-              <input type="text" [(ngModel)]="formVal.ml_category_id" name="ml_category_id"
-                class="input input-bordered w-full font-mono text-sm" placeholder="Ej: MLA1055" />
-              <p class="text-[10px] text-gray-500 mt-1">Requerido para sincronizar con Mercado Libre</p>
-           </div>
-           
-           <!-- NEW QUALITY AND COLORS FIELDS -->
-           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-             <div class="form-control">
-                <label class="label font-semibold">Condición</label>
-                <select [(ngModel)]="formVal.condition" name="condition" tabindex="8" class="select select-bordered w-full">
-                  <option value="Nuevo">Nuevo</option>
-                  <option value="Usado">Usado</option>
-                  <option value="Reacondicionado">Reacondicionado</option>
-                </select>
-             </div>
-
-             <div class="form-control">
-                <label class="label font-semibold">Colores (Opcional)</label>
-                <input type="text" [(ngModel)]="formVal.specifications['colors']" name="colors" tabindex="8"
-                  class="input input-bordered w-full" placeholder="Negro, Blanco, Azul..." />
-                <p class="text-[10px] text-gray-500 mt-1">Separar por comas (,)</p>
-             </div>
-           </div>
-           
-           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-             <div class="form-control">
-               <label class="label cursor-pointer justify-start gap-4 p-4 border rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition">
-                 <input type="checkbox" [(ngModel)]="formVal.is_active" name="is_active" tabindex="9" class="toggle toggle-success" />
-                 <span class="label-text font-bold">Publicado (Visible)</span>
-               </label>
-             </div>
-             <div class="form-control">
-               <label class="label cursor-pointer justify-start gap-4 p-4 border rounded-xl hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition">
-                 <input type="checkbox" [(ngModel)]="formVal.is_featured" name="is_featured" class="toggle toggle-primary" />
-                 <span class="label-text font-bold text-indigo-700 dark:text-indigo-400">Destacar Producto</span>
-               </label>
-             </div>
-           </div>
+            </div>
+            <div class="form-control">
+              <label
+                class="label cursor-pointer justify-start gap-4 p-4 border border-base-300 rounded-xl hover:bg-primary/5 transition-colors">
+                <input type="checkbox" [(ngModel)]="formVal.is_featured" name="is_featured"
+                  class="toggle toggle-primary" />
+                <span class="label-text font-bold text-primary">Destacar Producto</span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Section 2: Prices & Advanced Config -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-base-200 p-6 md:p-8">
-      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-2 flex items-center gap-2">
-        <i class="fas fa-tag text-emerald-500"></i> Precios, Sucursales y Configuración Avanzada
+    <!-- ─── Sección 2: Precios, Sucursales ─────────── -->
+    <section class="bg-base-100 rounded-xl shadow-xl border border-base-300 p-6 md:p-8">
+      <h3 class="text-lg font-bold mb-6 border-b border-base-300 pb-2 flex items-center gap-2">
+        <i class="fas fa-tag text-secondary"></i> Precios, Sucursales y Configuración
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        
+
+        <!-- Costo -->
         <div class="space-y-4">
           <div class="form-control">
-            <label class="label font-semibold">Costo de Compra (Referencia)</label>
+            <label for="field-cost" class="label font-semibold">Costo de Compra (Referencia)</label>
             <div class="relative w-full">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-400 font-bold text-sm">
-                {{ formVal.currency === 'USD' ? 'U$D' : 'AR$' }}
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-error/70 font-bold text-sm">
+                {{ currency() === 'USD' ? 'U$D' : 'AR$' }}
               </span>
-              <input type="number" [(ngModel)]="formVal.cost_price" name="cost_price" tabindex="10"
-                class="input input-bordered w-full pl-14 text-lg font-bold text-rose-500 bg-rose-50/30 dark:bg-rose-900/10 focus:border-rose-300" placeholder="0.00" min="0" />
+              <input id="field-cost" type="number" [(ngModel)]="formVal.cost_price" name="cost_price"
+                class="input input-bordered w-full pl-14 text-lg font-bold text-error bg-error/10 focus:border-error"
+                placeholder="0.00" min="0" aria-describedby="help-cost" />
             </div>
-            <p class="text-xs text-gray-400 mt-1">Usado para calcular margen de ganancia real.</p>
+            <p id="help-cost" class="text-xs text-neutral/60 mt-1">Usado para calcular margen de ganancia real.</p>
           </div>
-          
-          <div class="form-control">
-            <label class="label font-semibold">Moneda Principal</label>
-            <select [(ngModel)]="formVal.currency" (ngModelChange)="onPriceOrCurrencyChanged()" name="currency" tabindex="11" class="select select-bordered w-full font-bold">
-               <option value="ARS">Pesos Argentinos (ARS)</option>
-               <option value="USD">Dólares (USD)</option>
-            </select>
-          </div>
+          <!-- P0 fix 1.4: ELIMINADO el <select> de moneda duplicado -->
         </div>
 
+        <!-- Slug + Global -->
         <div class="space-y-4">
           <div class="form-control">
-            <label class="label font-semibold">Slug (Enlace Amigable) <span class="text-xs text-gray-400 font-normal">Auto-generado</span></label>
-            <input type="text" [(ngModel)]="formVal.slug" name="slug" tabindex="12"
-              class="input input-bordered w-full font-mono text-sm bg-gray-50 dark:bg-gray-900/50" placeholder="iphone-14-pro" />
+            <label for="field-slug" class="label font-semibold">
+              Slug (Enlace Amigable)
+              <span class="text-xs text-neutral/60 font-normal">Auto-generado</span>
+            </label>
+            <input id="field-slug" type="text" [(ngModel)]="formVal.slug" name="slug"
+              class="input input-bordered w-full font-mono text-sm bg-base-200/50" placeholder="iphone-14-pro" />
           </div>
 
           <div class="form-control">
-              <label class="label cursor-pointer justify-start gap-4 p-4 border rounded-xl hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition h-full mt-2">
-                <input type="checkbox" [(ngModel)]="formVal.is_global" name="is_global" class="toggle toggle-primary" />
-                <div class="flex flex-col">
-                  <span class="label-text font-bold text-indigo-700 dark:text-indigo-400">¿Producto Global?</span>
-                  <span class="text-[10px] text-gray-500 mt-0.5">{{ formVal.is_global ? 'Visible en todas las sucursales' : 'Limitado a una sucursal' }}</span>
-                </div>
-              </label>
+            <label
+              class="label cursor-pointer justify-start gap-4 p-4 border border-base-300 rounded-xl hover:bg-primary/5 transition-colors h-full mt-2">
+              <!-- P0 fix 1.3: (ngModelChange) en lugar de [(ngModel)] -->
+              <input type="checkbox" [ngModel]="formVal.is_global" (ngModelChange)="onIsGlobalChange($event)"
+                name="is_global" class="toggle toggle-primary" />
+              <div class="flex flex-col">
+                <span class="label-text font-bold text-primary">¿Producto Global?</span>
+                <span class="text-[10px] text-neutral/60 mt-0.5">
+                  {{ formVal.is_global ? 'Visible en todas las sucursales' : 'Limitado a una sucursal' }}
+                </span>
+              </div>
+            </label>
           </div>
         </div>
 
+        <!-- Sucursal -->
         <div class="space-y-4">
           @if (!formVal.is_global) {
-          <div class="form-control animate-fade-in bg-amber-50/50 dark:bg-amber-900/10 p-4 rounded-xl border border-amber-100 dark:border-amber-900/30">
-            <label class="label font-bold text-amber-700 dark:text-amber-500">Sucursal Propietaria</label>
-            <select [(ngModel)]="formVal.branch_id" name="branch_id" class="select select-bordered select-warning w-full bg-white dark:bg-gray-800">
+          <div class="form-control animate-fade-in bg-warning/10 p-4 rounded-xl border border-warning/30">
+            <label for="field-branch" class="label font-bold text-warning">Sucursal Propietaria</label>
+            <select id="field-branch" [(ngModel)]="formVal.branch_id" name="branch_id"
+              class="select select-bordered select-warning w-full bg-base-100">
               <option value="">-- Central (Principal) --</option>
               @for (branch of branches(); track branch.id) {
               <option [value]="branch.id">{{ branch.name }}</option>
               }
             </select>
-            <p class="text-xs text-amber-600/70 dark:text-amber-500/70 mt-2 font-medium">El stock ingresado pertenecerá a esta sucursal de forma exclusiva.</p>
+            <p class="text-xs text-warning/70 mt-2 font-medium">
+              El stock ingresado pertenecerá a esta sucursal de forma exclusiva.
+            </p>
           </div>
           } @else {
-            <div class="h-full flex items-center justify-center p-6 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-xl text-center">
-               <div class="text-gray-400">
-                  <i class="fas fa-globe text-3xl mb-2 opacity-30"></i>
-                  <p class="text-xs font-medium">Este producto y su stock base estará disponible para todas las sucursales.</p>
-               </div>
+          <div
+            class="h-full flex items-center justify-center p-6 border-2 border-dashed border-base-300 rounded-xl text-center">
+            <div class="text-base-content/40">
+              <i class="fas fa-globe text-3xl mb-2 opacity-30"></i>
+              <p class="text-xs font-medium">
+                Este producto y su stock base estará disponible para todas las sucursales.
+              </p>
             </div>
+          </div>
           }
         </div>
       </div>
-    </div>
-    
-    <!-- Section SEO: Custom Meta Tags -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-base-200 p-6 md:p-8">
-      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-2 flex items-center gap-2">
-        <i class="fas fa-search text-orange-500"></i> Configuración SEO Custom y Etiquetas (Opcional)
+    </section>
+
+    <!-- ─── Sección SEO ─────────────────────────────── -->
+    <section class="bg-base-100 rounded-xl shadow-xl border border-base-300 p-6 md:p-8">
+      <h3 class="text-lg font-bold mb-6 border-b border-base-300 pb-2 flex items-center gap-2">
+        <i class="fas fa-search text-info"></i> Configuración SEO Custom y Etiquetas (Opcional)
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div class="space-y-4">
           <div class="form-control">
-            <label class="label font-semibold">Meta Title</label>
-            <input type="text" [(ngModel)]="formVal.meta_title" name="meta_title"
+            <label for="field-meta-title" class="label font-semibold">Meta Title</label>
+            <input id="field-meta-title" type="text" [(ngModel)]="formVal.meta_title" name="meta_title"
               class="input input-bordered w-full" placeholder="Ej: Comprar iPhone 14 Pro - Mejor Precio" />
-            <p class="text-xs text-gray-400 mt-1">Si lo dejas vacío, se usará el nombre del producto.</p>
+            <p class="text-xs text-neutral/60 mt-1">Si lo dejas vacío, se usará el nombre del producto.</p>
           </div>
           <div class="form-control">
-            <label class="label font-semibold">OG Image URL</label>
-            <input type="text" [(ngModel)]="formVal.og_image" name="og_image"
+            <label for="field-og-image" class="label font-semibold">OG Image URL</label>
+            <input id="field-og-image" type="text" [(ngModel)]="formVal.og_image" name="og_image"
               class="input input-bordered w-full" placeholder="https://..." />
-            <p class="text-xs text-gray-400 mt-1">Si lo dejas vacío, se usará la imagen principal.</p>
+            <p class="text-xs text-neutral/60 mt-1">Si lo dejas vacío, se usará la imagen principal.</p>
           </div>
           <div class="form-control">
-            <label class="label font-semibold">Palabras Clave (SEO Keywords)</label>
-            <input type="text" [(ngModel)]="formVal.seo_keywords" name="seo_keywords"
+            <label for="field-seo-keywords" class="label font-semibold">Palabras Clave (SEO Keywords)</label>
+            <input id="field-seo-keywords" type="text" [(ngModel)]="formVal.seo_keywords" name="seo_keywords"
               class="input input-bordered w-full" placeholder="oferta, barato, mejor precio..." />
           </div>
           <div class="form-control">
-            <label class="label font-semibold">Etiquetas Internas (Tags)</label>
-            <input type="text" [(ngModel)]="formVal.tags" name="tags"
+            <label for="field-tags" class="label font-semibold">Etiquetas Internas (Tags)</label>
+            <input id="field-tags" type="text" [(ngModel)]="formVal.tags" name="tags"
               class="input input-bordered w-full" placeholder="nuevo, destacado, promo_verano..." />
           </div>
         </div>
         <div class="space-y-4">
           <div class="form-control h-full">
-            <label class="label font-semibold">Meta Description</label>
-            <textarea [(ngModel)]="formVal.meta_description" name="meta_description"
-              class="textarea textarea-bordered h-32 flex-1" placeholder="Breve descripción para los resultados de búsqueda..."></textarea>
+            <label for="field-meta-description" class="label font-semibold">Meta Description</label>
+            <textarea id="field-meta-description" [(ngModel)]="formVal.meta_description" name="meta_description"
+              class="textarea textarea-bordered h-32 flex-1"
+              placeholder="Breve descripción para los resultados de búsqueda..."></textarea>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Section 4: Logística, Impuestos y Proveedor -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-base-200 p-6 md:p-8">
-      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-2 flex items-center gap-2">
-        <i class="fas fa-truck text-blue-500"></i> Logística, Proveedor e Impuestos
+    <!-- ─── Sección 4: Logística e Impuestos ──────────── -->
+    <section class="bg-base-100 rounded-xl shadow-xl border border-base-300 p-6 md:p-8">
+      <h3 class="text-lg font-bold mb-6 border-b border-base-300 pb-2 flex items-center gap-2">
+        <i class="fas fa-truck text-info"></i> Logística, Proveedor e Impuestos
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         <div class="form-control">
-           <label class="label font-semibold">ID Proveedor (Opcional)</label>
-           <input type="text" [(ngModel)]="formVal.supplier_id" name="supplier_id" class="input input-bordered w-full" placeholder="UUID del proveedor" />
+          <label for="field-supplier" class="label font-semibold">ID Proveedor (Opcional)</label>
+          <input id="field-supplier" type="text" [(ngModel)]="formVal.supplier_id" name="supplier_id"
+            class="input input-bordered w-full" placeholder="UUID del proveedor" />
         </div>
         <div class="form-control">
-          <label class="label font-semibold">Peso (kg)</label>
-          <input type="number" [(ngModel)]="formVal.weight" name="weight" class="input input-bordered w-full" placeholder="0.5" />
+          <label for="field-weight" class="label font-semibold">Peso (kg)</label>
+          <input id="field-weight" type="number" [(ngModel)]="formVal.weight" name="weight"
+            class="input input-bordered w-full" placeholder="0.5" />
         </div>
         <div class="form-control">
-          <label class="label font-semibold">Días de Garantía</label>
-          <input type="number" [(ngModel)]="formVal.warranty_days" name="warranty_days" class="input input-bordered w-full" placeholder="30" />
+          <label for="field-warranty-days" class="label font-semibold">Días de Garantía</label>
+          <input id="field-warranty-days" type="number" [(ngModel)]="formVal.warranty_days" name="warranty_days"
+            class="input input-bordered w-full" placeholder="30" />
         </div>
         <div class="form-control">
-          <label class="label font-semibold">Tipo Garantía</label>
-          <select [(ngModel)]="formVal.warranty_type" name="warranty_type" class="select select-bordered w-full">
-             <option value="Sin garantía">Sin garantía</option>
-             <option value="Fábrica">Fábrica</option>
-             <option value="Vendedor">Vendedor</option>
+          <label for="field-warranty-type" class="label font-semibold">Tipo Garantía</label>
+          <select id="field-warranty-type" [(ngModel)]="formVal.warranty_type" name="warranty_type"
+            class="select select-bordered w-full">
+            <option value="Sin garantía">Sin garantía</option>
+            <option value="Fábrica">Fábrica</option>
+            <option value="Vendedor">Vendedor</option>
           </select>
         </div>
       </div>
-      
+
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-4">
         <div class="form-control">
-           <label class="label font-semibold">Impuesto (IVA %)</label>
-           <input type="number" [(ngModel)]="formVal.tax_percentage" name="tax_percentage" class="input input-bordered w-full" placeholder="21" />
+          <label for="field-tax" class="label font-semibold">Impuesto (IVA %)</label>
+          <input id="field-tax" type="number" [(ngModel)]="formVal.tax_percentage" name="tax_percentage"
+            class="input input-bordered w-full" placeholder="21" />
         </div>
         <div class="form-control col-span-2">
-           <label class="label font-semibold">Dimensiones (cm) - Largo x Ancho x Alto</label>
-           <div class="flex gap-2">
-             <input type="number" [(ngModel)]="formVal.dimensions.length" name="dim_l" class="input input-bordered w-full" placeholder="Largo" title="Largo (cm)"/>
-             <input type="number" [(ngModel)]="formVal.dimensions.width" name="dim_w" class="input input-bordered w-full" placeholder="Ancho" title="Ancho (cm)"/>
-             <input type="number" [(ngModel)]="formVal.dimensions.height" name="dim_h" class="input input-bordered w-full" placeholder="Alto" title="Alto (cm)"/>
-           </div>
+          <label class="label font-semibold">Dimensiones (cm) - Largo x Ancho x Alto</label>
+          <div class="flex gap-2">
+            <input type="number" [(ngModel)]="formVal.dimensions.length" name="dim_l"
+              class="input input-bordered w-full" placeholder="Largo" title="Largo (cm)"
+              aria-label="Largo en centímetros" />
+            <input type="number" [(ngModel)]="formVal.dimensions.width" name="dim_w" class="input input-bordered w-full"
+              placeholder="Ancho" title="Ancho (cm)" aria-label="Ancho en centímetros" />
+            <input type="number" [(ngModel)]="formVal.dimensions.height" name="dim_h"
+              class="input input-bordered w-full" placeholder="Alto" title="Alto (cm)"
+              aria-label="Alto en centímetros" />
+          </div>
         </div>
       </div>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6 border-t border-gray-100 dark:border-gray-700 pt-6">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6 border-t border-base-300 pt-6">
         <div class="form-control">
-          <label class="label cursor-pointer justify-start gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 p-2 rounded-lg transition border">
-            <input type="checkbox" [(ngModel)]="formVal.includes_tax" name="includes_tax" class="toggle toggle-success" />
+          <label
+            class="label cursor-pointer justify-start gap-4 hover:bg-base-200 p-2 rounded-lg transition-colors border border-base-300">
+            <input type="checkbox" [(ngModel)]="formVal.includes_tax" name="includes_tax"
+              class="toggle toggle-success" />
             <span class="label-text font-bold">Precio Incluye IVA</span>
           </label>
         </div>
         <div class="form-control">
-          <label class="label cursor-pointer justify-start gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 p-2 rounded-lg transition border">
-            <input type="checkbox" [(ngModel)]="formVal.free_shipping" name="free_shipping" class="toggle toggle-info" />
+          <label
+            class="label cursor-pointer justify-start gap-4 hover:bg-base-200 p-2 rounded-lg transition-colors border border-base-300">
+            <input type="checkbox" [(ngModel)]="formVal.free_shipping" name="free_shipping"
+              class="toggle toggle-info" />
             <span class="label-text font-bold">Envío Gratis</span>
           </label>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Section 5: Ofertas y Cotización -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-base-200 p-6 md:p-8">
-      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-2 flex items-center gap-2">
-        <i class="fas fa-tags text-pink-500"></i> Ofertas Especiales y Cotización
+    <!-- ─── Sección 5: Ofertas ───────────────────────── -->
+    <section class="bg-base-100 rounded-xl shadow-xl border border-base-300 p-6 md:p-8">
+      <h3 class="text-lg font-bold mb-6 border-b border-base-300 pb-2 flex items-center gap-2">
+        <i class="fas fa-tags text-accent"></i> Ofertas Especiales y Cotización
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-         <div class="form-control">
-           <label class="label font-semibold">Precio de Oferta</label>
-           <div class="relative w-full">
-             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-500 font-bold text-sm">
-               {{ formVal.currency === 'USD' ? 'U$D' : 'AR$' }}
-             </span>
-             <input type="number" [(ngModel)]="formVal.sale_price" name="sale_price" class="input input-bordered w-full pl-14 text-lg font-bold text-pink-500 focus:border-pink-300" placeholder="0.00" min="0" />
-           </div>
-         </div>
-         <div class="form-control">
-           <label class="label font-semibold">Tasa de Cambio (Ref)</label>
-           <input type="number" [(ngModel)]="formVal.reference_exchange_rate" name="reference_exchange_rate" class="input input-bordered w-full" [placeholder]="exchangeRate()" min="0" />
-         </div>
-         <div class="form-control">
-           <label class="label font-semibold">Inicio Oferta</label>
-           <input type="datetime-local" [(ngModel)]="formVal.offer_start_date" name="offer_start_date" class="input input-bordered w-full" />
-         </div>
-         <div class="form-control">
-           <label class="label font-semibold">Fin Oferta</label>
-           <input type="datetime-local" [(ngModel)]="formVal.offer_end_date" name="offer_end_date" class="input input-bordered w-full" />
-         </div>
+        <div class="form-control">
+          <label for="field-sale-price" class="label font-semibold">Precio de Oferta</label>
+          <div class="relative w-full">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-accent font-bold text-sm">
+              {{ currency() === 'USD' ? 'U$D' : 'AR$' }}
+            </span>
+            <input id="field-sale-price" type="number" [(ngModel)]="formVal.sale_price" name="sale_price"
+              class="input input-bordered w-full pl-14 text-lg font-bold text-accent focus:border-accent"
+              placeholder="0.00" min="0" />
+          </div>
+        </div>
+        <div class="form-control">
+          <label for="field-exchange" class="label font-semibold">Tasa de Cambio (Ref)</label>
+          <input id="field-exchange" type="number" [(ngModel)]="formVal.reference_exchange_rate"
+            name="reference_exchange_rate" class="input input-bordered w-full" [placeholder]="exchangeRate().toString()"
+            min="0" />
+        </div>
+        <div class="form-control">
+          <label for="field-offer-start" class="label font-semibold">Inicio Oferta</label>
+          <input id="field-offer-start" type="datetime-local" [(ngModel)]="formVal.offer_start_date"
+            name="offer_start_date" class="input input-bordered w-full" />
+        </div>
+        <div class="form-control">
+          <label for="field-offer-end" class="label font-semibold">Fin Oferta</label>
+          <input id="field-offer-end" type="datetime-local" [(ngModel)]="formVal.offer_end_date" name="offer_end_date"
+            class="input input-bordered w-full" />
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Section 6: Variantes -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-base-200 p-6 md:p-8">
-      <div class="flex justify-between items-center mb-6 border-b border-gray-100 dark:border-gray-700 pb-2">
-        <h3 class="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
-          <i class="fas fa-layer-group text-cyan-500"></i> Variantes del Producto
+    <!-- ─── Sección 6: Variantes ─────────────────────── -->
+    <section class="bg-base-100 rounded-xl shadow-xl border border-base-300 p-6 md:p-8">
+      <div class="flex justify-between items-center mb-6 border-b border-base-300 pb-2">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+          <i class="fas fa-layer-group text-secondary"></i> Variantes del Producto
         </h3>
         <button type="button" (click)="addVariant()" class="btn btn-sm btn-outline btn-primary">
           <i class="fas fa-plus mr-1"></i> Agregar Variante
@@ -448,54 +492,63 @@
       </div>
 
       @if (formVal.variants.length === 0) {
-        <div class="text-center py-6 text-gray-500 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
-          <i class="fas fa-info-circle text-2xl mb-2 text-gray-400"></i>
-          <p>Este producto no tiene variantes configuradas.</p>
-          <p class="text-sm">Se usará el inventario y precio general.</p>
-        </div>
+      <div class="text-center py-6 text-neutral/70 bg-base-200 rounded-xl border border-dashed border-base-300">
+        <i class="fas fa-info-circle text-2xl mb-2 text-base-content/50"></i>
+        <p>Este producto no tiene variantes configuradas.</p>
+        <p class="text-sm">Se usará el inventario y precio general.</p>
+      </div>
       } @else {
-        <div class="space-y-4">
-          @for (variant of formVal.variants; track variant.id; let i = $index) {
-            <div class="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900/30 dark:border-gray-700 relative">
-              <button type="button" (click)="removeVariant(i)" class="btn btn-sm btn-circle btn-ghost text-error absolute top-2 right-2">
-                <i class="fas fa-times"></i>
-              </button>
-              
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pr-8">
-                <div class="form-control">
-                  <label class="label font-semibold text-xs">Nombre Variante (ej: Rojo L)</label>
-                  <input type="text" [(ngModel)]="variant.name" [name]="'var_name_'+i" class="input input-bordered input-sm w-full" placeholder="Nombre..." />
-                </div>
-                <div class="form-control">
-                  <label class="label font-semibold text-xs">SKU</label>
-                  <input type="text" [(ngModel)]="variant.sku" [name]="'var_sku_'+i" class="input input-bordered input-sm w-full font-mono uppercase" placeholder="SKU Variante" />
-                </div>
-                <div class="form-control">
-                  <label class="label font-semibold text-xs">Precio (Opcional)</label>
-                  <input type="number" [(ngModel)]="variant.price" [name]="'var_price_'+i" class="input input-bordered input-sm w-full text-success" placeholder="Sobrescribe el base" />
-                </div>
-                <div class="form-control">
-                  <label class="label font-semibold text-xs">Stock</label>
-                  <input type="number" [(ngModel)]="variant.stock" [name]="'var_stock_'+i" class="input input-bordered input-sm w-full font-mono" placeholder="0" />
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </div>
+      <div class="space-y-4">
+        @for (variant of formVal.variants; track variant.id; let i = $index) {
+        <div class="p-4 border border-base-300 rounded-xl bg-base-200/50 relative">
+          <button type="button" (click)="removeVariant(i)"
+            class="btn btn-sm btn-circle btn-ghost text-error absolute top-2 right-2"
+            [attr.aria-label]="'Eliminar variante ' + (i + 1)">
+            <i class="fas fa-times"></i>
+          </button>
 
-    <!-- Section 7: Media -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-base-200 p-6 md:p-8">
-      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-2 flex items-center gap-2">
-        <i class="fas fa-images text-purple-500"></i> Galería Multimedia
-      </h3>
-      <app-product-images-manager 
-         [(images)]="formVal.images"
-         [(uploading)]="uploading"
-         (onError)="handleUploadError($event)">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pr-8">
+            <div class="form-control">
+              <label class="label font-semibold text-xs">Nombre Variante</label>
+              <input type="text" [(ngModel)]="variant.name" [name]="'var_name_' + i"
+                class="input input-bordered input-sm w-full" placeholder="Ej: Rojo L" />
+            </div>
+            <div class="form-control">
+              <label class="label font-semibold text-xs">SKU</label>
+              <input type="text" [(ngModel)]="variant.sku" [name]="'var_sku_' + i"
+                class="input input-bordered input-sm w-full font-mono uppercase" placeholder="SKU Variante" />
+            </div>
+            <div class="form-control">
+              <label class="label font-semibold text-xs">Precio (Opcional)</label>
+              <input type="number" [(ngModel)]="variant.price" [name]="'var_price_' + i"
+                class="input input-bordered input-sm w-full text-success" placeholder="Sobrescribe el base" />
+            </div>
+            <div class="form-control">
+              <label class="label font-semibold text-xs">Stock</label>
+              <input type="number" [(ngModel)]="variant.stock" [name]="'var_stock_' + i"
+                class="input input-bordered input-sm w-full font-mono" placeholder="0" />
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </section>
+
+    <!-- ─── Sección 7: Galería Multimedia ────────────── -->
+    <section class="bg-base-100 rounded-xl shadow-xl border border-base-300 p-6 md:p-8">
+      <!--
+        P0 fix 1.6: el componente <app-product-images-manager> ya renderiza su propio
+        título "Galería Multimedia". Si por algún motivo no lo hiciera, descomentá este h3:
+
+        <h3 class="text-lg font-bold mb-6 border-b border-base-300 pb-2 flex items-center gap-2">
+          <i class="fas fa-images text-accent"></i> Galería Multimedia
+        </h3>
+      -->
+      <app-product-images-manager [(images)]="formVal.images" [(uploading)]="uploading"
+        (onError)="handleUploadError($event)">
       </app-product-images-manager>
-    </div>
+    </section>
 
   </form>
 </div>
