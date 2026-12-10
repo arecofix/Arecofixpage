@@ -32,8 +32,84 @@
   --header-height: 4rem;
 }
 
+/* Reemplaza los themes built-in de DaisyUI con la paleta Arecofix.
+   Mismo nombre (light/dark) → no hay que tocar data-theme en index.html. */
 @plugin "daisyui" {
-  themes: light, dark;
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #FFFFFF;
+  --color-base-200: #F3F4F6;
+  --color-base-300: #BDC0C1;
+  --color-base-content: #1A1A40;
+
+  --color-primary: #4CAA47;
+  --color-primary-content: #183616;
+  --color-secondary: #48AB87;
+  --color-secondary-content: #183616;
+  --color-accent: #5648AB;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #1A1A40;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #486EAB;
+  --color-info-content: #FFFFFF;
+  --color-success: #4CAA47;
+  --color-success-content: #183616;
+  --color-warning: #AB5448;
+  --color-warning-content: #FFFFFF;
+  --color-error: #AB4948;
+  --color-error-content: #FFFFFF;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #1A1A40;
+  --color-base-200: #183616;
+  --color-base-300: #2E4A2C;
+  --color-base-content: #BDC0C1;
+
+  --color-primary: #61D95B;
+  --color-primary-content: #183616;
+  --color-secondary: #48AB87;
+  --color-secondary-content: #FFFFFF;
+  --color-accent: #5648AB;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #183616;
+  --color-neutral-content: #BDC0C1;
+  --color-info: #486EAB;
+  --color-info-content: #FFFFFF;
+  --color-success: #61D95B;
+  --color-success-content: #183616;
+  --color-warning: #AB5448;
+  --color-warning-content: #FFFFFF;
+  --color-error: #AB4948;
+  --color-error-content: #FFFFFF;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
