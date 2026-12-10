@@ -7,6 +7,7 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { AuthService } from '@app/core/services/auth.service';
+import { parseAuthError } from '../utils/auth-error.util';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
@@ -296,23 +297,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
   togglePasswordVisibility() { this.showPassword = !this.showPassword; }
   toggleConfirmPasswordVisibility() { this.showConfirmPassword = !this.showConfirmPassword; }
 
-  private parseAuthError(error: any): string {
-    const errorMsg = error?.message || error || '';
-    const errorMap: { [key: string]: string } = {
-      'User already registered': 'Este email ya está registrado.',
-      'Weak password': 'La contraseña no es lo suficientemente segura.',
-      'Invalid email': 'Por favor ingresa un email válido.',
-      'Email already exists': 'Este email ya está registrado.',
-      'Database error saving new user': 'Este email ya está registrado. Intentá iniciar sesión.',
-      'duplicate key value violates unique constraint': 'Este email ya está registrado. Intentá iniciar sesión.',
-      'unexpected_failure': 'Este email ya está registrado. Intentá iniciar sesión.',
-    };
-
-    for (const [key, value] of Object.entries(errorMap)) {
-      if (typeof errorMsg === 'string' && errorMsg.toLowerCase().includes(key.toLowerCase())) {
-        return value;
-      }
-    }
-    return typeof errorMsg === 'string' ? errorMsg : 'Error al crear la cuenta.';
+  private parseAuthError(error: unknown): string {
+    return parseAuthError(error, 'Error al crear la cuenta.');
   }
 }

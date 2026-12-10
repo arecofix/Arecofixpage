@@ -1,4 +1,5 @@
-import { inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoggerService } from '@app/core/services/logger.service';
 import { TenantService } from '@app/core/services/tenant.service';
 import {
@@ -45,6 +46,7 @@ export class InvoiceService {
   private invoicesStore = inject(InvoicesStore);
   private eventBus = inject(IEventBus);
   private companyService = inject(CompanyService);
+  private destroyRef = inject(DestroyRef);
 
   private createDraftUseCase = new CreateInvoiceDraftFromRepairOrderUseCase(this.repository);
 
@@ -59,6 +61,7 @@ export class InvoiceService {
     // 1. Repair order ready for pickup -> generate or update draft
     this.eventBus
       .on<RepairOrderReadyForInvoicingPayload>(REPAIR_ORDER_READY_FOR_INVOICING)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(async (event) => {
         try {
           this.logger.info(
@@ -76,6 +79,7 @@ export class InvoiceService {
     // 2. Repair order cancelled -> void associated draft
     this.eventBus
       .on<RepairOrderCancelledPayload>(REPAIR_ORDER_CANCELLED)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(async (event) => {
         try {
           this.logger.info(
@@ -94,6 +98,7 @@ export class InvoiceService {
     // 3. Repair order rolled back -> mark associated draft as stale
     this.eventBus
       .on<RepairOrderRolledBackPayload>(REPAIR_ORDER_ROLLED_BACK)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(async (event) => {
         try {
           this.logger.info(

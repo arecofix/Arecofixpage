@@ -19,7 +19,7 @@ export class ProductService {
   constructor() {}
 
   public getBySlug(slug: string): Observable<import('@app/features/products/domain/entities/product.entity').Product | null> {
-    return this.repository.getBySlug(slug).pipe(
+    return this.repository.getBySlug(slug, true).pipe(
       catchError((err) => {
         this.logger.error('ProductService getBySlug error', err);
         return of(null);
@@ -28,7 +28,7 @@ export class ProductService {
   }
 
   public getData(params: ProductsParams = {}): Observable<ProductsResponse> {
-    return this.repository.findWithFilters(params).pipe(
+    return this.repository.findWithFilters({ ...params, public_stock: true }).pipe(
       catchError((err) => {
         this.logger.error('ProductService query error', err);
         return of({

@@ -1,4 +1,5 @@
-import { Injectable, inject, PLATFORM_ID, signal, computed, effect, OnDestroy } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID, signal, computed, effect, OnDestroy, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isPlatformBrowser } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -27,6 +28,7 @@ const STORAGE_KEY = 'arecofix-theme-mode';
 export class ThemeService implements OnDestroy {
   private platformId = inject(PLATFORM_ID);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
   private mediaQuery: MediaQueryList | null = null;
   private mediaListener: ((e: MediaQueryListEvent) => void) | null = null;
   private lastWasAdmin = false;
@@ -64,9 +66,10 @@ export class ThemeService implements OnDestroy {
 
       // Listen for route changes to set forceLight for admin section
       this.router.events.pipe(
-        filter(event => event instanceof NavigationEnd)
-      ).subscribe((event: any) => {
-        const url = (event as NavigationEnd).urlAfterRedirects;
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe((event) => {
+        const url = event.urlAfterRedirects;
         const isAdminPath = url.startsWith('/admin') || url.includes('/admin/');
         
         // We update forceLight signal without touching the user's persisted 'mode'

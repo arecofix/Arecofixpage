@@ -13,6 +13,7 @@ import { BranchService } from '../../core/services/branch.service';
 import { ShippingService } from '../../features/orders/application/services/shipping.service';
 import { MercadoPagoService } from '../../features/orders/application/services/mercadopago.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { ValidateStockUseCase } from '../../features/orders/application/use-cases/validate-stock.use-case';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
@@ -88,6 +89,7 @@ describe('CheckoutPage', () => {
         { provide: AuthService, useValue: authServiceMock },
         { provide: ContactService, useValue: contactServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
+        { provide: ValidateStockUseCase, useValue: { execute: jest.fn().mockResolvedValue({ ok: true }) } },
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: ProductService, useValue: { getData: () => of({ data: [] }) } },
         { provide: ProfileService, useValue: { getProfile: () => Promise.resolve(null) } },

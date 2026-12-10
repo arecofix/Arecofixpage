@@ -363,10 +363,8 @@ export class ProductsDetailsPage {
       toObservable(this.product, { injector: this.injector }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(product => {
         if (!product) return;
 
-        // Initialize selected image on first load
-        if (!this.selectedImage()) {
-          this.selectedImage.set(product.image_url || null);
-        }
+        // The primary image is separate from the additional gallery URLs.
+        this.selectedImage.set(product.image_url || product.gallery_urls?.[0] || null);
 
         this.loadReviews(product.id);
       });

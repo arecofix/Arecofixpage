@@ -47,5 +47,10 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class HomeRemoteWorkComponent {
-  remoteWork = input.required<any>();
+  remoteWork = input.required<{
+    title: string;
+    description: string;
+    benefits: string[];
+    cta: string;
+  }>();
 }

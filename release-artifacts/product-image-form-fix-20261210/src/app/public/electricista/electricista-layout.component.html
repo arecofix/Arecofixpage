@@ -1,0 +1,51 @@
+<div class="electricista-layout">
+  <!-- Header Personalizado -->
+  <header class="sucursal-header">
+    <div class="container">
+
+
+      <!-- Menú móvil -->
+      <div class="mobile-menu" [class.active]="mobileMenuOpen">
+        <ul class="mobile-nav">
+          <li class="mobile-nav-item" *ngFor="let item of menuItems">
+            <a class="mobile-nav-link" [routerLink]="item.path" routerLinkActive="active" (click)="closeMobileMenu()">
+              <i class="fas" [class]="item.icon"></i>
+              {{ item.title }}
+            </a>
+          </li>
+        </ul>
+        <div class="mobile-contact">
+          <button class="contact-btn whatsapp-btn" (click)="contactarWhatsApp()">
+            <i class="fab fa-whatsapp"></i>
+            WhatsApp
+          </button>
+          <button class="contact-btn phone-btn" (click)="llamarTelefono()">
+            <i class="fas fa-phone"></i>
+            Llamar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="sucursal-main">
+    <router-outlet></router-outlet>
+  </main>
+
+
+
+  <!-- Botón flotante WhatsApp -->
+  <button class="floating-whatsapp" (click)="contactarWhatsApp()" title="Contactar por WhatsApp"
+    aria-label="Contactar por WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </button>
+
+  <!-- Botón scroll to top -->
+  <button class="scroll-to-top" (click)="scrollToTop()" title="Volver arriba" aria-label="Volver arriba">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <!-- Overlay para menú móvil -->
+  <div class="mobile-overlay" [class.active]="mobileMenuOpen" (click)="closeMobileMenu()"></div>
+</div>

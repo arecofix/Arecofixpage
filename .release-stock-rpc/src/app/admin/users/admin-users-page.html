@@ -1,0 +1,770 @@
+<!-- ─── Header ──────────────────────────────────────────────────────────── -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+    <div>
+        <h1 class="text-2xl font-black text-base-content">{{ t().crm.title || 'Gestión de Personas y Clientes' }}</h1>
+        <p class="text-sm text-base-content/60">{{ t().crm.subtitle || 'Clientes unificados, usuarios registrados, personal y proveedores.' }}</p>
+    </div>
+    <!-- Context-sensitive action button -->
+    @if (activeTab() === 'clients') {
+        <div class="flex items-center gap-3 flex-wrap">
+            <button (click)="downloadCSV()"
+                class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-sm border border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-all">
+                <i class="fas fa-file-csv"></i> {{ t().crm.exportCsv || 'Exportar CSV' }}
+            </button>
+            <a routerLink="/admin/clients/new" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-all shadow-md">
+                <i class="fas fa-plus"></i> {{ t().crm.newClient || 'Nuevo Cliente' }}
+            </a>
+        </div>
+    } @else if (activeTab() === 'staff') {
+        <a routerLink="/admin/employees/new" class="btn btn-primary shadow-lg">
+            <i class="fas fa-plus mr-2"></i> {{ t().crm.newEmployee || 'Nuevo Empleado' }}
+        </a>
+    } @else if (activeTab() === 'suppliers') {
+        <div class="flex gap-2">
+            @if (selectedSupplierIds().size > 0) {
+                <button (click)="isMessageModalOpen.set(true)" class="btn bg-green-500 hover:bg-green-600 text-white border-none shadow-lg">
+                    <i class="fab fa-whatsapp text-lg"></i> {{ t().crm.msgTo || 'Msj a' }} {{ selectedSupplierIds().size }}
+                </button>
+            }
+            <button (click)="openTracker()" class="btn btn-outline border-blue-500 text-blue-500 hover:bg-blue-600 hover:text-white">
+                <i class="fas fa-truck-fast mr-1"></i> Tracking
+            </button>
+            <a routerLink="/admin/suppliers/new" class="btn btn-primary shadow-lg">
+                <i class="fas fa-plus mr-1"></i> {{ t().crm.newSupplier || 'Nuevo Proveedor' }}
+            </a>
+        </div>
+    }
+</div>
+
+<!-- ─── Tabs ───────────────────────────────────────────────────────────── -->
+<div role="tablist" class="tabs tabs-bordered mb-6">
+    <button id="tab-clients" role="tab" class="tab text-base font-semibold gap-2"
+        [class.tab-active]="activeTab() === 'clients'"
+        (click)="setTab('clients')">
+        <i class="fas fa-users text-sm"></i> Clientes
+        @if (clientsTotal() > 0) {
+            <span class="badge badge-sm badge-neutral">{{ clientsTotal() }}</span>
+        }
+    </button>
+    @if (isGlobalAdmin()) {
+        <button id="tab-users" role="tab" class="tab text-base font-semibold gap-2"
+            [class.tab-active]="activeTab() === 'users'"
+            (click)="setTab('users')">
+            <i class="fas fa-user-lock text-sm"></i> Usuarios
+            @if (usersTotal() > 0) {
+                <span class="badge badge-sm badge-neutral">{{ usersTotal() }}</span>
+            }
+        </button>
+        <button id="tab-staff" role="tab" class="tab text-base font-semibold gap-2"
+            [class.tab-active]="activeTab() === 'staff'"
+            (click)="setTab('staff')">
+            <i class="fas fa-id-badge text-sm"></i> Staff
+            @if (staffTotal() > 0) {
+                <span class="badge badge-sm badge-primary">{{ staffTotal() }}</span>
+            }
+        </button>
+        <button id="tab-suppliers" role="tab" class="tab text-base font-semibold gap-2"
+            [class.tab-active]="activeTab() === 'suppliers'"
+            (click)="setTab('suppliers')">
+            <i class="fas fa-truck text-sm"></i> Proveedores
+            @if (suppliersTotal() > 0) {
+                <span class="badge badge-sm badge-accent">{{ suppliersTotal() }}</span>
+            }
+        </button>
+    }
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- TAB: CLIENTES UNIFICADOS                                                -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+@if (activeTab() === 'clients') {
+    <!-- Barra de búsqueda -->
+    <div class="mb-4">
+        <div class="relative">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+            <input
+                type="text"
+                [ngModel]="clientsSearchTerm()"
+                (ngModelChange)="onClientSearchChange($event)"
+                placeholder="{{ t().crm.clients.searchPlaceholder || 'Buscar por nombre, email, teléfono o DNI...' }}"
+                class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-700 dark:text-gray-250 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+            />
+        </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="flex items-center gap-4 mb-4 text-sm text-gray-500 dark:text-gray-400">
+        <span><strong class="text-gray-800 dark:text-white">{{ clientsTotal() }}</strong> {{ t().crm.clients.clientsFound || 'clientes encontrados' }}</span>
+        <span class="text-gray-300 dark:text-gray-600">|</span>
+        <span>{{ t().crm.clients.page || 'Página' }} <strong class="text-gray-800 dark:text-white">{{ clientsCurrentPage() }}</strong> {{ t().crm.clients.of || 'de' }} {{ totalClientsPages() }}</span>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800/50 rounded-2xl shadow border border-gray-100 dark:border-gray-800 overflow-hidden min-h-[400px]">
+        <!-- Desktop Table Layout -->
+        <div class="hidden sm:block overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 dark:bg-gray-800/80">
+                    <tr>
+                        <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.client || 'Cliente' }}</th>
+                        <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.contact || 'Contacto' }}</th>
+                        <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide hidden md:table-cell">{{ t().crm.clients.table.location || 'Ubicación' }}</th>
+                        <th class="text-center px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.source || 'Fuente' }}</th>
+                        <th class="text-center px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide hidden lg:table-cell">{{ t().crm.clients.table.repairs || 'Reparac.' }}</th>
+                        <th class="text-center px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.actions || 'Acciones' }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (clientsLoading()) {
+                        @for (i of [1,2,3,4,5]; track i) {
+                            <tr class="border-t border-gray-50 dark:border-gray-800">
+                                <td class="px-4 py-4"><div class="h-4 w-32 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div></td>
+                                <td class="px-4 py-4">
+                                    <div class="flex flex-col gap-2">
+                                        <div class="h-3 w-48 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div>
+                                        <div class="h-3 w-36 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 hidden md:table-cell"><div class="h-3 w-24 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div></td>
+                                <td class="px-4 py-4 text-center"><div class="h-5 w-16 bg-gray-200 dark:bg-gray-700 animate-pulse rounded mx-auto"></div></td>
+                                <td class="px-4 py-4 text-center hidden lg:table-cell"><div class="h-4 w-8 bg-gray-200 dark:bg-gray-700 animate-pulse rounded mx-auto"></div></td>
+                                <td class="px-4 py-4 text-center"><div class="h-8 w-8 bg-gray-200 dark:bg-gray-700 animate-pulse rounded mx-auto"></div></td>
+                            </tr>
+                        }
+                    } @else if (clients().length === 0) {
+                        <tr>
+                            <td colspan="6" class="text-center py-12 text-gray-400">
+                                <i class="fas fa-users text-3xl mb-2 opacity-30 block"></i>
+                                {{ clientsSearchTerm() ? (t().crm.clients.emptySearch || 'No se encontraron clientes con esa búsqueda.') : (t().crm.clients.emptyState || 'No hay clientes registrados.') }}
+                            </td>
+                        </tr>
+                    } @else {
+                        @for (client of clients(); track client.id) {
+                            <tr class="border-t border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
+                                <td class="px-4 py-3">
+                                    <div class="font-bold text-gray-800 dark:text-white">
+                                        {{ client.full_name || (client.first_name + ' ' + client.last_name) }}
+                                    </div>
+                                    @if (client.dni) {
+                                        <div class="text-xs text-gray-400">{{ t().crm.clients.dni || 'DNI:' }} {{ client.dni }}</div>
+                                    }
+                                </td>
+                                <td class="px-4 py-3">
+                                    @if (client.email) {
+                                        <div class="flex items-center gap-1 text-gray-600 dark:text-gray-300">
+                                            <i class="fas fa-envelope text-xs text-gray-400"></i>
+                                            <a [href]="'mailto:' + client.email" class="hover:text-blue-500 transition-colors text-xs">{{ client.email }}</a>
+                                        </div>
+                                    }
+                                    @if (client.phone) {
+                                        <div class="flex items-center gap-1 text-gray-600 dark:text-gray-300 mt-0.5">
+                                            <i class="fas fa-phone text-xs text-gray-400"></i>
+                                            <a [href]="'https://wa.me/' + client.phone.replace(/\D/g, '')" target="_blank" class="hover:text-green-500 transition-colors text-xs">{{ client.phone }}</a>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs hidden md:table-cell">
+                                    {{ client.address || '—' }}
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    @if (client.source === 'profile') {
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                                            <i class="fas fa-user-check"></i> Sistema
+                                        </span>
+                                    } @else {
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                            <i class="fas fa-tools"></i> Taller
+                                        </span>
+                                    }
+                                </td>
+                                <td class="px-4 py-3 text-center text-gray-700 dark:text-gray-300 font-bold hidden lg:table-cell">
+                                    {{ client.repair_count ?? '—' }}
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <div class="flex items-center justify-center gap-1">
+                                        @if (client.source === 'profile') {
+                                            <a [routerLink]="['/admin/clients', client.id]"
+                                                class="p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 text-gray-400 hover:text-blue-500 transition-all inline-block">
+                                                <i class="fas fa-edit text-sm"></i>
+                                            </a>
+                                        } @else {
+                                            <a [href]="'https://wa.me/' + (client.phone || '').replace(/\D/g, '')" target="_blank"
+                                                class="p-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-500/10 text-gray-400 hover:text-green-500 transition-all inline-block"
+                                                title="{{ t().crm.clients.contactWhatsapp || 'Contactar por WhatsApp' }}">
+                                                <i class="fab fa-whatsapp text-sm"></i>
+                                            </a>
+                                        }
+                                        <button (click)="clientToDelete.set(client)"
+                                            class="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 text-gray-400 hover:text-red-500 transition-all inline-block"
+                                            title="Dar de baja">
+                                            <i class="fas fa-trash-alt text-sm"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card Layout -->
+        <div class="block sm:hidden divide-y divide-gray-100 dark:divide-gray-800">
+            @if (clientsLoading()) {
+                @for (i of [1,2,3]; track i) {
+                    <div class="p-4 space-y-3">
+                        <div class="h-4 w-32 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div>
+                        <div class="h-3 w-48 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div>
+                        <div class="h-3 w-24 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div>
+                    </div>
+                }
+            } @else if (clients().length === 0) {
+                <div class="text-center py-12 text-gray-400">
+                    <i class="fas fa-users text-3xl mb-2 opacity-30 block"></i>
+                    {{ clientsSearchTerm() ? 'No se encontraron clientes.' : (t().crm.clients.emptyState || 'No hay clientes registrados.') }}
+                </div>
+            } @else {
+                @for (client of clients(); track client.id) {
+                    <div class="p-4 flex flex-col gap-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="font-bold text-gray-800 dark:text-white">
+                                    {{ client.full_name || (client.first_name + ' ' + client.last_name) }}
+                                </div>
+                                @if (client.dni) {
+                                    <div class="text-xs text-gray-400">{{ t().crm.clients.dni || 'DNI:' }} {{ client.dni }}</div>
+                                }
+                            </div>
+                            <!-- Source Badge -->
+                            <div>
+                                @if (client.source === 'profile') {
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                                        Sistema
+                                    </span>
+                                } @else {
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                        Taller
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Information -->
+                        <div class="text-xs space-y-1 text-gray-600 dark:text-gray-300">
+                            @if (client.email) {
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-envelope text-gray-400 w-3"></i>
+                                    <a [href]="'mailto:' + client.email" class="hover:text-blue-500 transition-colors">{{ client.email }}</a>
+                                </div>
+                            }
+                            @if (client.phone) {
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-phone text-gray-400 w-3"></i>
+                                    <a [href]="'https://wa.me/' + client.phone.replace(/\D/g, '')" target="_blank" class="hover:text-green-500 transition-colors">{{ client.phone }}</a>
+                                </div>
+                            }
+                            @if (client.address) {
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-map-marker-alt text-gray-400 w-3"></i>
+                                    <span>{{ client.address }}</span>
+                                </div>
+                            }
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-800/30">
+                            @if (client.source === 'profile') {
+                                <a [routerLink]="['/admin/clients', client.id]"
+                                    class="btn btn-xs btn-outline border-slate-200 dark:border-slate-700 hover:bg-blue-500 hover:text-white rounded-lg flex items-center gap-1">
+                                    <i class="fas fa-edit text-xs"></i> Editar
+                                </a>
+                            } @else {
+                                <a [href]="'https://wa.me/' + (client.phone || '').replace(/\D/g, '')" target="_blank"
+                                    class="btn btn-xs bg-emerald-500 hover:bg-emerald-600 text-white border-none rounded-lg flex items-center gap-1">
+                                    <i class="fab fa-whatsapp text-xs"></i> WhatsApp
+                                </a>
+                            }
+                            <button (click)="clientToDelete.set(client)"
+                                class="btn btn-xs btn-outline border-slate-200 dark:border-slate-700 hover:bg-red-500 hover:text-white hover:border-red-500 rounded-lg flex items-center gap-1">
+                                <i class="fas fa-trash-alt text-xs"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalClientsPages() > 1) {
+        <div class="mt-6 flex justify-center gap-1">
+            <button [disabled]="clientsCurrentPage() === 1" (click)="onClientsPageChange(clientsCurrentPage() - 1)" class="btn btn-sm btn-outline">Anterior</button>
+            <span class="btn btn-sm btn-ghost cursor-default">{{ clientsCurrentPage() }} / {{ totalClientsPages() }}</span>
+            <button [disabled]="clientsCurrentPage() === totalClientsPages()" (click)="onClientsPageChange(clientsCurrentPage() + 1)" class="btn btn-sm btn-outline">Siguiente</button>
+        </div>
+    }
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- TAB: USUARIOS REGISTRADOS                                              -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+@if (activeTab() === 'users') {
+<div class="bg-white dark:bg-gray-800/50 rounded-2xl shadow border border-gray-100 dark:border-gray-800 overflow-hidden min-h-[400px]">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-gray-800/80">
+                <tr>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.users.table.user || 'Usuario' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.users.table.role || 'Rol' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.users.table.branch || 'Sucursal Asignada' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.users.table.registration || 'Registro' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (usersLoading()) {
+                    <tr>
+                        <td colspan="4" class="text-center py-12">
+                            <span class="loading loading-spinner loading-md text-blue-500"></span>
+                            <p class="text-sm text-gray-500 mt-2">{{ t().crm.users.loading || 'Cargando usuarios...' }}</p>
+                        </td>
+                    </tr>
+                } @else if (users().length === 0) {
+                    <tr>
+                        <td colspan="4" class="text-center py-12 text-gray-400">
+                            <i class="fas fa-users text-4xl mb-3 block opacity-30"></i>
+                            {{ t().crm.users.emptyState || 'No hay usuarios registrados.' }}
+                        </td>
+                    </tr>
+                } @else {
+                    @for (user of users(); track user.id) {
+                    <tr class="border-t border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="avatar">
+                                    <div class="mask mask-squircle w-10 h-10">
+                                        <img [src]="user.avatar_url || 'https://ui-avatars.com/api/?name=' + (user.full_name || (user.first_name ? user.first_name + '+' + user.last_name : user.email))" alt="Avatar" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-gray-800 dark:text-white">{{ user.full_name || (user.first_name ? user.first_name + ' ' + (user.last_name || '') : user.email) }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <select class="select select-sm select-bordered bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 w-full max-w-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    [ngModel]="user.role"
+                                    (ngModelChange)="updateUserRole(user, $event)">
+                                <option value="user">{{ t().crm.clients.table.client || 'Cliente' }}</option>
+                                <option value="instructor">Instructor</option>
+                                <option value="staff">{{ t().crm.users.roles.staff || 'Staff' }}</option>
+                                <option value="admin">Admin de Sucursal</option>
+                            </select>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                @if (hasGlobalAccess(user)) {
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-3 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                                        <i class="fas fa-globe text-[9px]"></i> Super Admin
+                                    </span>
+                                } @else {
+                                    <div class="flex flex-col gap-1">
+                                        <span class="inline-flex items-center text-[10px] font-bold px-2 py-1 rounded-lg"
+                                              [class.bg-blue-50]="user.branch_id"
+                                              [class.dark:bg-blue-500/10]="user.branch_id"
+                                              [class.text-blue-600]="user.branch_id"
+                                              [class.dark:text-blue-400]="user.branch_id"
+                                              [class.bg-gray-100]="!user.branch_id"
+                                              [class.dark:bg-gray-700]="!user.branch_id"
+                                              [class.text-gray-500]="!user.branch_id"
+                                              [class.dark:text-gray-400]="!user.branch_id">
+                                            {{ getBranchName(user.branch_id) }}
+                                        </span>
+                                        <button class="btn btn-xs btn-outline border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30"
+                                                (click)="openBranchModal(user)">
+                                            <i class="fas fa-edit text-[10px]"></i>
+                                            {{ user.branch_id ? 'Cambiar' : 'Asignar' }}
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ user.created_at | date:'shortDate' }}</td>
+                    </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Users -->
+    @if (totalUsersPages() > 1) {
+        <div class="mt-4 mb-4 flex justify-center gap-1">
+            <button [disabled]="usersCurrentPage() === 1" (click)="onUsersPageChange(usersCurrentPage() - 1)" class="btn btn-sm btn-outline border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">Anterior</button>
+            <span class="btn btn-sm btn-ghost cursor-default text-gray-600 dark:text-gray-400">{{ usersCurrentPage() }} / {{ totalUsersPages() }}</span>
+            <button [disabled]="usersCurrentPage() === totalUsersPages()" (click)="onUsersPageChange(usersCurrentPage() + 1)" class="btn btn-sm btn-outline border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">Siguiente</button>
+        </div>
+    }
+</div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- TAB 2: STAFF / EMPLEADOS                                               -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+@if (activeTab() === 'staff') {
+<div class="bg-white dark:bg-gray-800/50 rounded-2xl shadow border border-gray-100 dark:border-gray-800 overflow-hidden min-h-[400px]">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-gray-800/80">
+                <tr>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.staff.table.employee || 'Empleado' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.staff.table.role || 'Cargo / Rol' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.contact || 'Contacto' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.staff.table.status || 'Estado' }}</th>
+                    <th class="text-center px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.actions || 'Acciones' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (staffLoading()) {
+                    <tr>
+                        <td colspan="5" class="text-center py-12">
+                            <span class="loading loading-spinner loading-md text-blue-500"></span>
+                            <p class="text-sm text-gray-500 mt-2">{{ t().crm.staff.loading || 'Cargando staff...' }}</p>
+                        </td>
+                    </tr>
+                } @else if (employees().length === 0) {
+                    <tr>
+                        <td colspan="5" class="text-center py-12 text-gray-400">
+                            <i class="fas fa-id-badge text-4xl mb-3 block opacity-30"></i>
+                            {{ t().crm.staff.emptyState || 'No hay empleados registrados.' }}
+                            <div class="mt-4">
+                                <a routerLink="/admin/employees/new" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus mr-1"></i> {{ t().crm.staff.addFirst || 'Agregar primer empleado' }}
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                } @else {
+                    @for (employee of employees(); track employee.id) {
+                    <tr class="border-t border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="avatar">
+                                    <div class="mask mask-squircle w-10 h-10">
+                                        <img [src]="employee.avatar_url || 'https://ui-avatars.com/api/?name=' + employee.first_name + '+' + employee.last_name" alt="Avatar" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-gray-800 dark:text-white">{{ employee.first_name }} {{ employee.last_name }}</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ employee.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="inline-flex items-center text-[10px] font-bold px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 uppercase tracking-wider">{{ employee.role }}</span>
+                            <div class="text-xs mt-1 text-gray-500 dark:text-gray-400">{{ employee.job_title || 'Sin cargo definido' }}</div>
+                        </td>
+                        <td class="px-4 py-3 text-gray-700 dark:text-gray-300">
+                            {{ employee.phone || 'N/A' }}
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                Activo
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <a [routerLink]="['/admin/employees', employee.id]"
+                                class="p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 text-gray-400 hover:text-blue-500 transition-all inline-block">
+                                <i class="fas fa-edit text-sm"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Staff -->
+    @if (totalStaffPages() > 1) {
+        <div class="mt-4 mb-4 flex justify-center gap-1">
+            <button [disabled]="staffCurrentPage() === 1" (click)="onStaffPageChange(staffCurrentPage() - 1)" class="btn btn-sm btn-outline border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">Anterior</button>
+            <span class="btn btn-sm btn-ghost cursor-default text-gray-600 dark:text-gray-400">{{ staffCurrentPage() }} / {{ totalStaffPages() }}</span>
+            <button [disabled]="staffCurrentPage() === totalStaffPages()" (click)="onStaffPageChange(staffCurrentPage() + 1)" class="btn btn-sm btn-outline border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">Siguiente</button>
+        </div>
+    }
+</div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- TAB 3: PROVEEDORES                                                     -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+@if (activeTab() === 'suppliers') {
+<div class="bg-white dark:bg-gray-800/50 rounded-2xl shadow border border-gray-100 dark:border-gray-800 overflow-hidden min-h-[400px]">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-gray-800/80">
+                <tr>
+                    <th class="w-10 px-4 py-3">
+                        <input type="checkbox" class="checkbox checkbox-sm border-gray-300 dark:border-gray-600 rounded"
+                            [checked]="selectedSupplierIds().size > 0 && selectedSupplierIds().size === suppliers().length"
+                            (change)="toggleAll($event)">
+                    </th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.suppliers.table.name || 'Nombre' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.suppliers.table.type || 'Rubro / Tipo' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.contact || 'Contacto' }}</th>
+                    <th class="text-left px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.staff.table.status || 'Estado' }}</th>
+                    <th class="text-center px-4 py-3 font-bold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">{{ t().crm.clients.table.actions || 'Acciones' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (suppliersLoading()) {
+                    <tr>
+                        <td colspan="6" class="text-center py-12">
+                            <span class="loading loading-spinner loading-md text-blue-500"></span>
+                            <p class="text-sm text-gray-500 mt-2">{{ t().crm.suppliers.loading || 'Cargando proveedores...' }}</p>
+                        </td>
+                    </tr>
+                } @else if (suppliers().length === 0) {
+                    <tr>
+                        <td colspan="6" class="text-center py-12 text-gray-400">
+                            <i class="fas fa-truck text-4xl mb-3 block opacity-30"></i>
+                            {{ t().crm.suppliers.emptyState || 'No hay proveedores registrados.' }}
+                            <div class="mt-4">
+                                <a routerLink="/admin/suppliers/new" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus mr-1"></i> {{ t().crm.suppliers.addFirst || 'Agregar primer proveedor' }}
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                } @else {
+                    @for (supplier of suppliers(); track supplier.id) {
+                    <tr class="border-t border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors" [class.bg-blue-50]="selectedSupplierIds().has(supplier.id)" [class.dark:bg-blue-900/10]="selectedSupplierIds().has(supplier.id)">
+                        <td class="px-4 py-3">
+                            @if (supplier.phone) {
+                                <input type="checkbox" class="checkbox checkbox-sm border-gray-300 dark:border-gray-600 rounded"
+                                    [checked]="selectedSupplierIds().has(supplier.id)"
+                                    (change)="toggleSupplier(supplier.id)">
+                            } @else {
+                                <div class="tooltip tooltip-right" [attr.data-tip]="t().crm.suppliers.noPhone || 'Sin teléfono'">
+                                    <i class="fas fa-exclamation-triangle text-warning text-xs"></i>
+                                </div>
+                            }
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-gray-800 dark:text-white">{{ supplier.name }}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">{{ supplier.tax_id || supplier.cuil }}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="inline-flex items-center text-[10px] font-bold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 uppercase tracking-wider">{{ supplier.rubro }}</span>
+                            <div class="text-xs mt-1 text-gray-500 dark:text-gray-400">{{ supplier.type }}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="text-sm text-gray-700 dark:text-gray-300">{{ supplier.email }}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">{{ supplier.phone }}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            @if (supplier.is_active) {
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Activo</span>
+                            } @else {
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">Inactivo</span>
+                            }
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <a [routerLink]="['/admin/suppliers', supplier.id]"
+                                class="p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 text-gray-400 hover:text-blue-500 transition-all inline-block">
+                                <i class="fas fa-edit text-sm"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Suppliers -->
+    @if (totalSuppliersPages() > 1) {
+        <div class="mt-4 mb-4 flex justify-center gap-1">
+            <button [disabled]="suppliersCurrentPage() === 1" (click)="onSuppliersPageChange(suppliersCurrentPage() - 1)" class="btn btn-sm btn-outline border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">Anterior</button>
+            <span class="btn btn-sm btn-ghost cursor-default text-gray-600 dark:text-gray-400">{{ suppliersCurrentPage() }} / {{ totalSuppliersPages() }}</span>
+            <button [disabled]="suppliersCurrentPage() === totalSuppliersPages()" (click)="onSuppliersPageChange(suppliersCurrentPage() + 1)" class="btn btn-sm btn-outline border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">Siguiente</button>
+        </div>
+    }
+</div>
+}
+
+<!-- ─── Modal: Asignación de Sucursal ──────────────────────────────────── -->
+<dialog class="modal" [class.modal-open]="selectedUserForBranch()">
+    <div class="modal-box bg-base-100 border border-base-300 shadow-2xl rounded-2xl p-0">
+        <div class="p-6 border-b border-base-200 flex justify-between items-center bg-base-200/30">
+            <div>
+                <h3 class="font-black text-xl text-primary uppercase">Asignar Sucursal</h3>
+                <p class="text-xs opacity-60">Para <strong>{{ selectedUserForBranch()?.first_name }} {{ selectedUserForBranch()?.last_name }}</strong></p>
+            </div>
+            <button class="btn btn-sm btn-circle btn-ghost" (click)="selectedUserForBranch.set(null)">✕</button>
+        </div>
+        <div class="p-6 max-h-[60vh] overflow-y-auto">
+            <div class="grid grid-cols-1 gap-3">
+                <button class="btn btn-outline border-base-300 justify-between font-bold h-auto py-4 group hover:bg-red-50 hover:text-red-600 hover:border-red-200"
+                    [disabled]="isUpdating()"
+                    (click)="saveUserBranch(null)">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-base-200 flex items-center justify-center group-hover:bg-red-100">
+                            <i class="fas fa-times-circle opacity-30 group-hover:opacity-100"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-sm">Quitar Asignación</div>
+                            <div class="text-[10px] opacity-50 font-medium">El usuario no pertenecerá a ninguna sucursal</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-xs opacity-20"></i>
+                </button>
+                @for (branch of branches(); track branch.id) {
+                    <button class="btn btn-outline border-base-300 justify-between font-bold h-auto py-4 group hover:bg-primary/5 hover:text-primary hover:border-primary/30"
+                        [class.bg-primary]="selectedUserForBranch()?.branch_id === branch.id"
+                        [disabled]="isUpdating()"
+                        (click)="saveUserBranch(branch.id)">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20">
+                                <i class="fas fa-store text-primary"></i>
+                            </div>
+                            <div class="text-left">
+                                <div class="text-sm">{{ branch.name }}</div>
+                                <div class="text-[10px] opacity-50 font-medium">{{ branch.address || 'Sin dirección' }}</div>
+                            </div>
+                        </div>
+                        @if (isUpdating() && selectedUserForBranch()?.branch_id === branch.id) {
+                            <span class="loading loading-spinner loading-xs"></span>
+                        } @else {
+                            <i class="fas fa-chevron-right text-xs opacity-20"></i>
+                        }
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="modal-action p-4 bg-base-200/30 rounded-b-2xl">
+            <button class="btn btn-ghost" (click)="selectedUserForBranch.set(null)">Cancelar</button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop" (click)="selectedUserForBranch.set(null)">
+        <button>close</button>
+    </form>
+</dialog>
+
+<!-- ─── Modal: Tracking Andreani ──────────────────────────────────────── -->
+@if (isTrackingModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+    <div class="bg-base-100 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-base-200">
+      <div class="bg-blue-600 py-4 px-6 flex justify-between items-center">
+        <div class="flex items-center text-white">
+            <i class="fas fa-truck-fast text-2xl mr-3"></i>
+            <div>
+                <h3 class="font-bold text-lg leading-none">Logística Andreani</h3>
+                <p class="text-xs opacity-80 mt-1">Seguimiento de Compras y Repuestos</p>
+            </div>
+        </div>
+        <button (click)="isTrackingModalOpen.set(false)" class="btn btn-sm btn-ghost btn-circle text-white hover:bg-white/20">
+            <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-6">
+         <div class="form-control">
+             <label class="label mb-1">
+                 <span class="label-text font-bold">Código de Seguimiento</span>
+             </label>
+             <div class="relative">
+                 <input type="text" #trackingInput class="input input-bordered w-full pl-10 bg-base-200/50 uppercase font-mono text-lg tracking-widest text-center focus:border-blue-500" placeholder="Ej: 300012345JP">
+                 <i class="fas fa-barcode absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50"></i>
+             </div>
+         </div>
+         <div class="flex gap-3">
+             <button (click)="isTrackingModalOpen.set(false)" class="btn btn-ghost flex-1">Cerrar</button>
+             <button (click)="trackAndreani(trackingInput.value)" class="btn bg-blue-600 hover:bg-blue-700 text-white flex-1 border-none">
+                 <i class="fas fa-search"></i> Rastrear
+             </button>
+         </div>
+         @if (trackingUrl()) {
+            <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 flex flex-col items-center text-center">
+                <i class="fas fa-check-circle text-blue-500 text-3xl mb-2"></i>
+                <h4 class="font-bold text-base-content mb-1">Redirección Lista</h4>
+                <p class="text-xs text-base-content/70 mb-4">Código: <strong class="text-blue-600">{{ andreaniTrackingCode() }}</strong></p>
+                <a [href]="trackingUrl()" target="_blank" class="btn btn-sm bg-blue-600 hover:bg-blue-700 text-white border-none w-full">
+                    Ir al Rastreo Oficial <i class="fas fa-external-link-alt ml-1"></i>
+                </a>
+            </div>
+         }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ─── Modal: Mensajería Masiva ───────────────────────────────────────── -->
+@if (isMessageModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+    <div class="bg-base-100 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-base-200">
+      <div class="bg-green-600 py-4 px-6 flex justify-between items-center">
+        <div class="flex items-center text-white">
+            <i class="fab fa-whatsapp text-2xl mr-3"></i>
+            <div>
+                <h3 class="font-bold text-lg leading-none">Mensajería Masiva (MSS)</h3>
+                <p class="text-xs opacity-80 mt-1">Enviarás a {{ selectedSupplierIds().size }} proveedores</p>
+            </div>
+        </div>
+        <button (click)="isMessageModalOpen.set(false)" class="btn btn-sm btn-ghost btn-circle text-white hover:bg-white/20">
+            <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+         <div class="alert alert-info shadow-none bg-blue-50 text-blue-900 border-blue-200 text-xs">
+            <i class="fas fa-info-circle text-blue-500"></i>
+            <span>Se abrirá una pestaña de WhatsApp por cada proveedor. Usa la variable <code>{{ '{' }}nombre{{ '}' }}</code> en el texto.</span>
+         </div>
+         <div class="form-control">
+             <label class="label mb-1">
+                 <span class="label-text font-bold">Mensaje a enviar</span>
+             </label>
+             <textarea [(ngModel)]="bulkMessage"
+                  class="textarea textarea-bordered w-full h-32 focus:border-green-500"
+                  placeholder="Escribe tu mensaje aquí..."></textarea>
+         </div>
+         <div class="flex gap-3 pt-2">
+             <button (click)="isMessageModalOpen.set(false)" class="btn btn-ghost flex-1">Cancelar</button>
+             <button (click)="sendBulkMessages()" class="btn bg-green-600 hover:bg-green-700 text-white flex-1 border-none">
+                 <i class="fas fa-paper-plane mr-1"></i> Enviar ({{ selectedSupplierIds().size }})
+             </button>
+         </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ─── Modal: Confirmar Borrado de Cliente ────────────────────────────── -->
+@if (clientToDelete()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+    <div class="bg-base-100 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-base-200">
+      <div class="bg-red-600 py-4 px-6 flex justify-between items-center">
+        <div class="flex items-center text-white">
+            <i class="fas fa-exclamation-triangle text-xl mr-3"></i>
+            <h3 class="font-bold text-lg leading-none">Confirmar baja</h3>
+        </div>
+        <button (click)="clientToDelete.set(null)" class="btn btn-sm btn-ghost btn-circle text-white hover:bg-white/20">
+            <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+         <p class="text-sm text-gray-700 dark:text-gray-300">
+             ¿Estás seguro de que deseas dar de baja al cliente <strong>{{ clientToDelete()?.full_name || clientToDelete()?.first_name }}</strong>?
+         </p>
+         <p class="text-xs text-gray-500">
+             Esta acción ocultará al cliente del sistema, pero mantendrá el historial de sus reparaciones y órdenes (Soft Delete).
+         </p>
+         <div class="flex gap-3 pt-2">
+             <button (click)="clientToDelete.set(null)" class="btn btn-ghost flex-1">Cancelar</button>
+             <button (click)="deleteClient()" class="btn bg-red-600 hover:bg-red-700 text-white flex-1 border-none">
+                 <i class="fas fa-trash-alt mr-1"></i> Sí, dar de baja
+             </button>
+         </div>
+      </div>
+    </div>
+  </div>
+}

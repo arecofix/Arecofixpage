@@ -1,0 +1,31 @@
+:host {
+    display: block;
+}
+
+/* Input de búsqueda del hero: quitar cancel button nativo (WebKit) */
+.mobile-search-input {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+}
+
+/* Focus visible dentro del drawer de filtros.
+   - Fondo aside light: blanco → necesitamos verde oscuro (6:1)
+   - Fondo aside dark:  brand-800 → necesitamos verde claro (4.5:1)
+   Cumple WCAG SC 1.4.11 en ambos temas. */
+.drawer-side aside :focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+:host-context(.dark) .drawer-side aside :focus-visible,
+.dark .drawer-side aside :focus-visible {
+    outline-color: var(--color-brand-400);
+}

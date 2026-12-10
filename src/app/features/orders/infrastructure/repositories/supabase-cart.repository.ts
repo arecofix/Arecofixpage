@@ -10,7 +10,7 @@ import { assertUuid } from '@app/core/utils/uuid.utils';
 import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
 
 
-const ORDER_SELECT_COLUMNS = 'id, order_number, user_id, session_id, customer_name, customer_email, customer_phone, shipping_address, status, subtotal, tax, discount, total, total_amount, payment_method, payment_proof_url, notes, invoice_url, tracking_code, tenant_id, branch_id, created_at, updated_at, items:order_items(id, order_id, cart_item_id, product_id, quantity, unit_price, subtotal, tenant_id, product:products(id, name, slug, price, currency, image_url, stock, branch_stock:product_stock_per_branch(quantity, branch_id)))';
+const ORDER_SELECT_COLUMNS = 'id, order_number, user_id, session_id, customer_name, customer_email, customer_phone, shipping_address, status, subtotal, tax, discount, total, total_amount, payment_method, payment_proof_url, notes, invoice_url, tracking_code, tenant_id, branch_id, created_at, updated_at, items:order_items(id, order_id, cart_item_id, product_id, quantity, unit_price, subtotal, tenant_id, product:products(id, name, slug, price, currency, image_url, stock))';
 
 @Injectable({
   providedIn: 'root',
@@ -59,7 +59,45 @@ export class SupabaseCartRepository extends BaseRepository<Order> implements Car
       }
 
       if (data && data.length > 0) {
-        return OrderMapper.toDomain(data[0] as unknown as OrderRow);
+        const orderRow = data[0] as unknown as OrderRow;
+        const productIds = [...new Set((orderRow.items || [])
+          .map((item) => item.product?.id)
+          .filter((productId): productId is string => Boolean(productId)))];
+        if (productIds.length === 0) {
+          return OrderMapper.toDomain(orderRow);
+        }
+
+        const { data: stockRows, error: stockError } = await this.supabase.rpc('get_public_stock_batch', {
+          p_product_ids: productIds,
+          p_branch_id: orderRow.branch_id ?? null,
+        });
+        if (stockError) {
+          this.errorHandler.handleError(stockError, 'getActiveCart public stock');
+          throw stockError;
+        }
+        const publicStockRows = (stockRows || []) as Array<{
+          product_id: string;
+          branch_id: string | null;
+          total_quantity: number;
+        }>;
+        const stockByProduct = new Map(publicStockRows.map((stock) => [stock.product_id, stock]));
+        const orderWithStock: OrderRow = {
+          ...orderRow,
+          items: orderRow.items?.map((item) => {
+            if (!item.product) return item;
+            const stock = stockByProduct.get(item.product.id);
+            return {
+              ...item,
+              product: {
+                ...item.product,
+                branch_stock: stock
+                  ? [{ branch_id: stock.branch_id, quantity: stock.total_quantity }]
+                  : [],
+              },
+            };
+          }),
+        };
+        return OrderMapper.toDomain(orderWithStock);
       }
       return null;
     };

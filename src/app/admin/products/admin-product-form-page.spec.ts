@@ -31,8 +31,31 @@ describe('AdminProductFormPage - Monedas y Validación (D-03)', () => {
   let mockGsmService: {
     getUsdtRate: jest.Mock;
   };
+  let routeProductId: jest.Mock;
+
+  const primaryImageUrl = 'https://images.example.com/product-main.webp';
+  const secondaryImageUrl = 'https://images.example.com/product-gallery.webp';
+  const createProductWithImages = (overrides: Partial<Product> = {}): Product => ({
+    id: 'prod-id',
+    tenant_id: 'bba26ccd-59ce-471c-aac0-4c1f5513de3b',
+    name: 'Producto importado con imagen',
+    slug: 'producto-importado-con-imagen',
+    description: 'Descripción',
+    price: 1000,
+    category_id: null,
+    stock: 2,
+    is_featured: false,
+    is_active: true,
+    image_url: primaryImageUrl,
+    gallery_urls: [],
+    media_metadata: [],
+    created_at: '',
+    updated_at: '',
+    ...overrides,
+  });
 
   beforeEach(async () => {
+    routeProductId = jest.fn().mockReturnValue(null);
     mockProductService = {
       getBrands: jest.fn().mockResolvedValue([]),
       getCategories: jest.fn().mockResolvedValue([]),
@@ -64,7 +87,7 @@ describe('AdminProductFormPage - Monedas y Validación (D-03)', () => {
           useValue: {
             snapshot: {
               paramMap: {
-                get: jest.fn().mockReturnValue(null),
+                get: routeProductId,
               },
             },
           },
@@ -127,6 +150,96 @@ describe('AdminProductFormPage - Monedas y Validación (D-03)', () => {
 
     expect(isValid).toBe(false);
     expect(component.priceValidationError()).toBe('El precio debe ser un valor numérico.');
+  });
+
+  it.each([
+    ['con sucursal', 'de967f68-7b15-44c0-bc98-952ccf06e1e5'],
+    ['sin sucursal', null],
+  ])('preserva branch_id al editar un producto %s', async (_description, branchId) => {
+    routeProductId.mockReturnValue('prod-id');
+    const product: Product = {
+      id: 'prod-id',
+      tenant_id: 'bba26ccd-59ce-471c-aac0-4c1f5513de3b',
+      branch_id: branchId,
+      name: 'Producto de prueba',
+      slug: 'producto-de-prueba',
+      description: 'Descripción',
+      price: 1000,
+      category_id: null,
+      stock: 2,
+      is_featured: false,
+      is_active: true,
+      image_url: 'https://example.com/product.webp',
+      created_at: '',
+      updated_at: '',
+    };
+    mockProductService.getProduct.mockResolvedValue(product);
+
+    await component.ngOnInit();
+    expect(component.formVal.branch_id).toBe(branchId || '');
+
+    await component.save();
+
+    expect(mockProductService.updateProduct).toHaveBeenCalledWith(
+      'prod-id',
+      expect.objectContaining({ branch_id: branchId })
+    );
+  });
+
+  it('conserva image_url al editar sin tocar una imagen cuando gallery_urls está vacío', async () => {
+    routeProductId.mockReturnValue('prod-id');
+    mockProductService.getProduct.mockResolvedValue(createProductWithImages());
+
+    await component.ngOnInit();
+
+    expect(component.formVal.images).toEqual([{ url: primaryImageUrl, color: '' }]);
+
+    await component.save();
+
+    expect(mockProductService.updateProduct).toHaveBeenCalledWith(
+      'prod-id',
+      expect.objectContaining({
+        image_url: primaryImageUrl,
+        gallery_urls: [primaryImageUrl],
+      })
+    );
+  });
+
+  it('conserva image_url al editar otro campo cuando gallery_urls está vacío', async () => {
+    routeProductId.mockReturnValue('prod-id');
+    mockProductService.getProduct.mockResolvedValue(createProductWithImages());
+
+    await component.ngOnInit();
+    component.formVal.price = 1500;
+    await component.save();
+
+    expect(mockProductService.updateProduct).toHaveBeenCalledWith(
+      'prod-id',
+      expect.objectContaining({
+        price: 1500,
+        image_url: primaryImageUrl,
+        gallery_urls: [primaryImageUrl],
+      })
+    );
+  });
+
+  it('elimina una imagen de galería explícitamente y promueve la siguiente a image_url', async () => {
+    routeProductId.mockReturnValue('prod-id');
+    mockProductService.getProduct.mockResolvedValue(createProductWithImages({
+      gallery_urls: [primaryImageUrl, secondaryImageUrl],
+    }));
+
+    await component.ngOnInit();
+    component.formVal.images = component.formVal.images.filter((image) => image.url !== primaryImageUrl);
+    await component.save();
+
+    expect(mockProductService.updateProduct).toHaveBeenCalledWith(
+      'prod-id',
+      expect.objectContaining({
+        image_url: secondaryImageUrl,
+        gallery_urls: [secondaryImageUrl],
+      })
+    );
   });
 
   it('debe persistir el campo currency en el payload al crear producto en USD', async () => {

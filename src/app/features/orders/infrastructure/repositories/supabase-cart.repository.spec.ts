@@ -27,7 +27,7 @@ interface MockQueryBuilder {
 
 describe('SupabaseCartRepository Unit Tests', () => {
   let repository: SupabaseCartRepository;
-  let mockSupabase: { from: jest.Mock };
+  let mockSupabase: { from: jest.Mock; rpc: jest.Mock };
   let mockLogger: { info: jest.Mock; warn: jest.Mock; error: jest.Mock; debug: jest.Mock };
   let mockTenantService: { getTenantId: jest.Mock };
   let mockErrorHandler: { handleError: jest.Mock };
@@ -82,6 +82,7 @@ describe('SupabaseCartRepository Unit Tests', () => {
 
     mockSupabase = {
       from: jest.fn(),
+      rpc: jest.fn().mockResolvedValue({ data: [], error: null }),
     };
 
     TestBed.configureTestingModule({
@@ -118,6 +119,7 @@ describe('SupabaseCartRepository Unit Tests', () => {
         discount: 0,
         total: 149000,
         tenant_id: TEST_TENANT_ID,
+        branch_id: 'branch-selected',
         created_at: new Date().toISOString(),
         items: [
           {
@@ -144,6 +146,15 @@ describe('SupabaseCartRepository Unit Tests', () => {
 
       const builder = createMockQueryBuilder({ data: [mockRawRow], error: null });
       mockSupabase.from.mockReturnValue(builder);
+      mockSupabase.rpc.mockResolvedValue({
+        data: [{
+          product_id: VALID_PRODUCT_ID,
+          branch_id: 'branch-selected',
+          total_quantity: 7,
+          in_stock: true,
+        }],
+        error: null,
+      });
 
       const cart = await firstValueFrom(repository.getActiveCart(undefined, VALID_SESSION_ID));
 
@@ -152,6 +163,11 @@ describe('SupabaseCartRepository Unit Tests', () => {
       expect(cart?.order_number).toBe('CART-TEST-001');
       expect(cart?.items?.length).toBe(1);
       expect(cart?.items?.[0].product_name).toBe('Módulo Pantalla iPhone 13 OLED');
+      expect(cart?.items?.[0].product?.stock).toBe(7);
+      expect(mockSupabase.rpc).toHaveBeenCalledWith('get_public_stock_batch', {
+        p_product_ids: [VALID_PRODUCT_ID],
+        p_branch_id: 'branch-selected',
+      });
       expect(mockSupabase.from).toHaveBeenCalledWith('orders');
       expect(builder.eq).toHaveBeenCalledWith('status', 'cart');
       expect(builder.eq).toHaveBeenCalledWith('session_id', VALID_SESSION_ID);

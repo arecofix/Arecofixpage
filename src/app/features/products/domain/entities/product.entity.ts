@@ -38,8 +38,11 @@ export interface Product {
     category_id: string | null;
     brand_id?: string | null;
     model_id?: string | null;
+    /** Primary image URL retained for catalog and social-preview compatibility. */
     image_url?: string | null;
+    /** Full ordered image set, with image_url first when a primary image exists. */
     gallery_urls?: string[];
+    /** Presentation metadata for the full ordered image set. */
     media_metadata?: Array<{ url: string; color?: string; order?: number }>;
     specifications?: Record<string, any>;
     is_featured: boolean;

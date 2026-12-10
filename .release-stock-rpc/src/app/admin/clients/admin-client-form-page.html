@@ -1,0 +1,80 @@
+<div class="max-w-4xl mx-auto text-base-content">
+    <div class="flex items-center gap-4 mb-6">
+        <a routerLink="/admin/clients" class="btn btn-circle btn-ghost text-base-content">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h1 class="text-2xl font-bold text-green-600">{{ id ? 'Editar' : 'Nuevo' }} Cliente</h1>
+    </div>
+
+    <form (ngSubmit)="save()">
+        <div class="bg-base-100 p-6 rounded-xl shadow-sm border border-base-200 mb-6 text-base-content">
+            @if (error()) {
+            <div class="alert alert-error mb-6">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>{{ error() }}</span>
+            </div>
+            }
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="client-first_name" class="block text-sm font-medium text-base-content mb-1.5">Nombre</label>
+                    <input id="client-first_name" type="text" [(ngModel)]="form().first_name" name="first_name"
+                        autocomplete="given-name"
+                        class="w-full bg-base-100 text-base-content border border-base-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 transition-all duration-200 ease-in-out shadow-sm hover:border-base-content/40"
+                        required>
+                </div>
+                <div>
+                    <label for="client-last_name" class="block text-sm font-medium text-base-content mb-1.5">Apellido</label>
+                    <input id="client-last_name" type="text" [(ngModel)]="form().last_name" name="last_name"
+                        autocomplete="family-name"
+                        class="w-full bg-base-100 text-base-content border border-base-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 transition-all duration-200 ease-in-out shadow-sm hover:border-base-content/40"
+                        required>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <label for="client-email" class="block text-sm font-medium text-base-content mb-1.5">Email (Opcional)</label>
+                <input id="client-email" type="email" [(ngModel)]="form().email" name="email" #emailModel="ngModel"
+                    autocomplete="email"
+                    pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+                    class="w-full bg-base-100 text-base-content border border-base-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 transition-all duration-200 ease-in-out shadow-sm hover:border-base-content/40"
+                    [disabled]="!!id">
+                @if (emailModel.invalid && (emailModel.dirty || emailModel.touched)) {
+                <span class="text-xs text-error mt-1">Formato de correo electrónico inválido</span>
+                }
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div>
+                    <label for="client-phone" class="block text-sm font-medium text-base-content mb-1.5">Celular</label>
+                    <input id="client-phone" type="text" [(ngModel)]="form().phone" name="phone"
+                        autocomplete="tel"
+                        class="w-full bg-base-100 text-base-content border border-base-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 transition-all duration-200 ease-in-out shadow-sm hover:border-base-content/40">
+                </div>
+                <div>
+                    <label for="client-dni" class="block text-sm font-medium text-base-content mb-1.5">DNI (Opcional)</label>
+                    <input id="client-dni" type="text" [(ngModel)]="form().dni" name="dni"
+                        autocomplete="off"
+                        class="w-full bg-base-100 text-base-content border border-base-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 transition-all duration-200 ease-in-out shadow-sm hover:border-base-content/40">
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <label for="client-address" class="block text-sm font-medium text-base-content mb-1.5">Dirección (Opcional)</label>
+                <input id="client-address" type="text" [(ngModel)]="form().address" name="address"
+                    autocomplete="street-address"
+                    class="w-full bg-base-100 text-base-content border border-base-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 transition-all duration-200 ease-in-out shadow-sm hover:border-base-content/40">
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-4 mt-6">
+            <a routerLink="/admin/clients" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary px-8" [disabled]="saving()">
+                @if (saving()) {
+                <span class="loading loading-spinner loading-xs mr-2"></span>
+                }
+                Guardar
+            </button>
+        </div>
+    </form>
+</div>

@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { AuthService } from '@app/core/services/auth.service';
+import { parseAuthError } from '../utils/auth-error.util';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 
 import {
@@ -292,27 +293,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     return url;
   }
 
-  private parseAuthError(error: any): string {
-    const errorMsg = error?.message || error || '';
-    const errorMap: { [key: string]: string } = {
-      'Invalid login credentials': 'Email o contraseña incorrectos.',
-      'Email not confirmed':
-        'Por favor confirma tu email antes de iniciar sesión.',
-      'User not found': 'No existe una cuenta con este email.',
-      'User already registered': 'Esta cuenta ya está registrada.',
-      'Weak password': 'La contraseña debe tener al menos 6 caracteres.',
-      'Invalid email': 'Por favor ingresa un email válido.',
-    };
-
-    for (const [key, value] of Object.entries(errorMap)) {
-      if (
-        typeof errorMsg === 'string' &&
-        errorMsg.toLowerCase().includes(key.toLowerCase())
-      ) {
-        return value;
-      }
-    }
-
-    return typeof errorMsg === 'string' ? errorMsg : 'Error al iniciar sesión.';
+  private parseAuthError(error: unknown): string {
+    return parseAuthError(error, 'Error al iniciar sesión.');
   }
 }

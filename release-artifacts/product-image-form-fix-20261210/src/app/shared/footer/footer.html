@@ -1,0 +1,148 @@
+<footer
+  class="bg-gray-100 dark:bg-[#080808] border-t border-gray-200 dark:border-white/10 pt-6 sm:pt-8 lg:pt-10 pb-6 sm:pb-8 text-gray-700 dark:text-gray-300 transition-colors duration-300"
+  style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+
+    <!-- Contenedor Principal: Alineación uniforme a la izquierda (mobile-first) -->
+    <div
+      class="flex flex-col lg:flex-row justify-between items-start gap-6 sm:gap-8 lg:gap-10 border-b border-gray-200 dark:border-white/10 pb-5 sm:pb-6 lg:pb-8">
+
+      <!-- Columna 1: Identidad + Redes Sociales -->
+      <div class="flex flex-col items-start gap-3.5 sm:gap-5 w-full lg:w-5/12 text-left">
+        <!-- Logo -->
+        <a routerLink="/"
+          class="cursor-pointer transition-opacity hover:opacity-85 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-green-500 rounded-md"
+          aria-label="Arecofix - Volver al Inicio">
+          <img src="assets/img/brands/logo/logo-pag.png" width="180" height="40" alt="Logo Arecofix"
+            class="h-8 sm:h-9 w-auto object-contain" />
+        </a>
+
+        <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 max-w-sm leading-relaxed">
+          Especialistas en soluciones tecnológicas, microsoldadura y servicio técnico integral multimarca de sistemas
+          embebidos.
+        </p>
+
+        <!-- Redes Sociales: Iconografía minimalista monocromática -->
+        <div class="mt-1 sm:mt-2">
+          <span class="sr-only">Nuestras redes sociales</span>
+          <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+            <a [href]="socialLinks.facebook" target="_blank" rel="noopener noreferrer" aria-label="Seguinos en Facebook"
+              class="social-icon-btn">
+              <i class="fa-brands fa-facebook-f text-sm"></i>
+            </a>
+            <a [href]="socialLinks.instagram" target="_blank" rel="noopener noreferrer"
+              aria-label="Seguinos en Instagram" class="social-icon-btn">
+              <i class="fa-brands fa-instagram text-sm"></i>
+            </a>
+            <a [href]="socialLinks.github" target="_blank" rel="noopener noreferrer" aria-label="Perfil de GitHub"
+              class="social-icon-btn">
+              <i class="fa-brands fa-github text-sm"></i>
+            </a>
+            <a [href]="socialLinks.linkedin" target="_blank" rel="noopener noreferrer" aria-label="Perfil de LinkedIn"
+              class="social-icon-btn">
+              <i class="fa-brands fa-linkedin-in text-sm"></i>
+            </a>
+            <a [href]="socialLinks.youtube" target="_blank" rel="noopener noreferrer" aria-label="Canal de YouTube"
+              class="social-icon-btn">
+              <i class="fa-brands fa-youtube text-sm"></i>
+            </a>
+            <a [href]="socialLinks.googleMaps" target="_blank" rel="noopener noreferrer"
+              aria-label="Cómo llegar en Google Maps" class="social-icon-btn">
+              <i class="fa-solid fa-map-location-dot text-sm"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna 2: Enlaces Rápidos + Contacto (Alineados a la izquierda) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 w-full lg:w-6/12">
+
+        <!-- Enlaces Rápidos / Legales -->
+        <nav aria-label="Enlaces Legales y Ayuda" class="flex flex-col gap-2 sm:gap-3 text-left">
+          <h3
+            class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white border-b-2 border-green-500 pb-0.5 sm:pb-1 w-max">
+            Enlaces Rápidos
+          </h3>
+          <ul class="space-y-1.5 sm:space-y-2.5 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+            <li>
+              <a routerLink="/privacy" class="footer-link min-h-[24px] py-1">
+                <i class="fa-solid fa-angle-right text-[10px] text-gray-400"></i>
+                <span>Privacidad</span>
+              </a>
+            </li>
+            <li>
+              <a routerLink="/terms" class="footer-link min-h-[24px] py-1">
+                <i class="fa-solid fa-angle-right text-[10px] text-gray-400"></i>
+                <span>Términos y Condiciones</span>
+              </a>
+            </li>
+            <li>
+              <a routerLink="/nosotros" class="footer-link min-h-[24px] py-1">
+                <i class="fa-solid fa-angle-right text-[10px] text-gray-400"></i>
+                <span>Preguntas Frecuentes</span>
+              </a>
+            </li>
+            <li>
+              <a routerLink="/productos" class="footer-link min-h-[24px] py-1">
+                <i class="fa-solid fa-angle-right text-[10px] text-gray-400"></i>
+                <span>Productos</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Información de Contacto -->
+        <div class="footer-contact flex flex-col gap-2 sm:gap-3 text-left">
+          <h3
+            class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white border-b-2 border-green-500 pb-0.5 sm:pb-1 w-max">
+            Contacto
+          </h3>
+          <ul class="space-y-1.5 sm:space-y-2.5 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+            <li class="flex items-start gap-2.5">
+              <i class="fa-solid fa-location-dot text-green-500 mt-0.5 shrink-0" aria-hidden="true"></i>
+              <span>Jorge Newbery 69, Marcos Paz, Bs. As.</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-phone text-green-500 shrink-0" aria-hidden="true"></i>
+              <a [href]="'https://wa.me/' + whatsappNumber" target="_blank" rel="noopener noreferrer"
+                class="min-h-[24px] inline-flex items-center hover:text-green-600 dark:hover:text-green-400 transition-colors focus-visible:outline-hidden focus-visible:underline">
+                +{{ whatsappNumber }}
+              </a>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-envelope text-green-500 shrink-0" aria-hidden="true"></i>
+              <a href="mailto:info@arecofix.com.ar"
+                class="min-h-[24px] inline-flex items-center hover:text-green-600 dark:hover:text-green-400 transition-colors focus-visible:outline-hidden focus-visible:underline">
+                info@arecofix.com.ar
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Barra Inferior de Copyright y Accesibilidad -->
+    <div
+      class="pt-4 sm:pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <p>
+        &copy; <a href="https://portfolio.arecofix.com.ar" target="_blank" rel="noopener noreferrer"
+          class="font-normal text-gray-900 dark:text-white hover:text-green-600 dark:hover:text-green-400 transition-colors underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:underline">
+          {{ currentYear }} <span class="font-ethnocentric tracking-wide">Arecofix</span></a>. Todos los derechos
+        reservados.
+      </p>
+      <div class="flex items-center gap-5">
+        <button (click)="openAccessibilityMenu($event)" type="button"
+          class="hover:text-green-600 dark:hover:text-green-400 inline-flex items-center gap-1.5 focus-visible:outline-hidden focus-visible:underline cursor-pointer min-h-[24px] py-1">
+          <i class="fa-solid fa-universal-access" aria-hidden="true"></i> Accesibilidad
+        </button>
+        <a routerLink="/sitemap"
+          class="hover:text-green-600 dark:hover:text-green-400 transition-colors focus-visible:outline-hidden focus-visible:underline min-h-[24px] inline-flex items-center py-1">
+          Mapa del sitio
+        </a>
+      </div>
+    </div>
+
+  </div>
+</footer>

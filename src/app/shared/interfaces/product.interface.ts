@@ -85,6 +85,8 @@ export interface ProductsParams extends Partial<Product> {
   ids?: string[];
   include_inactive?: boolean;
   minimal?: boolean;
+  /** Use the public aggregate stock RPC instead of embedding raw stock rows. */
+  public_stock?: boolean;
   stock_status?: 'all' | 'low_stock' | 'out_of_stock';
   is_paginated?: boolean;
   completeness_filter?: 'all' | 'missing_image' | 'missing_desc' | 'missing_seo' | 'missing_codes' | 'active' | 'inactive';

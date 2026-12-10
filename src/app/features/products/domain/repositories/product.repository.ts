@@ -15,6 +15,7 @@ export interface ImportProductSummary {
     description?: string;
     category_id?: string;
     brand_id?: string;
+    model_id?: string;
 }
 
 export interface BulkPriceUpdate {
@@ -27,7 +28,9 @@ export interface BulkPriceUpdate {
     stock?: number;
     brand_id?: string;
     category_id?: string;
+    model_id?: string;
     image_url?: string;
+    gallery_urls?: string[];
     sku?: string;
     barcode?: string;
     cost_price?: number;
@@ -45,7 +48,7 @@ export abstract class ProductRepository {
     abstract getAll(branch_id?: string): Observable<Product[]>;
     abstract getAllForImport(): Observable<ImportProductSummary[]>;
     abstract getById(id: string): Observable<Product | null>;
-    abstract getBySlug(slug: string): Observable<Product | null>;
+    abstract getBySlug(slug: string, publicStock?: boolean): Observable<Product | null>;
     abstract create(product: Product): Observable<Product>;
     abstract update(id: string, product: Partial<Product>): Observable<Product>;
     abstract delete(id: string): Observable<void>;

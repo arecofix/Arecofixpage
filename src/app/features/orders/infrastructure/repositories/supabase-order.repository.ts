@@ -89,10 +89,12 @@ export class SupabaseOrderRepository extends BaseRepository<Order> implements Or
       query = query.range(start, end);
     }
 
-    return from(query as any).pipe(
-      map(({ data, error }: any) => {
+    return from(
+      query as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>
+    ).pipe(
+      map(({ data, error }) => {
         if (error) this.errorHandler.handleError(error, 'getOrders');
-        return (data || []).map((row: any) => OrderMapper.toDomain(row));
+        return (data || []).map((row) => OrderMapper.toDomain(row));
       })
     );
   }
@@ -102,8 +104,13 @@ export class SupabaseOrderRepository extends BaseRepository<Order> implements Or
       this.supabase.from(this.tableName).select('*, items:order_items(*)')
     ).eq('id', id);
 
-    return from((query as any).maybeSingle()).pipe(
-      map(({ data, error }: any) => {
+    return from(
+      query.maybeSingle() as unknown as PromiseLike<{
+        data: Record<string, unknown> | null;
+        error: unknown;
+      }>
+    ).pipe(
+      map(({ data, error }) => {
         if (error) this.errorHandler.handleError(error, 'getOrderById');
         return data ? OrderMapper.toDomain(data) : null;
       })
@@ -153,12 +160,12 @@ export class SupabaseOrderRepository extends BaseRepository<Order> implements Or
         unit_price:   item.unit_price,
         // cost_price is a column on `products`, NOT on `order_items` — omitted intentionally
         subtotal:     item.subtotal,
-      } as any);
-      
+      } as Partial<Order>);
+
       // La tabla `order_items` no tiene columna `branch_id`, pero el BaseRepository
       // la inyecta globalmente si `useStrictBranchIsolation` está activado en `orders`.
-      delete (sanitized as any).branch_id;
-      
+      delete (sanitized as Record<string, unknown>)['branch_id'];
+
       sanitized.tenant_id = tenantId;
       return sanitized;
     });
@@ -171,11 +178,11 @@ export class SupabaseOrderRepository extends BaseRepository<Order> implements Or
   }
 
   updateOrderStatus(orderId: string, status: OrderStatus): Observable<void> {
-    const payload = {
+    const payload: Partial<Order> = {
       status,
       updated_at: new Date().toISOString(),
     };
-    return from(this.update(orderId, payload as any)).pipe(map(() => void 0));
+    return from(this.update(orderId, payload)).pipe(map(() => void 0));
   }
 
   getActiveCart(userId?: string, sessionId?: string): Observable<Order | null> {
@@ -196,8 +203,13 @@ export class SupabaseOrderRepository extends BaseRepository<Order> implements Or
 
     query = this.applyTenantFilter(query);
 
-    return from((query as any).order('created_at', { ascending: false }).limit(1)).pipe(
-      map(({ data, error }: any) => {
+    return from(
+      query.order('created_at', { ascending: false }).limit(1) as unknown as PromiseLike<{
+        data: Record<string, unknown>[] | null;
+        error: unknown;
+      }>
+    ).pipe(
+      map(({ data, error }) => {
         if (error) {
           this.errorHandler.handleError(error, 'getActiveCart');
         }

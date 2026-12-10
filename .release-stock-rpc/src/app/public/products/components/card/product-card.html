@@ -1,0 +1,169 @@
+<div class="group relative bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full overflow-hidden">
+  
+  <!-- Image Container -->
+  <div class="relative aspect-4/3 overflow-hidden bg-gray-50/50 dark:bg-gray-700/30 p-4 flex items-center justify-center group-hover:bg-gray-100/50 dark:group-hover:bg-gray-700/50 transition-colors duration-500">
+    <a [routerLink]="['/productos/detalle', product().slug]" class="absolute inset-0 block cursor-pointer">
+      @if ((product().image_url || product().gallery_urls?.[0]) && !hasImageError()) {
+      @if (isPriority()) {
+        <img 
+          [ngSrc]="product().image_url || product().gallery_urls?.[0] || ''" 
+          [alt]="product().name"
+          fill
+          priority
+          (error)="onImageError()"
+          class="object-contain mix-blend-multiply dark:mix-blend-normal group-hover:scale-110 transition-transform duration-700 ease-out p-4" 
+        />
+      } @else {
+        <img 
+          [ngSrc]="product().image_url || product().gallery_urls?.[0] || ''" 
+          [alt]="product().name"
+          fill
+          (error)="onImageError()"
+          class="object-contain mix-blend-multiply dark:mix-blend-normal group-hover:scale-110 transition-transform duration-700 ease-out p-4" 
+        />
+      }
+      } @else {
+        <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-800/50">
+          <i class="fas fa-camera text-3xl text-gray-300 dark:text-gray-600 mb-2"></i>
+          <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Sin imagen</span>
+        </div>
+      }
+    </a>
+    
+    <!-- Badges -->
+    <div class="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+      @if (product().featured) {
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-amber-950 shadow-sm uppercase tracking-wider">
+          <i class="fas fa-star mr-1 text-[8px]"></i> Destacado
+        </span>
+      }
+      @if (!isInStock()) {
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-gray-500 text-white shadow-sm uppercase tracking-wider">
+          <i class="fas fa-ban mr-1 text-[8px]"></i> Agotado
+        </span>
+      } @else if ((product().stock ?? 0) <= 5 && (product().stock ?? 0) > 0) {
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-500 text-white shadow-sm uppercase tracking-wider">
+          🔥 ¡Últimos!
+        </span>
+      }
+    </div>
+
+    <!-- Favorite Button (Conditional on login for Technical categories) -->
+    @if (showWishlist()) {
+      <button (click)="toggleFav($event)" class="absolute top-2 right-2 p-2 rounded-full bg-white/80 dark:bg-black/50 hover:bg-white dark:hover:bg-gray-700 transition-colors shadow-sm z-10 group/fav" [attr.aria-label]="isFavorite() ? 'Quitar de favoritos' : 'Agregar a favoritos'">
+          <i class="fa-heart transition-transform group-active/fav:scale-90" 
+             [class.fas]="isFavorite()" 
+             [class.far]="!isFavorite()" 
+             [class.text-red-500]="isFavorite()"
+             [class.text-gray-400]="!isFavorite() && !isFavorite()"
+             [class.dark:text-white]="!isFavorite()"></i>
+      </button>
+    }
+    
+    <!-- Quick View Trigger (Always available) -->
+    <button (click)="quickView.emit(product()); $event.stopPropagation()" 
+            aria-label="Vista rápida"
+            class="absolute top-2 left-2 w-8 h-8 flex items-center justify-center rounded-full bg-white/80 dark:bg-black/50 hover:bg-white dark:hover:bg-gray-700 shadow-sm z-10 opacity-0 group-hover:opacity-100 transition-all duration-300">
+      <i class="fas fa-search-plus text-[10px] text-gray-500 dark:text-gray-300"></i>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="p-3 sm:p-4 flex flex-col flex-1">
+    
+    <!-- Category Badge -->
+    <div class="mb-1.5">
+      <span class="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
+        {{ product().category_name || 'General' }}
+      </span>
+    </div>
+
+    <h3 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-tight">
+      <a [routerLink]="['/productos/detalle', product().slug]" class="inline-block p-1 -m-1">
+        {{ product().name }}
+      </a>
+    </h3>
+    
+    <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-4">
+      {{ product().description }}
+    </p>
+
+    <!-- Strategic Action Block (Unified UI) -->
+    <div class="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700">
+      <!-- CONVERSION BLOCK: Price + Buy -->
+      <div class="flex flex-col gap-3">
+        <div class="flex justify-between items-end">
+          <div class="flex flex-col">
+            <span class="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-0.5">
+              @if (!isLoggedIn() && isTechnicalCategory()) {
+                 Precio Minorista
+              } @else {
+                 Precio Web Autogestionado
+              }
+            </span>
+            <span class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight flex flex-col">
+              <span>
+                {{ formattedMainPrice() }}
+              </span>
+              @if (formattedSecondaryPrice()) {
+                <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5 flex items-center gap-1">
+                  {{ formattedSecondaryPrice() }}
+                </span>
+              }
+            </span>
+          </div>
+          
+          @if (formattedStrikethroughPrice()) {
+            <div class="flex flex-col items-end mb-1">
+              <span class="text-[10px] line-through text-gray-400">
+                {{ formattedStrikethroughPrice() }}
+              </span>
+              @if (isLoggedIn() && isTechnicalCategory() && product().retail_price && product().retail_price! > product().price) {
+                <span class="text-[10px] font-bold text-green-500 bg-green-50 dark:bg-green-900/20 px-1.5 rounded">
+                  -{{ ((1 - (product().price / product().retail_price!)) * 100).toFixed(0) }}% Gremio
+                </span>
+              } @else if (product().discount_percentage) {
+                <span class="text-[10px] font-bold text-green-500 bg-green-50 dark:bg-green-900/20 px-1.5 rounded">
+                  -{{ product().discount_percentage }}%
+                </span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- BANNER DE LEAD MINIATURA -->
+        @if (!isLoggedIn() && isTechnicalCategory()) {
+          <a [routerLink]="['/login']" [queryParams]="{ returnUrl: router.url }" class="w-full btn btn-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-lg h-8 shadow-sm justify-start font-medium text-xs">
+            <i class="fas fa-tools mr-1 opacity-70"></i> ¿Sos técnico? Iniciá sesión
+          </a>
+        }
+
+        <!-- Direct Purchase Action -->
+        <div class="flex flex-col gap-2">
+          @if (isInStock()) {
+              <button (click)="addToCart($event)" 
+                      data-cy="add-to-cart"
+                      class="w-full btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white border-none rounded-lg h-10 shadow-lg shadow-indigo-500/20 group/buy">
+                <i class="fas fa-cart-plus mr-2 group-hover/buy:scale-110 transition-transform"></i>
+                Añadir al Carrito
+              </button>
+            } @else {
+              <button disabled
+                      class="w-full btn btn-sm bg-gray-200 dark:bg-gray-800 text-gray-400 dark:text-gray-500 border-none rounded-lg h-10 cursor-not-allowed">
+                <i class="fas fa-times-circle mr-2"></i>
+                Agotado
+              </button>
+            }
+            <p class="text-[10px] text-center text-gray-400 dark:text-gray-500 italic leading-tight">
+              {{ valueProposition() }}
+            </p>
+          </div>
+        </div>
+      <!-- Detailed View Link (Clean Footer) -->
+      <a [routerLink]="['/productos/detalle', product().slug]" 
+         class="mt-3 block text-center text-[11px] font-bold text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 uppercase tracking-widest transition-colors py-2">
+        Ver Ficha Técnica <i class="fas fa-chevron-right ml-1 text-[8px]"></i>
+      </a>
+    </div>
+  </div>
+</div>

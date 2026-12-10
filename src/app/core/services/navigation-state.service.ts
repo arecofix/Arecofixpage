@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
@@ -16,7 +17,8 @@ export class NavigationStateService {
     // Automatically close the mobile menu on any successful routing transition
     this.router.events
       .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
       )
       .subscribe(() => {
         this.closeMobileMenu();

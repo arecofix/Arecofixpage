@@ -1,17 +1,45 @@
 import { Injectable, inject } from '@angular/core';
 import { BaseRepository } from '@app/core/repositories/base.repository';
-import { UserProfile } from '@app/features/authentication/domain/entities/user.entity';
+import { UserProfile, UserRole } from '@app/features/authentication/domain/entities/user.entity';
 import { LoggerService } from '@app/core/services/logger.service';
 import { Observable, from, map, switchMap } from 'rxjs';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
 import { AuthService } from '@app/core/services/auth.service';
 import { BranchContextService } from '@app/core/services/branch-context.service';
 
+export interface UnifiedClientRow extends UserProfile {
+  source: 'repair' | 'profile';
+  repair_count: number;
+  order_count: number;
+  repairs?: Array<{ id: string }>;
+  orders?: Array<{ id: string }>;
+}
+
+interface CreateClientInput {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  dni?: string;
+}
+
+interface SupabaseListResponse<T> {
+  data: T[] | null;
+  error: unknown;
+  count?: number | null;
+}
+
+interface BranchFilterableQuery<Q> {
+  in(column: string, values: string[]): Q;
+  eq(column: string, value: string): Q;
+}
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
-  protected override tableName = 'profiles'; // Point directly to profiles table
+  protected override tableName = 'profiles';
   protected override isGlobalTable = false;
   protected override useStrictBranchIsolation = true;
   protected override useSoftDeletes = true;
@@ -25,39 +53,41 @@ export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
     super(supabase, logger);
   }
 
-  private applyBranchFilter(query: any): any {
+  private applyBranchFilter<Q extends BranchFilterableQuery<Q>>(query: Q): Q {
     const profile = this.authService.getCurrentProfile();
-    const isGlobalAdmin = this.authService.isSuperAdmin() || profile?.role === 'tenant_owner';
     const contextBranchId = this.branchContextService.getBranchId();
-    const isCentralBranch = contextBranchId === 'de967f68-7b15-44c0-bc98-952ccf06e1e5' || !contextBranchId;
+    const isCentralBranch =
+      contextBranchId === 'de967f68-7b15-44c0-bc98-952ccf06e1e5' || !contextBranchId;
 
-    // Si estamos en la central, vemos todo sin importar si somos admin o no
     if (!isCentralBranch) {
       const branchId = contextBranchId || profile?.branch_id;
       if (branchId) {
-        // Group of branches that share clients
-        const sharedBranches = [
-          'de967f68-7b15-44c0-bc98-952ccf06e1e5', // Arecofix
-          // TODO: Add the second branch ID here when the user provides it
-        ];
-
-        if (sharedBranches.includes(branchId)) {
-          // If current branch is in the shared group, allow seeing clients from any branch in the group
-          return query.in('branch_id', sharedBranches);
-        } else {
-          // Otherwise, strictly filter to the current branch
-          return query.eq('branch_id', branchId);
-        }
+        const sharedBranches = ['de967f68-7b15-44c0-bc98-952ccf06e1e5'];
+        return sharedBranches.includes(branchId)
+          ? query.in('branch_id', sharedBranches)
+          : query.eq('branch_id', branchId);
       }
     }
     return query;
   }
 
-  createClient(item: any): Observable<UserProfile> {
+  private executeListQuery<T>(
+    query: PromiseLike<SupabaseListResponse<T>>,
+    context: string
+  ): Observable<T[]> {
+    return from(query).pipe(
+      map(({ data, error }) => {
+        if (error) this.errorHandler.handleError(error, context);
+        return data ?? [];
+      })
+    );
+  }
+
+  createClient(item: CreateClientInput): Observable<UserProfile> {
     const branchId = this.branchContextService.getBranchId();
     const clientPayload: Partial<UserProfile> = {
       id: crypto.randomUUID(),
-      role: 'user' as any,
+      role: UserRole.USER,
       is_guest: true,
       branch_id: branchId || undefined,
       first_name: item.first_name,
@@ -66,7 +96,7 @@ export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
       phone: item.phone || '',
       address: item.address || '',
       dni: item.dni || '',
-      is_active: true
+      is_active: true,
     };
     return this.create(clientPayload);
   }
@@ -75,20 +105,21 @@ export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
     if (!email && !phone) return from(Promise.resolve(null));
     const tenantId = this.tenantService.getTenantId();
     let query = this.supabase.from(this.tableName).select('*').eq('tenant_id', tenantId);
-    // Do not apply branch filter or role filter here because we need to find 
-    // if the email/phone exists anywhere in the tenant to prevent unique constraint errors.
-    
+
     if (email && phone) {
       query = query.or(`email.eq.${email},phone.eq.${phone}`);
     } else if (email) {
       query = query.eq('email', email);
-    } else {
+    } else if (phone) {
       query = query.eq('phone', phone);
     }
 
-    return from(query.limit(1).maybeSingle() as unknown as PromiseLike<{ data: UserProfile | null, error: unknown }>).pipe(
-      map(({ data }) => data)
-    );
+    return from(
+      query.limit(1).maybeSingle() as unknown as PromiseLike<{
+        data: UserProfile | null;
+        error: unknown;
+      }>
+    ).pipe(map(({ data }) => data));
   }
 
   searchClients(query: string, limit: number = 20): Observable<UserProfile[]> {
@@ -102,14 +133,14 @@ export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
 
     if (query && query.trim()) {
       const q = query.trim();
-      dbQuery = dbQuery.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
+      dbQuery = dbQuery.or(
+        `first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`
+      );
     }
 
-    return from(dbQuery.limit(limit) as any).pipe(
-      map(({ data, error }: any) => {
-        if (error) this.errorHandler.handleError(error, 'searchClients');
-        return (data || []) as UserProfile[];
-      })
+    return this.executeListQuery<UserProfile>(
+      dbQuery.limit(limit) as unknown as PromiseLike<SupabaseListResponse<UserProfile>>,
+      'searchClients'
     );
   }
 
@@ -120,39 +151,38 @@ export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
       .or('role.eq.user,is_guest.eq.true');
 
     dbQuery = this.applyTenantFilter(dbQuery);
-    // Removed applyBranchFilter so clients are visible tenant-wide
-    dbQuery = dbQuery
-      .order('created_at', { ascending: false })
-      .limit(limit);
+    dbQuery = dbQuery.order('created_at', { ascending: false }).limit(limit);
 
-    return from(dbQuery as any).pipe(
-      map(({ data, error }: any) => {
-        if (error) this.errorHandler.handleError(error, 'getRecentClients');
-        return (data || []) as UserProfile[];
-      })
+    return this.executeListQuery<UserProfile>(
+      dbQuery as unknown as PromiseLike<SupabaseListResponse<UserProfile>>,
+      'getRecentClients'
     );
   }
 
-  getUnifiedClients(): Observable<any[]> {
+  getUnifiedClients(): Observable<UnifiedClientRow[]> {
     let dbQuery = this.supabase
       .from(this.tableName)
       .select('*, repairs:repairs!repairs_client_id_fkey(id), orders:orders(id)')
       .or('role.eq.user,is_guest.eq.true');
 
     dbQuery = this.applyTenantFilter(dbQuery);
-    // Removed applyBranchFilter so clients are visible tenant-wide
 
-    return from(dbQuery as any).pipe(
-      map(({ data, error }: any) => {
+    return from(
+      dbQuery as unknown as PromiseLike<SupabaseListResponse<UnifiedClientRow>>
+    ).pipe(
+      map(({ data, error }) => {
         if (error) {
-          this.logger.warn(`Error fetching unified clients with counts, trying fallback without relations`, error);
-          return null; // Will trigger fallback in switchMap
+          this.logger.warn(
+            'Error fetching unified clients with counts, trying fallback without relations',
+            error
+          );
+          return null;
         }
-        return (data || []).map((c: any) => ({
+        return (data ?? []).map((c) => ({
           ...c,
-          source: c.is_guest ? 'repair' : 'profile',
+          source: (c.is_guest ? 'repair' : 'profile') as 'repair' | 'profile',
           repair_count: c.repairs?.length || 0,
-          order_count: c.orders?.length || 0
+          order_count: c.orders?.length || 0,
         }));
       }),
       switchMap((result) => {
@@ -162,7 +192,11 @@ export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
     );
   }
 
-  getPaginatedUnifiedClients(page: number, limit: number, searchTerm?: string): Observable<{ data: any[], total: number }> {
+  getPaginatedUnifiedClients(
+    page: number,
+    limit: number,
+    searchTerm?: string
+  ): Observable<{ data: UnifiedClientRow[]; total: number }> {
     const start = (page - 1) * limit;
     const end = start + limit - 1;
 
@@ -170,48 +204,49 @@ export class SupabaseCustomerRepository extends BaseRepository<UserProfile> {
       .from('v_unified_clients')
       .select('*', { count: 'exact' })
       .eq('tenant_id', this.tenantService.getTenantId());
-    // Removed applyBranchFilter so clients are visible tenant-wide
 
     if (searchTerm && searchTerm.trim()) {
       const q = searchTerm.trim();
-      dbQuery = dbQuery.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%,dni.ilike.%${q}%`);
+      dbQuery = dbQuery.or(
+        `first_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%,dni.ilike.%${q}%`
+      );
     }
 
     dbQuery = dbQuery.order('created_at', { ascending: false }).range(start, end);
 
-    return from(dbQuery as any).pipe(
-      map(({ data, error, count }: any) => {
+    return from(
+      dbQuery as unknown as PromiseLike<SupabaseListResponse<UnifiedClientRow>>
+    ).pipe(
+      map(({ data, error, count }) => {
         if (error) {
-          this.logger.error(`Error fetching paginated unified clients from view`, error);
+          this.logger.error('Error fetching paginated unified clients from view', error);
           this.errorHandler.handleError(error, 'getPaginatedUnifiedClients');
         }
-        return { data: data || [], total: count || 0 };
+        return { data: data ?? [], total: count ?? 0 };
       })
     );
   }
 
-  private getUnifiedClientsFallback(): Observable<any[]> {
+  private getUnifiedClientsFallback(): Observable<UnifiedClientRow[]> {
     let dbQuery = this.supabase
       .from(this.tableName)
       .select('*')
       .or('role.eq.user,is_guest.eq.true');
 
     dbQuery = this.applyTenantFilter(dbQuery);
-    // Removed applyBranchFilter so clients are visible tenant-wide
 
-    return from(dbQuery as any).pipe(
-      map(({ data, error }: any) => {
-        if (error) {
-          this.logger.error(`Error in fallback fetching unified clients`, error);
-          this.errorHandler.handleError(error, 'getUnifiedClients fallback');
-        }
-        return (data || []).map((c: any) => ({
+    return this.executeListQuery<UserProfile>(
+      dbQuery as unknown as PromiseLike<SupabaseListResponse<UserProfile>>,
+      'getUnifiedClients fallback'
+    ).pipe(
+      map((rows) =>
+        rows.map((c) => ({
           ...c,
-          source: c.is_guest ? 'repair' : 'profile',
+          source: (c.is_guest ? 'repair' : 'profile') as 'repair' | 'profile',
           repair_count: 0,
-          order_count: 0
-        }));
-      })
+          order_count: 0,
+        }))
+      )
     );
   }
 }

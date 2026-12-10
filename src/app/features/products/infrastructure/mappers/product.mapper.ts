@@ -79,6 +79,13 @@ export class ProductMapper {
     return sanitized;
   }
 
+  private static normalizeGalleryUrls(primaryImage: unknown, gallery: unknown): string[] {
+    const candidates = Array.isArray(gallery) ? gallery : gallery ? [gallery] : [];
+    const primaryUrl = this.sanitizeImageUrl(primaryImage);
+    const orderedUrls = [primaryUrl, ...candidates.map((image) => this.sanitizeImageUrl(image))];
+    return [...new Set(orderedUrls.filter((url) => url.length > 0))];
+  }
+
   static mapFromDb(p: Record<string, unknown>, branchIdOrOptions?: string | { branchId?: string }): Product {
     const branchId = typeof branchIdOrOptions === 'object' && branchIdOrOptions !== null
       ? branchIdOrOptions.branchId
@@ -103,10 +110,9 @@ export class ProductMapper {
       }
     }
 
-    const rawGallery = p['gallery_urls'] || (p['image_url'] ? [p['image_url']] : []);
-    const sanitizedGallery = Array.isArray(rawGallery)
-      ? rawGallery.map(img => this.sanitizeImageUrl(img))
-      : [this.sanitizeImageUrl(rawGallery)];
+    // gallery_urls is the full ordered image set; image_url remains its primary-image alias.
+    const primaryImageUrl = this.sanitizeImageUrl(p['image_url']);
+    const sanitizedGallery = this.normalizeGalleryUrls(primaryImageUrl, p['gallery_urls']);
 
     const specs = (typeof p['specifications'] === 'object' && p['specifications'] ? p['specifications'] : {}) as Record<string, any>;
 
@@ -129,12 +135,14 @@ export class ProductMapper {
 
     return {
       id: p['id'] as string,
+      tenant_id: p['tenant_id'] as string | undefined,
+      branch_id: (p['branch_id'] as string | null | undefined) ?? null,
       name: p['name'] as string,
       slug: p['slug'] as string,
       description: p['description'] as string,
       price: Number(p['price']),
       retail_price: p['retail_price'] !== undefined && p['retail_price'] !== null ? Number(p['retail_price']) : undefined,
-      image_url: this.sanitizeImageUrl(p['image_url']),
+      image_url: primaryImageUrl,
       gallery_urls: sanitizedGallery,
       media_metadata: (p['media_metadata'] || []) as Product['media_metadata'],
       category_id: p['category_id'] as string,
@@ -204,6 +212,13 @@ export class ProductMapper {
   static mapToDb(p: Partial<Product>): Record<string, unknown> {
     const raw = { ...p } as Record<string, any>;
 
+    if (raw['image_url'] !== undefined && raw['image_url'] !== null) {
+      raw['image_url'] = this.sanitizeImageUrl(raw['image_url']);
+    }
+    if (raw['gallery_urls'] !== undefined || raw['image_url']) {
+      raw['gallery_urls'] = this.normalizeGalleryUrls(raw['image_url'], raw['gallery_urls']);
+    }
+
     // Encapsulate UI-specific non-column fields into specifications JSONB
     const specifications: Record<string, any> = {
       ...(typeof raw['specifications'] === 'object' && raw['specifications'] ? raw['specifications'] : {})
@@ -257,6 +272,13 @@ export class ProductMapper {
   static mapUpdateToDb(p: Partial<Product>): Record<string, unknown> {
     const raw = { ...p } as Record<string, unknown>;
     const dbObj: Record<string, unknown> = {};
+
+    if (raw['image_url'] !== undefined && raw['image_url'] !== null) {
+      raw['image_url'] = this.sanitizeImageUrl(raw['image_url']);
+    }
+    if (raw['gallery_urls'] !== undefined) {
+      raw['gallery_urls'] = this.normalizeGalleryUrls(raw['image_url'], raw['gallery_urls']);
+    }
 
     // Handle specifications only if specifications or spec-related attributes were explicitly supplied
     const specFields = [

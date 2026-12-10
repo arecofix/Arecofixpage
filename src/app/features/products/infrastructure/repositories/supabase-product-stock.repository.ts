@@ -15,11 +15,10 @@ export class SupabaseProductStockRepository implements ProductStockRepository {
       return new Map<string, number>();
     }
 
-    const { data, error } = await this.supabase
-      .from('product_stock_per_branch')
-      .select('product_id, quantity')
-      .eq('branch_id', branchId)
-      .in('product_id', productIds);
+    const { data, error } = await this.supabase.rpc('get_public_stock_batch', {
+      p_product_ids: productIds,
+      p_branch_id: branchId,
+    });
 
     if (error) {
       throw new DatabaseError(error.message, error);
@@ -28,7 +27,7 @@ export class SupabaseProductStockRepository implements ProductStockRepository {
     const stockMap = new Map<string, number>();
     for (const row of (data || [])) {
       if (row.product_id) {
-        stockMap.set(row.product_id, Number(row.quantity ?? 0));
+        stockMap.set(row.product_id, Number(row.total_quantity ?? 0));
       }
     }
 

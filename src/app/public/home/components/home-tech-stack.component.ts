@@ -1,4 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { HomeContent } from '../public-home.content';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -15,14 +16,14 @@ import { CommonModule } from '@angular/common';
           <h2
             class="text-3xl font-bold text-gray-900 dark:text-white font-heading"
           >
-            {{ techServices().title }}
+            {{ techStack().title }}
           </h2>
           <p class="text-gray-700 dark:text-gray-400 mt-2">
-            {{ techServices().subtitle }}
+            {{ techStack().subtitle }}
           </p>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-          @for (item of techServices().items; track item.title) {
+          @for (item of techStack().items; track item.name) {
             <div
               class="glass-panel p-3 md:p-6 rounded-xl flex flex-col items-center justify-center text-center hover:bg-white/5 transition-colors h-full"
             >
@@ -35,15 +36,15 @@ import { CommonModule } from '@angular/common';
               <h3
                 class="text-sm md:text-lg font-bold text-gray-900 dark:text-white mb-1 md:mb-2 leading-tight"
               >
-                {{ item.title }}
+                {{ item.name }}
               </h3>
               <p
                 class="text-xs md:text-sm text-gray-700 dark:text-gray-400 mb-3 md:mb-4 leading-relaxed"
               >
-                {{ item.description }}
+                {{ item.role }}
               </p>
               <div class="flex flex-wrap justify-center gap-1 md:gap-2 mt-auto">
-                @for (feat of item.features; track $index) {
+                @for (feat of [item.category]; track feat) {
                   <span
                     class="text-[10px] md:text-xs bg-gray-200 dark:bg-white/10 px-1.5 py-0.5 md:px-2 md:py-1 rounded text-gray-700 dark:text-gray-300 font-mono"
                     >{{ feat }}</span
@@ -58,5 +59,5 @@ import { CommonModule } from '@angular/common';
   `,
 })
 export class HomeTechStackComponent {
-  techServices = input.required<any>();
+  techStack = input.required<HomeContent['techStack']>();
 }

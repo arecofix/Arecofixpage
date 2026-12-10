@@ -11,6 +11,7 @@ export interface Brand {
     created_at: string;
     updated_at: string;
     deleted_at?: string;
+    tenant_id?: string;
 }
 
 /**

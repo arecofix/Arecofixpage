@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   inject,
   signal,
   computed,
@@ -12,6 +13,7 @@ import {
   ElementRef,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   FormGroup,
@@ -98,6 +100,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
   validateStockUseCase = inject(ValidateStockUseCase);
 
   private platformId = inject(PLATFORM_ID);
+  private destroyRef = inject(DestroyRef);
 
   // ── Form ───────────────────────────────────────────────
   checkoutForm: FormGroup = this.fb.group({
@@ -213,7 +216,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   ngOnInit(): void {
     // Mercado Pago return query params
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const status = params['status'] || params['collection_status'];
       const paymentId = params['payment_id'] || params['collection_id'];
       const orderId = params['external_reference'] || params['order_id'];
@@ -260,7 +263,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
     // Shipping por CP
     this.checkoutForm
       .get('address.postal_code')
-      ?.valueChanges.pipe(debounceTime(800), distinctUntilChanged())
+      ?.valueChanges.pipe(debounceTime(800), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((cp) => {
         if (cp && cp.length === 4) this.calculateShipping(cp);
         else this.shippingQuote.set(null);
@@ -270,7 +273,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
     if (initialCp && initialCp.length === 4) this.calculateShipping(initialCp);
 
     // Cross-selling
-    this.productService.getData({ _page: 1 }).subscribe((res) => {
+    this.productService.getData({ _page: 1 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
       const inCartIds = this.cartService.cartItems().map((i) => i.product.id);
       const suggestions = (res.data || [])
         .filter((p) => !inCartIds.includes(p.id))
@@ -403,7 +406,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
   private calculateShipping(cp: string) {
     this.isCalculatingShipping.set(true);
     const cartTotal = this.cartService.totalPrice();
-    this.shippingService.calculateShipping(cp, cartTotal).subscribe({
+    this.shippingService.calculateShipping(cp, cartTotal).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (quote) => {
         this.shippingQuote.set(quote);
         this.isCalculatingShipping.set(false);

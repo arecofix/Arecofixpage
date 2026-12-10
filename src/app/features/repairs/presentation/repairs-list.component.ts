@@ -1,12 +1,14 @@
 import {
   Component,
   OnInit,
+  DestroyRef,
   inject,
   signal,
   computed,
   effect,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RepairsStore } from '../application/services/repairs.store';
@@ -301,6 +303,7 @@ export class RepairListComponent implements OnInit {
   store = inject(RepairsStore);
   repository = inject(RepairsRepository);
   private optimizer = inject(ImageOptimizerService);
+  private destroyRef = inject(DestroyRef);
 
   // Estados locales (Signals)
   repairsList = signal<RepairListDto[]>([]);
@@ -358,7 +361,9 @@ export class RepairListComponent implements OnInit {
       searchTerm: this.searchTerm(),
     };
 
-    this.store.getRepairsPage(pageToLoad, this.pageSize(), filters).subscribe({
+    this.store.getRepairsPage(pageToLoad, this.pageSize(), filters)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (result) => {
         this.totalCount.set(result.totalCount);
         if (append) {

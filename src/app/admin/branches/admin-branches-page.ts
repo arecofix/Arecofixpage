@@ -8,6 +8,7 @@ import {
   ChangeDetectionStrategy,
   DestroyRef,
 } from '@angular/core';
+import { slugify } from '@app/shared/utils/slug.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, take } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -285,8 +286,7 @@ export class AdminBranchesPage implements OnInit {
     this.saving.set(true);
     this.error.set(null);
 
-    const slug =
-      payload.slug || payload.name.toLowerCase().trim().replace(/\s+/g, '-');
+    const slug = payload.slug || slugify(payload.name);
 
     try {
       if (this.isEditing() && (payload as Branch).id) {

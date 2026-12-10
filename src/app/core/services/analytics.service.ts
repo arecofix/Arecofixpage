@@ -1,4 +1,5 @@
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isPlatformBrowser } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -32,8 +33,8 @@ export class AnalyticsService {
                 this.initGoogleAnalytics();
                 this.initMetaPixel();
             }, 3500);
-            this.setupRouterTracking();
         }
+        this.setupRouterTracking();
     }
 
     private isPlaceholder(key: string | undefined | null): boolean {
@@ -45,8 +46,10 @@ export class AnalyticsService {
     }
 
     private setupRouterTracking() {
+        if (!this.isBrowser) return;
         this.router.events.pipe(
-            filter(event => event instanceof NavigationEnd)
+            filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+            takeUntilDestroyed()
         ).subscribe(() => {
             this.trackPageView();
         });

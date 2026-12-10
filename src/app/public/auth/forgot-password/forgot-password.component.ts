@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@app/core/services/auth.service';
+import { parseAuthError } from '../utils/auth-error.util';
 
 @Component({
   selector: 'app-forgot-password',
@@ -133,22 +134,7 @@ export class ForgotPasswordComponent {
     }
   }
 
-  private parseAuthError(error: any): string {
-    const errorMsg = error?.message || error || '';
-    if (
-      typeof errorMsg === 'string' &&
-      errorMsg.toLowerCase().includes('user not found')
-    ) {
-      return 'No existe una cuenta con este email.';
-    }
-    if (
-      typeof errorMsg === 'string' &&
-      errorMsg.toLowerCase().includes('token has expired or is invalid')
-    ) {
-      return 'El código es inválido o ha expirado.';
-    }
-    return typeof errorMsg === 'string'
-      ? errorMsg
-      : 'Error al procesar la solicitud.';
+  private parseAuthError(error: unknown): string {
+    return parseAuthError(error, 'Error al procesar la solicitud.');
   }
 }

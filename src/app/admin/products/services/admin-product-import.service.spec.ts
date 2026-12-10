@@ -10,12 +10,18 @@ import { CategoryRepository } from '@app/features/products/domain/repositories/c
 import { ProductsStore } from '@app/features/products/application/services/products.store';
 import { StockManagementService } from '@app/features/products/application/services/stock-management.service';
 import { BranchContextService } from '@app/core/services/branch-context.service';
+import { BranchRepository } from '@app/core/repositories/branch.repository';
+import { TenantService } from '@app/core/services/tenant.service';
+import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
 
 describe('AdminProductImportService', () => {
   let service: AdminProductImportService;
   let csvService: CsvService;
   let mockProductRepo: any;
   let mockAdminProductService: any;
+  let mockBranchRepo: { getById: jest.Mock };
+  const tenantId = 'bba26ccd-59ce-471c-aac0-4c1f5513de3b';
+  let currentBranchId: string | null;
 
   beforeEach(() => {
     mockProductRepo = {
@@ -27,6 +33,7 @@ describe('AdminProductImportService', () => {
             slug: 'modulo-samsung-a10',
             sku: 'MOD-A10',
             price: 10000,
+            gallery_urls: ['products/a10.webp', 'products/a10-detail.webp'],
           },
         ]),
       ),
@@ -55,6 +62,10 @@ describe('AdminProductImportService', () => {
       getBrands: jest.fn().mockResolvedValue([{ id: 'b-1', name: 'Samsung' }]),
       getCategories: jest.fn().mockResolvedValue([{ id: 'c-1', name: 'Módulos' }]),
     };
+    mockAdminProductService.getBrands.mockResolvedValue([{ id: 'b-1', name: 'Samsung', tenant_id: tenantId }]);
+    mockAdminProductService.getCategories.mockResolvedValue([{ id: 'c-1', name: 'Módulos', tenant_id: tenantId }]);
+    mockBranchRepo = { getById: jest.fn().mockReturnValue(of(null)) };
+    currentBranchId = null;
 
     TestBed.configureTestingModule({
       providers: [
@@ -75,7 +86,10 @@ describe('AdminProductImportService', () => {
         { provide: CategoryRepository, useValue: { create: jest.fn() } },
         { provide: ProductsStore, useValue: { clearCache: jest.fn() } },
         { provide: StockManagementService, useValue: { updateStock: jest.fn() } },
-        { provide: BranchContextService, useValue: { getBranchId: () => null } },
+        { provide: BranchContextService, useValue: { getBranchId: () => currentBranchId } },
+        { provide: BranchRepository, useValue: mockBranchRepo },
+        { provide: TenantService, useValue: { getTenantId: () => tenantId } },
+        { provide: SUPABASE_CLIENT, useValue: { from: jest.fn() } },
       ],
     });
 
@@ -125,7 +139,38 @@ describe('AdminProductImportService', () => {
         brand_id: 'b-1',
         category_id: 'c-1',
         image_url: 'https://cdn.example.com/a10.webp',
+        gallery_urls: ['https://cdn.example.com/a10.webp', 'products/a10.webp', 'products/a10-detail.webp'],
       }),
+    ]);
+  });
+
+  it('rejects new products when there is no selected branch', async () => {
+    const csvContent = 'name,price\nNuevo producto,1200';
+    const report = await service.importProductsFromCSV(new File([csvContent], 'catalogo.csv', { type: 'text/csv' }));
+
+    expect(report.inserted).toBe(0);
+    expect(report.details[0]).toContain('Seleccioná una sucursal');
+    expect(mockProductRepo.upsertMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects category UUIDs that are not in the current tenant', async () => {
+    const csvContent = 'name,price,category_id\nNuevo producto,1200,22222222-2222-4222-8222-222222222222';
+    const report = await service.importProductsFromCSV(new File([csvContent], 'catalogo.csv', { type: 'text/csv' }));
+
+    expect(report.inserted).toBe(0);
+    expect(report.details[0]).toContain('no pertenece al tenant actual');
+    expect(mockProductRepo.upsertMany).not.toHaveBeenCalled();
+  });
+
+  it('inserts new products with the selected tenant and validated branch', async () => {
+    currentBranchId = 'de967f68-7b15-44c0-bc98-952ccf06e1e5';
+    mockBranchRepo.getById.mockReturnValue(of({ id: currentBranchId, tenant_id: tenantId }));
+    const csvContent = 'name,price\nNuevo producto,1200';
+
+    await service.importProductsFromCSV(new File([csvContent], 'catalogo.csv', { type: 'text/csv' }));
+
+    expect(mockProductRepo.upsertMany).toHaveBeenCalledWith([
+      expect.objectContaining({ tenant_id: tenantId, branch_id: currentBranchId, is_global: false }),
     ]);
   });
 });

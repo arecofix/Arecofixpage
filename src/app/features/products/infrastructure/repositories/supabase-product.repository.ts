@@ -55,8 +55,8 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
     super(supabase, logger);
   }
 
-  getBySlug(slug: string): Observable<Product | null> {
-    return this.findWithFilters({ slug, _page: 1, _per_page: 1, minimal: false }).pipe(
+  getBySlug(slug: string, publicStock = false): Observable<Product | null> {
+    return this.findWithFilters({ slug, _page: 1, _per_page: 1, minimal: false, public_stock: publicStock }).pipe(
       map(res => (res.data && res.data.length > 0 ? (res.data[0] as unknown as Product) : null))
     );
   }
@@ -91,7 +91,10 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
       id, name, slug, price, retail_price, currency, cost_price, image_url, category_id, brand_id, 
       is_active, is_featured, sku, barcode, created_at, updated_at, is_global, stock, branch_id`;
 
-    selectFields += `, branch_stock:product_stock_per_branch(quantity, branch_id, min_stock_alert), variants:product_variants(*)`;
+    if (!params.public_stock) {
+      selectFields += `, branch_stock:product_stock_per_branch(quantity, branch_id, min_stock_alert)`;
+    }
+    selectFields += `, variants:product_variants(*)`;
 
     if (!minimal) {
       selectFields += ', description, media_metadata, gallery_urls, specifications, meta_title, meta_description, og_image, seo_keywords, warranty_days, tax_percentage, weight, dimensions, cross_sell_products, offer_start_date, offer_end_date';
@@ -198,20 +201,50 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
     }
 
     return from(query as unknown as PromiseLike<{ data: Record<string, unknown>[], count: number, error: unknown }>).pipe(
-      map((res) => {
+      switchMap((res) => {
         const { data, count, error } = res;
         if (error) this.errorHandler.handleError(error, 'findWithFilters');
 
         const totalItems = count || 0;
         const pages = Math.max(1, Math.ceil(totalItems / _per_page));
 
-        let products = (data || []).map((p: Record<string, unknown>) => ProductMapper.mapFromDb(p, branch_id || undefined));
-
-        return {
+        const rows = data || [];
+        const toResponse = (products: Record<string, unknown>[]): ProductsResponse => ({
           pages,
           items: totalItems,
-          data: products,
-        } as unknown as ProductsResponse;
+          data: products.map((product) => ProductMapper.mapFromDb(product, branch_id || undefined)),
+        } as unknown as ProductsResponse);
+
+        if (!params.public_stock || rows.length === 0) {
+          return of(toResponse(rows));
+        }
+
+        return from(this.supabase.rpc('get_public_stock_batch', {
+          p_product_ids: rows.map((product) => String(product['id'])),
+          p_branch_id: branch_id ?? null,
+        })).pipe(
+          map(({ data: stockRows, error: stockError }) => {
+            if (stockError) this.errorHandler.handleError(stockError, 'findWithFilters public stock');
+            const publicStockRows = (stockRows || []) as Array<{
+              product_id: string;
+              branch_id: string | null;
+              total_quantity: number;
+            }>;
+            const stockByProduct = new Map(
+              publicStockRows.map((stock) => [stock.product_id, stock]),
+            );
+            const productsWithStock = rows.map((product) => {
+              const stock = stockByProduct.get(String(product['id']));
+              return {
+                ...product,
+                branch_stock: stock
+                  ? [{ branch_id: stock.branch_id, quantity: stock.total_quantity }]
+                  : [],
+              };
+            });
+            return toResponse(productsWithStock);
+          }),
+        );
       })
     );
   }
@@ -322,7 +355,7 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
 
       while (hasMore) {
         const query = this.applyTenantFilter(
-          this.supabase.from('products').select('id, name, slug, sku, price, stock, branch_id')
+          this.supabase.from('products').select('id, name, slug, sku, price, stock, branch_id, gallery_urls')
         ).range(fromIdx, fromIdx + CHUNK - 1);
         
         const { data, error } = await (query as unknown as PromiseLike<{ data: Record<string, unknown>[], error: unknown }>);
@@ -351,7 +384,11 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
         if (item.stock !== undefined) payload['stock'] = item.stock;
         if (item.brand_id !== undefined) payload['brand_id'] = item.brand_id;
         if (item.category_id !== undefined) payload['category_id'] = item.category_id;
-        if (item.image_url !== undefined) payload['image_url'] = item.image_url;
+        if (item.model_id !== undefined) payload['model_id'] = item.model_id;
+        if (item.image_url !== undefined) {
+          payload['image_url'] = item.image_url;
+          if (item.gallery_urls !== undefined) payload['gallery_urls'] = item.gallery_urls;
+        }
         if (item.sku !== undefined) payload['sku'] = item.sku;
         if (item.barcode !== undefined) payload['barcode'] = item.barcode;
         if (item.cost_price !== undefined) payload['cost_price'] = item.cost_price;

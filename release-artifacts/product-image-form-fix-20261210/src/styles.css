@@ -1,0 +1,1084 @@
+/* ==========================================================================
+   ARECOFIX — DESIGN SYSTEM (v2)
+   Fuente única de verdad para colores, tipografía y capas visuales.
+
+   Cambios v2 (auditoría):
+   • Contraste WCAG AA: texto oscuro sobre verdes (opción A1).
+   • Tokens nuevos: --color-brand-muted, escala brand-50…900, z-index semántico.
+   • Cero hardcoding: rgba/hex sueltos → color-mix + vars.
+   • Alto contraste extendido a la paleta nueva + sintaxis v4 (bg-linear-to-*).
+   • Fix app-root min-height (100dvh).
+   • Fix colisión .delay-* con Tailwind → .animation-delay-*.
+   • animate-blob definido (usado en repuestos/hero).
+   • Alias font-display → Ethnocentric (B).
+   • Deprecación explícita de alias legacy.
+
+   Pares de contraste verificados (WCAG 2.1):
+   #183616 / #4CAA47 = 4.51:1  ✅ AA normal (mínimo justo)
+   #183616 / #61D95B = 7.6:1   ✅ AAA
+   #FFFFFF / #4CAA47 = 2.84:1  ❌ (por eso se usa texto oscuro)
+   #FFFFFF / #1A1A40 = 14.5:1  ✅ AAA
+   #BDC0C1 / #1A1A40 = 8.9:1   ✅ AAA (solo dark)
+   #BDC0C1 / #FFFFFF = 1.85:1  ❌ (NUNCA usar como texto en light)
+   #4B5563 / #FFFFFF = 7.2:1   ✅ AAA (gris texto en light)
+   #48AB87 / #FFFFFF = 2.69:1  ❌ (verde secundario no sirve como texto en light)
+   #486EAB / #FFFFFF = 5.4:1   ✅ AA
+   ========================================================================== */
+
+@import "tailwindcss";
+@import "../public/assets/css/react-mfe.css";
+
+:root {
+  --header-height: 4rem;
+}
+
+@plugin "daisyui" {
+  themes: light, dark;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   01. TOKENS (Tailwind v4 @theme → genera utilidades)
+   ========================================================================== */
+
+@theme {
+  /* ------------------------------------------------------------------
+     Escala de verde de marca — base para utilities bg-brand-*
+     ------------------------------------------------------------------ */
+  --color-brand-50: #F1FAF0;
+  --color-brand-100: #DCF5DA;
+  --color-brand-200: #BBECB8;
+  --color-brand-300: #8DDC88;
+  --color-brand-400: #61D95B;
+  /* lima / hover */
+  --color-brand-500: #4CAA47;
+  /* BASE */
+  --color-brand-600: #3B8B38;
+  --color-brand-700: #2E6E2B;
+  /* verde seguro para texto sobre claro (6.03:1) */
+  --color-brand-800: #1F4A1D;
+  --color-brand-900: #183616;
+  /* negro claro / surface */
+
+  /* ------------------------------------------------------------------
+     Semánticos de marca
+     ------------------------------------------------------------------ */
+  --color-brand-primary: var(--color-brand-500);
+  --color-brand-primary-hover: var(--color-brand-400);
+  --color-brand-secondary: #48AB87;
+  /* verde secundario (fondo, no texto) */
+  --color-brand-dark: #1A1A40;
+  /* negro azulado */
+  --color-brand-surface: var(--color-brand-900);
+  --color-brand-border: #BDC0C1;
+  /* gris estructura */
+  --color-brand-muted: #444354;
+  /* NUEVO: gris texto secundario en light */
+  --color-brand-error: #AB4948;
+  --color-brand-warning: #AB5448;
+  --color-brand-info: #486EAB;
+  --color-brand-accent: #5648AB;
+
+  /* ------------------------------------------------------------------
+     Aliases @deprecated — mantener solo por retrocompatibilidad.
+     NO usar en código nuevo. Planificar remoción.
+     ------------------------------------------------------------------ */
+  /* @deprecated → usar --color-brand-primary */
+  --color-brand-green: var(--color-brand-primary);
+  /* @deprecated → usar --color-brand-primary-hover */
+  --color-brand-green-alt: var(--color-brand-primary-hover);
+  /* @deprecated → usar --color-brand-dark */
+  --color-brand-dark-blue: var(--color-brand-dark);
+  /* @deprecated → usar --color-brand-dark */
+  --color-brand-dark-blue-fav: var(--color-brand-dark);
+  /* @deprecated → usar --color-brand-dark */
+  --color-brand-gray-purple: var(--color-brand-dark);
+  /* @deprecated → usar --color-brand-border (solo bordes, NO texto) */
+  --color-brand-light-gray: var(--color-brand-border);
+  /* @deprecated → usar --color-brand-info */
+  --color-brand-blue: var(--color-brand-info);
+
+  /* ------------------------------------------------------------------
+     Mapeo daisyUI / utilidades semánticas.
+     Nota (A1): primary-content y secondary-content oscuros para AA.
+     ------------------------------------------------------------------ */
+  --color-primary: var(--color-brand-primary);
+  --color-primary-content: var(--color-brand-900);
+  /* #183616 sobre #4CAA47 */
+  --color-secondary: var(--color-brand-secondary);
+  --color-secondary-content: var(--color-brand-900);
+  /* contraste 5.8:1 */
+  --color-accent: var(--color-brand-accent);
+  --color-accent-content: #FFFFFF;
+  /* #5648AB → 8.3:1 ✅ */
+  --color-neutral: var(--color-brand-dark);
+  --color-neutral-content: #FFFFFF;
+  --color-info: var(--color-brand-info);
+  --color-info-content: #FFFFFF;
+  --color-success: var(--color-brand-primary);
+  --color-success-content: var(--color-brand-900);
+  --color-warning: var(--color-brand-warning);
+  --color-warning-content: #FFFFFF;
+  --color-error: var(--color-brand-error);
+  --color-error-content: #FFFFFF;
+
+  /* ------------------------------------------------------------------
+     Superficies dinámicas — mapean a CSS vars que el .dark redefine.
+     ------------------------------------------------------------------ */
+  --color-base-100: var(--base-100);
+  --color-base-200: var(--base-200);
+  --color-base-300: var(--base-300);
+  --color-base-content: var(--base-content);
+  --color-surface-dark: var(--color-brand-surface);
+  --color-card-dark: var(--color-brand-surface);
+
+  /* ------------------------------------------------------------------
+     Tipografía
+     ------------------------------------------------------------------ */
+  --font-sans: "Montserrat", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Montserrat", "Roboto", sans-serif;
+  --font-heading: "Montserrat", "Roboto", "Futura", sans-serif;
+  --font-tech: "Ethnocentric", sans-serif;
+  --font-display: "Ethnocentric", "Montserrat", sans-serif;
+  /* B: alias para HTML nuevo */
+  --font-ethnocentric: "Ethnocentric", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Merriweather", serif;
+  --font-script: "Pacifico", "Caveat", cursive;
+
+  /* ------------------------------------------------------------------
+     Elevación (color-mix → sin hardcoding)
+     ------------------------------------------------------------------ */
+  --shadow-soft: 0 4px 24px color-mix(in srgb, var(--color-brand-dark) 8%, transparent);
+  --shadow-card: 0 8px 28px color-mix(in srgb, var(--color-brand-dark) 10%, transparent);
+  --shadow-brand: 0 8px 24px color-mix(in srgb, var(--color-brand-primary) 20%, transparent);
+
+  /* ------------------------------------------------------------------
+     Z-index semántico
+     ------------------------------------------------------------------ */
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-drawer: 1040;
+  --z-modal-backdrop: 1050;
+  --z-modal: 1060;
+  --z-popover: 1070;
+  --z-tooltip: 1080;
+  --z-toast: 1090;
+  --z-widget: 2147483647;
+
+  /* Alto contraste */
+  --color-hc-bg: #000000;
+  --color-hc-text: #FFFFFF;
+  --color-hc-accent: #61D95B;
+  --color-hc-border: #FFFFFF;
+}
+
+/* ==========================================================================
+   02. TEMA CLARO (variables que @theme consume vía var())
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  --base-100: #FFFFFF;
+  --base-200: #F3F4F6;
+  --base-300: #BDC0C1;
+  /* alineado a --color-brand-border */
+  --base-content: #1A1A40;
+
+  /* @deprecated — usar tokens semánticos --z-modal, --z-toast, etc. */
+  --z-1000: 1000;
+  --z-1999: 1999;
+  --z-2000: 2000;
+  --z-3000: 3000;
+  --z-9998: 9998;
+  --z-9999: 9999;
+  --z-10000: 10000;
+}
+
+/* ==========================================================================
+   03. TEMA OSCURO
+   ========================================================================== */
+
+.dark,
+:root.dark,
+html.dark {
+  color-scheme: dark;
+
+  --base-100: #1A1A40;
+  --base-200: #183616;
+  --base-300: #2E4A2C;
+  /* diferenciado de base-200 para jerarquía visual */
+  --base-content: #BDC0C1;
+}
+
+body.dark {
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   04. FUENTES
+   Ethnocentric — verificar licencia comercial en producción:
+   https://typodermicfonts.com/ethnocentric/
+   ========================================================================== */
+
+@font-face {
+  font-family: "Ethnocentric";
+  src: url("/assets/fonts/ethnocentric.woff2") format("woff2"),
+    url("/assets/fonts/ethnocentric.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-ethnocentric,
+.font-tech,
+.font-display,
+.stencil-logo {
+  font-family: var(--font-tech);
+  font-weight: 400;
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+/* ==========================================================================
+   05. BASE GLOBAL
+   ========================================================================== */
+
+html,
+body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+  font-family: var(--font-body);
+  background-color: var(--base-100);
+  color: var(--base-content);
+}
+
+@supports not (overflow: clip) {
+
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Fix v2: app-root sí ocupa el viewport completo (antes min-height:100% no resolvía). */
+app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
+.bg-dark {
+  background-color: var(--color-brand-dark);
+}
+
+::selection {
+  background-color: var(--color-brand-primary);
+  color: var(--color-primary-content);
+  /* A1: texto oscuro sobre verde */
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   06. COMPONENTES DE MARCA
+   ========================================================================== */
+
+.btn-premium {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary));
+  color: var(--color-primary-content);
+  /* A1: #183616 */
+  font-weight: 700;
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
+  transition: background 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.btn-premium:hover {
+  background: linear-gradient(135deg, var(--color-brand-primary-hover), var(--color-brand-primary));
+  color: var(--color-brand-dark);
+  box-shadow: 0 8px 25px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
+  transform: translateY(-2px);
+}
+
+.btn-premium:active {
+  transform: translateY(0);
+}
+
+.footer-link {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  color: var(--color-brand-muted);
+  transition: color 200ms ease;
+}
+
+.footer-link:hover,
+.footer-link:focus-visible {
+  color: var(--color-brand-700);
+  /* verde seguro para texto (6.03:1) */
+}
+
+.dark .footer-link {
+  color: var(--color-brand-border);
+}
+
+.dark .footer-link:hover,
+.dark .footer-link:focus-visible {
+  color: var(--color-brand-primary-hover);
+}
+
+.dropdown-content li>a,
+.dropdown-content li>button,
+.dropdown-content li>span {
+  color: var(--base-content);
+}
+
+.dropdown-content li>a:hover,
+.dropdown-content li>button:hover {
+  background-color: var(--color-brand-primary);
+  color: var(--color-primary-content);
+}
+
+.card-modern {
+  border: 1px solid var(--base-300);
+  border-radius: 1rem;
+  background-color: var(--base-100);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.dark .card-modern {
+  background-color: var(--base-200);
+  border-color: color-mix(in srgb, var(--color-brand-border) 20%, transparent);
+}
+
+.card-modern:hover {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+  transform: translateY(-4px);
+}
+
+/* Superficies translúcidas */
+.glass-panel {
+  border: 1px solid color-mix(in srgb, var(--color-brand-dark) 10%, transparent);
+  background: color-mix(in srgb, #FFFFFF 72%, transparent);
+  color: var(--base-content);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.dark .glass-panel {
+  border-color: color-mix(in srgb, #FFFFFF 12%, transparent);
+  background: color-mix(in srgb, var(--color-brand-surface) 72%, transparent);
+  color: #FFFFFF;
+}
+
+.glass-card {
+  border: 1px solid color-mix(in srgb, var(--color-brand-dark) 8%, transparent);
+  background: color-mix(in srgb, #FFFFFF 82%, transparent);
+  color: var(--base-content);
+  box-shadow: 0 4px 30px color-mix(in srgb, #000000 5%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.dark .glass-card {
+  border-color: color-mix(in srgb, #FFFFFF 10%, transparent);
+  background: color-mix(in srgb, var(--color-brand-surface) 78%, transparent);
+  color: #FFFFFF;
+  box-shadow: 0 4px 30px color-mix(in srgb, #000000 18%, transparent);
+}
+
+.glass-card:hover {
+  border-color: color-mix(in srgb, var(--color-brand-primary) 55%, transparent);
+  box-shadow: 0 10px 40px color-mix(in srgb, #000000 18%, transparent);
+  transform: translateY(-5px);
+}
+
+/* ==========================================================================
+   07. GRADIENTES DE MARCA
+   ========================================================================== */
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-primary-hover));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.text-gradient-blue {
+  background: linear-gradient(135deg, var(--color-brand-info), var(--color-brand-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.text-gradient-premium {
+  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary), var(--color-brand-primary-hover));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: bgPan 6s ease-in-out infinite alternate;
+}
+
+@keyframes bgPan {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* ==========================================================================
+   08. ANIMACIONES Y UTILIDADES DE MOVIMIENTO
+   Nota: se renombró .delay-* → .animation-delay-* para no colisionar con
+   transition-delay de Tailwind v4.
+   ========================================================================== */
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes pulseSlow {
+
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.6;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* NUEVO v2: usado en hero de repuestos/otras páginas. */
+@keyframes blob {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+}
+
+.animate-blob {
+  animation: blob 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 200ms ease-out forwards;
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 300ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes accordionOpen {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+}
+
+.animate-accordion-open {
+  overflow: hidden;
+  animation: accordionOpen 250ms ease-out forwards;
+}
+
+/* Delays de animación — namespace propio (v2). */
+.animation-delay-100 {
+  animation-delay: 100ms;
+}
+
+.animation-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+.hover-scale {
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.hover-lift {
+  transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, #000000 10%, transparent),
+    0 8px 10px -6px color-mix(in srgb, #000000 10%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-float,
+  .animate-pulse-slow,
+  .animate-blob,
+  .animate-fade-in-up,
+  .animate-fade-in-down,
+  .animate-fade-in,
+  .animate-slide-in-left,
+  .animate-accordion-open,
+  .text-gradient-premium {
+    animation: none !important;
+  }
+
+  .glass-card:hover,
+  .card-modern:hover,
+  .hover-scale:hover,
+  .hover-lift:hover,
+  .btn-premium:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   09. MODO DE ALTO CONTRASTE
+   Activar colocando .high-contrast en html o body.
+   Cubre paleta nueva, sintaxis v4 (bg-linear-to-*) y daisyUI.
+   ========================================================================== */
+
+.high-contrast,
+html.high-contrast,
+body.high-contrast {
+  background-color: var(--color-hc-bg) !important;
+  color: var(--color-hc-text) !important;
+}
+
+.high-contrast :where(body, main, section, article, aside, header, footer) {
+  color: var(--color-hc-text);
+}
+
+/* --- Texto: cualquier texto de marca/neutro → blanco HC --- */
+.high-contrast :where(.text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600,
+  .text-gray-500, .text-gray-400, .text-gray-300, .text-gray-200,
+  .text-gray-100, .text-white, .text-black, .text-slate-900,
+  .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500,
+  .text-slate-400,
+  .text-brand-primary, .text-brand-secondary, .text-brand-accent,
+  .text-brand-dark, .text-brand-surface, .text-brand-info, .text-brand-error,
+  .text-brand-warning, .text-brand-muted, .text-brand-border,
+  .text-primary, .text-secondary, .text-accent, .text-info,
+  .text-success, .text-warning, .text-error, .text-neutral,
+  .text-base-content,
+  .text-brand-green, .text-brand-blue, .text-brand-dark-blue,
+  .text-brand-light-gray, .text-brand-gray-purple) {
+  color: var(--color-hc-text) !important;
+}
+
+/* --- Acento: destacar en verde lima --- */
+.high-contrast :where(.text-indigo-600, .text-indigo-500, .text-indigo-400, .text-indigo-300,
+  .text-blue-600, .text-purple-600, .text-blue-400, .text-cyan-300,
+  .text-brand-primary-hover, .text-brand-green-alt) {
+  color: var(--color-hc-accent) !important;
+}
+
+/* --- Fondos: cualquier fondo de marca/neutral → negro + borde blanco --- */
+.high-contrast :where(.bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-800, .bg-gray-900,
+  .bg-slate-900, .bg-slate-800, .bg-black,
+  .bg-brand-primary, .bg-brand-secondary, .bg-brand-accent,
+  .bg-brand-dark, .bg-brand-surface, .bg-surface-dark, .bg-card-dark,
+  .bg-brand-50, .bg-brand-100, .bg-brand-200, .bg-brand-300,
+  .bg-brand-400, .bg-brand-500, .bg-brand-600, .bg-brand-700,
+  .bg-brand-800, .bg-brand-900,
+  .bg-primary, .bg-secondary, .bg-accent, .bg-neutral,
+  .bg-base-100, .bg-base-200, .bg-base-300,
+  .bg-brand-green, .bg-brand-blue, .bg-brand-dark-blue) {
+  background-color: #000000 !important;
+  border: 1px solid #FFFFFF !important;
+}
+
+/* --- Gradientes (v3 y v4): matar --- */
+.high-contrast :where([class*="bg-linear-to"], [class*="bg-radial"], [class*="bg-conic"],
+  [class*="bg-gradient-to"],
+  .blur-3xl, .blur-2xl) {
+  background: none !important;
+}
+
+/* --- Texto con gradiente: restaurar color visible --- */
+.high-contrast :where(.text-gradient, .text-gradient-blue, .text-gradient-premium, .bg-clip-text) {
+  background: none !important;
+  -webkit-text-fill-color: var(--color-hc-accent) !important;
+  color: var(--color-hc-accent) !important;
+}
+
+/* --- Botones --- */
+.high-contrast :where(button, a.btn, .btn, .btn-premium) {
+  border: 2px solid var(--color-hc-accent) !important;
+  background: #000000 !important;
+  color: var(--color-hc-accent) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.high-contrast :where(button:hover, a.btn:hover, .btn:hover, .btn-premium:hover) {
+  background: var(--color-hc-accent) !important;
+  color: #000000 !important;
+}
+
+/* --- Paneles glass: sin blur, fondo sólido --- */
+.high-contrast :where(.glass-panel, .glass-card, .card-modern) {
+  background: #000000 !important;
+  color: var(--color-hc-text) !important;
+  border: 2px solid var(--color-hc-border) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.high-contrast .footer-link {
+  color: var(--color-hc-text) !important;
+}
+
+.high-contrast .footer-link:hover,
+.high-contrast .footer-link:focus-visible {
+  color: var(--color-hc-accent) !important;
+}
+
+/* --- Imágenes --- */
+.high-contrast img,
+.high-contrast [style*="background-image"] {
+  filter: grayscale(100%) contrast(120%);
+  opacity: 1 !important;
+}
+
+/* --- Formularios --- */
+.high-contrast :where(input, textarea, select) {
+  border: 1px solid #FFFFFF !important;
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+/* --- Foco visible --- */
+.high-contrast :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-hc-accent) !important;
+  outline-offset: 3px !important;
+}
+
+/* ==========================================================================
+   10. RESPONSIVE Y COMPATIBILIDAD
+   ========================================================================== */
+
+@media screen and (max-width: 768px) {
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    /* evita zoom iOS */
+  }
+}
+
+.overflow-x-auto,
+[class*="overflow-x"],
+.carousel,
+.scrollable-container {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
+.overflow-x-auto .overflow-x-auto {
+  overscroll-behavior-x: none;
+}
+
+@supports (touch-action: manipulation) {
+
+  .overflow-x-auto,
+  [class*="overflow-x"] {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+
+  .overflow-x-auto,
+  [class*="overflow-x"],
+  .carousel {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .overflow-x-auto * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ==========================================================================
+   11. INTEGRACIONES Y COMPONENTES EXTERNOS
+   ========================================================================== */
+
+react-mfe-app {
+  display: block;
+}
+
+body.hide-floating-widgets :is(react-mfe-app,
+  app-accessibility-sidebar > button,
+  .floating-whatsapp,
+  app-whatsapp-button,
+  app-ai-chatbot) {
+  display: none !important;
+}
+
+/* Corrección de iconos FA en Chromium. */
+i[class*="fa-"] {
+  position: relative;
+  z-index: 2;
+  --fa-display: swap;
+}
+
+.btn,
+.w-12.h-12.flex {
+  position: relative;
+  z-index: 1;
+}
+
+/* Angular CDK Virtual Scroll */
+cdk-virtual-scroll-viewport,
+.cdk-virtual-scroll-viewport {
+  position: relative;
+  display: block;
+  overflow: auto;
+  contain: strict;
+  transform: translateZ(0);
+  will-change: scroll-position;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cdk-virtual-scroll-content-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 100%;
+  contain: content;
+}
+
+.cdk-virtual-scroll-orientation-horizontal .cdk-virtual-scroll-content-wrapper {
+  flex-direction: row;
+}
+
+.cdk-virtual-scroll-spacer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+/* WAW accesibilidad */
+#waw-widget,
+.waw-panel,
+.waw {
+  z-index: var(--z-widget) !important;
+}
+
+#waw-widget[inert] {
+  opacity: 1 !important;
+}
+
+body.waw-panel-open app-accessibility-sidebar>button,
+body.accessibility-sidebar-open app-accessibility-sidebar>button,
+body.waw-panel-open app-ai-chatbot,
+body.accessibility-sidebar-open app-ai-chatbot {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#waw-reading-mask.hidden,
+.waw-reading-mask.hidden,
+#waw-reading-line.hidden,
+.waw-reading-line.hidden {
+  display: none !important;
+}
+
+#waw-widget svg,
+#waw-widget .waw-check-icon,
+#waw-widget [class*="check"] {
+  display: inline-block !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 24px !important;
+  max-height: 24px !important;
+}
+
+#waw-widget .opcion__status svg,
+.waw .opcion__status svg {
+  display: block !important;
+  width: 10px !important;
+  height: 10px !important;
+  max-width: 10px !important;
+  max-height: 10px !important;
+}
+
+body:not(.waw-panel-open) #waw-backdrop-overlay,
+body:not(.waw-panel-open) .waw-overlay,
+body:not(.waw-panel-open) .waw-custom-backdrop {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   12. IMPRESIÓN
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  body {
+    visibility: hidden;
+  }
+
+  app-sidebar,
+  app-header,
+  nav,
+  header,
+  footer,
+  .drawer-side,
+  .navbar,
+  .toast,
+  button:not(.print-container button),
+  .btn:not(.print-container .btn),
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block !important;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 5mm;
+    visibility: visible !important;
+    background: #FFFFFF !important;
+    z-index: 9999;
+  }
+
+  .print-container * {
+    visibility: visible !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-container .border {
+    border-color: #000000 !important;
+    border-width: 1px !important;
+  }
+
+  .print-container .bg-gray-100,
+  .print-container .bg-gray-50,
+  .print-container .bg-base-200 {
+    background-color: #F3F4F6 !important;
+  }
+}
+
+/* ==========================================================================
+   13. ELEMENTOS NATIVOS Y SERVICIOS
+   ========================================================================== */
+
+/* Si se oculta el badge de reCAPTCHA, el sitio DEBE mostrar aviso legal
+   e información de privacidad en los formularios. */
+.grecaptcha-badge,
+.gcr-badge,
+iframe[title*="recaptcha"] {
+  position: absolute !important;
+  top: -100vh !important;
+  left: -100vw !important;
+  width: 0 !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Marker de <details> — moderno + fallback */
+details>summary {
+  list-style: none;
+}
+
+details>summary::-webkit-details-marker {
+  display: none;
+}
+
+details>summary::marker {
+  content: '';
+}

@@ -89,6 +89,7 @@ export class FreeTrialPageComponent implements OnInit {
         file,
         'logos',
         'public-assets',
+        { context: 'TrialLogo', publicTrialLogo: true },
       );
       this.logoUrl = url;
     } catch (e: any) {

@@ -36,11 +36,11 @@ export class SupabaseStorageService {
     file: File, 
     folder: string, 
     bucket: string = this.DEFAULT_BUCKET,
-    options: { cacheControl?: string; upsert?: boolean; context?: string; skipCompression?: boolean } = {}
+    options: { cacheControl?: string; upsert?: boolean; context?: string; skipCompression?: boolean; publicTrialLogo?: boolean } = {}
   ): Promise<string> {
     try {
       // Refresh session if near expiry (less than 5 mins) to keep batch uploads running
-      const session = this.auth.getCurrentSession();
+      let session = this.auth.getCurrentSession();
       if (session) {
         const expiresAt = session.expires_at || 0;
         const now = Math.floor(Date.now() / 1000);
@@ -51,6 +51,14 @@ export class SupabaseStorageService {
             this.logger.warn('Failed to proactively refresh session before upload, continuing anyway', e);
           }
         }
+      }
+
+      if (options.publicTrialLogo && !session &&
+          (file.size > 2 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) {
+        throw new Error('El logo de prueba debe ser JPG, PNG o WebP y no superar 2 MB.');
+      }
+      if (!session && !options.publicTrialLogo) {
+        throw new Error('Iniciá sesión para subir archivos.');
       }
 
       let fileToUpload = file;
@@ -70,20 +78,45 @@ export class SupabaseStorageService {
       }
 
       const tenantId = this.tenantService.getTenantId();
-      const fileExt = fileToUpload.name.split('.').pop();
+      const extensionCandidate = fileToUpload.name.split('.').pop()?.toLowerCase() ?? '';
+      const fileExt = /^[a-z0-9]{1,8}$/.test(extensionCandidate) ? extensionCandidate : 'bin';
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+      const isPublicTrialUpload = options.publicTrialLogo === true && !session;
+
+      if (isPublicTrialUpload) {
+        const trialResponse = await fetch(`${this.WORKER_API_URL}/api/trial-logo`, {
+          method: 'POST',
+          headers: { 'Content-Type': fileToUpload.type },
+          body: fileToUpload,
+        });
+        if (!trialResponse.ok) {
+          throw new Error('No se pudo guardar el logo de prueba.');
+        }
+
+        const payload: unknown = await trialResponse.json();
+        if (!isPublicTrialLogoResponse(payload)) {
+          throw new Error('El servidor devolvió una referencia de logo inválida.');
+        }
+        const encodedKey = payload.key.split('/').map((segment) => encodeURIComponent(segment)).join('/');
+        return `${this.CDN_URL}/${encodedKey}`;
+      }
+
       const filePath = `${tenantId}/${folder}/${fileName}`;
 
       // Obligatory requirement: Set Cache-Control metadata to at least 1 year (31536000)
       const cacheHeader = options.cacheControl || '31536000';
 
       // 1. Get Presigned URL from Cloudflare Worker
+      session = this.auth.getCurrentSession();
+      const requestHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (session?.access_token) requestHeaders['Authorization'] = `Bearer ${session.access_token}`;
+
       const presignedRes = await fetch(`${this.WORKER_API_URL}/api/get-upload-url`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: requestHeaders,
         body: JSON.stringify({
           fileName: filePath,
-          contentType: fileToUpload.type
+          contentType: fileToUpload.type,
         })
       });
 
@@ -192,4 +225,13 @@ export class SupabaseStorageService {
     // (Assuming relative paths are already stripped of bucket name)
     return `${this.CDN_URL}/${pathOrUrl}`;
   }
+}
+
+function isPublicTrialLogoResponse(value: unknown): value is { key: string } {
+  if (typeof value !== 'object' || value === null) return false;
+  const key = (value as Record<string, unknown>)['key'];
+  return typeof key === 'string' &&
+    key.startsWith('public-trials/logos/') &&
+    !key.split('/').includes('..') &&
+    !key.includes('\\');
 }

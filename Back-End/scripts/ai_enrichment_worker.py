@@ -152,9 +152,10 @@ def process_pending_products():
                 logger.error(f"Error enviando a Telegram: {e}")
 
 
-@bot.callback_query_handler(func=lambda call: call.data.startswith('img:')) if bot else None
 def handle_image_selection(call):
     parts = call.data.split(':')
+    if len(parts) < 3:
+        return
     product_id, action = parts[1], parts[2]
     
     bot.edit_message_text("Procesando y guardando...", chat_id=call.message.chat.id, message_id=call.message.message_id)
@@ -194,6 +195,10 @@ def handle_image_selection(call):
         
     supabase.table("products").update(update_payload).eq("id", product_id).execute()
     bot.edit_message_text(f"✅ ¡Producto Publicado!\n{enrichment['title_meli']}", chat_id=call.message.chat.id, message_id=call.message.message_id)
+
+
+if bot:
+    bot.callback_query_handler(func=lambda call: call.data.startswith('img:'))(handle_image_selection)
 
 
 def start_telegram_bot():

@@ -1,9 +1,7 @@
-import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
-import cypress from 'eslint-plugin-cypress/flat';
+import cypress from 'eslint-plugin-cypress';
 
 export default tseslint.config(
-  eslint.configs.recommended,
   ...tseslint.configs.recommended,
   cypress.configs.recommended,
   {

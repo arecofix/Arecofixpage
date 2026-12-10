@@ -1,4 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { HomeContent } from '../public-home.content';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -32,5 +33,5 @@ import { CommonModule } from '@angular/common';
   `,
 })
 export class HomeMetricsComponent {
-  metrics = input.required<any>();
+  metrics = input.required<HomeContent['metrics']>();
 }

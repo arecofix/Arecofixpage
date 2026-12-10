@@ -100,45 +100,36 @@ export interface ProjectData {
 }
 
 // Type Guards
+function isRecord(obj: unknown): obj is Record<string, unknown> {
+  return typeof obj === 'object' && obj !== null;
+}
+
 export function isValidTenant(obj: unknown): obj is Tenant {
+  if (!isRecord(obj)) return false;
   return (
-    typeof obj === 'object' &&
-    obj !== null &&
-    'id' in obj &&
-    'name' in obj &&
-    'slug' in obj &&
     'database' in obj &&
     'isMain' in obj &&
-    typeof (obj as any).id === 'string' &&
-    typeof (obj as any).name === 'string' &&
-    typeof (obj as any).slug === 'string'
+    typeof obj['id'] === 'string' &&
+    typeof obj['name'] === 'string' &&
+    typeof obj['slug'] === 'string'
   );
 }
 
 export function isValidUserProfile(obj: unknown): obj is UserProfile {
+  if (!isRecord(obj)) return false;
   return (
-    typeof obj === 'object' &&
-    obj !== null &&
-    'id' in obj &&
-    'email' in obj &&
-    'name' in obj &&
-    'role' in obj &&
-    typeof (obj as any).id === 'string' &&
-    typeof (obj as any).email === 'string' &&
-    typeof (obj as any).name === 'string' &&
-    typeof (obj as any).role === 'string'
+    typeof obj['id'] === 'string' &&
+    typeof obj['email'] === 'string' &&
+    typeof obj['name'] === 'string' &&
+    typeof obj['role'] === 'string'
   );
 }
 
 export function isValidContactForm(obj: unknown): obj is ContactForm {
+  if (!isRecord(obj)) return false;
   return (
-    typeof obj === 'object' &&
-    obj !== null &&
-    'name' in obj &&
-    'email' in obj &&
-    'message' in obj &&
-    typeof (obj as any).name === 'string' &&
-    typeof (obj as any).email === 'string' &&
-    typeof (obj as any).message === 'string'
+    typeof obj['name'] === 'string' &&
+    typeof obj['email'] === 'string' &&
+    typeof obj['message'] === 'string'
   );
 }

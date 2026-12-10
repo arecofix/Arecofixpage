@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@app/core/services/auth.service';
+import { slugify } from '@app/shared/utils/slug.util';
 import { TenantScopedQueryService } from '@app/core/infrastructure/supabase/tenant-scoped-query.service';
 import { Post } from '@app/features/posts/domain/entities/post.entity';
 
@@ -62,10 +63,7 @@ export class CreatePostComponent {
         seo_title: this.post.meta_title || this.post.title,
         seo_description:
           this.post.meta_description || this.post.content?.substring(0, 150),
-        slug: this.post.title
-          ?.toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)+/g, ''),
+        slug: slugify(this.post.title || ''),
         author: user.id, // DB column is author
         status: 'draft', // Draft equals pending for admin approval
       };

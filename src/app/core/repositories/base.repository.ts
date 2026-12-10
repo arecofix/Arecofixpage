@@ -63,7 +63,7 @@ export abstract class BaseRepository<T extends { id?: string; tenant_id?: string
             const rawBranchId = this.branchContextService.getBranchId();
             const validBranchId = assertUuid(rawBranchId);
             // La sucursal central ve absolutamente todo (bypassea el aislamiento por sucursal)
-            const isCentralBranch = validBranchId === 'de967f68-7b15-44c0-bc98-952ccf06e1e5' || !validBranchId;
+            const isCentralBranch = validBranchId === TENANT_CONSTANTS.CENTRAL_BRANCH_ID || !validBranchId;
             
             if (validBranchId && enhancedQuery && !isCentralBranch) {
                 if (this.useStrictBranchIsolation && typeof enhancedQuery.eq === 'function') {
@@ -93,8 +93,8 @@ export abstract class BaseRepository<T extends { id?: string; tenant_id?: string
         if ((this.useBranchIsolation || this.useStrictBranchIsolation) && this.branchContextService) {
             const rawBranchId = this.branchContextService.getBranchId();
             const validBranchId = assertUuid(rawBranchId);
-            if (validBranchId) {
-                payload['branch_id'] = payload['branch_id'] || validBranchId;
+            if (validBranchId && validBranchId !== TENANT_CONSTANTS.FALLBACK_ID && payload['branch_id'] === undefined) {
+                payload['branch_id'] = validBranchId;
             }
         }
         

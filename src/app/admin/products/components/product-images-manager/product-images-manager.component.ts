@@ -1,7 +1,7 @@
-import { Component, ChangeDetectionStrategy, signal, inject, model, output } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, inject, model, output, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { ProductMediaService } from '../../services/product-media.service';
+import { ProductImageAsset, ProductMediaService } from '../../services/product-media.service';
 
 export interface ProductMedia {
   url: string;
@@ -34,8 +34,10 @@ export interface ProductMedia {
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ProductImagesManagerComponent {
+export class ProductImagesManagerComponent implements OnDestroy {
   private mediaService = inject(ProductMediaService);
+
+  @ViewChild('cameraVideo') private cameraVideo?: ElementRef<HTMLVideoElement>;
 
   // Models
   images = model<ProductMedia[]>([]);
@@ -61,6 +63,12 @@ export class ProductImagesManagerComponent {
   // State
   isCameraOpen = signal(false);
   stream = signal<MediaStream | null>(null);
+  imageUrlInput = signal('');
+  bucketAssets = signal<ProductImageAsset[]>([]);
+  bucketCursor = signal<string | null>(null);
+  bucketHasMore = signal(false);
+  bucketBrowserOpen = signal(false);
+  loadingBucket = signal(false);
   
   // Drag & Drop
   drop(event: CdkDragDrop<ProductMedia[]>) {
@@ -106,6 +114,76 @@ export class ProductImagesManagerComponent {
     }
   }
 
+  addImageFromUrl(): void {
+    const input = this.imageUrlInput().trim();
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(input);
+    } catch {
+      this.onError.emit('Ingresá una URL válida para la imagen.');
+      return;
+    }
+
+    if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+      this.onError.emit('La URL de imagen debe usar HTTP o HTTPS y no incluir credenciales.');
+      return;
+    }
+
+    this.appendImage(parsedUrl.href);
+    this.imageUrlInput.set('');
+  }
+
+  async toggleBucketBrowser(): Promise<void> {
+    if (this.bucketBrowserOpen()) {
+      this.bucketBrowserOpen.set(false);
+      return;
+    }
+
+    this.bucketBrowserOpen.set(true);
+    this.bucketAssets.set([]);
+    this.bucketCursor.set(null);
+    this.bucketHasMore.set(false);
+    await this.loadBucketImages();
+  }
+
+  async loadMoreBucketImages(): Promise<void> {
+    if (this.bucketHasMore() && this.bucketCursor()) {
+      await this.loadBucketImages(this.bucketCursor());
+    }
+  }
+
+  selectBucketImage(asset: ProductImageAsset): void {
+    this.appendImage(asset.url);
+  }
+
+  isImageSelected(url: string): boolean {
+    return this.images().some((image) => image.url === url);
+  }
+
+  private async loadBucketImages(cursor: string | null = null): Promise<void> {
+    if (this.loadingBucket()) return;
+    this.loadingBucket.set(true);
+    try {
+      const page = await this.mediaService.listTenantProductImages(cursor);
+      this.bucketAssets.update((assets) => {
+        const byKey = new Map(assets.map((asset) => [asset.key, asset]));
+        for (const asset of page.assets) byKey.set(asset.key, asset);
+        return [...byKey.values()];
+      });
+      this.bucketCursor.set(page.nextCursor);
+      this.bucketHasMore.set(page.hasMore);
+    } catch (error: unknown) {
+      this.onError.emit(error instanceof Error ? error.message : 'No se pudieron cargar las imágenes guardadas.');
+    } finally {
+      this.loadingBucket.set(false);
+    }
+  }
+
+  private appendImage(url: string): void {
+    if (this.images().some((image) => image.url === url)) return;
+    this.images.update((images) => [...images, { url, color: '' }]);
+  }
+
   setImageColor(index: number, color: string) {
     this.images.update(imgs => {
       const newImgs = [...imgs];
@@ -136,12 +214,10 @@ export class ProductImagesManagerComponent {
       
       // Attach to video element in view
       setTimeout(() => {
-        const video = document.querySelector('video');
-        if (video) {
-          video.srcObject = stream;
-        }
-      }, 100);
-    } catch (err) {
+        const video = this.cameraVideo?.nativeElement;
+        if (video) video.srcObject = stream;
+      }, 0);
+    } catch {
       this.onError.emit('No se pudo acceder a la cámara');
     }
   }
@@ -156,7 +232,7 @@ export class ProductImagesManagerComponent {
   }
 
   async capturePhoto() {
-    const video = document.querySelector('video');
+    const video = this.cameraVideo?.nativeElement;
     if (!video) return;
 
     const canvas = document.createElement('canvas');
@@ -168,21 +244,27 @@ export class ProductImagesManagerComponent {
     ctx.drawImage(video, 0, 0);
     
     // Convert to blob and upload
-    canvas.toBlob(async (blob) => {
+    canvas.toBlob((blob) => {
       if (!blob) return;
-      
-      const file = new File([blob], `camera-capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
-      
-      this.uploading.set(true);
-      try {
-        const url = await this.mediaService.uploadImage(file);
-        this.images.update(imgs => [...imgs, { url, color: '' }]);
-        this.stopCamera(); // Convert logic: maybe keep open? For now close it.
-      } catch (e: any) {
-        this.onError.emit(e.message);
-      } finally {
-        this.uploading.set(false);
-      }
+      void this.uploadCapturedPhoto(blob);
     }, 'image/jpeg', 0.9);
+  }
+
+  ngOnDestroy(): void {
+    this.stopCamera();
+  }
+
+  private async uploadCapturedPhoto(blob: Blob): Promise<void> {
+    const file = new File([blob], `camera-capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
+    this.uploading.set(true);
+    try {
+      const url = await this.mediaService.uploadImage(file);
+      this.appendImage(url);
+      this.stopCamera();
+    } catch (error: unknown) {
+      this.onError.emit(error instanceof Error ? error.message : 'No se pudo subir la foto capturada.');
+    } finally {
+      this.uploading.set(false);
+    }
   }
 }

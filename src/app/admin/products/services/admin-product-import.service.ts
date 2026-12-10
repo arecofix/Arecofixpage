@@ -10,6 +10,10 @@ import { ProductsStore } from '@app/features/products/application/services/produ
 import { StockManagementService } from '@app/features/products/application/services/stock-management.service';
 import { BranchContextService } from '@app/core/services/branch-context.service';
 import { AdminProductService } from './admin-product.service';
+import { TenantService } from '@app/core/services/tenant.service';
+import { BranchRepository } from '@app/core/repositories/branch.repository';
+import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
+import { Product } from '@app/features/products/domain/entities/product.entity';
 
 export interface ImportReport {
     inserted: number;
@@ -34,6 +38,8 @@ export interface CsvRow {
     cost_price?: number;
     is_active?: boolean;
     is_featured?: boolean;
+    branch_id?: string;
+    model_id?: string;
 }
 
 @Injectable({
@@ -48,6 +54,9 @@ export class AdminProductImportService {
     private productsStore = inject(ProductsStore);
     private stockService = inject(StockManagementService);
     private branchContextService = inject(BranchContextService);
+    private tenantService = inject(TenantService);
+    private branchRepository = inject(BranchRepository);
+    private supabase = inject(SUPABASE_CLIENT);
 
     /**
      * Canonical unified export compatible with both Meta Commerce Manager (CSV/Feed)
@@ -219,6 +228,8 @@ export class AdminProductImportService {
                 cost_price: parsedCost,
                 is_active: parseOptionalBool(raw['is_active']),
                 is_featured: parseOptionalBool(raw['is_featured']),
+                branch_id: raw['branch_id'] || raw['branch'] || undefined,
+                model_id: raw['model_id'] || raw['model'] || raw['modelo'] || undefined,
             } as CsvRow;
         });
 
@@ -229,11 +240,23 @@ export class AdminProductImportService {
             return { inserted: 0, priceUpdated: 0, renamed: 0, skipped, details: ['No se encontraron filas válidas en el CSV.'] };
         }
 
-        const [existing, brands, categories] = await Promise.all([
+        const tenantId = this.tenantService.getTenantId();
+        const [existing, allBrands, allCategories] = await Promise.all([
             firstValueFrom(this.productRepo.getAllForImport()),
             this.adminProductService.getBrands(),
             this.adminProductService.getCategories()
         ]);
+        const brands = allBrands.filter(brand => brand.tenant_id === tenantId);
+        const categories = allCategories.filter(category => category.tenant_id === tenantId);
+
+        const modelRows = csvRows.some(row => row.model_id)
+            ? await this.supabase.from('models').select('id, name, tenant_id, brand_id').eq('tenant_id', tenantId).is('deleted_at', null)
+            : { data: [], error: null };
+        if (modelRows.error) {
+            return { inserted: 0, priceUpdated: 0, renamed: 0, skipped, details: ['No se pudieron validar los modelos del tenant.'] };
+        }
+        const modelById = new Set((modelRows.data || []).map(model => model.id as string));
+        const modelByName = new Map((modelRows.data || []).map(model => [this._normaliseName(model.name as string), model.id as string]));
 
         const byId   = new Map<string, ImportProductSummary>();
         const bySku  = new Map<string, ImportProductSummary>();
@@ -254,6 +277,43 @@ export class AdminProductImportService {
         const catByName = new Map<string, string>();      
         const catById   = new Set<string>();               
         categories.forEach(c => { catByName.set(this._normaliseName(c.name), c.id); catById.add(c.id); });
+
+        const invalidUuidReferences: string[] = [];
+        for (const row of csvRows) {
+            if (row.brand_id && this._isUuid(row.brand_id) && !brandById.has(row.brand_id)) {
+                invalidUuidReferences.push(`Marca ${row.brand_id} no pertenece al tenant actual (${row.name}).`);
+            }
+            if (row.category_id && this._isUuid(row.category_id) && !catById.has(row.category_id)) {
+                invalidUuidReferences.push(`Categoría ${row.category_id} no pertenece al tenant actual (${row.name}).`);
+            }
+            if (row.model_id && this._isUuid(row.model_id) && !modelById.has(row.model_id)) {
+                invalidUuidReferences.push(`Modelo ${row.model_id} no pertenece al tenant actual (${row.name}).`);
+            }
+        }
+        if (invalidUuidReferences.length > 0) {
+            return { inserted: 0, priceUpdated: 0, renamed: 0, skipped, details: invalidUuidReferences };
+        }
+
+        const newRows = csvRows.filter(row => !this._findExisting(row, byId, bySku, byName));
+        const selectedBranchIds = new Set(newRows.map(row => row.branch_id?.trim() || this.branchContextService.getBranchId()).filter((id): id is string => Boolean(id)));
+        if (newRows.some(row => !(row.branch_id?.trim() || this.branchContextService.getBranchId()))) {
+            const missingBranchRows = newRows
+                .filter(row => !(row.branch_id?.trim() || this.branchContextService.getBranchId()))
+                .map(row => `Seleccioná una sucursal antes de importar ${row.name}.`);
+            return { inserted: 0, priceUpdated: 0, renamed: 0, skipped, details: missingBranchRows };
+        }
+        for (const selectedBranchId of selectedBranchIds) {
+            const branch = await firstValueFrom(this.branchRepository.getById(selectedBranchId));
+            if (!branch || branch.tenant_id !== tenantId) {
+                return {
+                    inserted: 0,
+                    priceUpdated: 0,
+                    renamed: 0,
+                    skipped,
+                    details: [`La sucursal ${selectedBranchId} no existe o no pertenece al tenant actual.`]
+                };
+            }
+        }
 
         const details: string[] = [];
         const brandNamesToCreate = new Map<string, string>();
@@ -305,13 +365,30 @@ export class AdminProductImportService {
         }));
 
         const priceUpdates: BulkPriceUpdate[] = [];   
-        const toInsert: any[] = [];       
+        const toInsert: Partial<Product>[] = [];
         const usedSlugsInBatch = new Set<string>();
+        const unresolvedReferences: string[] = [];
 
         for (const row of csvRows) {
             const brandId = this._resolveId(row.brand_id, brandById, brandByName);
             const catId = this._resolveId(row.category_id, catById, catByName);
+            const modelId = this._resolveModelId(row.model_id, modelById, modelByName);
             const found = this._findExisting(row, byId, bySku, byName);
+            let hasUnresolvedReference = false;
+
+            if (row.brand_id && !brandId) {
+                unresolvedReferences.push(`Marca no válida en tenant para ${row.name}`);
+                hasUnresolvedReference = true;
+            }
+            if (row.category_id && !catId) {
+                unresolvedReferences.push(`Categoría no válida en tenant para ${row.name}`);
+                hasUnresolvedReference = true;
+            }
+            if (row.model_id && !modelId) {
+                unresolvedReferences.push(`Modelo no válido en tenant para ${row.name}`);
+                hasUnresolvedReference = true;
+            }
+            if (hasUnresolvedReference) continue;
 
             if (found) {
                 const safePrice = Math.min(row.price, 99999999.99);
@@ -324,7 +401,16 @@ export class AdminProductImportService {
                 if (row.stock !== undefined) update.stock = Math.min(row.stock, 99999);
                 if (brandId !== undefined) update.brand_id = brandId;
                 if (catId !== undefined) update.category_id = catId;
-                if (row.image_url !== undefined) update.image_url = row.image_url;
+                if (modelId !== undefined) update.model_id = modelId;
+                // Keep the imported primary first while preserving the product's other gallery images.
+                if (row.image_url !== undefined) {
+                    update.image_url = row.image_url;
+                    const primaryUrl = row.image_url.trim();
+                    update.gallery_urls = [...new Set([
+                        primaryUrl,
+                        ...(found.gallery_urls ?? []).filter((url) => url.trim().length > 0),
+                    ].filter((url) => url.trim().length > 0))];
+                }
                 if (row.sku !== undefined) update.sku = row.sku;
                 if (row.barcode !== undefined) update.barcode = row.barcode;
                 if (row.cost_price !== undefined) update.cost_price = row.cost_price;
@@ -341,6 +427,7 @@ export class AdminProductImportService {
                 }
                 usedSlugsInBatch.add(slug);
 
+                const branchId = row.branch_id?.trim() || this.branchContextService.getBranchId() || undefined;
                 toInsert.push({
                     name: row.name,
                     slug: slug,
@@ -351,12 +438,22 @@ export class AdminProductImportService {
                     description: row.description || '',
                     category_id: catId || undefined,
                     brand_id: brandId || undefined,
+                    model_id: modelId || undefined,
+                    tenant_id: tenantId,
+                    branch_id: branchId,
+                    is_global: false,
+                    // Keep gallery_urls complete and ordered, with the primary image first.
                     image_url: row.image_url || undefined,
+                    gallery_urls: row.image_url ? [row.image_url] : [],
                     cost_price: row.cost_price || 0,
                     is_active: row.is_active ?? true,
                     is_featured: row.is_featured ?? false,
-                } as any);
+                });
             }
+        }
+
+        if (unresolvedReferences.length > 0) {
+            return { inserted: 0, priceUpdated: 0, renamed: 0, skipped, details: unresolvedReferences };
         }
 
         let priceUpdated = 0;
@@ -384,15 +481,16 @@ export class AdminProductImportService {
             for (let i = 0; i < toInsert.length; i += INSERT_CHUNK) {
                 const chunk = toInsert.slice(i, i + INSERT_CHUNK);
                 try {
-                    const upserted = await firstValueFrom(this.productRepo.upsertMany(chunk as any[]));
+                    const upserted = await firstValueFrom(this.productRepo.upsertMany(chunk));
                     inserted += (upserted || []).length;
                     
                     const currentBranchId = this.branchContextService.getBranchId();
-                    if (currentBranchId && upserted && upserted.length > 0) {
+                    if (upserted && upserted.length > 0) {
                         for (const product of upserted) {
-                            const originalItem = chunk.find(c => (c as any).slug === product.slug);
-                            if (originalItem && (originalItem as any).stock !== undefined) {
-                                await this.stockService.updateStock(product.id, currentBranchId, (originalItem as any).stock);
+                            const originalItem = chunk.find(item => item.slug === product.slug);
+                            const stockBranchId = originalItem?.branch_id || currentBranchId;
+                            if (originalItem?.stock !== undefined && stockBranchId) {
+                                await this.stockService.updateStock(product.id, stockBranchId, originalItem.stock);
                             }
                         }
                     }
@@ -450,6 +548,16 @@ export class AdminProductImportService {
         if (this._isUuid(rawValue)) {
             return validIds.has(rawValue) ? rawValue : undefined;
         }
+        return nameMap.get(this._normaliseName(rawValue));
+    }
+
+    private _resolveModelId(
+        rawValue: string | undefined,
+        validIds: Set<string>,
+        nameMap: Map<string, string>,
+    ): string | undefined {
+        if (!rawValue) return undefined;
+        if (this._isUuid(rawValue)) return validIds.has(rawValue) ? rawValue : undefined;
         return nameMap.get(this._normaliseName(rawValue));
     }
 

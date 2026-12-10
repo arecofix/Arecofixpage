@@ -1,4 +1,5 @@
-import { Injectable, inject, PLATFORM_ID, makeStateKey, TransferState, DOCUMENT } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID, makeStateKey, TransferState, DOCUMENT, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title, Meta } from '@angular/platform-browser';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { isPlatformServer } from '@angular/common';
@@ -12,7 +13,7 @@ export interface SeoData {
   type?: 'website' | 'product' | 'article' | 'profile';
   keywords?: string;
   url?: string;
-  schema?: Record<string, any>;
+  schema?: Record<string, unknown>;
   author?: string;
   twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';
 }
@@ -32,10 +33,15 @@ export class SeoService {
   private document = inject(DOCUMENT);
   private platformId = inject(PLATFORM_ID);
   private transferState = inject(TransferState);
+  private destroyRef = inject(DestroyRef);
 
   private lastDynamicPath: string | null = null;
+  private initialized = false;
 
   public initialize() {
+    if (this.initialized) return;
+    this.initialized = true;
+
     if (!isPlatformServer(this.platformId)) {
       // Avoid flicker: retrieve SEO data from server state if available
       const transferredData = this.transferState.get(SEO_DATA_KEY, null);
@@ -45,8 +51,9 @@ export class SeoService {
     }
 
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
-      map((event: any) => event.urlAfterRedirects.split('?')[0]),
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects.split('?')[0]),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe((currentPath: string) => {
       
       const isDynamic = currentPath.includes('/detalle/') || 

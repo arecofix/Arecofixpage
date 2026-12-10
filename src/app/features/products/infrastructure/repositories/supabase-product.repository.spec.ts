@@ -27,7 +27,8 @@ describe('SupabaseProductRepository', () => {
     };
 
     mockSupabase = {
-      from: jest.fn().mockReturnValue(mockQueryBuilder)
+      from: jest.fn().mockReturnValue(mockQueryBuilder),
+      rpc: jest.fn().mockResolvedValue({ data: [], error: null })
     };
 
     TestBed.configureTestingModule({
@@ -105,6 +106,30 @@ describe('SupabaseProductRepository', () => {
     });
   });
 
+  it('getBySlug() can use aggregate public stock without changing its single-product contract', (done) => {
+    mockQueryBuilder.then = jest.fn((resolve) =>
+      resolve({
+        data: [{ id: 'public-product', name: 'Test', slug: 'test', price: 100, stock: 0 }],
+        count: 1,
+        error: null,
+      })
+    );
+    mockSupabase.rpc.mockResolvedValue({
+      data: [{ product_id: 'public-product', branch_id: null, total_quantity: 4, in_stock: true }],
+      error: null,
+    });
+
+    repository.getBySlug('test', true).subscribe((product) => {
+      expect(mockSupabase.rpc).toHaveBeenCalledWith('get_public_stock_batch', {
+        p_product_ids: ['public-product'],
+        p_branch_id: null,
+      });
+      expect(product?.stock).toBe(4);
+      expect(product?.branch_stock).toEqual([{ branch_id: null, quantity: 4 }]);
+      done();
+    });
+  });
+
   it('findWithFilters() should automatically disable minimal mode when slug is queried', (done) => {
     mockQueryBuilder.then = jest.fn((resolve) =>
       resolve({ data: [], count: 0, error: null })
@@ -140,6 +165,56 @@ describe('SupabaseProductRepository', () => {
       expect(selectArg).not.toContain('description');
       expect(selectArg).toContain('price');
       expect(selectArg).toContain('name');
+      done();
+    });
+  });
+
+  it('uses the aggregate stock RPC for public listings and merges stock into the product shape', (done) => {
+    mockQueryBuilder.then = jest.fn((resolve) =>
+      resolve({
+        data: [{ id: 'public-product', name: 'Test', price: 100, stock: 0 }],
+        count: 1,
+        error: null,
+      })
+    );
+    mockSupabase.rpc.mockResolvedValue({
+      data: [{ product_id: 'public-product', branch_id: null, total_quantity: 5, in_stock: true }],
+      error: null,
+    });
+
+    repository.findWithFilters({ public_stock: true }).subscribe((response) => {
+      const selectArg = mockQueryBuilder.select.mock.calls[0][0];
+      expect(selectArg).not.toContain('product_stock_per_branch');
+      expect(mockSupabase.rpc).toHaveBeenCalledWith('get_public_stock_batch', {
+        p_product_ids: ['public-product'],
+        p_branch_id: null,
+      });
+      expect(response.data[0].stock).toBe(5);
+      expect(response.data[0].branch_stock).toEqual([{ branch_id: null, quantity: 5 }]);
+      done();
+    });
+  });
+
+  it('preserves the selected branch ID when public stock is requested for one branch', (done) => {
+    mockQueryBuilder.then = jest.fn((resolve) =>
+      resolve({
+        data: [{ id: 'public-product', name: 'Test', price: 100, stock: 0 }],
+        count: 1,
+        error: null,
+      })
+    );
+    mockSupabase.rpc.mockResolvedValue({
+      data: [{ product_id: 'public-product', branch_id: 'branch-1', total_quantity: 3, in_stock: true }],
+      error: null,
+    });
+
+    repository.findWithFilters({ public_stock: true, branch_id: 'branch-1' }).subscribe((response) => {
+      expect(mockSupabase.rpc).toHaveBeenCalledWith('get_public_stock_batch', {
+        p_product_ids: ['public-product'],
+        p_branch_id: 'branch-1',
+      });
+      expect(response.data[0].stock).toBe(3);
+      expect(response.data[0].branch_stock).toEqual([{ branch_id: 'branch-1', quantity: 3 }]);
       done();
     });
   });

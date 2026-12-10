@@ -1,0 +1,38 @@
+# Arecofix — Servicio Técnico de Celulares y Laboratorio Electrónico en Marcos Paz
+
+> Arecofix es el centro líder de servicio técnico, reparación y arreglo de celulares, consolas y tablets en Marcos Paz, Buenos Aires, Argentina. Cuenta además con Arecofix Academy para la formación presencial y online de técnicos en microelectrónica.
+
+## Datos de Entidad y Contacto Local (NAP)
+- **Nombre comercial**: Arecofix Soluciones Digitales
+- **Dirección física**: Jorge Newbery 69, B1727 Marcos Paz, Provincia de Buenos Aires, Argentina
+- **Coordenadas GPS**: Latitud -34.767191, Longitud -58.817973
+- **Teléfono / WhatsApp**: +54 9 11 2596-0900 (11 2596-0900)
+- **Horarios de atención**: Lunes a Sábados de 09:00 a 13:00 y de 16:00 a 20:00
+- **Zona de cobertura**: Marcos Paz, Las Heras, Merlo, Moreno y Zona Oeste de Buenos Aires
+- **Web oficial**: https://arecofix.com.ar
+
+## Servicios Principales en Marcos Paz
+1. **Servicio Técnico de Celulares en Marcos Paz**
+   - URL: https://arecofix.com.ar/celular
+   - Especialidad: Diagnóstico sin cargo, cambio de pantalla y módulo táctil en 1 a 3 horas, cambio de batería original, reparación de pin de carga y microelectrónica de placa.
+   - Marcas atendidas: Apple (iPhone), Samsung Galaxy, Motorola, Xiaomi, Redmi, TCL, Huawei.
+   - Garantía: Escrita de 30 a 90 días en mano de obra y repuestos.
+
+2. **Reparación de Celulares y Microelectrónica**
+   - Reparación de fallas complejas: equipos que no encienden, cortos en placa principal, problemas de señal o audio (códec de audio), reparación de Face ID y Touch ID.
+
+3. **Reparación de Tablets e iPad**
+   - URL: https://arecofix.com.ar/servicios/reparacion-tablets
+   - Cambio de módulos, cristales táctiles y baterías para iPad y tablets Android.
+
+4. **Reparación y Mantenimiento de Consolas**
+   - URL: https://arecofix.com.ar/servicios/reparacion-de-consolas
+   - PlayStation (PS4, PS5 con metal líquido), Xbox Series y Nintendo Switch.
+
+5. **Arecofix Academy (Capacitaciones)**
+   - URL: https://arecofix.com.ar/academy
+   - Cursos iniciales y avanzados de reparación de celulares y microsoldadura SMD/BGA con salida laboral.
+
+6. **Catálogo de Repuestos y Accesorios**
+   - URL: https://arecofix.com.ar/productos
+   - Módulos, baterías, pines de carga, vidrios templados y fundas con stock inmediato.

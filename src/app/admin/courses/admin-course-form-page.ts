@@ -1,10 +1,13 @@
 import {
   Component,
+  DestroyRef,
   inject,
   OnInit,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { slugify } from '@app/shared/utils/slug.util';
 
 import {
   FormBuilder,
@@ -35,6 +38,7 @@ import { CourseModulesFormComponent } from './components/app-course-modules-form
   templateUrl: './admin-course-form-page.html',
 })
 export class AdminCourseFormPage implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private fb = inject(FormBuilder);
   private coursesService = inject(CoursesService);
   private router = inject(Router);
@@ -128,15 +132,9 @@ export class AdminCourseFormPage implements OnInit {
       this.loadCourse(this.courseId);
     } else {
       // Auto-generate slug for new courses
-      this.form.get('title')?.valueChanges.subscribe((val) => {
+      this.form.get('title')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((val) => {
         if (val) {
-          const slug = val
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)+/g, '');
-          this.form.get('slug')?.setValue(slug, { emitEvent: false });
+          this.form.get('slug')?.setValue(slugify(val), { emitEvent: false });
         }
       });
     }

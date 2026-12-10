@@ -1,4 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { HomeContent } from '../public-home.content';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -48,5 +49,5 @@ import { CommonModule } from '@angular/common';
   `,
 })
 export class HomeIndustriesComponent {
-  industries = input.required<any>();
+  industries = input.required<HomeContent['industries']>();
 }

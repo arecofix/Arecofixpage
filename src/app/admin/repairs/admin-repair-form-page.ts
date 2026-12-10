@@ -64,6 +64,8 @@ import { UserProfile } from '@app/shared/interfaces/user.interface';
 import { AdminLayout } from '@app/admin/layout/admin-layout';
 import { ICustomerDeviceRepository } from '@app/features/devices/domain/repositories/customer-device.repository';
 import { GenerateInvoiceButtonComponent } from './components/generate-invoice-button/generate-invoice-button.component';
+import { RepairShortcutsService } from './services/repair-shortcuts.service';
+import { buildRepairWhatsappUrl } from './services/repair-whatsapp-share.helper';
 
 interface QuickShortcut {
   id: string;
@@ -149,6 +151,7 @@ export class AdminRepairFormPage implements OnInit, OnDestroy {
   private router = inject(Router);
   private companyService = inject(CompanyService);
   public branchService = inject(BranchService);
+  private shortcutsService = inject(RepairShortcutsService);
   private repairService = inject(AdminRepairService);
   private updateRepairUseCase = inject(UpdateRepairUseCase);
   private productService = inject(AdminProductService);
@@ -177,7 +180,7 @@ export class AdminRepairFormPage implements OnInit, OnDestroy {
   }
 
   // Shortcuts
-  shortcuts = signal<QuickShortcut[]>([]);
+  shortcuts = this.shortcutsService.shortcuts;
   selectedShortcutId = signal<string>('');
 
   id: string | null = null;

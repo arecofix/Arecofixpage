@@ -8,14 +8,9 @@ const PRODUCT_ID_1 = 'prod-aaa';
 const PRODUCT_ID_2 = 'prod-bbb';
 
 function makeSupabaseMock(resolveValue: { data: unknown; error: unknown }) {
-  const queryMock = {
-    select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    in: jest.fn().mockResolvedValue(resolveValue),
-  };
   return {
-    from: jest.fn().mockReturnValue(queryMock),
-    _queryMock: queryMock,
+    rpc: jest.fn().mockResolvedValue(resolveValue),
+    from: jest.fn(),
   };
 }
 
@@ -40,8 +35,8 @@ describe('SupabaseProductStockRepository.getStockByBranch', () => {
 
   it('maps rows to Map<productId, quantity>', async () => {
     const rows = [
-      { product_id: PRODUCT_ID_1, quantity: 10 },
-      { product_id: PRODUCT_ID_2, quantity: 3 },
+      { product_id: PRODUCT_ID_1, total_quantity: 10 },
+      { product_id: PRODUCT_ID_2, total_quantity: 3 },
     ];
     const { repo } = setup({ data: rows, error: null });
 
@@ -74,6 +69,6 @@ describe('SupabaseProductStockRepository.getStockByBranch', () => {
     const result = await repo.getStockByBranch(BRANCH_ID, []);
 
     expect(result.size).toBe(0);
-    expect(supabaseMock.from).not.toHaveBeenCalled();
+    expect(supabaseMock.rpc).not.toHaveBeenCalled();
   });
 });

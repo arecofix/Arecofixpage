@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { BehaviorSubject } from 'rxjs';
 import { RouteReuseStrategy } from '@angular/router';
@@ -24,8 +25,9 @@ export class TabService {
 
   constructor() {
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: any) => {
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed()
+    ).subscribe((event) => {
       // Only track /admin routes for tabs to avoid cluttering public pages
       if (event.urlAfterRedirects.includes('/admin')) {
         this.addOrActivateTab(event.urlAfterRedirects);

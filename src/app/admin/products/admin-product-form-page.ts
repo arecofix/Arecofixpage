@@ -185,6 +185,24 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       if (this.id) {
         const data = await this.productService.getProduct(this.id);
         if (data) {
+          const mediaMetadata = data.media_metadata ?? [];
+          const metadataByUrl = new Map(
+            mediaMetadata
+              .filter((image) => typeof image.url === 'string' && image.url.trim().length > 0)
+              .map((image) => [image.url.trim(), image] as const)
+          );
+          const primaryImageUrl = typeof data.image_url === 'string' ? data.image_url.trim() : '';
+          const galleryImageUrls = (data.gallery_urls ?? [])
+            .map((url) => url.trim())
+            .filter((url) => url.length > 0);
+          const canonicalImageUrls = [...new Set([primaryImageUrl, ...galleryImageUrls].filter(Boolean))];
+          const imageUrls = canonicalImageUrls.length > 0
+            ? canonicalImageUrls
+            : [...metadataByUrl.keys()];
+          const images = imageUrls.map((url) => {
+            const metadata = metadataByUrl.get(url);
+            return { ...metadata, url, color: metadata?.color ?? '' };
+          });
           const specs = data.specifications || {};
           this.formVal = {
             sku: data.sku || '',
@@ -204,9 +222,7 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
             branch_id: data.branch_id || '',
             model_id: data.model_id || '',
             specifications: specs,
-            images: data.media_metadata && data.media_metadata.length > 0 
-                    ? data.media_metadata 
-                    : (data.gallery_urls || (data.image_url ? [data.image_url] : [])).map(url => ({ url, color: '' })),
+            images,
             cost_price: data.cost_price || 0,
             meta_title: data.meta_title || '',
             meta_description: data.meta_description || '',
@@ -334,6 +350,7 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
     if (!slug) {
       slug = this.productService.slugify(formVal.name);
     }
+    const primaryImageUrl = formVal.images[0]?.url ?? null;
 
     // Encapsulate UI-specific non-column fields into specifications JSONB
     const specifications: Record<string, unknown> = {
@@ -365,11 +382,11 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       branch_id: formVal.branch_id || null,
       model_id: formVal.model_id || null,
       specifications: specifications,
-      image_url: formVal.images.length > 0 ? formVal.images[0].url : null,
+      image_url: primaryImageUrl,
       cost_price: Number(formVal.cost_price) || 0,
       meta_title: formVal.meta_title?.trim() || formVal.name?.trim() || null,
       meta_description: formVal.meta_description?.trim() || (formVal.description ? formVal.description.substring(0, 160).trim() : null),
-      og_image: formVal.og_image?.trim() || (formVal.images.length > 0 ? formVal.images[0].url : null),
+      og_image: formVal.og_image?.trim() || primaryImageUrl,
       
       // Marketing & Logistics
       offer_start_date: formVal.offer_start_date ? new Date(formVal.offer_start_date).toISOString() : null,

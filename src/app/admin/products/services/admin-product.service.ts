@@ -70,7 +70,7 @@ export class AdminProductService {
             const profile = await this.auth.getUserProfile(user.id);
             const contextBranchId = this.branchContextService.getBranchId();
             const isGlobalAdmin = this.auth.isSuperAdmin() || profile?.role === ROLES.TENANT_OWNER;
-            const isCentralBranch = contextBranchId === TENANT_CONSTANTS.DEFAULT_BRANCH_ID || !contextBranchId;
+            const isCentralBranch = contextBranchId === TENANT_CONSTANTS.CENTRAL_BRANCH_ID || !contextBranchId;
 
             // Si es súper administrador o el dueño central
             if (isGlobalAdmin) {
@@ -96,7 +96,7 @@ export class AdminProductService {
         const contextBranchId = this.branchContextService.getBranchId();
         const profile = this.auth.getCurrentProfile();
         const isGlobalAdmin = this.auth.isSuperAdmin() || (profile?.role as string) === 'tenant_owner' || (profile?.role as string) === ROLES.TENANT_OWNER;
-        const isCentralBranch = contextBranchId === TENANT_CONSTANTS.DEFAULT_BRANCH_ID || !contextBranchId;
+        const isCentralBranch = contextBranchId === TENANT_CONSTANTS.CENTRAL_BRANCH_ID || !contextBranchId;
 
         const targetBranchId = params.branch_id || contextBranchId;
         const enrichedParams = {
@@ -162,11 +162,9 @@ export class AdminProductService {
         const variants = payload.variants || [];
         delete payload.variants;
 
-        let branchId = payload.branch_id || this.branchContextService.getBranchId() || TENANT_CONSTANTS.DEFAULT_BRANCH_ID;
-        
-        // 🐛 BUGFIX: Anteriormente se eliminaba el branch_id aquí. Ahora lo asignamos
-        // explícitamente para asegurar que el producto pertenezca a la sucursal actual.
-        payload.branch_id = branchId || undefined;
+        let branchId = this.normalizeBranchId(
+            payload.branch_id !== undefined ? payload.branch_id : this.branchContextService.getBranchId()
+        );
 
         if (user) {
             const profile = await this.auth.getUserProfile(user.id);
@@ -197,6 +195,8 @@ export class AdminProductService {
                 if (payload.is_global === undefined) payload.is_global = true; 
             }
         }
+        await this.ensureBranchBelongsToCurrentTenant(branchId);
+        payload.branch_id = branchId ?? null;
         const createdProduct = await firstValueFrom(this.productRepo.create(payload as Product));
         
         try {
@@ -231,34 +231,33 @@ export class AdminProductService {
         const variants = payload.variants || [];
         delete payload.variants;
 
-        const branchId = payload.branch_id || this.branchContextService.getBranchId() || TENANT_CONSTANTS.DEFAULT_BRANCH_ID;
-        
-        // 🐛 BUGFIX: Mantener el branch_id para no perder la asignación del producto.
-        payload.branch_id = branchId || undefined;
+        const currentProduct = await firstValueFrom(this.productRepo.getById(id));
+        const branchId = this.normalizeBranchId(
+            payload.branch_id !== undefined ? payload.branch_id : currentProduct?.branch_id
+        );
+        if (payload.branch_id !== undefined) {
+            await this.ensureBranchBelongsToCurrentTenant(branchId);
+            payload.branch_id = branchId ?? null;
+        }
 
-        let previousStock = 0;
+        let previousStock = Number(currentProduct?.stock) || 0;
         let delta = 0;
         if (initialStock !== undefined) {
-            try {
-                const currentProduct = await firstValueFrom(this.productRepo.getById(id));
-                previousStock = Number(currentProduct?.stock) || 0;
-                delta = initialStock - previousStock;
-            } catch (err) {
-                console.warn('[AdminProductService] Error getting previous stock for history:', err);
-            }
+            delta = initialStock - previousStock;
         }
 
         // 1. Single clean update with the full payload (name, price, stock, etc.)
         await firstValueFrom(this.productRepo.update(id, payload));
 
-        if (branchId && initialStock !== undefined) {
-            await this.stockService.updateStock(id, branchId, initialStock);
+        const stockBranchId = payload.branch_id !== undefined ? branchId : currentProduct?.branch_id ?? null;
+        if (stockBranchId && initialStock !== undefined) {
+            await this.stockService.updateStock(id, stockBranchId, initialStock);
         }
 
         // 2. Record stock movement in stock_history if stock changed
         if (delta !== 0) {
             try {
-                await this.stockHistoryService.recordMovement(id, delta, previousStock, initialStock!, 'manual_adjustment', undefined, branchId);
+                await this.stockHistoryService.recordMovement(id, delta, previousStock, initialStock!, 'manual_adjustment', undefined, stockBranchId ?? undefined);
             } catch (err) {
                 console.warn('[AdminProductService] Error registrando ajuste en stock_history:', err);
             }
@@ -269,6 +268,20 @@ export class AdminProductService {
         }
 
         this.productsStore.clearCache();
+    }
+
+    private normalizeBranchId(branchId: string | null | undefined): string | null | undefined {
+        const normalizedId = branchId?.trim();
+        return normalizedId ? normalizedId : branchId === undefined ? undefined : null;
+    }
+
+    private async ensureBranchBelongsToCurrentTenant(branchId: string | null | undefined): Promise<void> {
+        if (!branchId) return;
+
+        const branch = await firstValueFrom(this.branchRepo.getById(branchId));
+        if (!branch || branch.tenant_id !== this.tenantService.getTenantId()) {
+            throw new Error('La sucursal seleccionada no existe o no pertenece a la empresa actual.');
+        }
     }
 
     async softDeleteProduct(id: string): Promise<void> {

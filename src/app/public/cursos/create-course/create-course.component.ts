@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@app/core/services/auth.service';
+import { slugify } from '@app/shared/utils/slug.util';
 import { CoursesService } from '@app/core/services/courses.service';
 import {
   Course,
@@ -64,10 +65,7 @@ export class CreateCourseComponent {
     try {
       const payload = {
         ...this.course,
-        slug: this.course.title
-          ?.toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)+/g, ''),
+        slug: slugify(this.course.title || ''),
         tenant_id: this.tenantService.getTenantId(),
         author_id: user.id,
         status: 'pending',

@@ -1,4 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { HomeContent } from '../public-home.content';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
@@ -83,5 +84,5 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class HomePillarsComponent {
-  businessPillars = input.required<any>();
+  businessPillars = input.required<HomeContent['businessPillars']>();
 }

@@ -92,9 +92,42 @@ describe('ProductMapper', () => {
   });
 
   describe('mapFromDb', () => {
+    it('keeps image_url first in the full gallery and removes duplicate URLs', () => {
+      const primaryImageUrl = 'https://cdn.example.com/product-main.webp';
+      const additionalImageUrl = 'https://cdn.example.com/product-detail.webp';
+
+      const product = ProductMapper.mapFromDb({
+        id: 'product-images-1',
+        name: 'Producto con galería',
+        price: 1000,
+        image_url: primaryImageUrl,
+        gallery_urls: [primaryImageUrl, additionalImageUrl, additionalImageUrl],
+      });
+
+      expect(product.image_url).toBe(primaryImageUrl);
+      expect(product.gallery_urls).toEqual([primaryImageUrl, additionalImageUrl]);
+    });
+
+    it('recovers the full gallery from image_url when gallery_urls is empty', () => {
+      const primaryImageUrl = 'https://cdn.example.com/product-main.webp';
+
+      const product = ProductMapper.mapFromDb({
+        id: 'product-images-2',
+        name: 'Producto con imagen principal',
+        price: 1000,
+        image_url: primaryImageUrl,
+        gallery_urls: [],
+      });
+
+      expect(product.image_url).toBe(primaryImageUrl);
+      expect(product.gallery_urls).toEqual([primaryImageUrl]);
+    });
+
     it('should hydrate Product entity from DB row with canonical columns', () => {
       const dbRow: Record<string, unknown> = {
         id: 'prod-uuid-1',
+        tenant_id: 'tenant-uuid-1',
+        branch_id: 'branch-uuid-1',
         name: 'Display Samsung S23',
         slug: 'display-samsung-s23',
         description: 'Original AMOLED Display',
@@ -128,6 +161,8 @@ describe('ProductMapper', () => {
       const product = ProductMapper.mapFromDb(dbRow);
 
       expect(product.id).toBe('prod-uuid-1');
+      expect(product.tenant_id).toBe('tenant-uuid-1');
+      expect(product.branch_id).toBe('branch-uuid-1');
       expect(product.name).toBe('Display Samsung S23');
       expect(product.description).toBe('Original AMOLED Display');
       expect(product.meta_title).toBe('Display Samsung S23 OLED - Calidad Original');
@@ -145,6 +180,19 @@ describe('ProductMapper', () => {
       expect(product.free_shipping).toBe(true);
       expect(product.includes_tax).toBe(true);
       expect(product.tags).toEqual(['repuestos', 'samsung']);
+    });
+
+    it('preserves a null branch_id for products without an assigned branch', () => {
+      const product = ProductMapper.mapFromDb({
+        id: 'product-without-branch',
+        name: 'Producto global sin sucursal',
+        price: 100,
+        tenant_id: 'tenant-uuid-1',
+        branch_id: null
+      });
+
+      expect(product.branch_id).toBeNull();
+      expect(product.tenant_id).toBe('tenant-uuid-1');
     });
 
     it('should maintain backward compatibility with legacy Spanish column names if present in legacy rows', () => {
@@ -223,6 +271,32 @@ describe('ProductMapper', () => {
 
       const product = ProductMapper.mapFromDb(row, 'branch-A');
       expect(product.stock).toBe(0);
+    });
+  });
+
+  describe('image persistence normalization', () => {
+    it('keeps the primary image in image_url and deduplicates gallery_urls on insert', () => {
+      const primaryImageUrl = 'https://cdn.example.com/product-main.webp';
+      const additionalImageUrl = 'https://cdn.example.com/product-detail.webp';
+
+      const payload = ProductMapper.mapToDb({
+        image_url: primaryImageUrl,
+        gallery_urls: [primaryImageUrl, additionalImageUrl, additionalImageUrl],
+      });
+
+      expect(payload['image_url']).toBe(primaryImageUrl);
+      expect(payload['gallery_urls']).toEqual([primaryImageUrl, additionalImageUrl]);
+    });
+
+    it('deduplicates explicitly updated gallery URLs without inventing a primary image', () => {
+      const additionalImageUrl = 'https://cdn.example.com/product-detail.webp';
+
+      const payload = ProductMapper.mapUpdateToDb({
+        gallery_urls: [additionalImageUrl, additionalImageUrl],
+      });
+
+      expect(payload['image_url']).toBeUndefined();
+      expect(payload['gallery_urls']).toEqual([additionalImageUrl]);
     });
   });
 
