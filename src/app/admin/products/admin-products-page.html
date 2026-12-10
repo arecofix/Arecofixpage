@@ -4,10 +4,10 @@
   <div
     class="flex flex-col md:flex-row justify-between items-start md:items-center py-6 gap-4 sticky top-0 z-30 bg-base-200/95 backdrop-blur-sm border-b border-base-300 px-4">
     <div>
-      <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+      <h1 class="text-3xl font-heading font-bold text-gradient">
         {{ t().products.title }}
       </h1>
-      <p class="text-sm text-neutral/70 hidden md:block">{{ t().products.subtitle }}</p>
+      <p class="text-sm text-base-content/70 hidden md:block">{{ t().products.subtitle }}</p>
     </div>
 
     <div class="flex items-center gap-2 w-full md:w-auto shrink-0 flex-wrap justify-end">
@@ -19,9 +19,9 @@
       <button (click)="fileInput.click()" class="btn btn-outline btn-sm md:btn-md" [disabled]="loading() || importing()"
         aria-label="Importar productos desde CSV">
         @if (importing()) {
-        <span class="loading loading-spinner loading-xs mr-1"></span> Imp...
+        <span class="loading loading-spinner loading-xs mr-1" aria-hidden="true"></span> Imp...
         } @else {
-        <i class="fas fa-file-import md:mr-2"></i>
+        <i class="fas fa-file-import md:mr-2" aria-hidden="true"></i>
         <span class="hidden md:inline">{{ t().products.actions.import }}</span>
         }
       </button>
@@ -29,8 +29,8 @@
       <!-- Approvals -->
       @if (!isLibreriaZaona()) {
       <a routerLink="/admin/products/approvals"
-        class="btn btn-outline btn-warning btn-sm md:btn-md shadow-sm whitespace-nowrap">
-        <i class="fas fa-clipboard-check md:mr-2"></i>
+        class="btn btn-outline btn-warning btn-sm md:btn-md shadow-soft whitespace-nowrap">
+        <i class="fas fa-clipboard-check md:mr-2" aria-hidden="true"></i>
         <span class="hidden md:inline">Revisión</span>
       </a>
       }
@@ -39,31 +39,34 @@
       <div class="dropdown dropdown-end">
         <div tabindex="0" role="button" class="btn btn-outline btn-sm md:btn-md tooltip tooltip-bottom"
           [attr.data-tip]="t().products.actions.advancedTools" aria-label="Herramientas avanzadas">
-          <i class="fas fa-ellipsis-v"></i>
+          <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
         </div>
         <ul tabindex="0"
-          class="dropdown-content z-50 menu p-2 shadow-2xl bg-base-100 rounded-2xl w-60 border border-base-300 mt-2 font-bold text-base-content">
-          <li class="menu-title px-4 py-2 text-[10px] font-black text-neutral/60 uppercase tracking-widest">
+          class="dropdown-content z-50 menu p-2 shadow-card bg-base-100 rounded-2xl w-60 border border-base-300 mt-2 font-bold text-base-content">
+          <li class="menu-title px-4 py-2 text-[10px] font-black text-base-content/60 uppercase tracking-widest">
             {{ t().products.actions.tools }}
           </li>
           <li>
-            <a (click)="exportProducts()" [class.opacity-50]="loading() || importing()" class="py-3">
-              <i class="fas fa-file-export w-5 text-success"></i> Exportar Catálogo (CSV / Meta)
+            <a (click)="exportProducts()" [class.opacity-50]="loading() || importing()"
+              [class.pointer-events-none]="loading() || importing()" class="py-3">
+              <i class="fas fa-file-export w-5 text-success" aria-hidden="true"></i> Exportar Catálogo (CSV / Meta)
             </a>
           </li>
           <li>
-            <a (click)="runMetaValidation()" [class.opacity-50]="loading() || validating()" class="py-3">
+            <a (click)="runMetaValidation()" [class.opacity-50]="loading() || validating()"
+              [class.pointer-events-none]="loading() || validating()" class="py-3">
               @if (validating()) {
-              <span class="loading loading-spinner loading-xs w-5"></span>
+              <span class="loading loading-spinner loading-xs w-5" aria-hidden="true"></span>
               {{ t().products.actions.validatingFeed }}
               } @else {
-              <i class="fas fa-shield-halved w-5 text-success"></i> Auditoría de Integración
+              <i class="fas fa-shield-halved w-5 text-success" aria-hidden="true"></i> Auditoría de Integración
               }
             </a>
           </li>
           <li>
-            <a (click)="isMarketingModalOpen.set(true)" [class.opacity-50]="loading() || importing()" class="py-3">
-              <i class="fas fa-bullhorn w-5 text-accent"></i> URLs de Automatización
+            <a (click)="isMarketingModalOpen.set(true)" [class.opacity-50]="loading() || importing()"
+              [class.pointer-events-none]="loading() || importing()" class="py-3">
+              <i class="fas fa-bullhorn w-5 text-accent" aria-hidden="true"></i> URLs de Automatización
             </a>
           </li>
         </ul>
@@ -71,8 +74,8 @@
 
       <!-- New Product -->
       <a routerLink="/admin/products/new"
-        class="btn btn-primary btn-sm md:btn-md shadow-lg shadow-primary/20 whitespace-nowrap ml-1 px-6">
-        <i class="fas fa-plus mr-2"></i> {{ t().products.newProduct }}
+        class="btn btn-primary btn-sm md:btn-md shadow-brand whitespace-nowrap ml-1 px-6">
+        <i class="fas fa-plus mr-2" aria-hidden="true"></i> {{ t().products.newProduct }}
       </a>
     </div>
   </div>
@@ -84,10 +87,10 @@
     <div class="form-control w-full">
       <div class="relative group">
         <div
-          class="absolute -inset-0.5 bg-gradient-to-r from-primary to-info rounded-lg blur opacity-25 group-hover:opacity-50 transition-opacity duration-300">
+          class="absolute -inset-0.5 bg-linear-to-r from-primary to-info rounded-lg blur opacity-25 group-hover:opacity-50 transition-opacity duration-300">
         </div>
-        <div class="relative flex items-center bg-base-100 rounded-lg shadow-sm">
-          <i class="fas fa-search px-4 text-neutral/60"></i>
+        <div class="relative flex items-center bg-base-100 rounded-lg shadow-soft">
+          <i class="fas fa-search px-4 text-base-content/60" aria-hidden="true"></i>
           <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)"
             [placeholder]="t().products.searchPlaceholder"
             class="input input-ghost w-full focus:bg-transparent text-lg h-12" aria-label="Buscar productos" />
@@ -99,9 +102,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
 
       <div class="flex flex-col gap-1 w-full">
-        <label for="filter-category" class="text-xs font-bold text-neutral/70 pl-1">
-          Categoría:
-        </label>
+        <label for="filter-category" class="text-xs font-bold text-base-content/70 pl-1">Categoría:</label>
         <select id="filter-category" [ngModel]="selectedCategoryId()" (change)="onCategoryChange($event)"
           class="select select-bordered w-full bg-base-100 pr-8 truncate">
           <option value="all">Todas las Categorías</option>
@@ -113,9 +114,7 @@
       </div>
 
       <div class="flex flex-col gap-1 w-full">
-        <label for="filter-brand" class="text-xs font-bold text-neutral/70 pl-1">
-          Marca:
-        </label>
+        <label for="filter-brand" class="text-xs font-bold text-base-content/70 pl-1">Marca:</label>
         <select id="filter-brand" [ngModel]="selectedBrandId()" (change)="onBrandChange($event)"
           class="select select-bordered w-full bg-base-100 pr-8 truncate">
           <option value="all">Todas las Marcas</option>
@@ -127,7 +126,7 @@
       </div>
 
       <div class="flex flex-col gap-1 w-full">
-        <label for="filter-combined" class="text-xs font-bold text-neutral/70 pl-1">
+        <label for="filter-combined" class="text-xs font-bold text-base-content/70 pl-1">
           {{ t().products.filters.sortBy }} / Inventario
         </label>
         <select id="filter-combined" [ngModel]="combinedFilter()" (change)="onCombinedFilterChange($event)"
@@ -147,9 +146,7 @@
       </div>
 
       <div class="flex flex-col gap-1 w-full">
-        <label for="filter-completeness" class="text-xs font-bold text-neutral/70 pl-1">
-          Estado / SEO:
-        </label>
+        <label for="filter-completeness" class="text-xs font-bold text-base-content/70 pl-1">Estado / SEO:</label>
         <select id="filter-completeness" [ngModel]="completenessFilter()" (change)="onCompletenessFilterChange($event)"
           class="select select-bordered w-full bg-base-100 text-info pr-8 truncate">
           <option value="all" class="text-base-content">Todos los estados</option>
@@ -166,23 +163,23 @@
 
   <!-- ═══ Inventory Stats ═══════════════════════════════ -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full px-4 mb-4">
-    <div class="stats shadow bg-base-100 border border-base-300 overflow-hidden">
+    <div class="stats shadow-soft bg-base-100 border border-base-300 overflow-hidden">
       <div class="stat">
         <div class="stat-figure text-primary">
-          <i class="fas fa-boxes text-3xl opacity-20"></i>
+          <i class="fas fa-boxes text-3xl opacity-20" aria-hidden="true"></i>
         </div>
-        <div class="stat-title text-xs uppercase tracking-wider">Productos Totales</div>
+        <div class="stat-title text-xs uppercase tracking-wider text-base-content/70">Productos Totales</div>
         <div class="stat-value text-primary">{{ inventorySummary().totalItems }}</div>
         <div class="stat-desc">En toda la sucursal</div>
       </div>
     </div>
 
-    <div class="stats shadow bg-base-100 border border-base-300 overflow-hidden">
+    <div class="stats shadow-soft bg-base-100 border border-base-300 overflow-hidden">
       <div class="stat">
         <div class="stat-figure text-success">
-          <i class="fas fa-dollar-sign text-3xl opacity-20"></i>
+          <i class="fas fa-dollar-sign text-3xl opacity-20" aria-hidden="true"></i>
         </div>
-        <div class="stat-title text-xs uppercase tracking-wider">Valor de Inventario</div>
+        <div class="stat-title text-xs uppercase tracking-wider text-base-content/70">Valor de Inventario</div>
         <div class="stat-value text-success text-2xl">
           $ {{ inventorySummary().totalValue | number: '1.0-0' }}
         </div>
@@ -190,10 +187,10 @@
       </div>
     </div>
 
-    <div class="stats shadow bg-base-100 border border-base-300 overflow-hidden">
+    <div class="stats shadow-soft bg-base-100 border border-base-300 overflow-hidden">
       <div class="stat">
         <div class="stat-figure text-warning">
-          <i class="fas fa-exclamation-triangle text-3xl opacity-20"></i>
+          <i class="fas fa-exclamation-triangle text-3xl opacity-20" aria-hidden="true"></i>
         </div>
         <div class="stat-title text-xs uppercase tracking-wider text-warning">Bajo Stock</div>
         <div class="stat-value text-warning">{{ inventorySummary().lowStockCount }}</div>
@@ -206,23 +203,23 @@
   @if (selectedIds().size > 0) {
   <div class="fixed bottom-4 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-auto z-40 animate-fade-in-up">
     <div
-      class="bg-neutral text-neutral-content rounded-full shadow-2xl px-6 py-3 flex items-center justify-between gap-4 border border-base-300">
+      class="bg-neutral text-neutral-content rounded-full shadow-card px-6 py-3 flex items-center justify-between gap-4 border border-base-300">
       <div class="font-bold whitespace-nowrap">
         <span class="badge badge-primary mr-2">{{ selectedIds().size }}</span>
         {{ t().products.selection.selected }}
       </div>
       <div class="flex items-center gap-2">
         <button (click)="openBulkEdit()"
-          class="btn btn-sm btn-ghost hover:bg-neutral-content/20 text-neutral-content whitespace-nowrap">
-          <i class="fas fa-pen mr-1.5"></i> {{ t().common.edit }}
+          class="btn btn-sm btn-ghost hover:bg-base-content/20 text-neutral-content whitespace-nowrap">
+          <i class="fas fa-pen mr-1.5" aria-hidden="true"></i> {{ t().common.edit }}
         </button>
         <button (click)="openBulkDelete()" class="btn btn-sm btn-ghost hover:bg-error/30 text-error whitespace-nowrap">
-          <i class="fas fa-trash-alt mr-1.5"></i> {{ t().common.delete }}
+          <i class="fas fa-trash-alt mr-1.5" aria-hidden="true"></i> {{ t().common.delete }}
         </button>
         <button (click)="clearSelection()"
           class="btn btn-circle btn-xs btn-ghost text-neutral-content opacity-70 hover:opacity-100"
           aria-label="Limpiar selección">
-          <i class="fas fa-times"></i>
+          <i class="fas fa-times" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -231,38 +228,39 @@
 
   <!-- ═══ Products List ════════════════════════════════ -->
   @if (loading()) {
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-4">
+  <div role="status" aria-busy="true" aria-label="Cargando productos"
+    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-4">
     @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
-    <div class="skeleton h-64 rounded-xl"></div>
+    <div class="skeleton h-64 rounded-xl" aria-hidden="true"></div>
     }
   </div>
   } @else if (error()) {
   <div class="p-4">
     <div role="alert" aria-live="polite" class="alert alert-error">
-      <i class="fas fa-exclamation-triangle"></i>
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
       <span>{{ error() }}</span>
     </div>
   </div>
   } @else {
 
   <!-- DESKTOP TABLE -->
-  <div class="hidden lg:block bg-base-100 rounded-xl shadow-lg border border-base-300 overflow-hidden mx-4">
+  <div class="hidden lg:block bg-base-100 rounded-xl shadow-card border border-base-300 overflow-hidden mx-4">
     <div class="overflow-x-auto w-full">
-      <table class="table w-full">
+      <table class="table w-full" aria-label="Lista de productos">
         <thead class="bg-base-200">
           <tr class="text-base-content font-bold uppercase text-xs tracking-wider">
-            <th class="w-12">
+            <th scope="col" class="w-12">
               <label class="cursor-pointer">
                 <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" [checked]="isAllSelected()"
                   (change)="toggleSelectAll()" aria-label="Seleccionar todos en la página" />
               </label>
             </th>
-            <th>{{ t().products.table.product }}</th>
-            <th>{{ t().products.table.skuBrand }}</th>
-            <th>{{ t().products.table.price }}</th>
-            <th>{{ t().products.table.stock }}</th>
-            <th>{{ t().products.table.status }}</th>
-            <th class="text-right">{{ t().products.table.actions }}</th>
+            <th scope="col">{{ t().products.table.product }}</th>
+            <th scope="col">{{ t().products.table.skuBrand }}</th>
+            <th scope="col">{{ t().products.table.price }}</th>
+            <th scope="col">{{ t().products.table.stock }}</th>
+            <th scope="col">{{ t().products.table.status }}</th>
+            <th scope="col" class="text-right">{{ t().products.table.actions }}</th>
           </tr>
         </thead>
         <tbody>
@@ -288,22 +286,22 @@
                     <div class="font-bold text-base-content line-clamp-1">{{ product.name }}</div>
                     @if (product.is_global) {
                     <span class="badge badge-xs badge-info font-bold">
-                      <i class="fas fa-globe text-xs mr-1"></i>{{ t().products.table.global }}
+                      <i class="fas fa-globe text-xs mr-1" aria-hidden="true"></i>{{ t().products.table.global }}
                     </span>
                     } @else {
-                    <span class="badge badge-xs badge-outline text-neutral/70 font-bold">
-                      <i class="fas fa-store text-xs mr-1"></i>{{ t().products.table.local }}
+                    <span class="badge badge-xs badge-outline text-base-content/70 font-bold">
+                      <i class="fas fa-store text-xs mr-1" aria-hidden="true"></i>{{ t().products.table.local }}
                     </span>
                     }
                   </div>
-                  <div class="text-xs text-neutral/60 font-mono">{{ product.slug }}</div>
+                  <div class="text-xs text-base-content/60 font-mono">{{ product.slug }}</div>
                 </div>
               </div>
             </td>
             <td>
               <div class="flex flex-col">
                 <span class="font-mono text-xs font-bold">{{ product.sku || '---' }}</span>
-                <span class="text-xs text-neutral/70">
+                <span class="text-xs text-base-content/70">
                   @if (product.brand_id) {
                   {{ t().products.table.brandId }} {{ product.brand_id | slice: 0 : 5 }}...
                   } @else {
@@ -325,11 +323,11 @@
                     aria-label="Nuevo stock" />
                   <button (click)="saveStock(product.id)" class="btn btn-xs btn-success btn-circle"
                     aria-label="Guardar stock">
-                    <i class="fas fa-check"></i>
+                    <i class="fas fa-check" aria-hidden="true"></i>
                   </button>
                   <button (click)="cancelStockEdit()" class="btn btn-xs btn-error btn-circle"
                     aria-label="Cancelar edición de stock">
-                    <i class="fas fa-times"></i>
+                    <i class="fas fa-times" aria-hidden="true"></i>
                   </button>
                 </div>
                 } @else {
@@ -345,7 +343,7 @@
                   @if (product.stock === 0) {
                   <span class="badge badge-error badge-xs">{{ t().products.table.outOfStock }}</span>
                   }
-                  <i class="fas fa-edit text-xs text-neutral/60"></i>
+                  <i class="fas fa-edit text-xs text-base-content/60" aria-hidden="true"></i>
                 </div>
                 }
               </div>
@@ -354,34 +352,34 @@
               <div class="badge badge-sm gap-2" [class.badge-success]="product.is_active"
                 [class.badge-ghost]="!product.is_active">
                 <div class="w-2 h-2 rounded-full" [class.bg-success-content]="product.is_active"
-                  [class.bg-neutral/50]="!product.is_active"></div>
+                  [class.bg-base-content/50]="!product.is_active"></div>
                 {{ product.is_active ? t().products.table.active : t().products.table.draft }}
               </div>
             </td>
             <td class="text-right" (click)="$event.stopPropagation()">
               <button class="btn btn-ghost btn-sm btn-circle tooltip tooltip-left" data-tip="Historial Stock"
                 (click)="openStockHistory(product, $event)" [attr.aria-label]="'Ver historial de ' + product.name">
-                <i class="fas fa-history text-neutral/60 hover:text-warning"></i>
+                <i class="fas fa-history text-base-content/60 hover:text-warning" aria-hidden="true"></i>
               </button>
               <button class="btn btn-ghost btn-sm btn-circle tooltip tooltip-left" data-tip="Sincronizar ML"
                 (click)="syncWithMercadoLibre(product)" [disabled]="syncingMl() === product.id"
                 aria-label="Sincronizar con Mercado Libre">
                 @if (syncingMl() === product.id) {
-                <span class="loading loading-spinner loading-xs"></span>
+                <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
                 } @else {
-                <i class="fas fa-sync" [class.text-success]="product.ml_sync_status === 'synced'"
+                <i class="fas fa-sync" aria-hidden="true" [class.text-success]="product.ml_sync_status === 'synced'"
                   [class.text-error]="product.ml_sync_status === 'error'"
-                  [class.text-neutral/60]="!product.ml_sync_status || product.ml_sync_status === 'pending'"></i>
+                  [class.text-base-content/60]="!product.ml_sync_status || product.ml_sync_status === 'pending'"></i>
                 }
               </button>
               <a [routerLink]="['/admin/products', product.id]"
                 class="btn btn-ghost btn-sm btn-circle tooltip tooltip-left" data-tip="Editar"
                 [attr.aria-label]="'Editar ' + product.name">
-                <i class="fas fa-pen text-neutral/60 hover:text-primary"></i>
+                <i class="fas fa-pen text-base-content/60 hover:text-primary" aria-hidden="true"></i>
               </a>
               <button class="btn btn-ghost btn-sm btn-circle text-error tooltip tooltip-left" data-tip="Eliminar"
                 (click)="confirmDeleteProduct(product, $event)" [attr.aria-label]="'Eliminar ' + product.name">
-                <i class="fas fa-trash-alt"></i>
+                <i class="fas fa-trash-alt" aria-hidden="true"></i>
               </button>
             </td>
           </tr>
@@ -395,7 +393,7 @@
   <div class="lg:hidden grid grid-cols-1 gap-4 px-4">
 
     <!-- Select All Mobile -->
-    <div class="flex items-center justify-between bg-base-100 p-3 rounded-lg shadow-sm border border-base-300">
+    <div class="flex items-center justify-between bg-base-100 p-3 rounded-lg shadow-soft border border-base-300">
       <label class="label cursor-pointer gap-3">
         <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" [checked]="isAllSelected()"
           (change)="toggleSelectAll()" aria-label="Seleccionar todos en la página" />
@@ -404,7 +402,7 @@
     </div>
 
     @for (product of paginatedProducts(); track product.id) {
-    <div class="card bg-base-100 shadow-sm border border-base-300" [class.ring-2]="selectedIds().has(product.id)"
+    <div class="card bg-base-100 shadow-soft border border-base-300" [class.ring-2]="selectedIds().has(product.id)"
       [class.ring-primary]="selectedIds().has(product.id)">
       <div class="card-body p-4 flex-row items-start gap-4">
         <input type="checkbox" class="checkbox checkbox-primary mt-1" [checked]="selectedIds().has(product.id)"
@@ -424,17 +422,17 @@
             </div>
           </div>
 
-          <p class="text-xs text-neutral/70 font-mono mb-2">{{ product.sku }}</p>
+          <p class="text-xs text-base-content/70 font-mono mb-2">{{ product.sku }}</p>
 
           <div class="flex justify-between items-end mt-2">
             <div>
-              <span class="block text-xs text-neutral/60">{{ t().products.table.price }}</span>
+              <span class="block text-xs text-base-content/60">{{ t().products.table.price }}</span>
               <span class="text-lg font-bold text-primary">
                 {{ product.price | formatPrice: product.currency }}
               </span>
             </div>
             <div class="text-right">
-              <span class="block text-xs text-neutral/60">{{ t().products.table.stock }}</span>
+              <span class="block text-xs text-base-content/60">{{ t().products.table.stock }}</span>
               <span class="font-mono font-bold" [class.text-error]="product.stock === 0">
                 {{ product.stock || 0 }}
               </span>
@@ -444,13 +442,13 @@
       </div>
       <div class="card-actions border-t border-base-300 p-2 flex justify-end gap-2 bg-base-200 rounded-b-2xl">
         <button class="btn btn-sm btn-ghost" (click)="openStockHistory(product, $event)">
-          <i class="fas fa-history text-warning mr-1"></i> Stock
+          <i class="fas fa-history text-warning mr-1" aria-hidden="true"></i> Stock
         </button>
         <button class="btn btn-sm btn-ghost text-error" (click)="confirmDeleteProduct(product, $event)">
-          <i class="fas fa-trash-alt mr-1"></i> Eliminar
+          <i class="fas fa-trash-alt mr-1" aria-hidden="true"></i> Eliminar
         </button>
         <a [routerLink]="['/admin/products', product.id]" class="btn btn-sm btn-ghost">
-          {{ t().products.mobile.editDetails }} <i class="fas fa-arrow-right ml-2 opacity-50"></i>
+          {{ t().products.mobile.editDetails }} <i class="fas fa-arrow-right ml-2 opacity-50" aria-hidden="true"></i>
         </a>
       </div>
     </div>
@@ -460,7 +458,7 @@
   <!-- Empty State -->
   @if (paginatedProducts().length === 0) {
   <div class="flex flex-col items-center justify-center py-20 text-center opacity-50">
-    <i class="fas fa-box-open text-6xl mb-4 text-base-content/30"></i>
+    <i class="fas fa-box-open text-6xl mb-4 text-base-content/30" aria-hidden="true"></i>
     <p class="text-xl">{{ t().products.mobile.noProducts }}</p>
   </div>
   }
@@ -480,13 +478,13 @@
 
   <!-- IMPORT PROGRESS OVERLAY -->
   @if (importing()) {
-  <div role="dialog" aria-modal="true" aria-labelledby="import-progress-title"
-    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm">
-    <div class="bg-base-100 rounded-2xl shadow-2xl p-8 flex flex-col items-center gap-4 max-w-sm text-center">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
+  <div role="dialog" aria-modal="true" aria-labelledby="import-progress-title" aria-busy="true"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-brand-dark/60 backdrop-blur-sm">
+    <div class="bg-base-100 rounded-2xl shadow-card p-8 flex flex-col items-center gap-4 max-w-sm text-center">
+      <span class="loading loading-spinner loading-lg text-primary" aria-hidden="true"></span>
       <p id="import-progress-title" class="font-bold text-lg">Procesando importación…</p>
-      <p class="text-sm text-neutral/70">{{ importProgress() }}</p>
-      <p class="text-xs text-neutral/60">No cierres esta ventana.</p>
+      <p class="text-sm text-base-content/70">{{ importProgress() }}</p>
+      <p class="text-xs text-base-content/60">No cierres esta ventana.</p>
     </div>
   </div>
   }
@@ -507,23 +505,23 @@
   <!-- MARKETING URLs MODAL -->
   @if (isMarketingModalOpen()) {
   <div role="dialog" aria-modal="true" aria-labelledby="marketing-modal-title"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-    <div class="bg-base-100 rounded-2xl p-6 shadow-2xl max-w-lg w-full animate-fade-in">
+    class="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/60 backdrop-blur-sm px-4">
+    <div class="bg-base-100 rounded-2xl p-6 shadow-card max-w-lg w-full animate-fade-in">
       <div class="flex justify-between items-center border-b border-base-300 pb-4 mb-4">
         <h3 id="marketing-modal-title" class="font-bold text-xl">
-          <i class="fas fa-bullhorn text-accent mr-2"></i> Enlaces de Automatización
+          <i class="fas fa-bullhorn text-accent mr-2" aria-hidden="true"></i> Enlaces de Automatización
         </h3>
         <button (click)="isMarketingModalOpen.set(false)" class="btn btn-sm btn-ghost btn-circle" aria-label="Cerrar">
-          <i class="fas fa-times"></i>
+          <i class="fas fa-times" aria-hidden="true"></i>
         </button>
       </div>
 
       <div class="space-y-6">
         <div class="bg-base-200 p-4 rounded-xl border border-base-300">
           <div class="font-bold flex items-center gap-2 mb-2">
-            <i class="fab fa-facebook text-primary text-xl"></i> Meta Commerce API
+            <i class="fab fa-facebook text-primary text-xl" aria-hidden="true"></i> Meta Commerce API
           </div>
-          <p class="text-sm text-neutral/70 mb-3">
+          <p class="text-sm text-base-content/70 mb-3">
             Usa este enlace de feed en tu <strong>Business Manager</strong> para automatizar el catálogo.
           </p>
           <div class="flex items-center gap-2">
@@ -533,8 +531,8 @@
               Copiar
             </button>
           </div>
-          <div class="text-xs text-neutral/70 mt-3 pt-3 border-t border-base-300">
-            <i class="fas fa-tag text-success mr-1"></i>
+          <div class="text-xs text-base-content/70 mt-3 pt-3 border-t border-base-300">
+            <i class="fas fa-tag text-success mr-1" aria-hidden="true"></i>
             Contiene la etiqueta <code>custom_label_0</code> ("Repuestos" o "Equipos") para que puedas
             <strong>segmentar tu publicidad</strong>.
           </div>
@@ -542,9 +540,9 @@
 
         <div class="bg-base-200 p-4 rounded-xl border border-base-300">
           <div class="font-bold flex items-center gap-2 mb-2">
-            <i class="fab fa-google text-error text-xl"></i> Google Merchant Center
+            <i class="fab fa-google text-error text-xl" aria-hidden="true"></i> Google Merchant Center
           </div>
-          <p class="text-sm text-neutral/70 mb-3">
+          <p class="text-sm text-base-content/70 mb-3">
             Enlace RSS/XML homologado para subir tus productos o repuestos automáticamente a Google Shopping.
           </p>
           <div class="flex items-center gap-2">
@@ -564,15 +562,15 @@
   <!-- DELETE CONFIRMATION MODAL -->
   @if (productToDelete()) {
   <div role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-    <div class="bg-base-100 rounded-3xl p-6 max-w-md w-full shadow-2xl border border-base-300">
+    class="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/60 backdrop-blur-sm p-4 animate-fade-in">
+    <div class="bg-base-100 rounded-3xl p-6 max-w-md w-full shadow-card border border-base-300">
       <div class="w-12 h-12 rounded-2xl bg-error/10 text-error flex items-center justify-center mb-4 text-xl">
-        <i class="fas fa-exclamation-triangle"></i>
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
       </div>
       <h3 id="delete-modal-title" class="text-xl font-black text-base-content mb-2">
         ¿Eliminar producto?
       </h3>
-      <p class="text-sm text-neutral/70 mb-6">
+      <p class="text-sm text-base-content/70 mb-6">
         El producto
         <strong class="text-base-content">{{ productToDelete()?.name }}</strong>
         se dará de baja (soft delete). Dejará de estar visible en la tienda pública sin romper el
@@ -585,9 +583,9 @@
         <button class="btn btn-error rounded-2xl shadow-lg shadow-error/20" (click)="executeDeleteProduct()"
           [disabled]="deletingProduct()">
           @if (deletingProduct()) {
-          <span class="loading loading-spinner loading-xs mr-1"></span> Eliminando...
+          <span class="loading loading-spinner loading-xs mr-1" aria-hidden="true"></span> Eliminando...
           } @else {
-          <i class="fas fa-trash-alt mr-1"></i> Sí, eliminar
+          <i class="fas fa-trash-alt mr-1" aria-hidden="true"></i> Sí, eliminar
           }
         </button>
       </div>
@@ -598,42 +596,42 @@
   <!-- STOCK HISTORY MODAL -->
   @if (selectedProductForHistory()) {
   <div role="dialog" aria-modal="true" aria-labelledby="stock-history-title"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
+    class="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/60 backdrop-blur-sm p-4 animate-fade-in">
     <div
-      class="bg-base-100 rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-base-300">
+      class="bg-base-100 rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-card border border-base-300">
       <div class="flex justify-between items-center mb-4 pb-3 border-b border-base-300">
         <div>
           <h3 id="stock-history-title" class="text-lg font-black text-base-content flex items-center gap-2">
-            <i class="fas fa-history text-warning"></i> Historial de Movimientos de Stock
+            <i class="fas fa-history text-warning" aria-hidden="true"></i> Historial de Movimientos de Stock
           </h3>
-          <p class="text-xs text-neutral/70">
+          <p class="text-xs text-base-content/70">
             {{ selectedProductForHistory()?.name }}
             (Stock actual: {{ selectedProductForHistory()?.stock || 0 }})
           </p>
         </div>
         <button class="btn btn-circle btn-sm btn-ghost" (click)="closeStockHistory()" aria-label="Cerrar historial">
-          <i class="fas fa-times"></i>
+          <i class="fas fa-times" aria-hidden="true"></i>
         </button>
       </div>
 
       <div class="overflow-y-auto flex-1 custom-scrollbar">
         @if (loadingHistory()) {
-        <div class="flex justify-center items-center py-12">
-          <span class="loading loading-spinner text-warning"></span>
+        <div class="flex justify-center items-center py-12" role="status" aria-label="Cargando historial">
+          <span class="loading loading-spinner text-warning" aria-hidden="true"></span>
         </div>
         } @else if (stockHistoryLogs().length === 0) {
-        <div class="text-center py-12 text-neutral/60">
-          <i class="fas fa-box-open text-3xl mb-2 opacity-40"></i>
+        <div class="text-center py-12 text-base-content/60">
+          <i class="fas fa-box-open text-3xl mb-2 opacity-40" aria-hidden="true"></i>
           <p class="text-sm">No hay movimientos de stock registrados para este producto.</p>
         </div>
         } @else {
-        <table class="table table-sm w-full text-xs">
-          <thead class="bg-base-200 text-neutral/70">
+        <table class="table table-sm w-full text-xs" aria-label="Historial de movimientos">
+          <thead class="bg-base-200 text-base-content/70">
             <tr>
-              <th>Fecha</th>
-              <th>Variación</th>
-              <th>Anterior &rarr; Nuevo</th>
-              <th>Motivo</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Variación</th>
+              <th scope="col">Anterior &rarr; Nuevo</th>
+              <th scope="col">Motivo</th>
             </tr>
           </thead>
           <tbody>
