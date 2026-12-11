@@ -1,920 +1,589 @@
-<div
-  class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200 py-8 px-4 sm:px-6 lg:px-8 font-sans text-gray-900 dark:text-gray-100">
-  <!-- Trust Header -->
-  <header
-    class="max-w-6xl mx-auto mb-8 flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-800">
-    <div class="flex items-center gap-2">
-      <i class="fas fa-lock text-emerald-600 dark:text-emerald-400 text-xl"></i>
-      <h1 class="text-xl font-black tracking-tight">Pago Seguro</h1>
+<div class="checkout-root">
+
+  <!-- ═══════════════════════════════════════════
+       HEADER — Trust minimal
+  ═══════════════════════════════════════════ -->
+  <header class="checkout-header">
+    <div class="header-left">
+      <i class="fas fa-lock"></i>
+      <h1>Pago seguro</h1>
     </div>
-    <div
-      class="flex items-center gap-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
-      <span class="hidden sm:inline-flex items-center gap-1">
-        <i class="fas fa-shield-alt"></i> SSL 256-bit
-      </span>
-    </div>
+    <a routerLink="/products/featured" class="header-link">← Seguir comprando</a>
   </header>
 
-  <!-- ═══════════════════════════════════════════════════════
-       STEP: FORM + CART SUMMARY
-  ═══════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════
+       STEP: FORM (resumen arriba + form + envío + CTA)
+  ═══════════════════════════════════════════ -->
   @if (step() === "form") {
-  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-    <!-- LEFT: Customer Form -->
-    <section class="lg:col-span-7 xl:col-span-8">
-      <div
-        class="bg-white dark:bg-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-none rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-        <div
-          class="px-6 py-5 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 flex items-center gap-3">
-          <div
-            class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
-            1
-          </div>
-          <h2 #stepHeading tabindex="-1" class="text-lg font-bold focus:outline-none">
-            Tus datos de entrega
-          </h2>
+  <div class="checkout-layout">
+
+    <!-- ════ SUMMARY ════ -->
+    <section class="summary-section">
+
+      <div class="cart-panel">
+        <div class="panel-header">
+          <span class="panel-icon">🛍️</span>
+          <h2>Tu compra</h2>
         </div>
 
-        <form [formGroup]="checkoutForm" (ngSubmit)="goToPaymentMethod()" class="p-6 md:p-8 space-y-6" novalidate>
-          <!-- Name -->
-          <div>
-            <label for="checkout-name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Nombre
-              completo *</label>
-            <input id="checkout-name" name="name" data-cy="checkout-name" data-testid="checkout-name" type="text" formControlName="name"
-              autocomplete="name" placeholder="Ej. Juan Pérez"
-              class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow dark:text-white"
-              [class.border-red-500]="showError('name')" [attr.aria-invalid]="showError('name')"
-              [attr.aria-describedby]="showError('name') ? 'err-name' : null" />
-            <div class="min-h-[1.25rem]">
-              @if (showError("name")) {
-              <p id="err-name" class="mt-1 text-sm text-red-500 font-medium">
-                El nombre es requerido
-              </p>
-              }
+        @if (cartService.cartItems().length === 0) {
+        <div class="empty-cart">
+          <span class="empty-icon">📦</span>
+          <p>Tu carrito está vacío</p>
+        </div>
+        } @else {
+        <ul class="cart-items">
+          @for (item of cartService.cartItems(); track item.cartItemId) {
+          <li class="cart-item">
+            <img class="item-thumb"
+              [src]="item.product.image_url || item.product.gallery_urls?.[0] || 'assets/img/no-image.svg'"
+              [alt]="item.product.name" />
+            <div class="item-info">
+              <span class="item-name">{{ item.product.name }}</span>
+              <span class="item-qty">Cant: {{ item.quantity }}</span>
             </div>
+            <div class="item-price-col">
+              <span class="item-price">
+                {{ item.product.currency === "USD" ? "USD " : "$" }}{{ item.product.price * item.quantity | number:
+                "1.2-2" }}
+              </span>
+              <button type="button" class="remove-btn" (click)="cartService.removeFromCart(item.cartItemId)">
+                Quitar
+              </button>
+            </div>
+          </li>
+          }
+        </ul>
+
+        <!-- Cupón colapsado -->
+        <div class="coupon-wrap">
+          @if (!couponExpanded()) {
+          <button type="button" class="coupon-link" (click)="toggleCoupon()">
+            <i class="fas fa-tag"></i>
+            ¿Tenés un código de descuento?
+          </button>
+          } @else {
+          <div class="coupon-form">
+            <input #couponInput type="text" placeholder="CÓDIGO" (keydown.enter)="applyCoupon(couponInput.value)" />
+            <button type="button" (click)="applyCoupon(couponInput.value)">Aplicar</button>
+          </div>
+          @if (appliedCoupon()) {
+          <div class="coupon-applied">
+            <span><i class="fas fa-check-circle"></i> {{ appliedCoupon()!.code }}</span>
+            <button type="button" (click)="removeCoupon()">Quitar</button>
+          </div>
+          }
+          }
+        </div>
+
+        <!-- Totales -->
+        <div class="cart-totals">
+          <div class="totals-row">
+            <span>Subtotal</span>
+            <span>${{ cartService.totalPrice() | number: "1.2-2" }}</span>
           </div>
 
-          <!-- Email & Phone -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="checkout-email"
-                class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Email *</label>
-              <input id="checkout-email" name="email" data-cy="checkout-email" data-testid="checkout-email" type="email" formControlName="email"
-                autocomplete="email" inputmode="email" placeholder="email@ejemplo.com"
-                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow dark:text-white"
-                [class.border-red-500]="showError('email')" [attr.aria-invalid]="showError('email')"
-                [attr.aria-describedby]="showError('email') ? 'err-email' : null" />
-              <div class="min-h-[1.25rem]">
-                @if (showError("email")) {
-                <p id="err-email" class="mt-1 text-sm text-red-500 font-medium">
-                  Email inválido
-                </p>
-                }
-              </div>
-            </div>
-            <div>
-              <label for="checkout-phone"
-                class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Teléfono *</label>
-              <input id="checkout-phone" name="phone" data-cy="checkout-phone" data-testid="checkout-phone" type="tel" formControlName="phone"
-                autocomplete="tel" inputmode="tel" placeholder="+54 9 11..."
-                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow dark:text-white"
-                [class.border-red-500]="showError('phone')" [attr.aria-invalid]="showError('phone')"
-                [attr.aria-describedby]="showError('phone') ? 'err-phone' : null" />
-              <div class="min-h-[1.25rem]">
-                @if (showError("phone")) {
-                <p id="err-phone" class="mt-1 text-sm text-red-500 font-medium">
-                  Teléfono requerido
-                </p>
-                }
-              </div>
-            </div>
+          @if (selectedShippingMethod() === 'pickup') {
+          <div class="totals-row">
+            <span>Retiro en local</span>
+            <span class="free">Gratis</span>
           </div>
-
-          <!-- Address Box -->
-          <div formGroupName="address"
-            class="bg-gray-50 dark:bg-gray-800/80 rounded-xl border border-gray-200 dark:border-gray-700 p-5 space-y-5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-              Dirección de Envío
-            </h3>
-
-            <div class="grid grid-cols-3 gap-5">
-              <div class="col-span-2">
-                <label for="checkout-street"
-                  class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Calle *</label>
-                <input id="checkout-street" name="street" data-cy="checkout-street" data-testid="checkout-address" type="text" formControlName="street"
-                  autocomplete="address-line1" placeholder="Av. San Martín"
-                  class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white"
-                  [class.border-red-500]="showError('address.street')" [attr.aria-invalid]="showError('address.street')"
-                  [attr.aria-describedby]="showError('address.street') ? 'err-street' : null" />
-                <div class="min-h-[1.25rem]">
-                  @if (showError("address.street")) {
-                  <p id="err-street" class="mt-1 text-sm text-red-500 font-medium">
-                    La calle es requerida
-                  </p>
-                  }
-                </div>
-              </div>
-              <div class="col-span-1">
-                <label for="checkout-number"
-                  class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Número *</label>
-                <input id="checkout-number" name="number" data-cy="checkout-number" type="text" formControlName="number"
-                  autocomplete="address-line2" placeholder="1234"
-                  class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white"
-                  [class.border-red-500]="showError('address.number')" [attr.aria-invalid]="showError('address.number')"
-                  [attr.aria-describedby]="showError('address.number') ? 'err-number' : null" />
-                <div class="min-h-[1.25rem]">
-                  @if (showError("address.number")) {
-                  <p id="err-number" class="mt-1 text-sm text-red-500 font-medium">
-                    Número requerido
-                  </p>
-                  }
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div>
-                <label for="checkout-neighborhood"
-                  class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Barrio / Dpto</label>
-                <input id="checkout-neighborhood" name="neighborhood" type="text" formControlName="neighborhood"
-                  autocomplete="address-level3" placeholder="Opcional"
-                  class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white" />
-              </div>
-              <div>
-                <label for="checkout-city"
-                  class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Ciudad *</label>
-                <input id="checkout-city" name="city" data-cy="checkout-city" type="text" formControlName="city"
-                  autocomplete="address-level2"
-                  class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white"
-                  [class.border-red-500]="showError('address.city')" [attr.aria-invalid]="showError('address.city')"
-                  [attr.aria-describedby]="showError('address.city') ? 'err-city' : null" />
-                <div class="min-h-[1.25rem]">
-                  @if (showError("address.city")) {
-                  <p id="err-city" class="mt-1 text-sm text-red-500 font-medium">
-                    Ciudad requerida
-                  </p>
-                  }
-                </div>
-              </div>
-              <div>
-                <label for="checkout-cp" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">C.P.
-                  *</label>
-                <input id="checkout-cp" name="postal_code" data-cy="checkout-postal-code" type="text"
-                  formControlName="postal_code" autocomplete="postal-code" inputmode="numeric" placeholder="1727"
-                  maxlength="4"
-                  class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-center dark:text-white"
-                  [class.border-red-500]="showError('address.postal_code')"
-                  [attr.aria-invalid]="showError('address.postal_code')"
-                  [attr.aria-describedby]="showError('address.postal_code') ? 'err-cp' : null" />
-                <div class="min-h-[1rem]">
-                  @if (showError("address.postal_code")) {
-                  <p id="err-cp" class="mt-1 text-xs text-red-500 font-medium">
-                    4 dígitos
-                  </p>
-                  }
-                </div>
-              </div>
-            </div>
+          } @else if (isCalculatingShipping()) {
+          <div class="totals-row muted">
+            <span><span class="spinner"></span> Calculando envío…</span>
           </div>
-
-          <!-- Notes -->
-          <div>
-            <label for="checkout-notes" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Notas
-              adicionales</label>
-            <textarea id="checkout-notes" name="notes" data-cy="checkout-notes" formControlName="notes" rows="3"
-              placeholder="Instrucciones de entrega, referencias, etc."
-              class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white"></textarea>
+          } @else if (shippingQuote()) {
+          <div class="totals-row">
+            <span>Envío ({{ shippingQuote()!.provider }})</span>
+            <span>${{ shippingQuote()!.cost | number: "1.2-2" }}</span>
           </div>
+          }
 
-          <!-- Actions -->
-          <div class="pt-4 flex items-center justify-between">
-            <a routerLink="/products/featured"
-              class="text-sm font-semibold text-gray-500 hover:text-gray-800 dark:hover:text-white transition-colors">
-              ← Seguir comprando
-            </a>
-            <button id="btn-go-payment" data-cy="btn-go-payment" data-testid="checkout-next" type="submit" [disabled]="
-                  cartService.cartItems().length === 0 ||
-                  isCalculatingShipping()
-                "
-              class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg shadow-blue-500/30 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
-              Ir a Pagar <i class="fas fa-arrow-right"></i>
-            </button>
+          @if (couponDiscount() > 0) {
+          <div class="totals-row discount">
+            <span>Descuento cupón</span>
+            <span>-${{ couponDiscount() | number: "1.2-2" }}</span>
           </div>
-        </form>
+          }
+
+          @if (usePoints() && pointsDiscountValue() > 0) {
+          <div class="totals-row discount">
+            <span>Puntos</span>
+            <span>-${{ pointsDiscountValue() | number: "1.2-2" }}</span>
+          </div>
+          }
+
+          <div class="cart-total">
+            <span>Total</span>
+            <strong>${{ displayTotal() | number: "1.2-2" }}</strong>
+          </div>
+        </div>
+
+        <!-- Puntos -->
+        @if (availablePoints() > 0) {
+        <div class="points-card">
+          <div class="points-info">
+            <strong>Usá tus puntos</strong>
+            <span>{{ availablePoints() | number }} pts = ${{ availablePoints() | number }} de descuento</span>
+          </div>
+          <label class="points-toggle">
+            <input type="checkbox" [checked]="usePoints()" (change)="toggleUsePoints()" />
+            <span class="points-slider"></span>
+          </label>
+        </div>
+        }
+
+        <div class="stock-badge">
+          <span class="dot"></span>
+          Stock reservado mientras completás el pago
+        </div>
+        }
       </div>
     </section>
 
-    <!-- RIGHT: Cart Summary (Sticky) -->
-    <aside class="lg:col-span-5 xl:col-span-4">
-      <div
-        class="bg-white dark:bg-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-none rounded-2xl border border-gray-100 dark:border-gray-700 lg:sticky lg:top-24 overflow-hidden">
-        <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-700">
-          <h2 class="text-lg font-bold flex items-center gap-2">
-            <i class="fas fa-shopping-bag text-emerald-500"></i> Resumen de
-            compra
-          </h2>
+    <!-- ════ FORM ════ -->
+    <section class="form-section">
+
+      <!-- Datos -->
+      <div class="form-panel">
+        <div class="panel-header">
+          <span class="panel-icon">📋</span>
+          <h2>Tus datos</h2>
         </div>
 
-        <div class="p-6">
-          @if (cartService.cartItems().length === 0) {
-          <div class="text-center py-8">
-            <i class="fas fa-box-open text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
-            <p class="text-gray-500 dark:text-gray-400 font-medium">
-              Tu carrito está vacío
+        <form [formGroup]="checkoutForm" (ngSubmit)="goToPaymentMethod()" class="checkout-form" novalidate>
+
+          <!-- Email -->
+          <div class="field">
+            <label for="checkout-email">Email *</label>
+            <input id="checkout-email" type="email" formControlName="email" autocomplete="email" inputmode="email"
+              placeholder="vos@ejemplo.com" [class.error]="showError('email')" />
+            <p class="input-hint"><i class="fas fa-envelope"></i> Te enviamos el seguimiento del pedido. Nunca spam.</p>
+            @if (showError('email')) {
+            <span class="field-error">Email inválido</span>
+            }
+          </div>
+
+          <!-- Dirección (autocomplete + manual colapsable) -->
+          <div class="field">
+            <label>Dirección de entrega *</label>
+
+            <div class="address-search-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" [value]="addressQuery()" (input)="onAddressInput($any($event.target).value)"
+                placeholder="Empezá a escribir tu dirección…" autocomplete="off" />
+              @if (addressSuggestions().length > 0) {
+              <ul class="address-suggestions">
+                @for (s of addressSuggestions(); track s.placeId) {
+                <li>
+                  <button type="button" (click)="onAddressSelected(s)">{{ s.description }}</button>
+                </li>
+                }
+              </ul>
+              }
+            </div>
+
+            <button type="button" class="notes-collapsed" (click)="openManualAddress()">
+              <i class="fas fa-plus"></i> o completá tu dirección manualmente
+            </button>
+
+            <div formGroupName="address" class="address-group" [hidden]="!addressExpanded()">
+              <div class="field-row two-col">
+                <div class="field">
+                  <label for="checkout-street">Calle *</label>
+                  <input id="checkout-street" type="text" formControlName="street" autocomplete="address-line1"
+                    placeholder="Av. San Martín" [class.error]="showError('address.street')" />
+                  @if (showError('address.street')) { <span class="field-error">Requerido</span> }
+                </div>
+                <div class="field">
+                  <label for="checkout-number">Número *</label>
+                  <input id="checkout-number" type="text" formControlName="number" placeholder="1234"
+                    [class.error]="showError('address.number')" />
+                  @if (showError('address.number')) { <span class="field-error">Requerido</span> }
+                </div>
+              </div>
+              <div class="field-row two-col">
+                <div class="field">
+                  <label for="checkout-city">Ciudad *</label>
+                  <input id="checkout-city" type="text" formControlName="city"
+                    [class.error]="showError('address.city')" />
+                  @if (showError('address.city')) { <span class="field-error">Requerido</span> }
+                </div>
+                <div class="field">
+                  <label for="checkout-cp">CP *</label>
+                  <input id="checkout-cp" type="text" formControlName="postal_code" autocomplete="postal-code"
+                    inputmode="numeric" maxlength="4" [class.error]="showError('address.postal_code')" class="mono" />
+                  @if (showError('address.postal_code')) { <span class="field-error">4 dígitos</span> }
+                </div>
+              </div>
+            </div>
+
+            <p class="input-hint"><i class="fas fa-truck"></i> Envío calculado ahora, sin sorpresas al final.</p>
+          </div>
+
+          <!-- Teléfono (opcional) -->
+          <div class="field">
+            <label for="checkout-phone">Teléfono <span class="optional">(opcional)</span></label>
+            <input id="checkout-phone" type="tel" formControlName="phone" autocomplete="tel" inputmode="tel"
+              placeholder="+54 9 11…" />
+            <p class="input-hint"><i class="fas fa-mobile-alt"></i> Solo para coordinar la entrega.</p>
+          </div>
+
+          <!-- Notas colapsadas -->
+          @if (!notesExpanded()) {
+          <button type="button" class="notes-collapsed" (click)="toggleNotes()">
+            <i class="fas fa-plus"></i> Añadir instrucciones de entrega
+          </button>
+          } @else {
+          <div class="field">
+            <label for="checkout-notes">Instrucciones de entrega</label>
+            <textarea id="checkout-notes" formControlName="notes" rows="2"
+              placeholder="Referencias, horarios, etc."></textarea>
+          </div>
+          }
+        </form>
+      </div>
+
+      <!-- Envío -->
+      <div class="shipping-options">
+        <h3>¿Cómo lo querés recibir?</h3>
+
+        <label class="shipping-option" [class.selected]="selectedShippingMethod() === 'pickup'">
+          <input type="radio" name="shipping" [checked]="selectedShippingMethod() === 'pickup'"
+            (change)="selectShippingMethod('pickup')" />
+          <div class="shipping-info">
+            <div class="shipping-top">
+              <span class="shipping-label">Retiro en local</span>
+              <span class="shipping-price free">Gratis</span>
+            </div>
+            <p class="shipping-detail">{{ branchService.currentBranch()?.name || 'Arecofix' }} · Listo en 2 horas</p>
+          </div>
+        </label>
+
+        <label class="shipping-option" [class.selected]="selectedShippingMethod() === 'delivery'">
+          <input type="radio" name="shipping" [checked]="selectedShippingMethod() === 'delivery'"
+            (change)="selectShippingMethod('delivery')" />
+          <div class="shipping-info">
+            <div class="shipping-top">
+              <span class="shipping-label">Envío a domicilio</span>
+              <span class="shipping-price">
+                @if (isCalculatingShipping()) {
+                <span class="muted">Calculando…</span>
+                } @else if (shippingQuote()) {
+                ${{ shippingQuote()!.cost | number: "1.2-2" }}
+                } @else {
+                <span class="muted">Ingresá tu CP</span>
+                }
+              </span>
+            </div>
+            <p class="shipping-detail">
+              @if (shippingQuote()) {
+              {{ shippingQuote()!.provider }} · 3 a 5 días hábiles
+              } @else {
+              Calculamos el costo al ingresar tu código postal
+              }
             </p>
           </div>
-          } @else {
-          <ul class="space-y-4 mb-6">
-            @for (item of cartService.cartItems(); track item.cartItemId) {
-            <li class="flex items-center gap-4">
-              <div
-                class="w-16 h-16 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 overflow-hidden shrink-0">
-                <img [src]="
-                          item.product.image_url ||
-                          item.product.gallery_urls?.[0] ||
-                          'assets/img/no-image.svg'
-                        " [alt]="item.product.name" class="w-full h-full object-cover" />
-              </div>
-              <div class="flex-1 min-w-0">
-                <h4 class="text-sm font-bold text-gray-900 dark:text-white truncate">
-                  {{ item.product.name }}
-                </h4>
-                <p class="text-xs text-gray-500 dark:text-gray-400">
-                  Cant: {{ item.quantity }}
-                </p>
-              </div>
-              <div class="text-right shrink-0">
-                <p class="text-sm font-black text-gray-900 dark:text-white">
-                  {{ item.product.currency === "USD" ? "USD " : "$"
-                  }}{{
-                  item.product.price * item.quantity | number: "1.2-2"
-                  }}
-                </p>
-                <button type="button" (click)="cartService.removeFromCart(item.cartItemId)"
-                  class="text-xs text-red-500 hover:text-red-700 font-semibold mt-1 cursor-pointer">
-                  Quitar
-                </button>
-              </div>
-            </li>
-            }
-          </ul>
-
-          <!-- Coupon Input -->
-          <div class="mb-6">
-            <label for="coupon-code"
-              class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">¿Tienes un
-              cupón?</label>
-            <div class="flex gap-2">
-              <input id="coupon-code" data-cy="coupon-input" type="text" placeholder="Ej. DESCUENTO10" #couponInput
-                (keydown.enter)="applyCoupon(couponInput.value)"
-                class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm uppercase dark:text-white" />
-              <button type="button" data-cy="btn-apply-coupon" (click)="applyCoupon(couponInput.value)"
-                class="px-4 py-2 bg-gray-900 dark:bg-gray-700 text-white font-bold text-sm rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors">
-                Aplicar
-              </button>
-            </div>
-          </div>
-
-          <!-- Totals -->
-          <div class="space-y-3 pt-4 border-t border-gray-200 dark:border-gray-700 text-sm" aria-live="polite"
-            aria-atomic="true">
-            <div class="flex justify-between text-gray-600 dark:text-gray-400">
-              <span>Subtotal</span>
-              <span class="font-bold text-gray-900 dark:text-white">${{ cartService.totalPrice() | number: "1.2-2"
-                }}</span>
-            </div>
-
-            @if (isCalculatingShipping()) {
-            <div class="flex justify-between items-center text-gray-500 italic">
-              <span class="flex items-center gap-2">
-                <div class="spinner"></div>
-                Calculando envío...
-              </span>
-            </div>
-            } @else if (shippingQuote()) {
-            <div class="flex justify-between text-gray-600 dark:text-gray-400">
-              <span>Envío ({{ shippingQuote()!.provider }})</span>
-              <span class="font-bold text-gray-900 dark:text-white">${{ shippingQuote()!.cost | number: "1.2-2"
-                }}</span>
-            </div>
-            }
-
-            @if (couponDiscount() > 0) {
-            <div class="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
-              <span>Cupón aplicado</span>
-              <span>-${{ couponDiscount() | number: "1.2-2" }}</span>
-            </div>
-            }
-
-            <!-- Points System -->
-            @if (availablePoints() > 0) {
-            <div
-              class="flex justify-between items-center bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-3 border border-emerald-100 dark:border-emerald-800 mt-2">
-              <div>
-                <span class="block text-emerald-800 dark:text-emerald-400 font-bold">Mis Puntos</span>
-                <span class="block text-xs text-emerald-600 dark:text-emerald-500">Tienes {{ availablePoints() | number
-                  }} pts = ${{ availablePoints() | number }} dto.</span>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer" aria-label="Usar puntos disponibles" [checked]="usePoints()"
-                  (change)="toggleUsePoints()" />
-                <div
-                  class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-400 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500">
-                </div>
-              </label>
-            </div>
-            }
-
-            @if (usePoints() && pointsDiscountValue() > 0) {
-            <div class="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
-              <span>Descuento por Puntos</span>
-              <span>-${{ pointsDiscountValue() | number: "1.2-2" }}</span>
-            </div>
-            }
-
-            <div class="flex justify-between items-center pt-3 border-t border-gray-200 dark:border-gray-700">
-              <span class="text-base font-bold text-gray-900 dark:text-white">Total</span>
-              <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                ${{ displayTotal() | number: "1.2-2" }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Guarantee Badge -->
-          <div
-            class="mt-6 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50 rounded-xl p-4 flex items-start gap-3">
-            <i class="fas fa-shield-halved text-emerald-600 dark:text-emerald-400 text-xl mt-0.5"></i>
-            <div>
-              <h4 class="text-sm font-bold text-emerald-800 dark:text-emerald-300">
-                Compra 100% Segura
-              </h4>
-              <p class="text-xs text-emerald-600 dark:text-emerald-400/80 mt-1">
-                Tus datos están encriptados y protegidos. Stock garantizado al confirmar.
-              </p>
-            </div>
-          </div>
-          }
-        </div>
+        </label>
       </div>
-    </aside>
+
+      <!-- CTA -->
+      <div class="cta-footer">
+        <button type="button" class="btn-primary" (click)="goToPaymentMethod()"
+          [disabled]="cartService.cartItems().length === 0 || isCalculatingShipping()">
+          Continuar al pago <i class="fas fa-arrow-right"></i>
+        </button>
+        <p class="trust-microcopy">🔒 Pago 100% seguro · SSL 256-bit · Datos encriptados</p>
+      </div>
+    </section>
   </div>
   }
 
-  <!-- ═══════════════════════════════════════════════════════
-       STEP: PAYMENT METHOD SELECTION
-  ═══════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════
+       STEP: PAYMENT METHOD
+  ═══════════════════════════════════════════ -->
   @if (step() === "payment_method") {
-  <div class="max-w-3xl mx-auto animate-slideIn">
-    <!-- Reservation Banner -->
-    <div class="rounded-2xl p-4 sm:p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg"
-      [class.bg-blue-600]="!countdownExpired()" [class.shadow-blue-600/20]="!countdownExpired()"
-      [class.bg-red-600]="countdownExpired()" [class.shadow-red-600/20]="countdownExpired()" [class.text-white]="true">
-      <div class="flex items-center gap-4 text-center sm:text-left">
-        <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl shrink-0">
-          {{ countdownExpired() ? "⚠️" : "⏳" }}
-        </div>
-        <div>
-          @if (countdownExpired()) {
-          <h3 class="text-lg font-bold">Reserva expirada</h3>
-          <p class="text-white/80 text-sm">
-            Tu tiempo se agotó. Volvé al formulario para reintentar la reserva.
-          </p>
-          } @else {
-          <h3 class="text-lg font-bold">Reserva confirmada temporalmente</h3>
-          <p class="text-white/80 text-sm">
-            Tu unidad está separada en depósito. Finalizá el pago para asegurarla.
-          </p>
-          }
-        </div>
-      </div>
-      <div class="bg-black/20 px-6 py-3 rounded-xl border border-white/30 text-center shrink-0 min-w-[120px]">
-        <span class="block text-2xl font-black font-mono tracking-wider">{{
-          countdownDisplay()
-          }}</span>
-        <span class="block text-xs text-white/80 uppercase tracking-widest mt-1">
-          Minutos
-        </span>
-      </div>
+  <div class="centered-step">
+
+    <div class="order-recap">
+      <span>{{ cartService.cartItems().length }} producto(s) · {{ selectedShippingMethod() === 'pickup' ? 'Retiro' :
+        'Envío' }}</span>
+      <span class="recap-total">${{ displayTotal() | number: "1.2-2" }}</span>
     </div>
 
-    <!-- Payment Options -->
-    <div
-      class="bg-white dark:bg-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-none rounded-3xl border border-gray-100 dark:border-gray-700 p-6 sm:p-10">
-      <div class="text-center mb-10">
-        <h2 #stepHeading tabindex="-1" class="text-2xl font-black text-gray-900 dark:text-white focus:outline-none">
-          ¿Cómo querés pagar?
-        </h2>
-        <p class="text-gray-500 dark:text-gray-400 mt-2">
-          Monto total:
-          <strong class="text-emerald-600 dark:text-emerald-400 text-xl">${{ displayTotal() | number: "1.2-2"
-            }}</strong>
-        </p>
-      </div>
+    <h2 #stepHeading tabindex="-1" class="step-title focus:outline-none">¿Cómo pagás?</h2>
 
-      <div class="space-y-4 mb-10">
-        <!-- Mercado Pago -->
-        <label
-          class="relative block bg-white dark:bg-gray-900 border-2 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:border-cyan-400 dark:hover:border-cyan-500"
-          [class.border-cyan-500]="selectedMethod() === 'credit_card'"
-          [class.border-gray-200]="selectedMethod() !== 'credit_card'"
-          [class.dark:border-gray-700]="selectedMethod() !== 'credit_card'">
-          <input type="radio" name="payment" data-cy="method-credit-card" data-testid="payment-method-credit_card" value="credit_card" class="sr-only"
-            (change)="selectMethod('credit_card')" [checked]="selectedMethod() === 'credit_card'" />
-          <div
-            class="absolute top-4 right-4 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors"
-            [class.border-cyan-500]="selectedMethod() === 'credit_card'"
-            [class.bg-cyan-500]="selectedMethod() === 'credit_card'"
-            [class.border-gray-300]="selectedMethod() !== 'credit_card'"
-            [class.dark:border-gray-600]="selectedMethod() !== 'credit_card'">
-            <i class="fas fa-check text-white text-xs transition-opacity"
-              [class.opacity-100]="selectedMethod() === 'credit_card'"
-              [class.opacity-0]="selectedMethod() !== 'credit_card'"></i>
-          </div>
-          <span
-            class="absolute -top-3 left-6 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200 text-xs font-bold px-3 py-1 rounded-full border border-cyan-200 dark:border-cyan-800">Recomendado</span>
-          <div class="flex items-start gap-4 mt-2">
-            <div class="text-3xl text-cyan-600 dark:text-cyan-500 mt-1">
-              <i class="fas fa-handshake"></i>
-            </div>
-            <div>
-              <h4 class="text-lg font-bold text-gray-900 dark:text-white">
-                Mercado Pago
-              </h4>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Tarjetas de crédito, débito o dinero en cuenta.
-              </p>
-              <div class="flex items-center gap-4 mt-3 text-xs font-semibold text-gray-700 dark:text-gray-300">
-                <span class="flex items-center gap-1">
-                  <i class="fas fa-check-circle text-emerald-500"></i> Seguro
-                </span>
-                <span class="flex items-center gap-1">
-                  <i class="fas fa-check-circle text-emerald-500"></i> Rápido
-                </span>
-              </div>
-            </div>
-          </div>
-        </label>
+    <div class="method-cards">
+      <button type="button" class="method-card" [class.selected]="selectedMethod() === 'credit_card'"
+        (click)="selectMethod('credit_card')">
+        <span class="method-badge">Recomendado</span>
+        <div class="method-icon">🤝</div>
+        <div class="method-info">
+          <strong>Mercado Pago</strong>
+          <p>Tarjeta de crédito, débito o dinero en cuenta.</p>
+          <ul class="method-features">
+            <li>✓ Seguro</li>
+            <li>✓ Acreditación instantánea</li>
+          </ul>
+        </div>
+        <span class="method-check" [class.visible]="selectedMethod() === 'credit_card'">✓</span>
+      </button>
 
-        <!-- Transfer -->
-        <label
-          class="relative block bg-white dark:bg-gray-900 border-2 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:border-blue-400 dark:hover:border-blue-500"
-          [class.border-blue-500]="selectedMethod() === 'digital'"
-          [class.border-gray-200]="selectedMethod() !== 'digital'"
-          [class.dark:border-gray-700]="selectedMethod() !== 'digital'">
-          <input type="radio" name="payment" data-cy="method-digital" data-testid="payment-method-digital" value="digital" class="sr-only"
-            (change)="selectMethod('digital')" [checked]="selectedMethod() === 'digital'" />
-          <div
-            class="absolute top-4 right-4 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors"
-            [class.border-blue-500]="selectedMethod() === 'digital'"
-            [class.bg-blue-500]="selectedMethod() === 'digital'"
-            [class.border-gray-300]="selectedMethod() !== 'digital'"
-            [class.dark:border-gray-600]="selectedMethod() !== 'digital'">
-            <i class="fas fa-check text-white text-xs transition-opacity"
-              [class.opacity-100]="selectedMethod() === 'digital'"
-              [class.opacity-0]="selectedMethod() !== 'digital'"></i>
-          </div>
-          <div class="flex items-start gap-4">
-            <div class="text-3xl text-blue-600 dark:text-blue-500 mt-1">
-              <i class="fas fa-university"></i>
-            </div>
-            <div>
-              <h4 class="text-lg font-bold text-gray-900 dark:text-white">
-                Transferencia Bancaria
-              </h4>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Transferí mediante CBU o Alias. Validación manual en minutos.
-              </p>
-            </div>
-          </div>
-        </label>
+      <button type="button" class="method-card" [class.selected]="selectedMethod() === 'digital'"
+        (click)="selectMethod('digital')">
+        <div class="method-icon">🏦</div>
+        <div class="method-info">
+          <strong>Transferencia bancaria</strong>
+          <p>CBU o Alias. Validación en minutos.</p>
+        </div>
+        <span class="method-check" [class.visible]="selectedMethod() === 'digital'">✓</span>
+      </button>
 
-        <!-- Cash -->
-        <label
-          class="relative block bg-white dark:bg-gray-900 border-2 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:border-amber-400 dark:hover:border-amber-500"
-          [class.border-amber-500]="selectedMethod() === 'cash'" [class.border-gray-200]="selectedMethod() !== 'cash'"
-          [class.dark:border-gray-700]="selectedMethod() !== 'cash'">
-          <input type="radio" name="payment" data-cy="method-cash" data-testid="payment-method-cash" value="cash" class="sr-only"
-            (change)="selectMethod('cash')" [checked]="selectedMethod() === 'cash'" />
-          <div
-            class="absolute top-4 right-4 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors"
-            [class.border-amber-500]="selectedMethod() === 'cash'" [class.bg-amber-500]="selectedMethod() === 'cash'"
-            [class.border-gray-300]="selectedMethod() !== 'cash'"
-            [class.dark:border-gray-600]="selectedMethod() !== 'cash'">
-            <i class="fas fa-check text-white text-xs transition-opacity"
-              [class.opacity-100]="selectedMethod() === 'cash'" [class.opacity-0]="selectedMethod() !== 'cash'"></i>
-          </div>
-          <div class="flex items-start gap-4">
-            <div class="text-3xl text-amber-500 mt-1">
-              <i class="fas fa-store"></i>
-            </div>
-            <div>
-              <h4 class="text-lg font-bold text-gray-900 dark:text-white">
-                Efectivo (Puntos de Cobro)
-              </h4>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Generá un ticket para pagar en Rapipago o Pago Fácil.
-              </p>
-            </div>
-          </div>
-        </label>
-      </div>
-
-      <!-- Actions -->
-      <div class="flex flex-col sm:flex-row items-center gap-4">
-        <button type="button"
-          class="w-full sm:w-auto px-6 py-4 rounded-xl font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-          (click)="goBackToForm()">
-          ← Atrás
-        </button>
-        <button type="button"
-          class="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg shadow-emerald-600/30 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          data-cy="confirm-order" data-testid="checkout-confirm" (click)="placeOrder()"
-          [disabled]="!selectedMethod() || isProcessing() || countdownExpired()">
-          @if (isProcessing()) {
-          <div class="spinner border-white/50 border-t-white"></div>
-          Procesando...
-          } @else {
-          Confirmar Pedido Seguro <i class="fas fa-lock"></i>
-          }
-        </button>
-      </div>
+      <button type="button" class="method-card" [class.selected]="selectedMethod() === 'cash'"
+        (click)="selectMethod('cash')">
+        <div class="method-icon">🏪</div>
+        <div class="method-info">
+          <strong>Efectivo</strong>
+          <p>Ticket para Rapipago o Pago Fácil.</p>
+        </div>
+        <span class="method-check" [class.visible]="selectedMethod() === 'cash'">✓</span>
+      </button>
     </div>
+
+    <button type="button" class="btn-primary" (click)="placeOrder()" [disabled]="!selectedMethod() || isProcessing()">
+      @if (isProcessing()) {
+      <span class="spinner"></span> Procesando…
+      } @else {
+      <i class="fas fa-lock"></i> Pagar ${{ displayTotal() | number: "1.2-2" }}
+      }
+    </button>
+
+    <button type="button" class="btn-ghost" (click)="goBackToForm()">← Volver a editar datos</button>
+    <p class="security-note">🔒 Pago seguro · SSL 256-bit · Reserva por 15 min</p>
   </div>
   }
 
-  <!-- ═══════════════════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════
        STEP: PENDING PAYMENT (Digital / Cash)
-  ═══════════════════════════════════════════════════════ -->
+  ═══════════════════════════════════════════ -->
   @if (step() === "pending_payment") {
-  <div class="max-w-2xl mx-auto animate-slideIn">
-    <div class="text-center mb-10">
-      <div
-        class="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center text-4xl mx-auto mb-6 shadow-xl shadow-emerald-500/20">
-        <i class="fas fa-box-circle-check"></i>
-      </div>
-      <h1 #stepHeading tabindex="-1" class="text-3xl font-black text-gray-900 dark:text-white mb-2 focus:outline-none"
-        data-cy="order-confirmed">
-        ¡Pedido Registrado!
-      </h1>
-      <p class="text-xl font-mono text-gray-500 dark:text-gray-400 mb-4">
-        #{{ currentOrder()?.order_number }}
-      </p>
-      <p class="text-lg text-gray-600 dark:text-gray-300">
-        Completá el pago siguiendo las instrucciones debajo para que
-        despachemos tu unidad.
-      </p>
+  <div class="centered-step">
+    <div class="success-header">
+      <span class="pulse-icon">✅</span>
+      <h1>¡Pedido registrado!</h1>
+      <p class="order-num">#{{ currentOrder()?.order_number }}</p>
+      <p class="success-sub">Completá el pago siguiendo las instrucciones para que despachemos tu pedido.</p>
     </div>
 
-    <!-- DIGITAL Instructions -->
     @if (selectedMethod() === "digital") {
-    <div
-      class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 p-8 mb-8">
-      <h3
-        class="text-xl font-bold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
-        Datos para Transferencia
-      </h3>
-
-      <div class="space-y-4">
-        <div
-          class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-          <div>
-            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Alias</span>
-            <span class="text-lg font-bold text-gray-900 dark:text-white font-mono">
-              {{ branchService.currentBranch()?.bank_info?.alias || "areco.fix" }}
-            </span>
-          </div>
-          <button type="button" (click)="copyToClipboard(
-                  branchService.currentBranch()?.bank_info?.alias || 'areco.fix',
-                  $event.currentTarget
-                )"
-            class="mt-2 sm:mt-0 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-bold rounded-lg hover:bg-blue-200 transition-colors">
+    <div class="payment-block">
+      <h3>Datos para transferencia</h3>
+      <div class="alias-box">
+        <div class="alias-row">
+          <span class="alias-label">Alias</span>
+          <span class="alias-value">{{ branchService.currentBranch()?.bank_info?.alias || "areco.fix" }}</span>
+          <button type="button" class="copy-btn"
+            (click)="copyToClipboard(branchService.currentBranch()?.bank_info?.alias || 'areco.fix', $event.currentTarget)">
             <i class="fas fa-copy"></i> Copiar
           </button>
         </div>
-
-        <div
-          class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-          <div>
-            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">CBU / CVU</span>
-            <span class="text-lg font-bold text-gray-900 dark:text-white font-mono">
-              {{ branchService.currentBranch()?.bank_info?.cbu || "0000003100084531456958" }}
-            </span>
-          </div>
-          <button type="button" (click)="copyToClipboard(
-                  branchService.currentBranch()?.bank_info?.cbu || '0000003100084531456958',
-                  $event.currentTarget
-                )"
-            class="mt-2 sm:mt-0 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-bold rounded-lg hover:bg-blue-200 transition-colors">
+        <div class="alias-row">
+          <span class="alias-label">CBU / CVU</span>
+          <span class="alias-value mono small">{{ branchService.currentBranch()?.bank_info?.cbu ||
+            "0000003100084531456958" }}</span>
+          <button type="button" class="copy-btn"
+            (click)="copyToClipboard(branchService.currentBranch()?.bank_info?.cbu || '0000003100084531456958', $event.currentTarget)">
             <i class="fas fa-copy"></i> Copiar
           </button>
         </div>
-
-        <div class="flex justify-between items-center p-4 mt-6 border-t border-gray-100 dark:border-gray-700">
-          <span class="text-gray-600 dark:text-gray-400 font-semibold">Total a transferir:</span>
-          <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-            ${{ (currentOrder()?.total ?? 0) | number: "1.2-2" }}
-          </span>
+        <div class="total-row">
+          <span>Total a transferir</span>
+          <strong>${{ (currentOrder()?.total ?? 0) | number: "1.2-2" }}</strong>
         </div>
       </div>
     </div>
     }
 
-    <!-- CASH Ticket -->
     @if (selectedMethod() === "cash" && paymentTicket()) {
     <div class="ticket-wrapper">
       <div class="ticket">
         <div class="ticket-header">
-          <div class="flex items-center gap-3">
+          <div class="ticket-logo">
             <span class="logo-af">AF</span>
             <div>
-              <strong class="block text-sm tracking-widest uppercase">Arecofix</strong>
-              <small class="text-xs opacity-80">Ticket de Pago</small>
+              <strong>ARECOFIX</strong>
+              <small>Ticket de Pago</small>
             </div>
           </div>
+          <div class="ticket-order">
+            <span>Pedido</span>
+            <strong>#{{ currentOrder()?.order_number }}</strong>
+          </div>
         </div>
-        <div class="ticket-divider"><span>✦ ✦ ✦</span></div>
+        <div class="ticket-divider">✦ ✦ ✦</div>
         <div class="barcode-container">
           <div class="barcode">
             @for (bar of barcodeBars; track bar) {
             <div class="bar" [class.wide]="bar % 5 === 0"></div>
             }
           </div>
-          <p class="font-mono text-sm font-bold tracking-widest mt-2">
-            {{ formatTicketCode(paymentTicket()!.ticketCode) }}
-          </p>
+          <p class="barcode-code">{{ formatTicketCode(paymentTicket()!.ticketCode) }}</p>
         </div>
-        <div class="ticket-divider"><span>✦ ✦ ✦</span></div>
-        <div class="text-center py-6 px-4">
-          <span class="block text-xs uppercase tracking-widest text-gray-500 mb-1">Total a abonar</span>
-          <strong class="text-4xl font-black text-gray-900 dark:text-white">${{ paymentTicket()!.total | number: "1.2-2"
-            }}</strong>
+        <div class="ticket-divider">✦ ✦ ✦</div>
+        <div class="ticket-amount">
+          <span>Total a abonar</span>
+          <strong class="amount-big">${{ paymentTicket()!.total | number: "1.2-2" }}</strong>
         </div>
-        <div class="bg-gray-50 dark:bg-gray-800 p-6 text-center text-sm text-gray-600 dark:text-gray-300">
-          <p class="mb-4">
-            Dictá este código en cualquier sucursal de Rapipago o Pago Fácil. La acreditación es automática.
-          </p>
-          <div class="flex justify-center gap-4 font-black">
-            <span class="text-emerald-800 dark:text-emerald-400">RAPIPAGO</span>
-            <span class="text-amber-500">PAGO FÁCIL</span>
+        <div class="ticket-instructions">
+          Dictá este código en cualquier sucursal de Rapipago o Pago Fácil.
+          <div class="ticket-logos">
+            <span class="pay-logo rapipago">RAPIPAGO</span>
+            <span class="pay-logo pagofacil">PAGO FÁCIL</span>
           </div>
+        </div>
+        <div class="ticket-footer">
+          <span>Acreditación automática</span>
+          <strong>Válido 48hs</strong>
         </div>
       </div>
     </div>
     }
 
-    <!-- Upload Proof -->
-    <div
-      class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 p-8 text-center">
-      <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">¿Ya pagaste?</h3>
-      <p class="text-gray-500 dark:text-gray-400 mb-6">
-        Subí tu comprobante aquí para que validemos tu pago de inmediato.
-      </p>
-
-      <label for="proof-upload"
-        class="relative block border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors overflow-hidden group mb-6 cursor-pointer"
-        [class.border-blue-500]="proofFile()" [class.bg-blue-50]="proofFile()"
-        [class.dark:bg-blue-900/20]="proofFile()">
-        <input id="proof-upload" data-cy="proof-upload" type="file" (change)="onProofFileSelected($event)"
-          accept="image/*,application/pdf" class="sr-only" />
-        <div class="p-8 flex flex-col items-center justify-center gap-3">
+    <!-- Upload comprobante -->
+    <div class="proof-section">
+      <h3>¿Ya pagaste?</h3>
+      <p>Subí tu comprobante y validamos el pago de inmediato.</p>
+      <label for="proof-upload" class="upload-area" [class.has-file]="proofFile()">
+        <input id="proof-upload" type="file" class="file-input" (change)="onProofFileSelected($event)"
+          accept="image/*,application/pdf" />
+        <div class="upload-label">
           @if (proofPreviewUrl()) {
-          <img [src]="proofPreviewUrl()" class="max-h-48 rounded-lg object-contain shadow-md" alt="Comprobante" />
+          <img [src]="proofPreviewUrl()" class="proof-preview" alt="Comprobante" />
           } @else if (proofFile()) {
-          <i class="fas fa-file-invoice text-4xl text-blue-500"></i>
-          <span class="font-bold text-blue-700 dark:text-blue-400">{{ proofFile()!.name }}</span>
+          <i class="fas fa-file-invoice upload-icon"></i>
+          <strong>{{ proofFile()!.name }}</strong>
           } @else {
-          <i class="fas fa-cloud-arrow-up text-4xl text-gray-400 group-hover:text-blue-500 transition-colors"></i>
-          <span class="font-bold text-gray-700 dark:text-gray-300">Tocá para subir comprobante</span>
-          <span class="text-xs text-gray-500">JPG, PNG o PDF · Máx. 10 MB</span>
+          <i class="fas fa-cloud-arrow-up upload-icon"></i>
+          <span>Tocá para subir comprobante</span>
+          <small>JPG, PNG o PDF · Máx. 10 MB</small>
           }
         </div>
       </label>
 
       @if (proofFile()) {
-      <button type="button"
-        class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-blue-500/30 transition-all active:scale-95 flex justify-center items-center gap-2"
-        (click)="submitProof()" [disabled]="isUploadingProof()">
+      <button type="button" class="btn-primary" (click)="submitProof()" [disabled]="isUploadingProof()">
         @if (isUploadingProof()) {
-        <div class="spinner border-white/50 border-t-white"></div>
-        Enviando...
+        <span class="spinner"></span> Enviando…
         } @else {
         <i class="fas fa-paper-plane"></i> Enviar comprobante
         }
       </button>
       }
 
-      <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
-        <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
-          <i class="fab fa-whatsapp text-xl"></i> Enviar por WhatsApp
+      <div class="whatsapp-fallback">
+        <p>¿Preferís WhatsApp?</p>
+        <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+          <i class="fab fa-whatsapp"></i> Enviar por WhatsApp
         </a>
       </div>
+
+      <p class="polling-note">Verificando acreditación automáticamente…</p>
     </div>
   </div>
   }
 
-  <!-- ═══════════════════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════
        STEP: AWAITING VERIFICATION
-  ═══════════════════════════════════════════════════════ -->
+  ═══════════════════════════════════════════ -->
   @if (step() === "awaiting_verification") {
-  <div class="max-w-2xl mx-auto animate-slideIn mt-12">
-    <div
-      class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700 p-10 text-center">
-      <div
-        class="w-24 h-24 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-5xl mx-auto mb-8 animate-pulse shadow-xl shadow-blue-500/20">
-        <i class="fas fa-clock"></i>
+  <div class="centered-step">
+    <div class="status-card">
+      <span class="status-icon">⏳</span>
+      <h1 #stepHeading tabindex="-1">Comprobante recibido</h1>
+      <p>Estamos validando tu pago. Suele demorar entre <strong>5 y 30 minutos</strong>. Te notificaremos por email.</p>
+
+      <div class="steps-timeline">
+        <div class="tl-step done">✓ Pedido registrado</div>
+        <div class="tl-step done">✓ Comprobante recibido</div>
+        <div class="tl-step active"><span class="spinner"></span> Verificando pago…</div>
+        <div class="tl-step pending">📦 Preparación</div>
       </div>
 
-      <h1 #stepHeading tabindex="-1" class="text-3xl font-black text-gray-900 dark:text-white mb-4 focus:outline-none">
-        Comprobante Recibido
-      </h1>
-      <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
-        Estamos validando tu pago. Este proceso suele demorar entre
-        <strong class="text-gray-900 dark:text-white">5 y 30 minutos</strong>.
-        Te notificaremos por email.
-      </p>
-
-      <div class="bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 text-left max-w-sm mx-auto mb-10">
-        <div class="flex items-center gap-4 text-emerald-600 dark:text-emerald-400 font-bold mb-4">
-          <i class="fas fa-check-circle text-xl"></i> Pedido registrado
-        </div>
-        <div class="flex items-center gap-4 text-emerald-600 dark:text-emerald-400 font-bold mb-4">
-          <i class="fas fa-check-circle text-xl"></i> Comprobante recibido
-        </div>
-        <div
-          class="flex items-center gap-4 text-blue-600 dark:text-blue-400 font-bold mb-4 border-l-4 border-blue-500 pl-3 ml-[-19px]">
-          <div class="spinner w-5 h-5 border-blue-200 border-t-blue-600"></div>
-          Verificando pago...
-        </div>
-        <div class="flex items-center gap-4 text-gray-400 dark:text-gray-600 font-bold">
-          <i class="fas fa-box text-xl ml-1"></i> Preparación
-        </div>
-      </div>
-
-      <a routerLink="/"
-        class="inline-block px-8 py-4 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-        Volver a la tienda
-      </a>
+      <a routerLink="/" class="btn-ghost">Volver a la tienda</a>
     </div>
   </div>
   }
 
-  <!-- ═══════════════════════════════════════════════════════
-       STEP: MERCADO PAGO REDIRECT
-  ═══════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════
+       STEP: MP REDIRECT
+  ═══════════════════════════════════════════ -->
   @if (step() === "mp_redirect") {
-  <div class="max-w-xl mx-auto animate-slideIn mt-12">
-    <div
-      class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700 p-10 text-center">
-      <div class="text-6xl text-cyan-600 mb-6"><i class="fas fa-lock"></i></div>
-      <h1 #stepHeading tabindex="-1" class="text-2xl font-black text-gray-900 dark:text-white mb-4 focus:outline-none">
-        Redirigiendo a Pago Seguro...
-      </h1>
-      <p class="text-gray-600 dark:text-gray-400 mb-8">
-        Te estamos transfiriendo a la pasarela encriptada de
-        <strong>Mercado Pago</strong> para procesar tu pago.
-      </p>
-
-      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-8 overflow-hidden">
-        <div class="bg-cyan-500 h-2 rounded-full w-full animate-pulse"></div>
-      </div>
-
+  <div class="centered-step">
+    <div class="status-card">
+      <span class="status-icon">🔒</span>
+      <h1 #stepHeading tabindex="-1">Redirigiendo a pago seguro…</h1>
+      <p>Te estamos transfiriendo a la pasarela encriptada de <strong>Mercado Pago</strong>.</p>
       @if (mpPaymentUrl()) {
-      <a [href]="mpPaymentUrl()"
-        class="inline-flex items-center justify-center w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-4 rounded-xl shadow-lg transition-colors">
-        Continuar a Mercado Pago <i class="fas fa-external-link-alt ml-2"></i>
+      <a [href]="mpPaymentUrl()" class="btn-primary">
+        Continuar a Mercado Pago <i class="fas fa-external-link-alt"></i>
       </a>
       }
-
-      <div
-        class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700 flex items-center justify-center gap-2 grayscale opacity-50">
-        <span class="text-xs font-bold uppercase tracking-widest text-gray-500">Powered by</span>
-        <span class="text-2xl font-black text-cyan-600 tracking-tighter">mercado pago</span>
-      </div>
     </div>
   </div>
   }
 
-  <!-- ═══════════════════════════════════════════════════════
-       STEP: MERCADO PAGO APPROVED / PAID
-  ═══════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════
+       STEP: PAID
+  ═══════════════════════════════════════════ -->
   @if (step() === "paid") {
-  <div class="max-w-xl mx-auto animate-slideIn mt-12">
-    <div
-      class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700 p-10 text-center">
-      <div
-        class="w-24 h-24 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center text-5xl mx-auto mb-8 shadow-xl shadow-emerald-500/20">
-        <i class="fas fa-check-circle"></i>
-      </div>
+  <div class="centered-step">
+    <div class="status-card">
+      <span class="status-icon">✅</span>
+      <h1 #stepHeading tabindex="-1">¡Pago aprobado!</h1>
+      <div class="status-ribbon paid">Acreditado</div>
+      <p>Tu pago fue acreditado. Ya estamos preparando tu pedido.</p>
 
-      <h1 #stepHeading tabindex="-1" class="text-3xl font-black text-gray-900 dark:text-white mb-4 focus:outline-none"
-        data-cy="payment-approved-title">
-        ¡Pago Aprobado!
-      </h1>
-      <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
-        Tu pago ha sido acreditado exitosamente. Hemos confirmado tu orden y ya comenzamos a prepararla.
-      </p>
-
-      <div class="bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 text-left max-w-md mx-auto mb-8 space-y-3">
-        @if (mpPaymentId()) {
-        <div class="flex justify-between items-center text-sm">
-          <span class="text-gray-500">ID de Transacción:</span>
-          <strong class="font-mono text-gray-900 dark:text-gray-100">{{ mpPaymentId() }}</strong>
-        </div>
-        }
-        @if (mpOrderId() || currentOrder()?.order_number) {
-        <div class="flex justify-between items-center text-sm">
-          <span class="text-gray-500">Número de Orden:</span>
-          <strong class="font-mono text-blue-600 dark:text-blue-400">#{{ mpOrderId() || currentOrder()?.order_number
-            }}</strong>
-        </div>
-        }
-        <div class="flex justify-between items-center text-sm">
-          <span class="text-gray-500">Método de pago:</span>
-          <span class="font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
-            <i class="fas fa-shield-alt"></i> Mercado Pago
-          </span>
-        </div>
-        <div class="flex justify-between items-center text-sm">
-          <span class="text-gray-500">Estado:</span>
-          <span
-            class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-            Acreditado
-          </span>
-        </div>
+      @if (mpPaymentId()) {
+      <div class="alias-row">
+        <span class="alias-label">ID transacción</span>
+        <span class="alias-value mono">{{ mpPaymentId() }}</span>
       </div>
+      }
 
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a routerLink="/"
-          class="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition-all text-center">
-          Volver a la tienda
-        </a>
-      </div>
+      <a routerLink="/" class="btn-primary">Volver a la tienda</a>
     </div>
   </div>
   }
 
-  <!-- ═══════════════════════════════════════════════════════
-       STEP: MERCADO PAGO FAILURE / REJECTED
-  ═══════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════
+       STEP: PAYMENT FAILURE
+  ═══════════════════════════════════════════ -->
   @if (step() === "payment_failure") {
-  <div class="max-w-xl mx-auto animate-slideIn mt-12">
-    <div
-      class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700 p-10 text-center">
-      <div
-        class="w-24 h-24 bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 rounded-full flex items-center justify-center text-5xl mx-auto mb-8 shadow-xl shadow-red-500/20">
-        <i class="fas fa-times-circle"></i>
-      </div>
-
-      <h1 #stepHeading tabindex="-1" class="text-3xl font-black text-gray-900 dark:text-white mb-4 focus:outline-none"
-        data-cy="payment-failure-title">
-        No pudimos procesar tu pago
-      </h1>
-      <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
-        Mercado Pago no autorizó la operación o fue cancelada. No se ha realizado ningún cobro a tu cuenta o tarjeta.
-      </p>
-
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <button type="button" (click)="retryPayment()"
-          class="px-8 py-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-xl shadow-lg shadow-cyan-600/30 transition-all"
-          data-cy="retry-payment-btn">
-          Reintentar con otro medio de pago
-        </button>
-        <a routerLink="/"
-          class="px-6 py-4 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-center">
-          Volver al inicio
-        </a>
+  <div class="centered-step">
+    <div class="status-card">
+      <span class="status-icon">❌</span>
+      <h1 #stepHeading tabindex="-1">No pudimos procesar tu pago</h1>
+      <p>La operación fue rechazada o cancelada. No se realizó ningún cobro.</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" class="btn-primary" (click)="retryPayment()">Reintentar</button>
+        <a routerLink="/" class="btn-ghost">Volver al inicio</a>
       </div>
     </div>
   </div>
   }
 
-  <!-- ═══════════════════════════════════════════════════════
-       STEP: MERCADO PAGO PENDING / IN PROCESS
-  ═══════════════════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════════
+       STEP: PAYMENT PENDING
+  ═══════════════════════════════════════════ -->
   @if (step() === "payment_pending") {
-  <div class="max-w-xl mx-auto animate-slideIn mt-12">
-    <div
-      class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700 p-10 text-center">
-      <div
-        class="w-24 h-24 bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center text-5xl mx-auto mb-8 shadow-xl shadow-amber-500/20">
-        <i class="fas fa-clock"></i>
-      </div>
-
-      <h1 #stepHeading tabindex="-1" class="text-3xl font-black text-gray-900 dark:text-white mb-4 focus:outline-none"
-        data-cy="payment-pending-title">
-        Pago en Revisión
-      </h1>
-      <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
-        Tu pago está siendo verificado por Mercado Pago. Esto suele demorar unos instantes. Te notificaremos en cuanto
-        quede confirmado.
-      </p>
-
-      <a routerLink="/"
-        class="inline-block px-8 py-4 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-        Volver a la tienda
-      </a>
+  <div class="centered-step">
+    <div class="status-card">
+      <span class="status-icon">⏳</span>
+      <h1 #stepHeading tabindex="-1">Pago en revisión</h1>
+      <p>Tu pago está siendo verificado. Te avisamos cuando quede confirmado.</p>
+      <a routerLink="/" class="btn-ghost">Volver a la tienda</a>
     </div>
   </div>
   }
+
 </div>

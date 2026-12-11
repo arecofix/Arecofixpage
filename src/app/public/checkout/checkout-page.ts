@@ -60,11 +60,19 @@ type CheckoutStep =
   | 'payment_pending'
   | 'mp_redirect';
 type PaymentMethodChoice = 'digital' | 'cash' | 'credit_card';
+type ShippingMethodChoice = 'delivery' | 'pickup';
 
 type AppliedCoupon = {
   code: string;
   type: 'percent' | 'fixed';
   value: number;
+};
+
+type AddressSuggestion = {
+  placeId: string;
+  description: string;
+  mainText?: string;
+  secondaryText?: string;
 };
 
 @Component({
@@ -103,19 +111,18 @@ export class CheckoutPage implements OnInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
 
   // ── Form ───────────────────────────────────────────────
+  // NOTA: `name` y `phone` se mantienen en el form para compatibilidad
+  // con el backend/contacto, pero visualmente van minimizados.
   checkoutForm: FormGroup = this.fb.group({
-    name: ['', [Validators.required]],
+    name: [''],
     email: ['', [Validators.required, Validators.email]],
-    phone: ['', [Validators.required]],
+    phone: [''],
     address: this.fb.group({
       street: ['', [Validators.required]],
       number: ['', [Validators.required]],
       city: ['Marcos Paz', [Validators.required]],
       neighborhood: [''],
-      postal_code: [
-        '',
-        [Validators.required, Validators.pattern('^[0-9]{4}$')],
-      ],
+      postal_code: ['', [Validators.required, Validators.pattern('^[0-9]{4}$')]],
     }),
     notes: [''],
   });
@@ -138,6 +145,17 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // Cross-selling
   recommendedProducts = signal<Product[]>([]);
 
+  // ── NUEVO: UI del rediseño ─────────────────────────────
+  couponExpanded = signal(false);
+  notesExpanded = signal(false);
+  addressExpanded = signal(true);
+  selectedShippingMethod = signal<ShippingMethodChoice>('delivery');
+
+  // Autocomplete (hook listo — conectar Google Places o Mapbox)
+  addressQuery = signal<string>('');
+  addressSuggestions = signal<AddressSuggestion[]>([]);
+  addressSearching = signal(false);
+
   // ── Points ─────────────────────────────────────────────
   availablePoints = signal<number>(0);
   usePoints = signal<boolean>(false);
@@ -150,7 +168,6 @@ export class CheckoutPage implements OnInit, OnDestroy {
   });
 
   // ── Coupon ─────────────────────────────────────────────
-  // TODO: mover a CouponService con validación server-side.
   private readonly DEMO_COUPONS: Record<
     string,
     { type: 'percent' | 'fixed'; value: number }
@@ -168,35 +185,40 @@ export class CheckoutPage implements OnInit, OnDestroy {
     return Math.max(0, Math.min(amount, base));
   });
 
+  // ── Envío aplicado (retiro = 0) ────────────────────────
+  effectiveShippingCost = computed(() =>
+    this.selectedShippingMethod() === 'pickup'
+      ? 0
+      : this.shippingQuote()?.cost ?? 0,
+  );
+
   // ── Total mostrado en UI (nunca negativo) ─────────────
   displayTotal = computed(() =>
     Math.max(
       0,
       this.cartService.totalPrice() +
-      (this.shippingQuote()?.cost ?? 0) -
+      this.effectiveShippingCost() -
       this.couponDiscount() -
       this.pointsDiscountValue(),
     ),
   );
 
-  // ── Reservation countdown (15 min = 900 s) ─────────────
+  // ── Reservation countdown (interno, ya no visible) ─────
   reservationSeconds = signal(900);
   private countdownInterval: ReturnType<typeof setInterval> | null = null;
   countdownExpired = computed(() => this.reservationSeconds() <= 0);
-
   countdownDisplay = computed(() => {
     const s = this.reservationSeconds();
     const m = Math.floor(s / 60);
     const sec = s % 60;
     return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
   });
-
   countdownPct = computed(() => (this.reservationSeconds() / 900) * 100);
 
-  // ── Barcode estático (no se recrea en cada CD) ────────
+  // ── Barcode estático ───────────────────────────────────
   readonly barcodeBars = Array.from({ length: 30 }, (_, i) => i + 1);
 
-  // ── Expose signals del PaymentService ──────────────────
+  // ── Signals del PaymentService ─────────────────────────
   orderStatus = computed(() => this.paymentService.orderStatus());
   isUploadingProof = computed(() => this.paymentService.isUploadingProof());
 
@@ -205,9 +227,16 @@ export class CheckoutPage implements OnInit, OnDestroy {
 
   constructor() {
     effect(() => {
-      // track sólo `step()`; el heading se resuelve después del render
       const _step = this.step();
       queueMicrotask(() => this.stepHeading()?.nativeElement.focus());
+    });
+
+    // Cuando cambia la dirección a pickup, limpiamos el quote para
+    // que el total no sume un envío que no corresponde.
+    effect(() => {
+      if (this.selectedShippingMethod() === 'pickup') {
+        this.isCalculatingShipping.set(false);
+      }
     });
   }
 
@@ -216,40 +245,42 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   ngOnInit(): void {
     // Mercado Pago return query params
-    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const status = params['status'] || params['collection_status'];
-      const paymentId = params['payment_id'] || params['collection_id'];
-      const orderId = params['external_reference'] || params['order_id'];
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const status = params['status'] || params['collection_status'];
+        const paymentId = params['payment_id'] || params['collection_id'];
+        const orderId = params['external_reference'] || params['order_id'];
 
-      if (status) {
-        this.mpPaymentId.set(paymentId ? String(paymentId) : null);
-        this.mpStatus.set(String(status));
-        this.mpOrderId.set(orderId ? String(orderId) : null);
+        if (status) {
+          this.mpPaymentId.set(paymentId ? String(paymentId) : null);
+          this.mpStatus.set(String(status));
+          this.mpOrderId.set(orderId ? String(orderId) : null);
 
-        if (status === 'approved') {
-          this.cartService.clearCart();
-          this.step.set('paid');
-          this.notificationService.showSuccess(
-            '¡Pago confirmado con éxito por Mercado Pago!',
-          );
-        } else if (
-          status === 'rejected' ||
-          status === 'failure' ||
-          status === 'cancelled'
-        ) {
-          this.step.set('payment_failure');
-          this.notificationService.showError(
-            'El pago fue rechazado o cancelado.',
-          );
-        } else if (status === 'pending' || status === 'in_process') {
-          this.cartService.clearCart();
-          this.step.set('payment_pending');
-          this.notificationService.showInfo(
-            'Tu pago está pendiente de acreditación.',
-          );
+          if (status === 'approved') {
+            this.cartService.clearCart();
+            this.step.set('paid');
+            this.notificationService.showSuccess(
+              '¡Pago confirmado con éxito por Mercado Pago!',
+            );
+          } else if (
+            status === 'rejected' ||
+            status === 'failure' ||
+            status === 'cancelled'
+          ) {
+            this.step.set('payment_failure');
+            this.notificationService.showError(
+              'El pago fue rechazado o cancelado.',
+            );
+          } else if (status === 'pending' || status === 'in_process') {
+            this.cartService.clearCart();
+            this.step.set('payment_pending');
+            this.notificationService.showInfo(
+              'Tu pago está pendiente de acreditación.',
+            );
+          }
         }
-      }
-    });
+      });
 
     // Pre-fill si el usuario está logueado
     const user = this.authService.getCurrentUser();
@@ -263,7 +294,11 @@ export class CheckoutPage implements OnInit, OnDestroy {
     // Shipping por CP
     this.checkoutForm
       .get('address.postal_code')
-      ?.valueChanges.pipe(debounceTime(800), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      ?.valueChanges.pipe(
+        debounceTime(800),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((cp) => {
         if (cp && cp.length === 4) this.calculateShipping(cp);
         else this.shippingQuote.set(null);
@@ -273,13 +308,16 @@ export class CheckoutPage implements OnInit, OnDestroy {
     if (initialCp && initialCp.length === 4) this.calculateShipping(initialCp);
 
     // Cross-selling
-    this.productService.getData({ _page: 1 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
-      const inCartIds = this.cartService.cartItems().map((i) => i.product.id);
-      const suggestions = (res.data || [])
-        .filter((p) => !inCartIds.includes(p.id))
-        .slice(0, 3);
-      this.recommendedProducts.set(suggestions as unknown as Product[]);
-    });
+    this.productService
+      .getData({ _page: 1 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        const inCartIds = this.cartService.cartItems().map((i) => i.product.id);
+        const suggestions = (res.data || [])
+          .filter((p) => !inCartIds.includes(p.id))
+          .slice(0, 3);
+        this.recommendedProducts.set(suggestions as unknown as Product[]);
+      });
   }
 
   ngOnDestroy(): void {
@@ -290,7 +328,6 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   // Helpers de template
   // ─────────────────────────────────────────────────────────
-
   showError(path: string): boolean {
     const ctrl = this.checkoutForm.get(path);
     return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
@@ -308,7 +345,6 @@ export class CheckoutPage implements OnInit, OnDestroy {
       el.innerHTML = '<i class="fas fa-check"></i> Copiado';
       setTimeout(() => (el.innerHTML = prev), 1500);
     } catch {
-      // Fallback para navegadores sin Clipboard API
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
@@ -324,7 +360,6 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   // Navegación entre steps
   // ─────────────────────────────────────────────────────────
-
   goBackToForm(): void {
     this.selectedMethod.set(null);
     this._stopCountdown();
@@ -334,7 +369,6 @@ export class CheckoutPage implements OnInit, OnDestroy {
   retryPayment(): void {
     this.selectedMethod.set(null);
     this.step.set('payment_method');
-    // sólo reiniciamos el countdown si ya expiró
     if (this.countdownExpired()) this._startCountdown();
     this.cdr?.detectChanges();
   }
@@ -343,7 +377,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
     if (this.checkoutForm.invalid) {
       this.checkoutForm.markAllAsTouched();
       this.notificationService.showError(
-        'Por favor, completá todos los campos requeridos.',
+        'Por favor, completá los campos requeridos.',
       );
       return;
     }
@@ -356,9 +390,62 @@ export class CheckoutPage implements OnInit, OnDestroy {
   }
 
   // ─────────────────────────────────────────────────────────
+  // Rediseño: acordeones
+  // ─────────────────────────────────────────────────────────
+  toggleCoupon(): void {
+    this.couponExpanded.set(!this.couponExpanded());
+  }
+  toggleNotes(): void {
+    this.notesExpanded.set(!this.notesExpanded());
+  }
+  toggleAddress(): void {
+    this.addressExpanded.set(!this.addressExpanded());
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // Rediseño: envío
+  // ─────────────────────────────────────────────────────────
+  selectShippingMethod(method: ShippingMethodChoice): void {
+    this.selectedShippingMethod.set(method);
+    if (method === 'pickup') {
+      this.isCalculatingShipping.set(false);
+    } else {
+      const cp = this.checkoutForm.get('address.postal_code')?.value;
+      if (cp && cp.length === 4) this.calculateShipping(cp);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // Rediseño: autocomplete de dirección (hook listo)
+  // ─────────────────────────────────────────────────────────
+  onAddressInput(value: string): void {
+    this.addressQuery.set(value);
+    // TODO: conectar Google Places / Mapbox / Nominatim
+    // Ejemplo con Google Places:
+    //   this.placesService.getPredictions(value).subscribe(list =>
+    //     this.addressSuggestions.set(list));
+    if (value.length < 3) {
+      this.addressSuggestions.set([]);
+      return;
+    }
+    // Placeholder: el consumidor integra el servicio real
+  }
+
+  onAddressSelected(suggestion: AddressSuggestion): void {
+    // TODO: parsear `suggestion` con el servicio real y hacer
+    //   this.checkoutForm.get('address')?.patchValue({ street, number, city, postal_code });
+    this.addressQuery.set(suggestion.description);
+    this.addressSuggestions.set([]);
+    this.addressExpanded.set(true);
+  }
+
+  openManualAddress(): void {
+    this.addressExpanded.set(true);
+  }
+
+  // ─────────────────────────────────────────────────────────
   // Puntos y cupón
   // ─────────────────────────────────────────────────────────
-
   toggleUsePoints(): void {
     if (this.availablePoints() > 0) {
       this.usePoints.set(!this.usePoints());
@@ -379,21 +466,26 @@ export class CheckoutPage implements OnInit, OnDestroy {
     this.notificationService.showSuccess(`Cupón "${trimmed}" aplicado.`);
   }
 
+  removeCoupon(): void {
+    this.appliedCoupon.set(null);
+    this.notificationService.showInfo('Cupón removido.');
+  }
+
   // ─────────────────────────────────────────────────────────
   // Selección de método
   // ─────────────────────────────────────────────────────────
-
   selectMethod(method: PaymentMethodChoice): void {
     this.selectedMethod.set(method);
   }
 
   // ─────────────────────────────────────────────────────────
-  // Cross-selling (compatibilidad con templates viejos)
+  // Cross-selling
   // ─────────────────────────────────────────────────────────
-
   addRecommendedToCart(product: Product) {
     this.cartService.addToCart(product);
-    this.notificationService.showSuccess(`${product.name} agregado al pedido.`);
+    this.notificationService.showSuccess(
+      `${product.name} agregado al pedido.`,
+    );
     this.recommendedProducts.update((list) =>
       list.filter((p) => p.id !== product.id),
     );
@@ -402,26 +494,27 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   // Shipping
   // ─────────────────────────────────────────────────────────
-
   private calculateShipping(cp: string) {
     this.isCalculatingShipping.set(true);
     const cartTotal = this.cartService.totalPrice();
-    this.shippingService.calculateShipping(cp, cartTotal).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (quote) => {
-        this.shippingQuote.set(quote);
-        this.isCalculatingShipping.set(false);
-      },
-      error: () => {
-        this.shippingQuote.set(null);
-        this.isCalculatingShipping.set(false);
-      },
-    });
+    this.shippingService
+      .calculateShipping(cp, cartTotal)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (quote) => {
+          this.shippingQuote.set(quote);
+          this.isCalculatingShipping.set(false);
+        },
+        error: () => {
+          this.shippingQuote.set(null);
+          this.isCalculatingShipping.set(false);
+        },
+      });
   }
 
   // ─────────────────────────────────────────────────────────
   // Crear orden + derivar al flujo de pago elegido
   // ─────────────────────────────────────────────────────────
-
   async placeOrder(): Promise<void> {
     if (this.isProcessing()) return;
 
@@ -433,11 +526,10 @@ export class CheckoutPage implements OnInit, OnDestroy {
       return;
     }
 
+    // Si la reserva expiró, la reiniciamos en vez de bloquear.
+    // (La validación real es por stock, no por tiempo.)
     if (this.countdownExpired()) {
-      this.notificationService.showError(
-        'La reserva expiró. Volvé al formulario para renovarla.',
-      );
-      return;
+      this._startCountdown();
     }
 
     const cartItems = this.cartService.cartItems();
@@ -446,9 +538,10 @@ export class CheckoutPage implements OnInit, OnDestroy {
       return;
     }
 
-    // Validación autoritativa de stock vía Use Case (resuelve inventario real por sucursal)
+    // Validación autoritativa de stock vía Use Case
     const targetBranchId =
-      this.branchService.getCurrentBranchId() || TENANT_CONSTANTS.DEFAULT_BRANCH_ID;
+      this.branchService.getCurrentBranchId() ||
+      TENANT_CONSTANTS.DEFAULT_BRANCH_ID;
     const stockValidation = await this.validateStockUseCase.execute({
       branchId: targetBranchId,
       items: cartItems.map((item) => ({
@@ -473,15 +566,19 @@ export class CheckoutPage implements OnInit, OnDestroy {
 
     const formVal = this.checkoutForm.getRawValue();
     const subtotal = this.cartService.totalPrice();
-    const shippingCost = this.shippingQuote()?.cost || 0;
+    const shippingCost = this.effectiveShippingCost();
 
-    // Descuentos SEPARADOS (cupón no toca puntos del perfil)
     const pointsDiscount = this.pointsDiscountValue();
     const couponDiscount = this.couponDiscount();
     const totalDiscount = pointsDiscount + couponDiscount;
     const total = Math.max(0, subtotal + shippingCost - totalDiscount);
 
-    const addressStr = `${formVal.address.street} ${formVal.address.number}, ${formVal.address.neighborhood
+    const isPickup = this.selectedShippingMethod() === 'pickup';
+    const branchName = this.branchService.currentBranch()?.name || 'Arecofix';
+
+    const addressStr = isPickup
+      ? `Retiro en ${branchName}`
+      : `${formVal.address.street} ${formVal.address.number}, ${formVal.address.neighborhood
         ? formVal.address.neighborhood + ', '
         : ''
       }${formVal.address.city} (CP: ${formVal.address.postal_code})`;
@@ -489,15 +586,16 @@ export class CheckoutPage implements OnInit, OnDestroy {
     const currentUser = this.authService.getCurrentUser();
     let guestSessionId: string | undefined;
     if (!currentUser && isPlatformBrowser(this.platformId)) {
-      guestSessionId =
-        localStorage.getItem('cart_session_id') || undefined;
+      guestSessionId = localStorage.getItem('cart_session_id') || undefined;
     }
 
     const order: Order = {
-      customer_name: formVal.name,
+      customer_name: formVal.name || formVal.email?.split('@')[0] || 'Cliente',
       customer_email: formVal.email,
-      customer_phone: formVal.phone,
-      shipping_address: formVal.address,
+      customer_phone: formVal.phone || '',
+      shipping_address: isPickup
+        ? ({ type: 'pickup', branch: branchName } as any)
+        : formVal.address,
       status: 'pending_payment',
       subtotal,
       tax: 0,
@@ -537,7 +635,9 @@ export class CheckoutPage implements OnInit, OnDestroy {
       const itemsList = cartItems
         .map((i) => {
           const p = i.product.convertedPrice || i.product.price;
-          return `- ${i.product.name} (x${i.quantity}) - $${(p * i.quantity).toFixed(2)}`;
+          return `- ${i.product.name} (x${i.quantity}) - $${(
+            p * i.quantity
+          ).toFixed(2)}`;
         })
         .join('\n');
 
@@ -550,17 +650,17 @@ export class CheckoutPage implements OnInit, OnDestroy {
 
       this.contactService
         .createMessage({
-          name: formVal.name,
+          name: order.customer_name,
           email: formVal.email,
-          phone: formVal.phone,
-          subject: `[RESERVA STOCK] #${created.order_number} - ${formVal.name} - $${total.toFixed(2)}`,
+          phone: formVal.phone || '',
+          subject: `[RESERVA STOCK] #${created.order_number} - ${order.customer_name} - $${total.toFixed(2)}`,
           message:
             `Reserva de Stock #${created.order_number}\n\n` +
-            `Cliente: ${formVal.name}\n` +
+            `Cliente: ${order.customer_name}\n` +
             `Email: ${formVal.email}\n` +
-            `Teléfono: ${formVal.phone}\n` +
+            `Teléfono: ${formVal.phone || '—'}\n` +
             `Dirección: ${addressStr}\n` +
-            `Logística: ${this.shippingQuote()?.provider || 'Retiro'}\n` +
+            `Logística: ${isPickup ? 'Retiro en local' : (this.shippingQuote()?.provider || 'Envío a domicilio')}\n` +
             `Costo Envío: $${shippingCost}\n\n` +
             `Productos:\n${itemsList}\n\n` +
             `Descuento cupón: $${couponDiscount.toFixed(2)}\n` +
@@ -582,29 +682,23 @@ export class CheckoutPage implements OnInit, OnDestroy {
         this.paymentTicket.set(ticket);
         this.step.set('pending_payment');
       } else if (method === 'credit_card') {
-        // MERCADO PAGO INTEGRATION
         const intent = await firstValueFrom(
           this.mercadopagoService.createPreference(
             created.id!,
             orderItems,
             shippingCost,
-            formVal.name,
+            order.customer_name!,
           ),
         );
         this.mpPaymentUrl.set(intent.init_point);
         this.step.set('mp_redirect');
       } else {
-        // Digital: instrucciones externas
         this.step.set('pending_payment');
       }
 
-      // Limpieza del carrito (UNA sola vez, después de crear la orden)
       this.cartService.clearCart();
-
-      // Polling de confirmación (cada 20s)
       this.paymentService.startPolling(created.id!, 20000);
 
-      // Descontar SÓLO puntos del perfil (cupón no toca puntos)
       if (pointsDiscount > 0 && order.user_id) {
         const remainingPoints = Math.max(
           0,
@@ -626,7 +720,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
       let errorMsg = error?.message || 'Error desconocido';
       if (errorMsg.includes('permisos') || error?.code === '42501') {
         errorMsg =
-          'No tienes permisos para crear la orden. Asegúrate de que tu sesión sea válida o contacta a soporte si el problema persiste.';
+          'No tenés permisos para crear la orden. Verificá tu sesión o contactá a soporte.';
       }
       this.notificationService.showError(
         `Error al procesar tu reserva: ${errorMsg}`,
@@ -639,7 +733,6 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   // Comprobante
   // ─────────────────────────────────────────────────────────
-
   onProofFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -682,7 +775,8 @@ export class CheckoutPage implements OnInit, OnDestroy {
     } catch (err: any) {
       const errorObj = err as { message?: string };
       this.notificationService.showError(
-        `No se pudo enviar el comprobante: ${errorObj?.message || 'Error desconocido'}`,
+        `No se pudo enviar el comprobante: ${errorObj?.message || 'Error desconocido'
+        }`,
       );
     }
   }
@@ -690,22 +784,22 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   // Helpers de formato y WhatsApp
   // ─────────────────────────────────────────────────────────
-
   formatTicketCode(code: string): string {
     return code.replace(/(.{4})/g, '$1 ').trim();
   }
 
   get whatsappNumber(): string {
-    return (
-      this.branchService.currentBranch()?.whatsapp_number || '+5491125960900'
-    )
+    return (this.branchService.currentBranch()?.whatsapp_number || '+5491125960900')
       .replace(/\s/g, '')
       .replace('+', '');
   }
 
   get whatsappUrl(): string {
     const order = this.currentOrder();
-    const name = this.checkoutForm.get('name')?.value || '';
+    const name =
+      this.checkoutForm.get('name')?.value ||
+      this.checkoutForm.get('email')?.value ||
+      '';
     const branch = this.branchService.currentBranch()?.name || 'Arecofix';
     const num = order?.order_number || '';
     return `https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(
@@ -716,7 +810,6 @@ export class CheckoutPage implements OnInit, OnDestroy {
   // ─────────────────────────────────────────────────────────
   // Countdown interno
   // ─────────────────────────────────────────────────────────
-
   private _startCountdown(): void {
     this._stopCountdown();
     this.reservationSeconds.set(900);

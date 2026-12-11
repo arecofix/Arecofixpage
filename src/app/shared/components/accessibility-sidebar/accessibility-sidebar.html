@@ -58,22 +58,28 @@
     <div class="space-y-3">
       <div class="flex items-center justify-between">
         <label class="text-sm font-semibold text-base-content/80 block">
-          {{ language() === 'es' ? 'Modo Oscuro' : 'Dark Mode' }}
+          {{ language() === 'es' ? 'Cambiar de tema' : 'Dark Mode' }}
         </label>
 
-        <button type="button" (click)="toggleTheme()"
+        <button type="button" (click)="toggleTheme($event)"
           class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100"
-          [class.bg-base-300]="theme() !== 'dark'" [class.bg-brand-primary]="theme() === 'dark'" role="switch"
-          [attr.aria-checked]="theme() === 'dark'"
+          [class.bg-base-300]="!isDark()" [class.bg-brand-primary]="isDark()" role="switch"
+          [attr.aria-checked]="isDark()"
           [attr.aria-label]="language() === 'es' ? 'Alternar modo oscuro' : 'Toggle dark mode'">
           <span class="sr-only">Toggle Dark Mode</span>
+
           <span
-            class="pointer-events-none relative flex h-5 w-5 transform items-center justify-center rounded-full bg-white shadow-md ring-0 transition duration-300 ease-in-out"
-            [class.translate-x-5]="theme() === 'dark'" [class.translate-x-0]="theme() !== 'dark'">
-            <i class="fas fa-sun text-[10px] text-warning transition-all duration-300 absolute"
-              [class.opacity-100]="theme() !== 'dark'" [class.opacity-0]="theme() === 'dark'"></i>
-            <i class="fas fa-moon text-[10px] text-brand-primary transition-all duration-300 absolute"
-              [class.opacity-100]="theme() === 'dark'" [class.opacity-0]="theme() !== 'dark'"></i>
+            class="pointer-events-none relative flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md ring-0 transition-transform duration-300 ease-in-out"
+            [class.translate-x-5]="isDark()" [class.translate-x-0]="!isDark()" [class.rotate-180]="isDark()">
+            <!-- Sol -->
+            <i class="fas fa-sun text-[10px] text-warning absolute transition-all duration-300"
+              [class.opacity-100]="!isDark()" [class.opacity-0]="isDark()" [class.scale-100]="!isDark()"
+              [class.scale-50]="isDark()"></i>
+
+            <!-- Luna -->
+            <i class="fas fa-moon text-[10px] text-brand-primary absolute transition-all duration-300"
+              [class.opacity-100]="isDark()" [class.opacity-0]="!isDark()" [class.scale-100]="isDark()"
+              [class.scale-50]="!isDark()"></i>
           </span>
         </button>
       </div>
