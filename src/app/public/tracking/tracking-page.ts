@@ -111,7 +111,7 @@ export class TrackingPage implements OnInit, OnDestroy {
 
   baseUrl = environment.baseUrl;
 
-  // Tracking steps definition â€” 5 main repair stages
+  // Tracking steps definition — 5 main repair stages
   trackingSteps = [
     {
       id: 1,

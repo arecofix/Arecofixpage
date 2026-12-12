@@ -134,53 +134,53 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
     es: {
       seoTitle: 'Sobre Arecofix | Nuestra historia y forma de trabajar',
       seoDescription:
-        'ConocÃ© la historia de Arecofix, su evoluciÃ³n desde Marcos Paz y cÃ³mo se conectan Service, Store, Academy y Tech dentro de un mismo ecosistema tecnolÃ³gico.',
+        'Conocé la historia de Arecofix, su evolución desde Marcos Paz y cómo se conectan Service, Store, Academy y Tech dentro de un mismo ecosistema tecnológico.',
 
-      heroEyebrow: 'ARECOFIX / QUIÃ‰NES SOMOS',
+      heroEyebrow: 'ARECOFIX / QUIÉNES SOMOS',
       heroTitle: 'Empezamos resolviendo problemas.',
-      heroAccent: 'La historia siguiÃ³ creciendo.',
+      heroAccent: 'La historia siguió creciendo.',
       heroIntro:
         'Expertos en aprovechar el apalancamiento que da la tecnologia.',
       historyLink: 'Conocer nuestra historia',
       contactLink: 'Hablar con nosotros',
       heroFacts: [
-        { value: '2020', label: 'AÃ±o de inicio' },
+        { value: '2020', label: 'Año de inicio' },
         { value: '4', label: 'Unidades de negocio' },
         { value: 'Marcos Paz', label: 'Nuestra base' },
       ],
-      manifestoLabel: 'UNA MISMA DIRECCIÃ“N',
+      manifestoLabel: 'UNA MISMA DIRECCIÓN',
       locationLabel: 'Marcos Paz, Buenos Aires',
-      orbitCaption: 'personas Â· conocimiento Â· tecnologÃ­a',
+      orbitCaption: 'personas · conocimiento · tecnología',
       heroAside:
-        'No naciÃ³ como un ecosistema diseÃ±ado de antemano. Fue tomando forma a medida que el trabajo mostraba nuevas necesidades y posibilidades.',
+        'No nació como un ecosistema diseñado de antemano. Fue tomando forma a medida que el trabajo mostraba nuevas necesidades y posibilidades.',
 
       historyIndex: '01',
       historyEyebrow: 'EL ORIGEN',
       historyTitle: 'Una historia que se fue construyendo en el trabajo.',
       historyLead:
-        'Arecofix naciÃ³ en 2020 como un emprendimiento personal de servicio tÃ©cnico. Con el tiempo aparecieron nuevas necesidades conseguir componentes, aprender a hacer mejor las  cosas, organizar sistemas y formar a otros.',
+        'Arecofix nació en 2020 como un emprendimiento personal de servicio técnico. Con el tiempo aparecieron nuevas necesidades conseguir componentes, aprender a hacer mejor las  cosas, organizar sistemas y formar a otros.',
       historyBody:
-        'y asi fue como nos convertimos en la Ãºnica empresa dedicada a resolver problemas cotidianos de tecnologÃ­a con atenciÃ³n cercana, criterio tÃ©cnico y responsabilidad.',
+        'y asi fue como nos convertimos en la única empresa dedicada a resolver problemas cotidianos de tecnología con atención cercana, criterio técnico y responsabilidad.',
       historyEvolution:
-        'Con el tiempo se sumaron la formaciÃ³n tÃ©cnica, la comercializaciÃ³n de productos y el desarrollo de software. No fue un cambio repentino ni una colecciÃ³n de actividades sin relaciÃ³n: cada paso ampliÃ³ el campo de trabajo y conectÃ³ conocimientos que antes parecÃ­an separados.',
+        'Con el tiempo se sumaron la formación técnica, la comercialización de productos y el desarrollo de software. No fue un cambio repentino ni una colección de actividades sin relación: cada paso amplió el campo de trabajo y conectó conocimientos que antes parecían separados.',
       historyClosing:
         'Hoy esas actividades conviven bajo una misma identidad.',
       videoTitle: 'Video institucional de Arecofix',
       videoCaption: 'Un recorrido audiovisual por la identidad y el trabajo de Arecofix.',
 
       ecosystemIndex: '02',
-      ecosystemEyebrow: 'CÃ“MO NOS ORGANIZAMOS',
-      ecosystemTitle: 'Cuatro unidades, distintas formas de estar cerca de la tecnologÃ­a.',
+      ecosystemEyebrow: 'CÓMO NOS ORGANIZAMOS',
+      ecosystemTitle: 'Cuatro unidades, distintas formas de estar cerca de la tecnología.',
       ecosystemIntro:
-        'Cada una responde a una necesidad diferente. Juntas permiten acompaÃ±ar a una persona o a una organizaciÃ³n en distintas etapas: resolver, equiparse, aprender o desarrollar algo nuevo.',
+        'Cada una responde a una necesidad diferente. Juntas permiten acompañar a una persona o a una organización en distintas etapas: resolver, equiparse, aprender o desarrollar algo nuevo.',
       units: [
         {
           id: 'service',
           number: '01',
           name: 'Servicio',
-          descriptor: 'AtenciÃ³n tÃ©cnica y mantenimiento',
+          descriptor: 'Atención técnica y mantenimiento',
           description:
-            'Es el punto de partida de Arecofix. DiagnÃ³stico, reparaciÃ³n y mantenimiento con comunicaciÃ³n clara sobre el problema, las alternativas y el alcance del trabajo.',
+            'Es el punto de partida de Arecofix. Diagnóstico, reparación y mantenimiento con comunicación clara sobre el problema, las alternativas y el alcance del trabajo.',
           icon: 'fa-solid fa-screwdriver-wrench',
         },
         {
@@ -189,38 +189,38 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
           name: 'Tienda',
           descriptor: 'Productos, componentes y herramientas',
           description:
-            'Acerca tecnologÃ­a, accesorios, repuestos y herramientas para quienes necesitan equiparse, mantener sus dispositivos o llevar adelante sus propios trabajos.',
+            'Acerca tecnología, accesorios, repuestos y herramientas para quienes necesitan equiparse, mantener sus dispositivos o llevar adelante sus propios trabajos.',
           icon: 'fa-solid fa-bag-shopping',
         },
         {
           id: 'academy',
           number: '',
           name: 'Academia',
-          descriptor: 'FormaciÃ³n y conocimiento tÃ©cnico',
+          descriptor: 'Formación y conocimiento técnico',
           description:
-            'Transforma la experiencia prÃ¡ctica en aprendizaje. Promueve la formaciÃ³n, el intercambio de conocimientos y el desarrollo de habilidades aplicables.',
+            'Transforma la experiencia práctica en aprendizaje. Promueve la formación, el intercambio de conocimientos y el desarrollo de habilidades aplicables.',
           icon: 'fa-solid fa-graduation-cap',
         },
         {
           id: 'tech',
           number: '',
           name: 'Tech',
-          descriptor: 'Desarrollo e ingenierÃ­a tecnolÃ³gica',
+          descriptor: 'Desarrollo e ingeniería tecnológica',
           description:
-            'Es el espacio desde el que Arecofix proyecta y desarrolla soluciones digitales y tecnolÃ³gicas, conectando software, electrÃ³nica y automatizaciÃ³n.',
+            'Es el espacio desde el que Arecofix proyecta y desarrolla soluciones digitales y tecnológicas, conectando software, electrónica y automatización.',
           icon: 'fa-solid fa-microchip',
         },
       ],
       managementTitle: 'Arecofix Management',
       managementText:
-        'No es una quinta unidad comercial. Es la estructura de direcciÃ³n y gestiÃ³n que coordina prioridades, procesos y criterios comunes para que las cuatro unidades trabajen como parte de una misma organizaciÃ³n.',
-      managementLabel: 'DIRECCIÃ“N Â· GESTIÃ“N Â· INTEGRACIÃ“N',
+        'No es una quinta unidad comercial. Es la estructura de dirección y gestión que coordina prioridades, procesos y criterios comunes para que las cuatro unidades trabajen como parte de una misma organización.',
+      managementLabel: 'DIRECCIÓN · GESTIÓN · INTEGRACIÓN',
 
       techIndex: '03',
-      techEyebrow: 'LA DIRECCIÃ“N DE TECH',
-      techTitle: 'Del software al mundo fÃ­sico.',
+      techEyebrow: 'LA DIRECCIÓN DE TECH',
+      techTitle: 'Del software al mundo físico.',
       techIntro:
-        'La evoluciÃ³n tecnolÃ³gica de Arecofix se ordena alrededor de tres Ã¡reas que se complementan. No son compartimentos aislados: comparten lÃ³gica, datos, electrÃ³nica y diseÃ±o de soluciones.',
+        'La evolución tecnológica de Arecofix se ordena alrededor de tres áreas que se complementan. No son compartimentos aislados: comparten lógica, datos, electrónica y diseño de soluciones.',
       techAreas: [
         {
           id: 'software',
@@ -228,112 +228,112 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
           status: 'TRABAJO Y PROYECTOS PUBLICADOS',
           title: 'Desarrollo de software',
           description:
-            'Aplicaciones, plataformas y sistemas que ayudan a organizar informaciÃ³n, conectar procesos y resolver necesidades operativas.',
+            'Aplicaciones, plataformas y sistemas que ayudan a organizar información, conectar procesos y resolver necesidades operativas.',
           icon: 'fa-solid fa-code',
-          examples: ['Aplicaciones y sistemas web', 'APIs e integraciones', 'Herramientas de gestiÃ³n y datos'],
+          examples: ['Aplicaciones y sistemas web', 'APIs e integraciones', 'Herramientas de gestión y datos'],
         },
         {
           id: 'iot',
           number: '02',
-          status: 'LÃNEA DE ESPECIALIZACIÃ“N',
+          status: 'LÍNEA DE ESPECIALIZACIÓN',
           title: 'IoT y sistemas embebidos',
           description:
-            'Dispositivos que perciben lo que sucede en el entorno, procesan informaciÃ³n y se comunican con otros sistemas.',
+            'Dispositivos que perciben lo que sucede en el entorno, procesan información y se comunican con otros sistemas.',
           icon: 'fa-solid fa-microchip',
-          examples: ['Sensores y microcontroladores', 'TelemetrÃ­a y monitoreo', 'Dispositivos conectados'],
+          examples: ['Sensores y microcontroladores', 'Telemetría y monitoreo', 'Dispositivos conectados'],
         },
         {
           id: 'robotics',
           number: '03',
-          status: 'LÃNEA DE ESPECIALIZACIÃ“N',
-          title: 'RobÃ³tica y automatizaciÃ³n',
+          status: 'LÍNEA DE ESPECIALIZACIÓN',
+          title: 'Robótica y automatización',
           description:
-            'TecnologÃ­a que lleva la lÃ³gica digital al mundo fÃ­sico para controlar equipos, asistir tareas y automatizar procesos.',
+            'Tecnología que lleva la lógica digital al mundo físico para controlar equipos, asistir tareas y automatizar procesos.',
           icon: 'fa-solid fa-robot',
-          examples: ['Control de equipos y mecanismos', 'AutomatizaciÃ³n de tareas', 'IntegraciÃ³n de software y electrÃ³nica'],
+          examples: ['Control de equipos y mecanismos', 'Automatización de tareas', 'Integración de software y electrónica'],
         },
       ],
       techNote:
-        'El desarrollo de software cuenta con trabajos y proyectos publicados. IoT, sistemas embebidos, robÃ³tica y automatizaciÃ³n expresan la direcciÃ³n de especializaciÃ³n y crecimiento que estamos construyendo. Preferimos explicar con claridad quÃ© tiene recorrido demostrado y quÃ© estamos desarrollando.',
+        'El desarrollo de software cuenta con trabajos y proyectos publicados. IoT, sistemas embebidos, robótica y automatización expresan la dirección de especialización y crecimiento que estamos construyendo. Preferimos explicar con claridad qué tiene recorrido demostrado y qué estamos desarrollando.',
 
       founderIndex: '04',
-      founderEyebrow: 'QUIÃ‰N ESTÃ DETRÃS',
-      founderTitle: 'Una empresa tambiÃ©n lleva la marca de su recorrido.',
-      founderRole: 'FUNDADOR Â· DIRECCIÃ“N TECNOLÃ“GICA',
+      founderEyebrow: 'QUIÉN ESTÁ DETRÁS',
+      founderTitle: 'Una empresa también lleva la marca de su recorrido.',
+      founderRole: 'FUNDADOR · DIRECCIÓN TECNOLÓGICA',
       founderImageAlt: 'Ezequiel Enrico Areco, fundador de Arecofix',
-      founderPortraitCaption: 'Ezequiel Enrico Areco Â· Arecofix',
+      founderPortraitCaption: 'Ezequiel Enrico Areco · Arecofix',
       founderBio:
-        'Ezequiel Enrico Areco fundÃ³ Arecofix en 2020. Su recorrido profesional pasÃ³ por la operaciÃ³n de telecomunicaciones y el monitoreo CCTV en el Ã¡mbito municipal de emergencias, el soporte de sistemas y la administraciÃ³n de infraestructura en el Municipio de Marcos Paz, y luego por el desarrollo de software y la formaciÃ³n tÃ©cnica.',
+        'Ezequiel Enrico Areco fundó Arecofix en 2020. Su recorrido profesional pasó por la operación de telecomunicaciones y el monitoreo CCTV en el ámbito municipal de emergencias, el soporte de sistemas y la administración de infraestructura en el Municipio de Marcos Paz, y luego por el desarrollo de software y la formación técnica.',
       founderPersonal:
-        'Esa combinaciÃ³n influye en su manera de pensar la tecnologÃ­a: entender primero el contexto, cuidar la operaciÃ³n y la informaciÃ³n, y explicar las decisiones sin convertir lo complejo en algo innecesariamente difÃ­cil. Su trayectoria tambiÃ©n incluye tareas de enseÃ±anza en desarrollo de software y microelectrÃ³nica.',
+        'Esa combinación influye en su manera de pensar la tecnología: entender primero el contexto, cuidar la operación y la información, y explicar las decisiones sin convertir lo complejo en algo innecesariamente difícil. Su trayectoria también incluye tareas de enseñanza en desarrollo de software y microelectrónica.',
       profileLink: 'Perfil y trayectoria',
 
-      careerEyebrow: 'EXPERIENCIA QUE FORMÃ“ LA MIRADA',
-      careerTitle: 'Distintos entornos, una misma curiosidad tÃ©cnica.',
+      careerEyebrow: 'EXPERIENCIA QUE FORMÓ LA MIRADA',
+      careerTitle: 'Distintos entornos, una misma curiosidad técnica.',
       careerIntro:
-        'AdemÃ¡s de la evoluciÃ³n de Arecofix, el recorrido profesional de su fundador fue sumando experiencia en operaciÃ³n, infraestructura, desarrollo y enseÃ±anza.',
+        'Además de la evolución de Arecofix, el recorrido profesional de su fundador fue sumando experiencia en operación, infraestructura, desarrollo y enseñanza.',
       career: [
         {
-          period: '2019â€“2021',
+          period: '2019–2021',
           title: 'Telecomunicaciones y monitoreo',
           description:
-            'OperaciÃ³n de comunicaciones y sistemas CCTV en un entorno municipal de emergencias.',
+            'Operación de comunicaciones y sistemas CCTV en un entorno municipal de emergencias.',
         },
         {
           period: '2020',
           title: 'Inicio de Arecofix',
           description:
-            'Comienzo del emprendimiento personal orientado al servicio tÃ©cnico y la resoluciÃ³n de problemas tecnolÃ³gicos.',
+            'Comienzo del emprendimiento personal orientado al servicio técnico y la resolución de problemas tecnológicos.',
         },
         {
-          period: '2022â€“2023',
+          period: '2022–2023',
           title: 'Sistemas e infraestructura',
           description:
-            'Trabajo tÃ©cnico en sistemas, bases de datos, accesos y administraciÃ³n de infraestructura en el Municipio de Marcos Paz.',
+            'Trabajo técnico en sistemas, bases de datos, accesos y administración de infraestructura en el Municipio de Marcos Paz.',
         },
         {
-          period: '2023â€“2026',
-          title: 'FormaciÃ³n en desarrollo de software',
+          period: '2023–2026',
+          title: 'Formación en desarrollo de software',
           description:
-            'Docencia y acompaÃ±amiento de estudiantes en desarrollo, buenas prÃ¡cticas y organizaciÃ³n del trabajo tÃ©cnico.',
+            'Docencia y acompañamiento de estudiantes en desarrollo, buenas prácticas y organización del trabajo técnico.',
         },
         {
-          period: '2025â€“actualidad',
-          title: 'MicroelectrÃ³nica y formaciÃ³n tÃ©cnica',
+          period: '2025–actualidad',
+          title: 'Microelectrónica y formación técnica',
           description:
-            'Actividad docente vinculada a microelectrÃ³nica y formaciÃ³n tÃ©cnica en IAP Marcos Paz y Arecofix Academy.',
+            'Actividad docente vinculada a microelectrónica y formación técnica en IAP Marcos Paz y Arecofix Academy.',
         },
       ],
 
       methodIndex: '',
       methodEyebrow: 'NUESTRA FORMA DE TRABAJAR',
-      methodTitle: 'Primero entender. DespuÃ©s proponer.',
+      methodTitle: 'Primero entender. Después proponer.',
       methodIntro:
-        'No todas las necesidades requieren la misma soluciÃ³n. Por eso buscamos que el proceso sea claro antes de empezar y que las decisiones tengan sentido para quien nos consulta.',
+        'No todas las necesidades requieren la misma solución. Por eso buscamos que el proceso sea claro antes de empezar y que las decisiones tengan sentido para quien nos consulta.',
       methodSteps: [
         {
           number: '01',
           title: 'Escuchamos el contexto',
           description:
-            'Queremos entender quÃ© necesitÃ¡s, quÃ© estÃ¡ pasando y quÃ© resultado esperÃ¡s. La primera respuesta no siempre es una herramienta: a veces es hacer mejores preguntas.',
+            'Queremos entender qué necesitás, qué está pasando y qué resultado esperás. La primera respuesta no siempre es una herramienta: a veces es hacer mejores preguntas.',
         },
         {
           number: '02',
           title: 'Aclaramos el alcance',
           description:
-            'Conversamos sobre alternativas, tiempos, condiciones y lÃ­mites. Si algo no es viable o no corresponde, preferimos decirlo desde el principio.',
+            'Conversamos sobre alternativas, tiempos, condiciones y límites. Si algo no es viable o no corresponde, preferimos decirlo desde el principio.',
         },
         {
           number: '03',
           title: 'Trabajamos con criterio',
           description:
-            'Elegimos el camino tÃ©cnico segÃºn el problema, no por seguir una moda. Buscamos soluciones comprensibles, mantenibles y adecuadas a cada contexto.',
+            'Elegimos el camino técnico según el problema, no por seguir una moda. Buscamos soluciones comprensibles, mantenibles y adecuadas a cada contexto.',
         },
         {
           number: '04',
           title: 'Dejamos claro lo que sigue',
           description:
-            'Explicamos el resultado, las condiciones de uso y los prÃ³ximos pasos. Una buena soluciÃ³n tambiÃ©n necesita comunicaciÃ³n y acompaÃ±amiento.',
+            'Explicamos el resultado, las condiciones de uso y los próximos pasos. Una buena solución también necesita comunicación y acompañamiento.',
         },
       ],
 
@@ -341,42 +341,42 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
       valuesEyebrow: 'LO QUE NO NEGOCIAMOS',
       valuesTitle: 'Principios que se notan en el trabajo.',
       valuesIntro:
-        'MÃ¡s que frases para una pared, es el criterio que usamos para tomar decisiones.',
+        'Más que frases para una pared, es el criterio que usamos para tomar decisiones.',
       values: [
         {
           title: 'Claridad y transparencia',
           description:
-            'Explicamos lo que sabemos, lo que falta comprobar y quÃ© implica cada alternativa.',
+            'Explicamos lo que sabemos, lo que falta comprobar y qué implica cada alternativa.',
           icon: 'fa-solid fa-magnifying-glass',
         },
         {
-          title: 'Rigor tÃ©cnico',
+          title: 'Rigor técnico',
           description:
-            'Damos importancia al diagnÃ³stico, las pruebas y las buenas prÃ¡cticas. Hacerlo funcionar importa. Entender cÃ³mo y por quÃ© tambiÃ©n.',
+            'Damos importancia al diagnóstico, las pruebas y las buenas prácticas. Hacerlo funcionar importa. Entender cómo y por qué también.',
           icon: 'fa-solid fa-compass-drafting',
         },
         {
           title: 'Aprendizaje compartido',
           description:
-            'El conocimiento crece cuando se transmite. La formaciÃ³n forma parte de la identidad de Arecofix.',
+            'El conocimiento crece cuando se transmite. La formación forma parte de la identidad de Arecofix.',
           icon: 'fa-solid fa-book-open',
         },
         {
-          title: 'InnovaciÃ³n con propÃ³sito',
+          title: 'Innovación con propósito',
           description:
             'Incorporamos herramientas cuando resuelven algo concreto. Buscamos utilidad, no complejidad innecesaria.',
           icon: 'fa-solid fa-lightbulb',
         },
         {
-          title: 'Responsabilidad tecnolÃ³gica',
+          title: 'Responsabilidad tecnológica',
           description:
-            'Cuidamos los equipos, la informaciÃ³n y los recursos. Preferimos reparar y prolongar la vida Ãºtil cuando es una opciÃ³n adecuada.',
+            'Cuidamos los equipos, la información y los recursos. Preferimos reparar y prolongar la vida útil cuando es una opción adecuada.',
           icon: 'fa-solid fa-leaf',
         },
         {
-          title: 'CercanÃ­a y compromiso',
+          title: 'Cercanía y compromiso',
           description:
-            'Nuestra historia estÃ¡ vinculada a Marcos Paz. Queremos crecer sin perder la atenciÃ³n directa y el respeto por cada persona.',
+            'Nuestra historia está vinculada a Marcos Paz. Queremos crecer sin perder la atención directa y el respeto por cada persona.',
           icon: 'fa-solid fa-handshake',
         },
       ],
@@ -385,50 +385,50 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
       faqEyebrow: 'ANTES DE CONTACTARNOS',
       faqTitle: 'Lo que suele ser importante saber.',
       faqIntro:
-        'Algunas respuestas para entender cÃ³mo funciona Arecofix y dÃ³nde puede encajar tu necesidad.',
+        'Algunas respuestas para entender cómo funciona Arecofix y dónde puede encajar tu necesidad.',
       faqs: [
         {
-          question: 'Â¿Arecofix es solamente un servicio tÃ©cnico?',
+          question: '¿Arecofix es solamente un servicio técnico?',
           answer:
-            'No. El servicio tÃ©cnico forma parte de nuestro origen y sigue siendo una unidad importante, pero Arecofix tambiÃ©n integra Store, Academy y Tech. Cada unidad responde a necesidades distintas dentro del mundo tecnolÃ³gico.',
+            'No. El servicio técnico forma parte de nuestro origen y sigue siendo una unidad importante, pero Arecofix también integra Store, Academy y Tech. Cada unidad responde a necesidades distintas dentro del mundo tecnológico.',
         },
         {
-          question: 'Â¿CÃ³mo sÃ© a quÃ© unidad tengo que dirigirme?',
+          question: '¿Cómo sé a qué unidad tengo que dirigirme?',
           answer:
-            'Si necesitÃ¡s diagnÃ³stico, reparaciÃ³n o mantenimiento, el punto de entrada es Service. Para productos y herramientas, Store; para formaciÃ³n, Academy; y para evaluar una soluciÃ³n digital o tecnolÃ³gica a medida, Tech. Si no estÃ¡s seguro, escribinos y te orientamos.',
+            'Si necesitás diagnóstico, reparación o mantenimiento, el punto de entrada es Service. Para productos y herramientas, Store; para formación, Academy; y para evaluar una solución digital o tecnológica a medida, Tech. Si no estás seguro, escribinos y te orientamos.',
         },
         {
-          question: 'Â¿Arecofix trabaja con empresas y con particulares?',
+          question: '¿Arecofix trabaja con empresas y con particulares?',
           answer:
-            'Las distintas unidades atienden necesidades de personas, profesionales y organizaciones. El alcance, la modalidad y la disponibilidad se definen segÃºn el tipo de consulta o proyecto.',
+            'Las distintas unidades atienden necesidades de personas, profesionales y organizaciones. El alcance, la modalidad y la disponibilidad se definen según el tipo de consulta o proyecto.',
         },
         {
-          question: 'Â¿Puedo consultar por un desarrollo tecnolÃ³gico que todavÃ­a no existe?',
+          question: '¿Puedo consultar por un desarrollo tecnológico que todavía no existe?',
           answer:
-            'SÃ­. PodÃ©s contarnos el problema o la idea aunque todavÃ­a no tengas definida la soluciÃ³n. Primero evaluamos el objetivo, el alcance y la viabilidad. Esa conversaciÃ³n no significa que cualquier propuesta pueda realizarse: preferimos definirlo con honestidad.',
+            'Sí. Podés contarnos el problema o la idea aunque todavía no tengas definida la solución. Primero evaluamos el objetivo, el alcance y la viabilidad. Esa conversación no significa que cualquier propuesta pueda realizarse: preferimos definirlo con honestidad.',
         },
         {
-          question: 'Â¿CÃ³mo manejan la informaciÃ³n de los equipos o proyectos?',
+          question: '¿Cómo manejan la información de los equipos o proyectos?',
           answer:
-            'La informaciÃ³n debe tratarse con cuidado y con el acceso limitado a lo necesario para el trabajo acordado. Cuando una tarea requiere acceder a datos o realizar acciones sobre un sistema, las condiciones y los permisos deben aclararse previamente.',
+            'La información debe tratarse con cuidado y con el acceso limitado a lo necesario para el trabajo acordado. Cuando una tarea requiere acceder a datos o realizar acciones sobre un sistema, las condiciones y los permisos deben aclararse previamente.',
         },
         {
-          question: 'Â¿DÃ³nde estÃ¡ Arecofix?',
+          question: '¿Dónde está Arecofix?',
           answer:
-            'Nuestra base estÃ¡ en Marcos Paz, provincia de Buenos Aires. La modalidad de atenciÃ³n depende de la unidad: algunas consultas requieren coordinaciÃ³n presencial y otras pueden evaluarse de manera remota.',
+            'Nuestra base está en Marcos Paz, provincia de Buenos Aires. La modalidad de atención depende de la unidad: algunas consultas requieren coordinación presencial y otras pueden evaluarse de manera remota.',
         },
       ],
 
-      credentialsEyebrow: 'FORMACIÃ“N Y RESPALDO',
+      credentialsEyebrow: 'FORMACIÓN Y RESPALDO',
       credentialsIntro:
-        'La formaciÃ³n continua es parte del recorrido. Compartimos aquÃ­ las credenciales disponibles y verificables.',
-      credentialsTitle: 'FormaciÃ³n y certificaciones',
+        'La formación continua es parte del recorrido. Compartimos aquí las credenciales disponibles y verificables.',
+      credentialsTitle: 'Formación y certificaciones',
 
-      ctaEyebrow: 'EL PRÃ“XIMO PASO',
-      ctaTitle: 'Contanos quÃ© necesitÃ¡s resolver.',
+      ctaEyebrow: 'EL PRÓXIMO PASO',
+      ctaTitle: 'Contanos qué necesitás resolver.',
       ctaText:
-        'Puede ser una consulta, una necesidad concreta o una idea que todavÃ­a estÃ¡ tomando forma. Te escuchamos y vemos cuÃ¡l es el mejor punto de partida.',
-      ctaPrimary: 'Iniciar una conversaciÃ³n',
+        'Puede ser una consulta, una necesidad concreta o una idea que todavía está tomando forma. Te escuchamos y vemos cuál es el mejor punto de partida.',
+      ctaPrimary: 'Iniciar una conversación',
       ctaSecondary: 'Ir a contacto',
     },
 
@@ -451,7 +451,7 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
       ],
       manifestoLabel: 'ONE SHARED DIRECTION',
       locationLabel: 'Marcos Paz, Buenos Aires',
-      orbitCaption: 'people Â· knowledge Â· technology',
+      orbitCaption: 'people · knowledge · technology',
       heroAside:
         'Arecofix did not begin as a fully designed ecosystem. It took shape as the work revealed new needs and possibilities.',
 
@@ -515,13 +515,13 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
       managementTitle: 'Arecofix Management',
       managementText:
         'It is not a fifth commercial unit. It is the management and direction structure that coordinates priorities, processes and shared standards so the four units operate as part of one organization.',
-      managementLabel: 'DIRECTION Â· MANAGEMENT Â· INTEGRATION',
+      managementLabel: 'DIRECTION · MANAGEMENT · INTEGRATION',
 
       techIndex: '03',
       techEyebrow: 'TECH DIRECTION',
       techTitle: 'From software to the physical world.',
       techIntro:
-        'Arecofixâ€™s technology direction is organized around three complementary areas. They are not isolated fields: they share logic, data, electronics and solution design.',
+        'Arecofix’s technology direction is organized around three complementary areas. They are not isolated fields: they share logic, data, electronics and solution design.',
       techAreas: [
         {
           id: 'software',
@@ -560,9 +560,9 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
       founderIndex: '04',
       founderEyebrow: 'THE PERSON BEHIND IT',
       founderTitle: 'A company also carries the mark of its journey.',
-      founderRole: 'FOUNDER Â· TECHNOLOGY DIRECTION',
+      founderRole: 'FOUNDER · TECHNOLOGY DIRECTION',
       founderImageAlt: 'Ezequiel Enrico Areco, founder of Arecofix',
-      founderPortraitCaption: 'Ezequiel Enrico Areco Â· Arecofix',
+      founderPortraitCaption: 'Ezequiel Enrico Areco · Arecofix',
       founderBio:
         'Ezequiel Enrico Areco founded Arecofix in 2020. His professional path includes telecommunications operations and CCTV monitoring in a municipal emergency environment, systems support and infrastructure administration at the Municipality of Marcos Paz, followed by software development and technical education.',
       founderPersonal:
@@ -572,10 +572,10 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
       careerEyebrow: 'EXPERIENCE THAT SHAPED THE APPROACH',
       careerTitle: 'Different environments, one technical curiosity.',
       careerIntro:
-        'Alongside Arecofixâ€™s growth, its founderâ€™s professional path brought experience in operations, infrastructure, development and teaching.',
+        'Alongside Arecofix’s growth, its founder’s professional path brought experience in operations, infrastructure, development and teaching.',
       career: [
         {
-          period: '2019â€“2021',
+          period: '2019–2021',
           title: 'Telecommunications and monitoring',
           description:
             'Communications operations and CCTV systems in a municipal emergency environment.',
@@ -587,19 +587,19 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
             'The start of an independent venture focused on technical service and solving technology problems.',
         },
         {
-          period: '2022â€“2023',
+          period: '2022–2023',
           title: 'Systems and infrastructure',
           description:
             'Technical work involving systems, databases, access management and infrastructure administration at the Municipality of Marcos Paz.',
         },
         {
-          period: '2023â€“2026',
+          period: '2023–2026',
           title: 'Software development education',
           description:
             'Teaching and supporting students in software development, good practices and technical work organization.',
         },
         {
-          period: '2025â€“present',
+          period: '2025–present',
           title: 'Microelectronics and technical education',
           description:
             'Teaching activities related to microelectronics and technical education at IAP Marcos Paz and Arecofix Academy.',
@@ -659,7 +659,7 @@ export const NOSOTROS_CONTENT: Record<'es' | 'en', AboutPageContent> = {
         {
           title: 'Shared learning',
           description:
-            'Knowledge grows when it is shared. Education and technical exchange are part of Arecofixâ€™s identity.',
+            'Knowledge grows when it is shared. Education and technical exchange are part of Arecofix’s identity.',
           icon: 'fa-solid fa-book-open',
         },
         {

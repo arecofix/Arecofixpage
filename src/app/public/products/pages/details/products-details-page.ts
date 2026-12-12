@@ -94,18 +94,34 @@ export class ProductsDetailsPage {
   reviews = signal<any[]>([]);
   newReview = signal({ name: '', comment: '', rating: 5 });
   isSubmittingReview = signal(false);
+  private reviewsRequestId = 0;
+
+  /** Promedio real de las calificaciones publicadas (no un valor decorativo fijo). */
+  averageReviewRating = computed(() => {
+    const ratings = this.reviews()
+      .map(review => Number(review.rating))
+      .filter(rating => Number.isFinite(rating) && rating >= 1 && rating <= 5);
+
+    if (ratings.length === 0) return 0;
+
+    const total = ratings.reduce((sum, rating) => sum + rating, 0);
+    return total / ratings.length;
+  });
+
+  /** Redondeo usado únicamente para representar las estrellas del promedio. */
+  roundedReviewRating = computed(() => Math.round(this.averageReviewRating()));
 
   // Auth-aware state (Reactive to support login on same page without refresh)
   authState = toSignal(this.authService.authState$);
 
   isLoggedIn = computed(() => !!this.authState()?.user);
-  
+
   currentUserName = computed(() => {
     const profile = this.authState()?.profile;
     if (profile) {
-      return profile.full_name || profile.display_name || 
-             [profile.first_name, profile.last_name].filter(Boolean).join(' ') ||
-             profile.email?.split('@')[0] || '';
+      return profile.full_name || profile.display_name ||
+        [profile.first_name, profile.last_name].filter(Boolean).join(' ') ||
+        profile.email?.split('@')[0] || '';
     }
     return '';
   });
@@ -119,7 +135,7 @@ export class ProductsDetailsPage {
   calculateShipping() {
     const cp = this.postalCode();
     const product = this.product();
-    
+
     if (cp && cp.length === 4 && product) {
       this.isCalculatingShipping.set(true);
       this.shippingService.calculateShipping(cp, product.price).subscribe({
@@ -135,62 +151,80 @@ export class ProductsDetailsPage {
     }
   }
 
-  loadReviews(productId: string) {
-      this.reviewRepository.getByProductId(productId)
-         .then(data => {
-             if (data) this.reviews.set(data);
-         })
-         .catch(err => console.error("Error loading reviews:", err));
+  loadReviews(productId: string): void {
+    const requestId = ++this.reviewsRequestId;
+
+    // Evita mostrar reseñas del producto anterior mientras llega la nueva respuesta.
+    this.reviews.set([]);
+
+    this.reviewRepository.getByProductId(productId)
+      .then(data => {
+        if (requestId !== this.reviewsRequestId) return;
+        this.reviews.set(Array.isArray(data) ? data : []);
+      })
+      .catch(error => {
+        if (requestId !== this.reviewsRequestId) return;
+        this.reviews.set([]);
+        console.error('Error loading reviews:', error);
+      });
   }
 
-  async submitReview() {
-      const product = this.product();
-      if (!product) return;
-      if (this.isSubmittingReview()) return;
+  async submitReview(): Promise<void> {
+    const product = this.product();
+    if (!product || this.isSubmittingReview()) return;
 
-      const reviewData = this.newReview();
-      // Use authenticated user name if available, otherwise use the form input
-      const userName = this.isLoggedIn() ? this.currentUserName() : reviewData.name;
-      
-      if (!userName || !reviewData.comment) {
-          this.notificationService.showWarning("Por favor completa tu nombre y comentario.");
-          return;
-      }
+    const reviewData = this.newReview();
+    const rawUserName = this.isLoggedIn()
+      ? this.currentUserName()
+      : reviewData.name;
+    const userName = (rawUserName || '').trim();
+    const comment = (reviewData.comment || '').trim();
 
-      this.isSubmittingReview.set(true);
-      
+    if (!userName || !comment) {
+      this.notificationService.showWarning('Por favor completá tu nombre y comentario.');
+      return;
+    }
+
+    this.isSubmittingReview.set(true);
+
+    try {
       const { error } = await this.reviewRepository.create({
-          tenant_id: this.tenantService.getTenantId(),
-          product_id: product.id,
-          user_name: userName,
-          comment: reviewData.comment,
-          rating: reviewData.rating
+        tenant_id: this.tenantService.getTenantId(),
+        product_id: product.id,
+        user_name: userName,
+        comment,
+        rating: reviewData.rating
       });
 
-      this.isSubmittingReview.set(false);
-
       if (error) {
-          console.error("Error submitting review:", error);
-          this.notificationService.showError("Ocurrió un error al enviar el comentario.");
-      } else {
-          this.newReview.set({ name: '', comment: '', rating: 5 });
-          this.loadReviews(product.id);
-          this.notificationService.showSuccess("¡Gracias por tu comentario! Será revisado pronto.");
+        console.error('Error submitting review:', error);
+        this.notificationService.showError('Ocurrió un error al enviar el comentario.');
+        return;
       }
+
+      this.newReview.set({ name: '', comment: '', rating: 5 });
+      this.loadReviews(product.id);
+      this.notificationService.showSuccess('¡Gracias por tu opinión! Será revisada antes de publicarse.');
+    } catch (error: unknown) {
+      console.error('Error submitting review:', error);
+      this.notificationService.showError('No se pudo enviar la opinión. Intentá nuevamente.');
+    } finally {
+      this.isSubmittingReview.set(false);
+    }
   }
 
   async markReviewHelpful(reviewId: string) {
-      if (!reviewId) return;
-      try {
-          await this.reviewRepository.incrementHelpful(reviewId);
-          this.reviews.update(list =>
-              list.map(r => r.id === reviewId ? { ...r, helpful_count: (r.helpful_count || 0) + 1 } : r)
-          );
-          this.notificationService.showSuccess("¡Gracias! Marcaste esta opinión como útil.");
-      } catch (err: unknown) {
-          console.error("Error marking review as helpful:", err);
-          this.notificationService.showError("No se pudo registrar tu voto.");
-      }
+    if (!reviewId) return;
+    try {
+      await this.reviewRepository.incrementHelpful(reviewId);
+      this.reviews.update(list =>
+        list.map(r => r.id === reviewId ? { ...r, helpful_count: (r.helpful_count || 0) + 1 } : r)
+      );
+      this.notificationService.showSuccess("¡Gracias! Marcaste esta opinión como útil.");
+    } catch (err: unknown) {
+      console.error("Error marking review as helpful:", err);
+      this.notificationService.showError("No se pudo registrar tu voto.");
+    }
   }
 
 
@@ -208,7 +242,7 @@ export class ProductsDetailsPage {
       { label: 'Productos', url: '/productos' },
     ];
 
-    // Build clickable path for every ancestor in rootâ†’leaf order
+    // Build clickable path for every ancestor in root→leaf order
     if (ancestorChain && ancestorChain.length > 0) {
       ancestorChain.forEach((cat, idx) => {
         const slugPath = ancestorChain
@@ -228,7 +262,7 @@ export class ProductsDetailsPage {
     }
 
     if (product) {
-      items.push({ label: product.name }); // Current page â€” no link
+      items.push({ label: product.name }); // Current page — no link
     }
 
     return items;
@@ -251,7 +285,7 @@ export class ProductsDetailsPage {
               next: undefined
             } as ProductsResponse;
           }
-          
+
           // Note: SEO is already set by the product-seo.resolver.ts
           // We can optionally call updateSeoTags here again for client-side navigation
           this.updateSeoTags(productToUse);
@@ -276,7 +310,7 @@ export class ProductsDetailsPage {
 
     // Retornar el primer producto encontrado (debería ser único por slug)
     const p = { ...data.data[0] };
-    
+
     const rate = this.usdRate.value() || 1240;
     if (p.currency === 'USD') {
       return {
@@ -290,24 +324,24 @@ export class ProductsDetailsPage {
   // Strategic Computeds
 
   isTechnicalCategory = computed(() => {
-      const p = this.product();
-      return p ? this.strategicService.isTechnicalCategory(p) : false;
+    const p = this.product();
+    return p ? this.strategicService.isTechnicalCategory(p) : false;
   });
 
   showPriceAndBuy = computed(() => {
-      const p = this.product();
-      return p ? this.strategicService.canViewPriceAndBuy(p) : false;
+    const p = this.product();
+    return p ? this.strategicService.canViewPriceAndBuy(p) : false;
   });
 
 
   valueProposition = computed(() => {
-      const p = this.product();
-      return p ? this.strategicService.getValueProposition(p) : '';
+    const p = this.product();
+    return p ? this.strategicService.getValueProposition(p) : '';
   });
 
   showWishlist = computed(() => {
-      const p = this.product();
-      return p ? this.strategicService.canShowWishlist(p) : false;
+    const p = this.product();
+    return p ? this.strategicService.canShowWishlist(p) : false;
   });
 
   // Signal for the currently selected image to display
@@ -316,14 +350,14 @@ export class ProductsDetailsPage {
   updateSeoTags(product: Product) {
     // ── SEO / Open Graph / WhatsApp ──────────────────────────────────
     let absoluteImageUrl = product.og_image || product.image_url || '';
-    
+
     // Validation: Ensure we don't use detail pages OR non-images as OG images
     const isRecursive = absoluteImageUrl.includes('/detalle/') || absoluteImageUrl.includes('/posts/');
 
     // Fix relative Supabase storage URLs for images
     if (absoluteImageUrl && !absoluteImageUrl.startsWith('http') && absoluteImageUrl !== '_' && absoluteImageUrl !== 'null' && !absoluteImageUrl.startsWith('assets/')) {
-        const encodedPath = absoluteImageUrl.split('/').map((s: string) => encodeURIComponent(s)).join('/');
-        absoluteImageUrl = `${environment.supabaseUrl}/storage/v1/object/public/public-assets/${encodedPath}`;
+      const encodedPath = absoluteImageUrl.split('/').map((s: string) => encodeURIComponent(s)).join('/');
+      absoluteImageUrl = `${environment.supabaseUrl}/storage/v1/object/public/public-assets/${encodedPath}`;
     }
 
     if (!absoluteImageUrl || isRecursive) {
@@ -333,7 +367,7 @@ export class ProductsDetailsPage {
     const defaultDescription = product.description
       ? product.description.slice(0, 155) + (product.description.length > 155 ? '...' : '')
       : `Comprá ${product.name} al mejor precio en Arecofix. Stock disponible con garantía.`;
-      
+
     const productDescription = product.meta_description || defaultDescription;
     const productTitle = product.meta_title || product.name;
 
@@ -354,7 +388,7 @@ export class ProductsDetailsPage {
       keywords: `repuesto, módulo, pantalla, repair, arecofix, ${nameKeywords}`,
       twitterCard: 'summary_large_image',
     });
-    // â”€â”€ JSON-LD Product Schema â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── JSON-LD Product Schema ──────────────────────────────────────────────
     this.injectProductSchema(product, absoluteImageUrl);
   }
 
@@ -407,7 +441,7 @@ export class ProductsDetailsPage {
   }
 
   selectImage(image: string) {
-      this.selectedImage.set(image);
+    this.selectedImage.set(image);
   }
 
   private injector = inject(Injector);
@@ -455,7 +489,7 @@ export class ProductsDetailsPage {
   toggleFavorite() {
     const product = this.product();
     if (product) {
-        this.favoritesService.toggleFavorite(product);
+      this.favoritesService.toggleFavorite(product);
     }
   }
 
@@ -470,25 +504,25 @@ export class ProductsDetailsPage {
   }
 
   shareProduct() {
-      // ... same share logic ...
-      const product = this.product();
-      if (!product) return;
-  
-      const shareData = {
-        title: product.name,
-        text: `Mira este producto: ${product.name}`,
-        url: window.location.href
-      };
-  
-      if (navigator.share) {
-        navigator.share(shareData)
-          .catch((err) => console.error('Error sharing:', err));
-      } else {
-        // Fallback to clipboard
-        navigator.clipboard.writeText(window.location.href)
-          .then(() => alert('Enlace copiado al portapapeles!'))
-          .catch(err => console.error('Error copying to clipboard:', err));
-      }
+    // ... same share logic ...
+    const product = this.product();
+    if (!product) return;
+
+    const shareData = {
+      title: product.name,
+      text: `Mira este producto: ${product.name}`,
+      url: window.location.href
+    };
+
+    if (navigator.share) {
+      navigator.share(shareData)
+        .catch((err) => console.error('Error sharing:', err));
+    } else {
+      // Fallback to clipboard
+      navigator.clipboard.writeText(window.location.href)
+        .then(() => alert('Enlace copiado al portapapeles!'))
+        .catch(err => console.error('Error copying to clipboard:', err));
+    }
   }
 
 }

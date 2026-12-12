@@ -63,5 +63,39 @@ describe('EnrollmentStatusCalculator', () => {
     const overdue30Days = new Date('2026-10-06T12:00:00Z');
     expect(EnrollmentStatusCalculator.calculate('confirmed', overdue30Days, referenceDate)).toBe('suspended');
   });
+
+  it('debe respetar una suspensión explícita aunque no haya fecha de vencimiento', () => {
+    expect(EnrollmentStatusCalculator.calculate('suspended', null, referenceDate)).toBe('suspended');
+    expect(EnrollmentStatusCalculator.calculate('overdue', null, referenceDate)).toBe('suspended');
+    expect(EnrollmentStatusCalculator.calculate('suspended', '2027-01-01', referenceDate)).toBe('suspended');
+  });
+
+  it('debe mantener grace_period explícito cuando no hay fecha para recalcular', () => {
+    expect(EnrollmentStatusCalculator.calculate('grace_period', null, referenceDate)).toBe('grace_period');
+  });
+
+  it('debe exponer la fecha límite de gracia con la misma regla que el cálculo', () => {
+    const dueDate = new Date('2026-10-29T12:00:00Z');
+    const deadline = EnrollmentStatusCalculator.graceDeadline(dueDate);
+
+    expect(deadline).not.toBeNull();
+    expect(deadline!.getTime() - dueDate.getTime()).toBe(
+      EnrollmentStatusCalculator.GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000
+    );
+
+    expect(EnrollmentStatusCalculator.graceDeadline(null)).toBeNull();
+    expect(EnrollmentStatusCalculator.graceDeadline(undefined)).toBeNull();
+    expect(EnrollmentStatusCalculator.graceDeadline('no-es-fecha')).toBeNull();
+  });
+
+  it('la fecha límite de gracia debe coincidir con el último día en estado grace_period', () => {
+    const dueDate = new Date('2026-10-29T12:00:00Z');
+    const deadline = EnrollmentStatusCalculator.graceDeadline(dueDate)!;
+
+    expect(EnrollmentStatusCalculator.calculate('confirmed', dueDate, deadline)).toBe('grace_period');
+    expect(
+      EnrollmentStatusCalculator.calculate('confirmed', dueDate, new Date(deadline.getTime() + 1000))
+    ).toBe('suspended');
+  });
 });
 

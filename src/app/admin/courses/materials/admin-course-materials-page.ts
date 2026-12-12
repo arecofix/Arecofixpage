@@ -100,7 +100,7 @@ export class AdminCourseMaterialsPage implements OnInit {
     });
   }
 
-  // â”€â”€ Drip Content helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Drip Content helpers ──────────────────────────────────────────────────
 
   /** Returns true if the module is currently accessible to students */
   isModuleUnlocked(mod: Module | null): boolean {
@@ -130,7 +130,7 @@ export class AdminCourseMaterialsPage implements OnInit {
       .subscribe((res) => {
         this.updatingDrip.set(false);
         if (res.error) {
-          this.notification.showError('Error al habilitar el mÃ³dulo.');
+          this.notification.showError('Error al habilitar el módulo.');
         } else {
           const updated = { ...mod, unlock_date: res.data!.unlock_date };
           this.selectedModule.set(updated);
@@ -138,7 +138,7 @@ export class AdminCourseMaterialsPage implements OnInit {
             list.map((m) => (m.id === updated.id ? updated : m)),
           );
           this.notification.showSuccess(
-            'âœ… MÃ³dulo habilitado para los alumnos.',
+            '✅ Módulo habilitado para los alumnos.',
           );
         }
       });
@@ -150,7 +150,7 @@ export class AdminCourseMaterialsPage implements OnInit {
     if (!mod?.id) return;
     if (
       !confirm(
-        'Â¿QuerÃ©s bloquear este mÃ³dulo? Los alumnos dejarÃ¡n de ver su contenido.',
+        '¿Querés bloquear este módulo? Los alumnos dejarán de ver su contenido.',
       )
     )
       return;
@@ -160,14 +160,14 @@ export class AdminCourseMaterialsPage implements OnInit {
       .subscribe((res) => {
         this.updatingDrip.set(false);
         if (res.error) {
-          this.notification.showError('Error al bloquear el mÃ³dulo.');
+          this.notification.showError('Error al bloquear el módulo.');
         } else {
           const updated = { ...mod, unlock_date: null };
           this.selectedModule.set(updated);
           this.modules.update((list) =>
             list.map((m) => (m.id === updated.id ? updated : m)),
           );
-          this.notification.showSuccess('ðŸ”’ MÃ³dulo bloqueado correctamente.');
+          this.notification.showSuccess('🔒 Módulo bloqueado correctamente.');
         }
       });
   }
@@ -194,12 +194,12 @@ export class AdminCourseMaterialsPage implements OnInit {
             list.map((m) => (m.id === updated.id ? updated : m)),
           );
           this.notification.showSuccess(
-            `ðŸ“… MÃ³dulo programado: ${this.formatUnlockDate(updated.unlock_date)}`,
+            `📅 Módulo programado: ${this.formatUnlockDate(updated.unlock_date)}`,
           );
         }
       });
   }
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ──────────────────────────────────────────────────────────────────────────
 
   addResource(type: 'video' | 'image' | 'document' | 'link' | 'text' | 'exam') {
     const current = this.contents();
@@ -213,12 +213,12 @@ export class AdminCourseMaterialsPage implements OnInit {
 
     if (type === 'video') newResource.title = 'Nuevo Video';
     else if (type === 'document') newResource.title = 'Nuevo Documento';
-    else if (type === 'link') newResource.title = 'Enlace de InterÃ©s';
+    else if (type === 'link') newResource.title = 'Enlace de Interés';
     else if (type === 'exam') {
       newResource.title = 'Nuevo Examen';
       newResource.url = 'exam';
       newResource.metadata = { passing_score: 60, time_limit_minutes: 15, questions: [] };
-    } else newResource.title = 'InformaciÃ³n Importante';
+    } else newResource.title = 'Información Importante';
 
     this.contents.set([...current, newResource]);
   }
@@ -255,7 +255,7 @@ export class AdminCourseMaterialsPage implements OnInit {
     // Validate size (max 50MB)
     const MAX_SIZE = 50 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
-      this.notification.showError('El archivo supera el tamaÃ±o mÃ¡ximo permitido de 50MB.');
+      this.notification.showError('El archivo supera el tamaño máximo permitido de 50MB.');
       if (input) input.value = '';
       return;
     }
@@ -265,7 +265,7 @@ export class AdminCourseMaterialsPage implements OnInit {
     const fileName = file.name.toLowerCase();
     const isAllowed = allowedExtensions.some((ext) => fileName.endsWith(ext));
     if (!isAllowed) {
-      this.notification.showError('Formato no permitido. Archivos vÃ¡lidos: PDF, MP4, WebM, PNG, JPG, ZIP, DOC.');
+      this.notification.showError('Formato no permitido. Archivos válidos: PDF, MP4, WebM, PNG, JPG, ZIP, DOC.');
       if (input) input.value = '';
       return;
     }
@@ -309,7 +309,7 @@ export class AdminCourseMaterialsPage implements OnInit {
     for (const c of currentContents) {
       if (!c.title || (!c.url && c.type !== 'exam')) {
         this.notification.showError(
-          'Todos los recursos deben tener TÃ­tulo y Contenido/URL.',
+          'Todos los recursos deben tener Título y Contenido/URL.',
         );
         return;
       }
@@ -350,7 +350,7 @@ export class AdminCourseMaterialsPage implements OnInit {
           if (qRes?.error) {
             this.logger.error('Failed to save exam questions', qRes.error);
             this.notification.showError(
-              'Materiales guardados, pero fallÃ³ al guardar las preguntas del examen.',
+              'Materiales guardados, pero falló al guardar las preguntas del examen.',
             );
             this.saving.set(false);
             return;
@@ -359,7 +359,7 @@ export class AdminCourseMaterialsPage implements OnInit {
       }
 
       this.notification.showSuccess(
-        'Materiales y exÃ¡menes guardados correctamente.',
+        'Materiales y exámenes guardados correctamente.',
       );
       this.contents.set(savedContents);
     } catch (err: any) {
@@ -415,7 +415,7 @@ export class AdminCourseMaterialsPage implements OnInit {
     if (!this.editingExamContent) return;
     this.editingExamContent.metadata.questions.push({
       question_text: '',
-      options: ['OpciÃ³n 1', 'OpciÃ³n 2'],
+      options: ['Opción 1', 'Opción 2'],
       correct_option_index: 0,
     });
   }
@@ -426,7 +426,7 @@ export class AdminCourseMaterialsPage implements OnInit {
   }
 
   addOption(q: any) {
-    q.options.push('Nueva OpciÃ³n');
+    q.options.push('Nueva Opción');
   }
 
   removeOption(q: any, index: number) {

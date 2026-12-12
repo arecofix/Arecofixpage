@@ -1,703 +1,801 @@
-﻿    <div class="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
-      @if (loading()) {
-        <div class="flex justify-center items-center h-[60vh]">
-          <span class="loading loading-spinner loading-lg text-blue-500"></span>
-        </div>
-      } @else if (!course()) {
-        <div
-          class="flex justify-center items-center h-[60vh] flex-col text-slate-500"
-        >
-          <i class="fas fa-exclamation-circle text-4xl mb-4"></i>
-          <h2 class="text-xl font-bold">Curso no encontrado</h2>
-          <button routerLink="/academy" class="btn btn-primary mt-4">
-            Volver a la Academia
-          </button>
-        </div>
-      } @else if (!hasAccess()) {
-        <div
-          class="flex flex-col justify-center items-center h-[60vh] max-w-lg mx-auto text-center px-4"
-        >
-          <div
-            class="w-20 h-20 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center text-3xl mb-4"
-          >
-            <i class="fas fa-lock"></i>
+﻿<main
+  class="min-h-screen bg-[#F3F6F1] text-[#183616] dark:bg-[#1A1A40] dark:text-[#EDF1EA] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+  @switch (state()) {
+    @case ('loading') {
+      <div class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8" role="status"
+        aria-live="polite" aria-busy="true">
+        <div class="h-40 animate-pulse rounded-3xl bg-[#D9E2D5]/60 dark:bg-white/5"></div>
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div class="space-y-4 lg:col-span-2">
+            <div class="h-28 animate-pulse rounded-2xl bg-white dark:bg-[#141438]"></div>
+            <div class="h-64 animate-pulse rounded-2xl bg-white dark:bg-[#141438]"></div>
           </div>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            Acceso Restringido
-          </h2>
-          <p class="text-slate-500 mb-6">
-            No tienes una inscripciÃ³n activa para este curso o aÃºn estÃ¡
-            pendiente de aprobaciÃ³n.
-          </p>
-          <button
-            [routerLink]="[
-              '/academy',
-              $safeNavigationMigration(course()?.slug),
-            ]"
-            class="btn btn-primary w-full sm:w-auto"
-          >
-            Ir a la pÃ¡gina del Curso
-          </button>
+          <div class="h-56 animate-pulse rounded-2xl bg-white dark:bg-[#141438]"></div>
         </div>
-      } @else {
-        <!-- Instructor Edit Banner -->
-        @if (isAuthor()) {
-          <div class="bg-indigo-600 text-white shadow-md relative z-50">
-            <div
-              class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3"
-            >
-              <div class="flex items-center gap-2">
-                <i class="fas fa-tools text-indigo-200"></i>
-                <span class="font-medium text-sm sm:text-base"
-                  >EstÃ¡s viendo este curso en modo estudiante.</span
-                >
+        <span class="sr-only">Cargando el aula virtual</span>
+      </div>
+    }
+
+    @case ('not-found') {
+      <div class="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center gap-4 px-4 text-center">
+        <div
+          class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#C07C2B]/12 text-2xl text-[#8A5A16] dark:bg-[#C07C2B]/20 dark:text-[#F0C48C]"
+          aria-hidden="true">
+          <i class="fas fa-triangle-exclamation"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-[#183616] dark:text-white">Curso no encontrado</h1>
+        <p class="max-w-md text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+          El curso que buscás no existe o ya no está disponible en la Academia.
+        </p>
+        <a routerLink="/academy"
+          class="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>Volver a la Academia
+        </a>
+      </div>
+    }
+
+    @case ('error') {
+      <div class="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center gap-4 px-4 text-center"
+        role="alert">
+        <div
+          class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#AB4948]/10 text-2xl text-[#AB4948] dark:bg-[#AB4948]/20 dark:text-[#F08A87]"
+          aria-hidden="true">
+          <i class="fas fa-plug-circle-xmark"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-[#183616] dark:text-white">No pudimos cargar el aula virtual</h1>
+        <p class="max-w-md text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">{{ loadError() }}</p>
+        <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+          <button type="button" (click)="retry()"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+            <i class="fas fa-rotate-right" aria-hidden="true"></i>Reintentar
+          </button>
+          <a routerLink="/academy/mis-cursos"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#183616]/20 px-5 py-2.5 text-sm font-bold text-[#183616] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-white/20 dark:text-white dark:hover:bg-white/10">
+            Ir a Mis Cursos
+          </a>
+        </div>
+      </div>
+    }
+
+    @case ('no-access') {
+      <div class="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center gap-4 px-4 text-center">
+        <div
+          class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#C07C2B]/12 text-2xl text-[#8A5A16] dark:bg-[#C07C2B]/20 dark:text-[#F0C48C]"
+          aria-hidden="true">
+          <i class="fas fa-lock"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-[#183616] dark:text-white">Acceso Restringido</h1>
+        <p class="max-w-md text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+          No tenés una inscripción activa para este curso o todavía está pendiente de aprobación.
+        </p>
+        <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+          <a [routerLink]="['/academy', courseSlug()]"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+            <i class="fas fa-circle-info" aria-hidden="true"></i>Ir a la página del Curso
+          </a>
+          <a routerLink="/academy/mis-cursos"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#183616]/20 px-5 py-2.5 text-sm font-bold text-[#183616] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-white/20 dark:text-white dark:hover:bg-white/10">
+            Ver mis cursos
+          </a>
+        </div>
+      </div>
+    }
+
+    @case ('ready') {
+      @if (course(); as courseData) {
+        <!-- Barra superior compacta -->
+        <div class="border-b border-[#D9E2D5]/70 bg-white/85 backdrop-blur dark:border-white/10 dark:bg-[#141438]/90">
+          <div
+            class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+            <a routerLink="/academy"
+              class="inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-xs font-bold text-[#2E6E2B] transition-colors hover:bg-[#EEF3EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:text-[#BBECB8] dark:hover:bg-white/10">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i>Volver a la Academia
+            </a>
+
+            @if (canEditCourse()) {
+              <div
+                class="flex flex-wrap items-center gap-2 rounded-xl border border-[#4CAA47]/25 bg-[#4CAA47]/8 px-2.5 py-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2E6E2B] dark:text-[#BBECB8]">
+                  Vista de estudiante
+                </span>
+                <a [routerLink]="['/instructor/builder', courseId()]"
+                  class="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-[#183616] px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-[#2E6E2B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+                  <i class="fas fa-pen-to-square" aria-hidden="true"></i>Editar curso
+                </a>
               </div>
-              <a
-                [routerLink]="[
-                  '/instructor/builder',
-                  $safeNavigationMigration(course()?.id),
-                ]"
-                class="btn btn-sm bg-white text-indigo-700 hover:bg-indigo-50 border-none whitespace-nowrap"
-              >
-                <i class="fas fa-edit"></i> Editar este Curso
+            }
+          </div>
+        </div>
+
+        <!-- Hero del curso -->
+        <header class="relative isolate overflow-hidden bg-[#183616] text-white">
+          <img [src]="heroImage()" alt="" aria-hidden="true"
+            class="absolute inset-0 h-full w-full object-cover opacity-25" />
+          <div class="absolute inset-0 bg-[#183616]/85" aria-hidden="true"></div>
+          <div
+            class="absolute inset-0 bg-linear-to-r from-[#183616] via-[#183616]/92 to-[#183616]/45" aria-hidden="true">
+          </div>
+
+          <div class="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-[#4CAA47]/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#BBECB8]">
+                <i class="fas fa-graduation-cap" aria-hidden="true"></i>Campus virtual
+              </span>
+              @if (courseLevelLabel(); as level) {
+                <span
+                  class="inline-flex items-center rounded-full border border-white/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#DCF5DA]">
+                  {{ level }}
+                </span>
+              }
+            </div>
+
+            <h1 class="mt-3 max-w-3xl text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+              {{ courseData.title }}
+            </h1>
+
+            @if (heroSummary(); as summary) {
+              <p class="mt-3 max-w-2xl text-sm leading-6 text-[#DCF5DA] sm:text-base">{{ summary }}</p>
+            }
+
+            <dl class="mt-7 grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+              @if (instructorName(); as name) {
+                <div class="flex items-start gap-3">
+                  <i class="fas fa-chalkboard-teacher mt-0.5 text-lg text-[#8DDC88]" aria-hidden="true"></i>
+                  <div class="min-w-0">
+                    <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BBECB8]">Instructor</dt>
+                    <dd class="mt-0.5 text-sm font-semibold text-white [overflow-wrap:anywhere]">{{ name }}</dd>
+                  </div>
+                </div>
+              }
+
+              <div class="flex items-start gap-3">
+                <i class="fas fa-layer-group mt-0.5 text-lg text-[#8DDC88]" aria-hidden="true"></i>
+                <div class="min-w-0">
+                  <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BBECB8]">Contenido</dt>
+                  <dd class="mt-0.5 text-sm font-semibold text-white">
+                    {{ totalModules() }} {{ totalModules() === 1 ? 'módulo' : 'módulos' }}
+                  </dd>
+                </div>
+              </div>
+
+              @if (lessonsMetricLabel(); as lessons) {
+                <div class="flex items-start gap-3">
+                  <i class="fas fa-circle-play mt-0.5 text-lg text-[#8DDC88]" aria-hidden="true"></i>
+                  <div class="min-w-0">
+                    <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BBECB8]">Clases</dt>
+                    <dd class="mt-0.5 text-sm font-semibold text-white">{{ lessons }}</dd>
+                  </div>
+                </div>
+              }
+
+              <div class="flex items-start gap-3">
+                <i class="fas fa-chart-simple mt-0.5 text-lg text-[#8DDC88]" aria-hidden="true"></i>
+                <div class="min-w-0">
+                  <dt class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BBECB8]">Tu progreso</dt>
+                  <dd class="mt-0.5 text-sm font-semibold text-white">{{ progressPercent() }}%</dd>
+                </div>
+              </div>
+            </dl>
+          </div>
+        </header>
+
+        @if (isGracePeriod()) {
+          <div class="border-b border-[#C07C2B]/30 bg-[#C07C2B]/12 dark:bg-[#C07C2B]/20" role="status">
+            <div
+              class="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-3 text-sm text-[#8A5A16] dark:text-[#F0C48C] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+              <p class="flex items-start gap-2 font-semibold">
+                <i class="fas fa-triangle-exclamation mt-0.5" aria-hidden="true"></i>
+                Tenés una cuota en período de gracia. Regularizala antes del vencimiento para evitar la suspensión.
+              </p>
+              <a routerLink="/academy/mis-cursos"
+                class="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#183616] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#2E6E2B]">
+                <i class="fas fa-credit-card" aria-hidden="true"></i>Pagar cuota
               </a>
             </div>
           </div>
         }
 
-        <!-- Grace Period Banner (5.2) -->
-        @if (isGracePeriod()) {
-          <div class="bg-amber-500 text-slate-900 font-bold px-4 py-3 shadow-md relative z-40 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-            <div class="flex items-center gap-2">
-              <i class="fas fa-exclamation-triangle text-lg"></i>
-              <span>âš ï¸ TenÃ©s una cuota en perÃ­odo de gracia. RegularizÃ¡ antes del vencimiento para evitar la suspensiÃ³n.</span>
-            </div>
-            <a routerLink="/academy/mis-cursos" class="btn btn-sm bg-slate-900 text-white hover:bg-slate-800 border-none rounded-xl">
-              <i class="fas fa-credit-card mr-1"></i> Pagar Cuota en Mis Cursos
-            </a>
-          </div>
-        }
-
-        <!-- Suspended or Pending Payment Blocking Modal (5.2 Lazy Block) -->
-        @if (isBlocked()) {
-          <div class="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 max-w-lg w-full text-center shadow-2xl space-y-6">
-              <div class="w-20 h-20 bg-rose-100 text-rose-500 dark:bg-rose-900/30 dark:text-rose-400 rounded-full flex items-center justify-center text-4xl mx-auto shadow-inner">
-                <i class="fas fa-lock"></i>
-              </div>
-              <div>
-                <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-2">Acceso a clases suspendido</h2>
-                <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
-                  Tu cuota para este curso se encuentra pendiente o vencida. RegularizÃ¡ tu pago para desbloquear los videos, clases, materiales y exÃ¡menes.
-                </p>
-              </div>
-              <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <a routerLink="/academy/mis-cursos" class="btn btn-primary flex-1 shadow-lg shadow-blue-500/20 rounded-xl font-bold">
-                  <i class="fas fa-credit-card mr-1"></i> Pagar Cuota / Regularizar
-                </a>
-                <button routerLink="/academy" class="btn btn-ghost rounded-xl">Volver a la Academia</button>
-              </div>
-            </div>
-          </div>
-        }
-        <!-- Header Banner -->
-        <div
-          class="bg-blue-900 dark:bg-slate-950 text-white relative overflow-hidden"
-        >
-          <div
-            class="absolute inset-0 opacity-20 bg-cover bg-center mix-blend-overlay"
-            [style.backgroundImage]="
-              'url(' +
-              getImageSrc($safeNavigationMigration(course()?.image_url)) +
-              ')'
-            "
-          ></div>
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-blue-900/90 to-transparent dark:from-slate-950"
-          ></div>
-
-          <div class="max-w-6xl mx-auto px-4 py-12 relative z-10">
-            <div
-              class="flex flex-col md:flex-row gap-6 items-end justify-between"
-            >
-              <div>
-                <div
-                  class="badge badge-primary badge-sm font-bold mb-3 uppercase tracking-widest border-none bg-blue-500 text-white"
-                >
-                  {{
-                    course()?.level === 'basic'
-                      ? 'BÃ¡sico'
-                      : course()?.level === 'intermediate'
-                        ? 'Intermedio'
-                        : 'Avanzado'
-                  }}
-                </div>
-                <h1 class="text-3xl md:text-5xl font-black mb-2 leading-tight">
-                  {{ course()?.title }}
-                </h1>
-                <div
-                  class="flex items-center gap-4 text-sm text-blue-200 font-medium"
-                >
-                  @if (course()?.instructor_name) {
-                    <span class="flex items-center gap-2"
-                      ><i class="fas fa-chalkboard-teacher text-blue-400"></i>
-                      Prof. {{ course()?.instructor_name }}</span
-                    >
-                  }
-                  <span class="flex items-center gap-2"
-                    ><i class="fas fa-layer-group text-blue-400"></i>
-                    {{ modules().length }} MÃ³dulos</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Campus Body -->
-        <div class="max-w-6xl mx-auto px-4 py-8">
-          <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <!-- Left Content: Modules and Materials -->
-            <div class="lg:col-span-3 space-y-6">
-              <!-- Diploma de FinalizaciÃ³n -->
-              @if (progress() >= 100) {
-                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white shadow-lg border border-emerald-500/30 flex flex-col md:flex-row items-center justify-between gap-5 animate-fade-in">
-                  <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl shadow-inner shrink-0">
-                      ðŸŽ“
-                    </div>
-                    <div>
-                      <h3 class="text-xl font-bold flex items-center gap-2">
-                        Â¡Felicitaciones! Has completado el 100% del curso
-                      </h3>
-                      <p class="text-emerald-100 text-sm mt-1">
-                        Tu diploma oficial estÃ¡ listo con validez tÃ©cnica y cÃ³digo QR de verificaciÃ³n.
-                      </p>
-                    </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    @if (certificateId()) {
-                      <a [routerLink]="['/academy/verify', certificateId()]" 
-                         class="btn btn-sm bg-white text-emerald-900 hover:bg-emerald-50 border-none font-bold rounded-xl shadow-md">
-                        <i class="fas fa-qrcode mr-1"></i> Validar (QR)
-                      </a>
-                      <a [href]="'/api/academy/certificates/' + certificateId() + '/pdf'" 
-                         target="_blank" 
-                         class="btn btn-sm btn-outline border-white text-white hover:bg-white/20 font-bold rounded-xl download-certificate-btn">
-                        <i class="fas fa-file-pdf mr-1"></i> Descargar Diploma
-                      </a>
-                    } @else {
-                      <a [routerLink]="['/academy/mis-cursos']" 
-                         class="btn btn-sm bg-white text-emerald-900 hover:bg-emerald-50 border-none font-bold rounded-xl shadow-md">
-                        <i class="fas fa-certificate mr-1"></i> Ver en Mis Diplomas
-                      </a>
-                    }
-                  </div>
-                </div>
-              }
-
-              <!-- Aviso General -->
-              @if (course()?.description) {
-                <div
-                  class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700"
-                >
-                  <h3
-                    class="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2"
-                  >
-                    <i class="fas fa-bullhorn text-orange-500"></i> InformaciÃ³n
-                    del Curso
-                  </h3>
-                  <p
-                    class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-wrap"
-                  >
-                    {{ course()?.description }}
-                  </p>
-                </div>
-              }
-
-              <!-- Modules Accordion -->
-              <h3
-                class="font-black text-xl text-gray-900 dark:text-white mt-8 mb-4 border-b border-slate-200 dark:border-slate-700 pb-2"
-              >
-                Temario y Recursos
-              </h3>
-
-              <div class="space-y-4">
-                @for (mod of modules(); track mod.id; let i = $index) {
-                  @if (isModuleUnlocked(mod) || isAuthor() || isAdmin()) {
-                    <!-- UNLOCKED MODULE â€” normal accordion -->
-                    <div
-                      class="collapse collapse-arrow bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 rounded-2xl"
-                      [class.collapse-open]="i === 0"
-                    >
-                      <input
-                        type="radio"
-                        name="modules-accordion"
-                        [checked]="i === 0"
-                      />
-                      <div
-                        class="collapse-title text-lg font-bold text-gray-900 dark:text-white flex items-center gap-3"
-                      >
-                        <div
-                          class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm"
-                        >
-                          {{ i + 1 }}
-                        </div>
-                        {{ mod.title }}
-                        @if ((isAuthor() || isAdmin()) && !isModuleUnlocked(mod)) {
-                          <span
-                            class="badge badge-warning badge-sm ml-2 font-normal"
-                            >Bloqueado (vista admin)</span
-                          >
-                        }
-                      </div>
-                      <div
-                        class="collapse-content border-t border-slate-100 dark:border-slate-700 pt-4"
-                      >
-                        @if (mod.description) {
-                          <p
-                            class="text-sm text-slate-500 dark:text-slate-400 mb-4"
-                          >
-                            {{ mod.description }}
-                          </p>
-                        }
-
-                        @if ((moduleContentsMap[mod.id!] || []).length > 0) {
-                          <div class="space-y-2">
-                            @for (
-                              resource of moduleContentsMap[mod.id!];
-                              track resource.id
-                            ) {
-                              <a
-                                [href]="resource.url"
-                                target="_blank"
-                                class="group flex items-center gap-4 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-900/50 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all"
-                              >
-                                <!-- Icon -->
-                                <div
-                                  class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-                                  [class.bg-red-50]="resource.type === 'video'"
-                                  [class.text-red-500]="
-                                    resource.type === 'video'
-                                  "
-                                  [class.bg-orange-50]="
-                                    resource.type === 'document'
-                                  "
-                                  [class.text-orange-500]="
-                                    resource.type === 'document'
-                                  "
-                                  [class.bg-blue-50]="resource.type === 'link'"
-                                  [class.text-blue-500]="
-                                    resource.type === 'link'
-                                  "
-                                  [class.bg-purple-50]="
-                                    resource.type === 'exam'
-                                  "
-                                  [class.text-purple-500]="
-                                    resource.type === 'exam'
-                                  "
-                                  [class.bg-green-50]="resource.type === 'text'"
-                                  [class.text-green-500]="
-                                    resource.type === 'text'
-                                  "
-                                >
-                                  @if (resource.type === 'video') {
-                                    <i class="fas fa-play ml-1"></i>
-                                  } @else if (resource.type === 'document') {
-                                    <i class="fas fa-file-pdf"></i>
-                                  } @else if (resource.type === 'link') {
-                                    <i class="fas fa-link"></i>
-                                  } @else if (resource.type === 'exam') {
-                                    <i class="fas fa-clipboard-list"></i>
-                                  } @else {
-                                    <i class="fas fa-align-left"></i>
-                                  }
-                                </div>
-
-                                <div class="grow min-w-0">
-                                  <h4
-                                    class="font-bold text-sm text-gray-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
-                                  >
-                                    {{ resource.title }}
-                                  </h4>
-                                  <p
-                                    class="text-xs text-slate-400 uppercase font-semibold tracking-wider"
-                                  >
-                                    {{ getTypeLabel(resource.type) }}
-                                  </p>
-                                </div>
-
-                                <div class="shrink-0 flex items-center gap-2">
-                                  @if (completedContents().has(resource.id!)) {
-                                    <div
-                                      class="text-emerald-500 tooltip tooltip-left"
-                                      data-tip="Completado"
-                                    >
-                                      <i
-                                        class="fas fa-check-circle text-xl"
-                                      ></i>
-                                    </div>
-                                  } @else {
-                                    @if (resource.type === 'exam') {
-                                      <button
-                                        class="btn btn-sm btn-outline rounded-xl"
-                                        (click)="
-                                          openExam(resource);
-                                          $event.preventDefault()
-                                        "
-                                      >
-                                        Comenzar
-                                      </button>
-                                    } @else {
-                                      <button
-                                        class="btn btn-sm btn-ghost hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400 rounded-xl tooltip tooltip-left"
-                                        data-tip="Marcar completado"
-                                        (click)="
-                                          markContentAsCompleted(
-                                            resource.id!,
-                                            $event
-                                          )
-                                        "
-                                        [disabled]="
-                                          markingCompleted()[resource.id!]
-                                        "
-                                      >
-                                        @if (markingCompleted()[resource.id!]) {
-                                          <span
-                                            class="loading loading-spinner loading-xs"
-                                          ></span>
-                                        } @else {
-                                          <i
-                                            class="far fa-circle text-slate-300 dark:text-slate-600 text-xl"
-                                          ></i>
-                                        }
-                                      </button>
-                                    }
-                                  }
-                                </div>
-                              </a>
-
-                              <!-- If it is text type, display the content inline instead of link -->
-                              @if (resource.type === 'text') {
-                                <div
-                                  class="ml-14 pl-4 border-l-2 border-green-200 dark:border-green-900/50 py-2 pr-4 text-sm text-slate-600 dark:text-slate-300 mb-4 bg-green-50/30 dark:bg-green-900/10 rounded-r-xl"
-                                >
-                                  {{ resource.url }}
-                                </div>
-                              }
-                            }
-                          </div>
-                        } @else {
-                          <div
-                            class="text-center py-6 bg-slate-50 dark:bg-slate-900/30 rounded-xl text-slate-400 text-sm"
-                          >
-                            <i
-                              class="fas fa-clock text-2xl mb-2 opacity-50"
-                            ></i>
-                            <p>
-                              AÃºn no hay materiales publicados en esta unidad.
-                            </p>
-                          </div>
-                        }
+        <!-- Cuerpo del campus -->
+        <div class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+            <!-- Columna principal -->
+            <div class="min-w-0 space-y-6 lg:col-span-8 xl:col-span-9">
+              @if (progressPercent() >= 100) {
+                <section aria-labelledby="course-completed-title"
+                  class="rounded-2xl border border-[#4CAA47]/35 bg-[#4CAA47]/8 p-5 sm:p-6 dark:bg-[#4CAA47]/12">
+                  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex items-start gap-4">
+                      <span
+                        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#4CAA47]/15 text-2xl text-[#2E6E2B] dark:text-[#BBECB8]"
+                        aria-hidden="true">🎓</span>
+                      <div class="min-w-0">
+                        <h2 id="course-completed-title" class="text-lg font-extrabold text-[#183616] dark:text-white">
+                          ¡Curso Finalizado!
+                        </h2>
+                        <p class="mt-1 text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+                          ¡Felicitaciones! Has completado el 100% del curso. Tu certificado digital incluye un código QR
+                          de verificación pública.
+                        </p>
                       </div>
                     </div>
-                  } @else {
-                    <!-- LOCKED MODULE â€” visible structure but content blocked -->
-                    <div
-                      class="bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden opacity-75"
-                    >
-                      <!-- Module title row (always visible) -->
-                      <div
-                        class="px-6 py-4 flex items-center gap-3 cursor-not-allowed"
-                      >
-                        <div
-                          class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center text-sm font-bold"
-                        >
-                          {{ i + 1 }}
-                        </div>
-                        <span
-                          class="text-lg font-bold text-slate-400 dark:text-slate-500 flex-1"
-                          >{{ mod.title }}</span
-                        >
-                        <i
-                          class="fas fa-lock text-slate-300 dark:text-slate-600 text-lg"
-                        ></i>
-                      </div>
-                      <!-- Lock banner -->
-                      <div
-                        class="border-t border-slate-100 dark:border-slate-700 px-6 py-5 bg-slate-50/60 dark:bg-slate-900/30 flex items-center gap-4"
-                      >
-                        <div
-                          class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0"
-                        >
-                          <i
-                            class="fas fa-lock text-slate-400 dark:text-slate-500 text-lg"
-                          ></i>
-                        </div>
-                        <div>
-                          @if (mod.unlock_date) {
-                            <p
-                              class="font-semibold text-slate-500 dark:text-slate-400 text-sm"
-                            >
-                              Disponible el
-                              {{ formatUnlockDate(mod.unlock_date) }}
-                            </p>
-                            <p class="text-xs text-slate-400 mt-0.5">
-                              Este mÃ³dulo se habilitarÃ¡ automÃ¡ticamente en la
-                              fecha indicada.
-                            </p>
-                          } @else {
-                            <p
-                              class="font-semibold text-slate-500 dark:text-slate-400 text-sm"
-                            >
-                              Disponible prÃ³ximamente
-                            </p>
-                            <p class="text-xs text-slate-400 mt-0.5">
-                              Este mÃ³dulo se habilitarÃ¡ mÃ¡s adelante durante la
-                              cursada.
-                            </p>
-                          }
-                        </div>
-                        <div class="ml-auto">
-                          <span
-                            class="btn btn-sm btn-disabled rounded-xl cursor-not-allowed opacity-60 pointer-events-none"
-                          >
-                            <i class="fas fa-lock mr-1"></i> Bloqueado
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  }
-                }
-              </div>
-            </div>
 
-            <!-- Right Sidebar: Shortcuts & Instructor Info -->
-            <div class="lg:col-span-1 space-y-6">
-              <!-- Progress Card -->
-              <div
-                class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700"
-              >
-                <h3
-                  class="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2"
-                >
-                  <i class="fas fa-tasks text-emerald-500"></i> Tu Progreso
-                </h3>
-                <div
-                  class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2.5 mb-2 overflow-hidden"
-                >
-                  <div
-                    class="bg-emerald-500 h-2.5 rounded-full transition-all duration-1000"
-                    [style.width]="progress() + '%'"
-                  ></div>
-                </div>
-                <p class="text-xs text-slate-500 font-medium text-right">
-                  {{ progress() | number: '1.0-0' }}% Completado
-                </p>
-
-                @if (certificateId()) {
-                  <div
-                    class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700 text-center"
-                  >
-                    <div
-                      class="text-xs text-emerald-600 dark:text-emerald-400 font-bold mb-3 uppercase tracking-wider"
-                    >
-                      Â¡Curso Finalizado!
-                    </div>
-                    <a
-                      [routerLink]="['/academy/cert', certificateId()]"
-                      target="_blank"
-                      class="btn btn-sm btn-primary w-full shadow-lg shadow-blue-500/30 rounded-xl"
-                    >
-                      <i class="fas fa-certificate"></i> Ver Certificado
-                    </a>
-                  </div>
-                }
-              </div>
-
-              <!-- Instructor -->
-              @if (course()?.instructor_name) {
-                <div
-                  class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 text-center"
-                >
-                  <div
-                    class="w-20 h-20 mx-auto rounded-full overflow-hidden mb-3 border-4 border-slate-50 dark:border-slate-700"
-                  >
-                    <img
-                      [src]="
-                        getImageSrc(
-                          $safeNavigationMigration(course()?.instructor_avatar)
-                        )
-                      "
-                      onerror="this.src='/assets/img/avatar.png'"
-                      class="w-full h-full object-cover"
-                    />
-                  </div>
-                  <h3 class="font-bold text-gray-900 dark:text-white">
-                    {{ course()?.instructor_name }}
-                  </h3>
-                  <p class="text-xs text-slate-500 mb-4">
-                    {{ course()?.instructor_role || 'Profesor(a)' }}
-                  </p>
-                  <a
-                    [href]="'mailto:info@arecofix.com.ar'"
-                    class="btn btn-sm btn-outline w-full rounded-xl"
-                    ><i class="fas fa-envelope"></i> Contactar</a
-                  >
-                </div>
-              }
-            </div>
-          </div>
-        </div>
-      }
-
-      <!-- Exam Modal -->
-      <dialog
-        id="take_exam_modal"
-        class="modal modal-bottom sm:modal-middle"
-        [class.modal-open]="activeExam !== null"
-      >
-        <div
-          class="modal-box max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl"
-        >
-          @if (activeExam) {
-            <button
-              class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-              (click)="closeExam()"
-            >
-              <i class="fas fa-times"></i>
-            </button>
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-4 mb-4">
-              <h3 class="font-black text-2xl text-slate-800 dark:text-white">
-                {{ activeExam.title }}
-              </h3>
-              @if (examTimeRemaining() !== null && !examResult()) {
-                <div class="badge badge-lg font-mono font-bold py-3 px-4 shadow-sm"
-                     [class.badge-warning]="(examTimeRemaining() || 0) <= 300 && (examTimeRemaining() || 0) > 60"
-                     [class.badge-error]="(examTimeRemaining() || 0) <= 60"
-                     [class.badge-primary]="(examTimeRemaining() || 0) > 300">
-                  <i class="fas fa-clock mr-2"></i> {{ formatTimer(examTimeRemaining() || 0) }}
-                </div>
-              }
-            </div>
-
-            @if (examLoading()) {
-              <div class="flex justify-center py-20">
-                <span class="loading loading-spinner text-blue-500"></span>
-              </div>
-            } @else if (examResult(); as res) {
-              <!-- Result Screen -->
-              <div class="text-center py-10">
-                <div
-                  class="w-24 h-24 mx-auto rounded-full flex items-center justify-center text-4xl mb-4"
-                  [class.bg-green-100]="res.passed"
-                  [class.text-green-600]="res.passed"
-                  [class.bg-red-100]="!res.passed"
-                  [class.text-red-600]="!res.passed"
-                >
-                  <i
-                    class="fas"
-                    [class.fa-check]="res.passed"
-                    [class.fa-times]="!res.passed"
-                  ></i>
-                </div>
-                <h2
-                  class="text-3xl font-bold mb-2 text-gray-900 dark:text-white"
-                >
-                  {{ res.passed ? 'Â¡Aprobado!' : 'Reprobado' }}
-                </h2>
-                <p class="text-lg text-slate-600 dark:text-slate-400 mb-6">
-                  Obtuviste
-                  <strong class="text-gray-900 dark:text-white"
-                    >{{ res.score | number: '1.0-0' }}%</strong
-                  >
-                  <br />
-                  ({{ res.correct_answers }} de
-                  {{ res.total_questions }} correctas)
-                </p>
-                <button class="btn btn-primary" (click)="closeExam()">
-                  Continuar
-                </button>
-              </div>
-            } @else {
-              <!-- Exam Questions -->
-              <div class="space-y-8 mt-6">
-                @for (
-                  q of activeExamQuestions();
-                  track q.id;
-                  let qIndex = $index
-                ) {
-                  <div
-                    class="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-700"
-                  >
-                    <h4
-                      class="font-bold text-lg text-gray-900 dark:text-white mb-4"
-                    >
-                      <span class="text-blue-500 mr-2">{{ qIndex + 1 }}.</span>
-                      {{ q.question_text }}
-                    </h4>
-                    <div class="space-y-3">
-                      @for (
-                        opt of q.options;
-                        track optIndex;
-                        let optIndex = $index
-                      ) {
-                        <label
-                          class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-600 hover:bg-white dark:hover:bg-slate-700 cursor-pointer transition-colors"
-                          [class.bg-blue-50]="
-                            activeExamAnswers[q.id] === optIndex
-                          "
-                          [class.border-blue-300]="
-                            activeExamAnswers[q.id] === optIndex
-                          "
-                          [class.dark:bg-blue-900]="
-                            activeExamAnswers[q.id] === optIndex
-                          "
-                          [class.dark:border-blue-500]="
-                            activeExamAnswers[q.id] === optIndex
-                          "
-                        >
-                          <input
-                            type="radio"
-                            [name]="'q_' + q.id"
-                            [value]="optIndex"
-                            [(ngModel)]="activeExamAnswers[q.id]"
-                            (ngModelChange)="onAnswerChange(q.id, $event)"
-                            class="radio radio-primary"
-                          />
-                          <span
-                            class="text-slate-700 dark:text-slate-300 font-medium"
-                            >{{ opt }}</span
-                          >
-                        </label>
+                    <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
+                      @if (certificateId(); as certId) {
+                        <a [routerLink]="['/academy/cert', certId]" target="_blank" rel="noopener noreferrer"
+                          class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#4CAA47] px-4 py-2 text-sm font-bold text-[#183616] shadow-sm transition-colors hover:bg-[#61D95B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#183616]">
+                          <i class="fas fa-certificate" aria-hidden="true"></i>Ver Certificado
+                        </a>
+                        <a [href]="certificatePdfUrl()" target="_blank" rel="noopener noreferrer"
+                          class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#2E6E2B]/40 px-4 py-2 text-sm font-bold text-[#2E6E2B] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-[#BBECB8]/40 dark:text-[#BBECB8] dark:hover:bg-white/10">
+                          <i class="fas fa-file-pdf" aria-hidden="true"></i>Descargar PDF
+                        </a>
+                        <a [routerLink]="['/academy/verify', certId]" target="_blank" rel="noopener noreferrer"
+                          class="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-[#2E6E2B] underline decoration-[#4CAA47]/50 underline-offset-4 transition-colors hover:bg-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:text-[#BBECB8] dark:hover:bg-white/10">
+                          <i class="fas fa-qrcode" aria-hidden="true"></i>Validar (QR)
+                        </a>
+                      } @else {
+                        <a routerLink="/academy/mis-cursos"
+                          class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#4CAA47] px-4 py-2 text-sm font-bold text-[#183616] shadow-sm transition-colors hover:bg-[#61D95B]">
+                          <i class="fas fa-award" aria-hidden="true"></i>Ver en Mis Cursos
+                        </a>
                       }
                     </div>
                   </div>
-                }
-              </div>
+                </section>
+              }
 
-              <div
-                class="modal-action mt-8 border-t border-slate-200 dark:border-slate-700 pt-6"
-              >
-                <button class="btn btn-outline" (click)="closeExam()">
-                  Cancelar
-                </button>
-                <button
-                  class="btn btn-primary px-8"
-                  (click)="submitExam()"
-                  [disabled]="submittingExam()"
-                >
-                  @if (submittingExam()) {
-                    <span class="loading loading-spinner"></span>
+              @if (contentsError()) {
+                <p role="alert"
+                  class="rounded-xl border border-[#AB4948]/30 bg-[#AB4948]/5 px-4 py-3 text-sm text-[#8A4038] dark:bg-[#AB4948]/10 dark:text-[#F0A79D]">
+                  <i class="fas fa-triangle-exclamation mr-2" aria-hidden="true"></i>
+                  Algunos materiales no pudieron cargarse.
+                  <button type="button" (click)="retry()"
+                    class="ml-1 font-bold underline decoration-[#AB4948]/40 underline-offset-2 hover:no-underline">Reintentar</button>
+                </p>
+              }
+
+              <!-- Información del curso -->
+              @if (courseDescriptionBlocks().length > 0 || audienceItems().length > 0) {
+                <section aria-labelledby="course-information-title"
+                  class="rounded-2xl border border-[#D9E2D5] bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-[#141438]">
+                  <h2 id="course-information-title"
+                    class="flex items-center gap-2 text-base font-extrabold text-[#183616] dark:text-white sm:text-lg">
+                    <i class="fas fa-circle-info text-[#4CAA47]" aria-hidden="true"></i>Información del curso
+                  </h2>
+
+                  @if (courseDescriptionBlocks().length > 0) {
+                    <ul class="mt-3 space-y-2.5">
+                      @for (block of courseDescriptionBlocks(); track $index) {
+                        <li class="flex items-start gap-2.5 text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+                          <i class="fas fa-check mt-1.5 shrink-0 text-[#4CAA47]" aria-hidden="true"></i>
+                          <span>{{ block }}</span>
+                        </li>
+                      }
+                    </ul>
                   }
-                  Entregar Examen
-                </button>
-              </div>
-            }
+
+                  @if (audienceItems().length > 0) {
+                    <div class="mt-5 rounded-xl border border-[#D9E2D5] bg-[#F3F6F1]/70 p-4 dark:border-white/10 dark:bg-white/5">
+                      <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#2E6E2B] dark:text-[#BBECB8]">
+                        A quién está orientado
+                      </h3>
+                      <ul class="mt-2 space-y-1.5">
+                        @for (item of audienceItems(); track item) {
+                          <li class="flex items-start gap-2 text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+                            <i class="fas fa-user-check mt-1 shrink-0 text-[#4CAA47]" aria-hidden="true"></i>
+                            <span>{{ item }}</span>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+
+                  <div class="mt-5">
+                    <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#2E6E2B] dark:text-[#BBECB8]">
+                      Qué incluye
+                    </h3>
+                    <ul class="mt-2 grid gap-2 sm:grid-cols-2">
+                      @for (item of courseIncludes(); track item) {
+                        <li class="flex items-start gap-2 text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+                          <i class="fas fa-circle-check mt-1 shrink-0 text-[#4CAA47]" aria-hidden="true"></i>
+                          <span>{{ item }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </section>
+              }
+
+              <!-- Acceso rápido (móvil/tablet) -->
+              @if (moduleViews().length > 1) {
+                <nav aria-label="Acceso rápido a módulos" class="lg:hidden">
+                  <ul class="flex flex-wrap gap-2">
+                    @for (view of moduleViews(); track view.id) {
+                      <li>
+                        <a [href]="'#module-' + view.id" (click)="scrollToModule(view.id, $event)"
+                          [attr.aria-label]="'Ir al módulo ' + view.order + ': ' + view.title"
+                          class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#D9E2D5] bg-white px-2.5 py-1 text-xs font-bold text-[#183616] shadow-sm transition-colors hover:border-[#4CAA47]/50 hover:bg-[#EEF3EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-white/10 dark:bg-[#141438] dark:text-white">
+                          <span class="text-[#2E6E2B] dark:text-[#BBECB8]">Mód. {{ view.order }}</span>
+                          @if (view.locked) {
+                            <i class="fas fa-lock text-[#8A5A16]" aria-hidden="true"></i>
+                          } @else if (view.total > 0 && view.completed === view.total) {
+                            <i class="fas fa-circle-check text-[#4CAA47]" aria-hidden="true"></i>
+                          }
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                </nav>
+              }
+
+              <!-- Temario y recursos -->
+              <section aria-labelledby="syllabus-title" class="space-y-4">
+                <div class="flex flex-wrap items-end justify-between gap-2">
+                  <h2 id="syllabus-title" class="text-lg font-extrabold text-[#183616] dark:text-white sm:text-xl">
+                    Temario y Recursos
+                  </h2>
+                  <p class="text-xs font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">
+                    {{ totalModules() }} {{ totalModules() === 1 ? 'módulo' : 'módulos' }}
+                    @if (totalLessons() > 0) {
+                      · {{ totalLessons() }} {{ totalLessons() === 1 ? 'recurso' : 'recursos' }}
+                    }
+                  </p>
+                </div>
+
+                @if (moduleViews().length === 0) {
+                  <div
+                    class="rounded-2xl border border-dashed border-[#C6D3C0] bg-white px-6 py-10 text-center dark:border-white/15 dark:bg-[#141438]">
+                    <i class="fas fa-folder-open text-2xl text-[#4CAA47]" aria-hidden="true"></i>
+                    <p class="mt-2 text-sm font-semibold text-[#183616] dark:text-white">Este curso todavía no tiene
+                      módulos publicados</p>
+                    <p class="mt-1 text-xs text-[#5B6B57] dark:text-[#BDC0C1]">Cuando el instructor publique el temario,
+                      aparecerá en esta sección.</p>
+                  </div>
+                }
+
+                <div class="space-y-3">
+                  @for (view of moduleViews(); track view.id) {
+                    @if (view.locked && !canPreviewLocked()) {
+                      <!-- Módulo bloqueado para el estudiante -->
+                      <article [id]="'module-' + view.id"
+                        class="scroll-mt-24 overflow-hidden rounded-2xl border border-[#D9E2D5] bg-white shadow-sm dark:border-white/10 dark:bg-[#141438]">
+                        <div class="flex items-center gap-3 px-4 py-4 sm:px-5">
+                          <span
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF3EB] text-sm font-bold text-[#5B6B57] dark:bg-white/10 dark:text-[#BDC0C1]"
+                            aria-hidden="true">{{ view.order }}</span>
+                          <span class="min-w-0 flex-1 text-base font-bold text-[#5B6B57] dark:text-[#BDC0C1]">{{
+                            view.title }}</span>
+                          <i class="fas fa-lock shrink-0 text-lg text-[#8A5A16] dark:text-[#F0C48C]"
+                            aria-hidden="true"></i>
+                        </div>
+                        <div
+                          class="flex flex-col gap-2 border-t border-[#D9E2D5] bg-[#F3F6F1]/60 px-4 py-3 text-sm dark:border-white/10 dark:bg-white/5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                          <p class="flex items-start gap-2 font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">
+                            <i class="fas fa-clock mt-0.5 shrink-0" aria-hidden="true"></i>
+                            <span>{{ view.unlockNote }}</span>
+                          </p>
+                          <span
+                            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#183616]/8 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#5B6B57] dark:bg-white/10 dark:text-[#BDC0C1]">
+                            <i class="fas fa-lock" aria-hidden="true"></i>Bloqueado
+                          </span>
+                        </div>
+                      </article>
+                    } @else {
+                      <!-- Módulo disponible (o previsualización de staff) -->
+                      <div [id]="'module-' + view.id"
+                        class="collapse scroll-mt-24 overflow-hidden rounded-2xl border border-[#D9E2D5] bg-white shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-[#141438]">
+                        <input type="radio" name="campus-modules" [checked]="view.expanded"
+                          (change)="onModuleSelected(view.id)" [attr.aria-label]="'Abrir módulo ' + view.title"
+                          [attr.aria-controls]="'module-panel-' + view.id" />
+
+                        <div class="collapse-title flex items-start gap-3 px-4 py-4 sm:px-5">
+                          <span
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
+                            [class]="view.total > 0 && view.completed === view.total
+                              ? 'bg-[#4CAA47]/12 text-[#2E6E2B] dark:text-[#BBECB8]'
+                              : 'bg-[#EEF3EB] text-[#2E6E2B] dark:bg-white/10 dark:text-[#BBECB8]'"
+                            aria-hidden="true">{{ view.order }}</span>
+
+                          <span class="min-w-0 flex-1">
+                            <span class="block text-base font-bold leading-6 text-[#183616] dark:text-white sm:text-lg">
+                              {{ view.title }}
+                            </span>
+                            <span
+                              class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5B6B57] dark:text-[#BDC0C1]">
+                              <span>{{ view.total }} {{ view.total === 1 ? 'recurso' : 'recursos' }}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{{ moduleStatusLabel(view) }}</span>
+                              @if (view.hasExam) {
+                                <span aria-hidden="true">·</span>
+                                <span>Incluye evaluación</span>
+                              }
+                              @if (view.locked) {
+                                <span
+                                  class="rounded-md bg-[#C07C2B]/15 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-[#8A5A16] dark:bg-[#C07C2B]/25 dark:text-[#F0C48C]">
+                                  Bloqueado (vista admin)
+                                </span>
+                              }
+                            </span>
+                          </span>
+
+                          @if (view.total > 0 && view.completed === view.total) {
+                            <i class="fas fa-circle-check mt-1 shrink-0 text-lg text-[#4CAA47]"
+                              aria-label="Módulo completado"></i>
+                          }
+                          <i class="fas fa-chevron-down mt-1 shrink-0 text-sm text-[#5B6B57] transition-transform duration-200 dark:text-[#BDC0C1]"
+                            [class.rotate-180]="view.expanded" aria-hidden="true"></i>
+                        </div>
+
+                        <div [id]="'module-panel-' + view.id" class="collapse-content px-4 sm:px-5">
+                          @if (view.description) {
+                            <p class="mb-3 text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">{{ view.description }}</p>
+                          }
+
+                          @if (view.locked) {
+                            <p
+                              class="mb-3 rounded-xl border border-[#C07C2B]/25 bg-[#C07C2B]/8 px-3 py-2 text-xs font-semibold text-[#8A5A16] dark:bg-[#C07C2B]/15 dark:text-[#F0C48C]">
+                              <i class="fas fa-eye mr-1.5" aria-hidden="true"></i>{{ view.unlockNote }} · Estás viendo
+                              este módulo como docente/administrador.
+                            </p>
+                          }
+
+                          @if (view.total > 0) {
+                            <ul class="space-y-1.5">
+                              @for (resource of view.contents; track resource.id) {
+                                <li
+                                  class="rounded-xl border border-transparent px-2.5 py-2 transition-colors hover:border-[#D9E2D5] hover:bg-[#F3F6F1]/70 dark:hover:border-white/10 dark:hover:bg-white/5">
+                                  <div class="flex items-start gap-3">
+                                    <span
+                                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm"
+                                      [class]="getTypeTone(resource.type)" aria-hidden="true">
+                                      <i [class]="getTypeIcon(resource.type)"></i>
+                                    </span>
+
+                                    <div class="min-w-0 flex-1">
+                                      @if (resourceHref(resource); as href) {
+                                        <a [href]="href" target="_blank" rel="noopener noreferrer"
+                                          class="block text-sm font-semibold leading-6 text-[#183616] underline-offset-4 hover:text-[#2E6E2B] hover:underline focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:text-white dark:hover:text-[#BBECB8]">
+                                          {{ resourceTitle(resource) }}
+                                        </a>
+                                      } @else {
+                                        <p class="text-sm font-semibold leading-6 text-[#183616] dark:text-white">
+                                          {{ resourceTitle(resource) }}
+                                        </p>
+                                      }
+
+                                      <p
+                                        class="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#5B6B57] dark:text-[#BDC0C1]">
+                                        <span>{{ getTypeLabel(resource.type) }}</span>
+                                        @if (isCompleted(resource.id)) {
+                                          <span
+                                            class="inline-flex items-center gap-1 rounded-full bg-[#4CAA47]/12 px-2 py-0.5 text-[10px] tracking-normal text-[#2E6E2B] dark:text-[#BBECB8]">
+                                            <i class="fas fa-check" aria-hidden="true"></i>Completado
+                                          </span>
+                                        }
+                                      </p>
+
+                                      @if (resource.type === 'text' && resource.url) {
+                                        <div
+                                          class="mt-2 rounded-lg border-l-2 border-[#4CAA47]/40 bg-[#F3F6F1]/80 px-3 py-2 text-sm leading-6 whitespace-pre-wrap text-[#5B6B57] dark:bg-white/5 dark:text-[#BDC0C1]">
+                                          {{ resource.url }}
+                                        </div>
+                                      }
+                                    </div>
+
+                                    <div class="flex shrink-0 items-center gap-1.5 pt-0.5">
+                                      @if (resource.type === 'exam' && !isCompleted(resource.id)) {
+                                        <button type="button"
+                                          class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#2E6E2B]/35 px-3 py-1.5 text-xs font-bold text-[#2E6E2B] transition-colors hover:bg-[#4CAA47]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-[#BBECB8]/35 dark:text-[#BBECB8]"
+                                          (click)="openExam(resource)">
+                                          <i class="fas fa-pen-to-square" aria-hidden="true"></i>Comenzar
+                                        </button>
+                                      } @else if (!isCompleted(resource.id)) {
+                                        <button type="button"
+                                          class="inline-flex h-9 w-9 items-center justify-center rounded-full text-lg text-[#5B6B57] transition-colors hover:bg-[#4CAA47]/10 hover:text-[#2E6E2B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] disabled:opacity-50 dark:text-[#BDC0C1] dark:hover:text-[#BBECB8]"
+                                          [attr.aria-label]="'Marcar como completado: ' + resourceTitle(resource)"
+                                          [disabled]="isMarking(resource.id)"
+                                          (click)="markContentAsCompleted(resource.id ?? '', $event)">
+                                          @if (isMarking(resource.id)) {
+                                            <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#4CAA47]/25 border-t-[#4CAA47]"
+                                              aria-hidden="true"></span>
+                                          } @else {
+                                            <i class="far fa-circle" aria-hidden="true"></i>
+                                          }
+                                        </button>
+                                      } @else {
+                                        <span class="sr-only">Recurso completado</span>
+                                      }
+                                    </div>
+                                  </div>
+                                </li>
+                              }
+                            </ul>
+                          } @else {
+                            <div
+                              class="rounded-xl bg-[#F3F6F1]/70 px-4 py-6 text-center text-sm text-[#5B6B57] dark:bg-white/5 dark:text-[#BDC0C1]">
+                              <i class="fas fa-hourglass-half mb-2 text-xl text-[#4CAA47]" aria-hidden="true"></i>
+                              <p>Aún no hay materiales publicados en este módulo.</p>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              </section>
+            </div>
+
+            <!-- Barra lateral -->
+            <aside class="min-w-0 space-y-4 lg:col-span-4 lg:sticky lg:top-4 lg:self-start xl:col-span-3">
+              <section aria-labelledby="progress-title"
+                class="rounded-2xl border border-[#D9E2D5] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#141438]">
+                <h2 id="progress-title"
+                  class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B6B57] dark:text-[#BDC0C1]">Tu
+                  progreso</h2>
+                <p class="mt-1 text-2xl font-extrabold text-[#183616] dark:text-white">{{ progressPercent() }}%
+                  Completado</p>
+                <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EEF3EB] dark:bg-white/10"
+                  role="progressbar" [attr.aria-valuenow]="progressPercent()" aria-valuemin="0" aria-valuemax="100"
+                  [attr.aria-label]="'Progreso del curso: ' + progressPercent() + '%'">
+                  <div class="h-full rounded-full bg-[#4CAA47] transition-[width] duration-700"
+                    [style.width.%]="progressPercent()"></div>
+                </div>
+
+                @if (certificateId()) {
+                  <p class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#2E6E2B] dark:text-[#BBECB8]">
+                    <i class="fas fa-certificate" aria-hidden="true"></i>Certificado digital emitido
+                  </p>
+                } @else if (totalLessons() > 0) {
+                  <p class="mt-2 text-xs font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">
+                    {{ completedLessons() }} de {{ totalLessons() }}
+                    {{ totalLessons() === 1 ? 'recurso completado' : 'recursos completados' }}
+                  </p>
+                }
+
+                @if (hasLockedModules() && !certificateId()) {
+                  <p class="mt-3 rounded-xl bg-[#C07C2B]/10 px-3 py-2 text-xs leading-5 text-[#8A5A16] dark:bg-[#C07C2B]/20 dark:text-[#F0C48C]">
+                    <i class="fas fa-lock mr-1.5" aria-hidden="true"></i>
+                    Algunos módulos todavía están bloqueados: el porcentaje se calcula sobre el contenido disponible.
+                  </p>
+                }
+              </section>
+
+              @if (moduleViews().length > 1) {
+                <nav aria-labelledby="module-index-title"
+                  class="hidden rounded-2xl border border-[#D9E2D5] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#141438] lg:block">
+                  <h2 id="module-index-title"
+                    class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B6B57] dark:text-[#BDC0C1]">
+                    Índice del curso
+                  </h2>
+                  <ol class="mt-2 space-y-1">
+                    @for (view of moduleViews(); track view.id) {
+                      <li>
+                        <a [href]="'#module-' + view.id" (click)="scrollToModule(view.id, $event)"
+                          [attr.aria-current]="view.expanded ? 'true' : null"
+                          class="flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold leading-5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]"
+                          [class]="view.expanded
+                            ? 'bg-[#EEF3EB] text-[#2E6E2B] hover:bg-[#EEF3EB] dark:bg-white/10 dark:text-[#BBECB8]'
+                            : 'text-[#5B6B57] hover:bg-[#EEF3EB] hover:text-[#2E6E2B] dark:text-[#BDC0C1] dark:hover:bg-white/10 dark:hover:text-[#BBECB8]'">
+                          <span class="shrink-0 font-bold text-[#2E6E2B] dark:text-[#BBECB8]">{{ view.order }}.</span>
+                          <span class="min-w-0 flex-1">{{ view.title }}</span>
+                          @if (view.locked) {
+                            <i class="fas fa-lock mt-0.5 shrink-0 text-[#8A5A16] dark:text-[#F0C48C]"
+                              aria-hidden="true"></i>
+                          } @else if (view.total > 0 && view.completed === view.total) {
+                            <i class="fas fa-circle-check mt-0.5 shrink-0 text-[#4CAA47]" aria-hidden="true"></i>
+                          }
+                        </a>
+                      </li>
+                    }
+                  </ol>
+                </nav>
+              }
+
+              @if (instructorName(); as name) {
+                <section aria-labelledby="instructor-title"
+                  class="rounded-2xl border border-[#D9E2D5] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#141438]">
+                  <h2 id="instructor-title"
+                    class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B6B57] dark:text-[#BDC0C1]">
+                    Instructor
+                  </h2>
+                  <div class="mt-3 flex items-center gap-3">
+                    @if (instructorAvatar(); as avatar) {
+                      <img [src]="avatar" [alt]="'Foto de ' + name" (error)="onAvatarError()" loading="lazy"
+                        class="h-16 w-16 shrink-0 rounded-2xl object-cover ring-2 ring-[#4CAA47]/20" />
+                    } @else {
+                      <span
+                        class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#4CAA47]/12 text-xl font-extrabold text-[#2E6E2B] dark:text-[#BBECB8]"
+                        aria-hidden="true">{{ instructorInitials() }}</span>
+                    }
+                    <div class="min-w-0">
+                      <p class="text-sm font-extrabold leading-5 text-[#183616] dark:text-white [overflow-wrap:anywhere]">
+                        {{ name }}</p>
+                      <p class="mt-0.5 text-xs font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">{{ instructorRole() }}
+                      </p>
+                    </div>
+                  </div>
+
+                  @if (instructorBio(); as bio) {
+                    <p class="mt-3 text-xs leading-5 text-[#5B6B57] dark:text-[#BDC0C1]">{{ bio }}</p>
+                  }
+
+                  <a href="mailto:info@arecofix.com.ar"
+                    class="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#2E6E2B]/30 px-3 py-2 text-xs font-bold text-[#2E6E2B] transition-colors hover:bg-[#EEF3EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-[#BBECB8]/30 dark:text-[#BBECB8] dark:hover:bg-white/10">
+                    <i class="fas fa-envelope" aria-hidden="true"></i>Contactar
+                  </a>
+                </section>
+              }
+
+              <section aria-labelledby="course-details-title"
+                class="rounded-2xl border border-[#D9E2D5] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#141438]">
+                <h2 id="course-details-title"
+                  class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5B6B57] dark:text-[#BDC0C1]">
+                  Detalles
+                </h2>
+                <dl class="mt-3 space-y-2 text-xs">
+                  @if (courseLevelLabel(); as level) {
+                    <div class="flex items-start justify-between gap-3">
+                      <dt class="font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">Nivel</dt>
+                      <dd class="text-right font-bold text-[#183616] dark:text-white">{{ level }}</dd>
+                    </div>
+                  }
+                  @if (courseData.duration) {
+                    <div class="flex items-start justify-between gap-3">
+                      <dt class="font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">Duración</dt>
+                      <dd class="text-right font-bold text-[#183616] dark:text-white">{{ courseData.duration }}</dd>
+                    </div>
+                  }
+                  <div class="flex items-start justify-between gap-3">
+                    <dt class="font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">Certificado</dt>
+                    <dd class="text-right font-bold text-[#183616] dark:text-white">Con validación QR</dd>
+                  </div>
+                </dl>
+                <a [routerLink]="['/academy', courseData.slug]"
+                  class="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#183616] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#2E6E2B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+                  <i class="fas fa-circle-info" aria-hidden="true"></i>Ver página del curso
+                </a>
+              </section>
+            </aside>
+          </div>
+        </div>
+      }
+    }
+  }
+
+  <!-- Modal de acceso suspendido -->
+  @if (state() === 'ready' && isBlocked()) {
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-[#183616]/80 p-4 backdrop-blur-sm">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="suspended-title" aria-describedby="suspended-description"
+        class="w-full max-w-lg space-y-5 rounded-3xl border border-[#D9E2D5] bg-white p-7 text-center shadow-2xl dark:border-white/10 dark:bg-[#141438]">
+        <div
+          class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#AB4948]/10 text-2xl text-[#AB4948] dark:bg-[#AB4948]/20 dark:text-[#F08A87]"
+          aria-hidden="true">
+          <i class="fas fa-lock"></i>
+        </div>
+        <div>
+          <h2 id="suspended-title" class="text-xl font-extrabold text-[#183616] dark:text-white">Acceso a clases
+            suspendido</h2>
+          <p id="suspended-description" class="mt-2 text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+            Tu cuota para este curso está pendiente o vencida. Regularizá tu pago para desbloquear las clases,
+            materiales y exámenes.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <a routerLink="/academy/mis-cursos"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-5 py-2.5 text-sm font-bold text-[#183616] shadow-sm transition-colors hover:bg-[#61D95B]">
+            <i class="fas fa-credit-card" aria-hidden="true"></i>Pagar cuota / Regularizar
+          </a>
+          <a routerLink="/academy"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#183616]/20 px-5 py-2.5 text-sm font-bold text-[#183616] transition-colors hover:bg-[#F3F6F1] dark:border-white/20 dark:text-white dark:hover:bg-white/10">
+            Volver a la Academia
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal de examen -->
+  <dialog id="take_exam_modal" class="modal modal-bottom sm:modal-middle" [class.modal-open]="activeExam() !== null"
+    (keydown.escape)="closeExam()">
+    @if (activeExam(); as exam) {
+      <div cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="exam-title"
+        class="modal-box max-w-3xl border border-[#D9E2D5] bg-white shadow-xl dark:border-white/10 dark:bg-[#141438]">
+        <button type="button" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-[#5B6B57]"
+          aria-label="Cerrar examen" (click)="closeExam()">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+
+        <div class="mb-4 flex items-center justify-between gap-3 border-b border-[#D9E2D5] pb-4 dark:border-white/10">
+          <h2 id="exam-title" class="text-xl font-extrabold text-[#183616] dark:text-white sm:text-2xl">
+            {{ resourceTitle(exam) }}
+          </h2>
+          @if (examTimeRemaining() !== null && !examResult()) {
+            <div class="badge badge-lg border-none px-4 py-3 font-mono font-bold shadow-sm" [class]="(examTimeRemaining() || 0) <= 60
+              ? 'bg-[#AB4948] text-white'
+              : ((examTimeRemaining() || 0) <= 300 ? 'bg-[#C07C2B] text-white' : 'bg-[#4CAA47] text-[#183616]')">
+              <i class="fas fa-clock mr-2" aria-hidden="true"></i> {{ formatTimer(examTimeRemaining() || 0) }}
+            </div>
           }
         </div>
-        <form method="dialog" class="modal-backdrop" (click)="closeExam()">
-          <button>close</button>
-        </form>
-      </dialog>
-    </div>
+
+        @if (examLoading()) {
+          <div class="flex flex-col items-center justify-center gap-3 py-16" role="status" aria-live="polite">
+            <span class="h-8 w-8 animate-spin rounded-full border-4 border-[#4CAA47]/20 border-t-[#4CAA47]"
+              aria-hidden="true"></span>
+            <span class="text-sm font-semibold text-[#5B6B57] dark:text-[#BDC0C1]">Cargando preguntas…</span>
+          </div>
+        } @else if (examResult(); as res) {
+          <div class="py-10 text-center">
+            <div
+              class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full text-3xl"
+              [class]="res.passed
+                ? 'bg-[#4CAA47]/12 text-[#2E6E2B] dark:text-[#BBECB8]'
+                : 'bg-[#AB4948]/12 text-[#AB4948] dark:text-[#F08A87]'">
+              <i class="fas" [class.fa-check]="res.passed" [class.fa-times]="!res.passed" aria-hidden="true"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-[#183616] dark:text-white">
+              {{ res.passed ? '¡Aprobado!' : 'Reprobado' }}
+            </h3>
+            <p class="mt-2 text-base text-[#5B6B57] dark:text-[#BDC0C1]">
+              Obtuviste <strong class="font-bold text-[#183616] dark:text-white">{{ res.score }}%</strong>
+              <br />
+              ({{ res.correct_answers }} de {{ res.total_questions }} correctas)
+            </p>
+            <button type="button"
+              class="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-5 py-2.5 text-sm font-bold text-[#183616] shadow-sm transition-colors hover:bg-[#61D95B]"
+              (click)="closeExam()">Continuar</button>
+          </div>
+        } @else {
+          <div class="mt-4 space-y-6">
+            @for (question of activeExamQuestions(); track question.id; let index = $index) {
+              <fieldset class="rounded-2xl border border-[#D9E2D5] bg-[#F3F6F1]/60 p-5 dark:border-white/10 dark:bg-white/5">
+                <legend class="px-1 text-base font-bold text-[#183616] dark:text-white">
+                  <span class="mr-2 text-[#2E6E2B] dark:text-[#BBECB8]">{{ index + 1 }}.</span>{{ question.question_text }}
+                </legend>
+                <div class="mt-3 space-y-2">
+                  @for (option of question.options; track $index; let optionIndex = $index) {
+                    <label
+                      class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#D9E2D5] bg-white px-3 py-2.5 transition-colors hover:border-[#4CAA47]/45 dark:border-white/10 dark:bg-[#141438]"
+                      [class]="activeExamAnswers[question.id] === optionIndex
+                        ? 'border-[#4CAA47] bg-[#4CAA47]/10 dark:border-[#4CAA47] dark:bg-[#4CAA47]/15'
+                        : ''">
+                      <input type="radio" class="radio radio-sm border-[#5B6B57]/40 checked:bg-[#4CAA47] dark:bg-white/10"
+                        [name]="'q_' + question.id" [value]="optionIndex" [(ngModel)]="activeExamAnswers[question.id]"
+                        (ngModelChange)="onAnswerChange(question.id, $event)" />
+                      <span class="text-sm font-medium text-[#183616] dark:text-white">{{ option }}</span>
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
+
+            @if (activeExamQuestions().length === 0) {
+              <p class="rounded-xl bg-[#F3F6F1]/70 px-4 py-6 text-center text-sm text-[#5B6B57] dark:bg-white/5 dark:text-[#BDC0C1]">
+                Este examen todavía no tiene preguntas publicadas.
+              </p>
+            }
+          </div>
+
+          <div class="modal-action mt-6 border-t border-[#D9E2D5] pt-4 dark:border-white/10">
+            <button type="button"
+              class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#183616]/20 px-4 py-2 text-sm font-bold text-[#183616] transition-colors hover:bg-[#F3F6F1] dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+              (click)="closeExam()">Cancelar</button>
+            <button type="button"
+              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-6 py-2 text-sm font-bold text-[#183616] shadow-sm transition-colors hover:bg-[#61D95B] disabled:opacity-60"
+              [disabled]="submittingExam() || activeExamQuestions().length === 0" (click)="submitExam()">
+              @if (submittingExam()) {
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#183616]/25 border-t-[#183616]"
+                  aria-hidden="true"></span>
+              }
+              Entregar Examen
+            </button>
+          </div>
+        }
+      </div>
+    }
+    <form method="dialog" class="modal-backdrop">
+      <button type="button" (click)="closeExam()">close</button>
+    </form>
+  </dialog>
+</main>

@@ -1,420 +1,495 @@
-<div class="min-h-screen bg-slate-50 dark:bg-slate-900 py-10 text-slate-800 dark:text-slate-100">
-  <div class="container mx-auto px-4 max-w-6xl">
-    <!-- Page Title & Header -->
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-        <span>🎓</span> Mi Academia
-      </h1>
-      <p class="text-slate-600 dark:text-slate-400 mt-1">
-        Bienvenido a tu centro de aprendizaje y formación profesional en Arecofix Academy.
-      </p>
-    </div>
-
-    <!-- Role-based Tabs (Estudiante / Instructor) -->
-    @if (isInstructor() || isAdmin()) {
-      <div role="tablist" class="tabs tabs-boxed mb-8 p-1 bg-slate-200/60 dark:bg-slate-800/60 inline-flex">
-        <button
-          type="button"
-          role="tab"
-          class="tab h-10 px-6 font-bold transition-all"
-          [class.tab-active]="activeTab() === 'estudios'"
-          [class.bg-white]="activeTab() === 'estudios'"
-          [class.dark:bg-slate-700]="activeTab() === 'estudios'"
-          [class.shadow-xs]="activeTab() === 'estudios'"
-          (click)="activeTab.set('estudios')"
-        >
-          <i class="fas fa-user-graduate mr-2"></i> Mis Cursos y Estudios
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tab h-10 px-6 font-bold transition-all"
-          [class.tab-active]="activeTab() === 'instructor'"
-          [class.bg-indigo-600]="activeTab() === 'instructor'"
-          [class.text-white]="activeTab() === 'instructor'"
-          [class.shadow-md]="activeTab() === 'instructor'"
-          (click)="activeTab.set('instructor')"
-        >
-          <i class="fas fa-chalkboard-teacher mr-2"></i> Portal de Instructor
-        </button>
+<main class="min-h-screen bg-[#F3F6F1] py-8 text-[#183616] dark:bg-[#1A1A40] dark:text-[#EDF1EA] sm:py-10">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <header class="mb-8 flex flex-col gap-2 sm:mb-10">
+      <div class="flex items-center gap-3">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#4CAA47]/12 text-2xl text-[#4CAA47]"
+          aria-hidden="true">
+          <i class="fas fa-graduation-cap"></i>
+        </span>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#4CAA47]">Arecofix Academy</p>
+          <h1 class="text-2xl font-extrabold tracking-tight text-[#183616] dark:text-white sm:text-3xl">Mi Academia</h1>
+        </div>
       </div>
+      <p class="max-w-2xl text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+        Tu espacio de formación profesional: cursos, seguimiento académico y acceso a tus contenidos.
+      </p>
+    </header>
+
+    @if (canAccessInstructorPortal()) {
+    <div
+      class="mb-7 inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-[#D9E2D5] bg-white p-1.5 shadow-sm dark:border-white/10 dark:bg-[#141438]"
+      role="tablist" aria-label="Secciones de Mi Academia" (keydown)="onTabKeydown($event)">
+      <button type="button" role="tab" id="tab-estudios" aria-controls="panel-estudios"
+        [attr.aria-selected]="activeTab() === 'estudios'" [attr.tabindex]="activeTab() === 'estudios' ? 0 : -1"
+        [class]="activeTab() === 'estudios'
+            ? 'min-h-11 rounded-xl bg-[#4CAA47] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]'
+            : 'min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-[#5B6B57] transition-colors hover:bg-[#EEF3EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:text-[#BDC0C1] dark:hover:bg-white/10'"
+        (click)="setActiveTab('estudios')">
+        <i class="fas fa-user-graduate mr-2" aria-hidden="true"></i>Mis cursos
+      </button>
+      <button type="button" role="tab" id="tab-instructor" aria-controls="panel-instructor"
+        [attr.aria-selected]="activeTab() === 'instructor'" [attr.tabindex]="activeTab() === 'instructor' ? 0 : -1"
+        [class]="activeTab() === 'instructor'
+            ? 'min-h-11 rounded-xl bg-[#486EAB] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#38598D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#486EAB]'
+            : 'min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-[#5B6B57] transition-colors hover:bg-[#EEF3EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#486EAB] dark:text-[#BDC0C1] dark:hover:bg-white/10'"
+        (click)="setActiveTab('instructor')">
+        <i class="fas fa-chalkboard-teacher mr-2" aria-hidden="true"></i>Portal de instructor
+      </button>
+    </div>
     }
 
-    <!-- Loading State -->
-    @if (loading()) {
-      <div class="flex flex-col items-center justify-center py-24 gap-3">
-        <span class="loading loading-spinner loading-lg text-blue-600"></span>
-        <span class="text-sm text-slate-500">Cargando tus cursos y estado académico...</span>
-      </div>
-    } @else {
-      <!-- TAB 1: Estudiante -->
-      @if (activeTab() === 'estudios') {
-        @if (enrolledCourses().length === 0) {
-          <div class="text-center py-20 bg-white dark:bg-slate-800 rounded-3xl shadow-xs border border-slate-200 dark:border-slate-700 p-8">
-            <div class="w-20 h-20 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
-              <i class="fas fa-graduation-cap"></i>
-            </div>
-            <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">
-              Aún no tienes cursos inscritos
-            </h2>
-            <p class="text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto text-sm">
-              Explorá nuestra academia técnica y descubrí las capacitaciones en electrónica, reparación, programación y más.
-            </p>
-            <a routerLink="/academy" class="btn bg-blue-600 hover:bg-blue-700 text-white font-medium border-none shadow-sm">
-              <i class="fas fa-search mr-2"></i> Explorar Catálogo de Cursos
-            </a>
-          </div>
-        } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @for (enrollment of enrolledCourses(); track enrollment.id) {
-              @if (enrollment.course; as course) {
-                <div class="card bg-white dark:bg-slate-800 shadow-xs hover:shadow-md transition-all border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col rounded-2xl">
-                  <!-- Course Image & Status Badge -->
-                  <figure class="aspect-video relative bg-slate-100 dark:bg-slate-900">
-                    @if (course.image_url) {
-                      <img
-                        [src]="course.image_url"
-                        [alt]="course.title"
-                        class="w-full h-full object-cover"
-                        (error)="onImgError($event)"
-                      />
-                    } @else {
-                      <div class="flex items-center justify-center w-full h-full text-slate-300 dark:text-slate-600 text-4xl">
-                        <i class="fas fa-book"></i>
-                      </div>
-                    }
-
-                    <!-- Badge de estado de cuota / cursada (5.1) -->
-                    <div class="absolute top-3 right-3 max-w-[90%]">
-                      <span
-                        class="badge border text-xs font-bold py-3 px-3 shadow-sm rounded-lg"
-                        [ngClass]="getBadgeClass(enrollment.effective_status)">
-                        {{ getBadgeLabel(enrollment) }}
-                      </span>
-                    </div>
-                  </figure>
-
-                  <!-- Card Body -->
-                  <div class="card-body p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h2 class="card-title text-lg font-bold text-slate-900 dark:text-white leading-tight mb-2">
-                        {{ course.title }}
-                      </h2>
-                      <p class="text-slate-600 dark:text-slate-400 text-xs line-clamp-2 mb-3">
-                        {{ course.short_description || 'Capacitación profesional en Arecofix Academy.' }}
-                      </p>
-
-                      <!-- Cuotas & Plan de Pagos Info (5.1) -->
-                      @if (enrollment.effective_status !== 'scholarship') {
-                        <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60 mb-3">
-                          <div class="flex items-center justify-between text-xs mb-1.5">
-                            <span class="text-slate-500 font-medium">Cuotas regularizadas:</span>
-                            <span class="font-bold text-slate-800 dark:text-slate-200">
-                              {{ enrollment.installments_paid || 0 }} de {{ enrollment.installments_count || 1 }}
-                            </span>
-                          </div>
-                          <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              class="bg-blue-600 h-1.5 rounded-full transition-all duration-500"
-                              [style.width.%]="((enrollment.installments_paid || 0) / (enrollment.installments_count || 1)) * 100">
-                            </div>
-                          </div>
-                          @if (enrollment.next_due_date && enrollment.effective_status !== 'completed') {
-                            <div class="text-[11px] text-slate-500 mt-1.5 flex justify-between">
-                              <span>Próximo vencimiento:</span>
-                              <span class="font-mono font-medium text-slate-700 dark:text-slate-300">
-                                {{ enrollment.next_due_date | date:'dd/MM/yyyy' }}
-                              </span>
-                            </div>
-                          }
-                        </div>
-                      } @else {
-                        <div class="bg-cyan-50 dark:bg-cyan-950/30 p-2.5 rounded-xl border border-cyan-200 dark:border-cyan-800/40 text-xs text-cyan-800 dark:text-cyan-300 font-medium flex items-center gap-2 mb-3">
-                          <i class="fas fa-award"></i>
-                          <span>Beca 100% activa — Acceso total bonificado</span>
-                        </div>
-                      }
-                    </div>
-
-                    <!-- Card Action Buttons (5.2) -->
-                    <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700/60">
-                      <!-- Certificado si ya lo tiene emitido -->
-                      @if (enrollment.certificate) {
-                        <a
-                          [href]="enrollment.certificate.pdf_url || ('/api/academy/certificates/' + enrollment.certificate.id + '/pdf')"
-                          target="_blank"
-                          class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white w-full border-none font-semibold">
-                          <i class="fas fa-file-pdf mr-1.5"></i> Descargar Certificado
-                        </a>
-                        <a
-                          [routerLink]="['/academy/verify', enrollment.certificate.id]"
-                          class="btn btn-outline btn-xs w-full font-medium">
-                          <i class="fas fa-qrcode mr-1"></i> Validar Certificado (QR)
-                        </a>
-                      }
-
-                      <!-- Bloqueo Lazy / Botón de Acción según estado -->
-                      @if (enrollment.effective_status === 'suspended' || enrollment.effective_status === 'pending_payment') {
-                        <!-- Acceso bloqueado: botón para pagar cuota -->
-                        <button
-                          type="button"
-                          (click)="openPayModal(enrollment)"
-                          class="btn btn-sm bg-rose-600 hover:bg-rose-700 text-white w-full border-none font-bold shadow-xs gap-1.5">
-                          <i class="fas fa-credit-card"></i> Pagar Cuota / Regularizar
-                        </button>
-                        <span class="text-[11px] text-center text-slate-400 block">
-                          Regularizá tu cuota para desbloquear las clases y exámenes.
-                        </span>
-                      } @else if (enrollment.effective_status === 'grace_period') {
-                        <!-- En gracia: puede ir al aula pero se le recuerda pagar -->
-                        <a
-                          [routerLink]="['/academy', course.slug, 'aula']"
-                          class="btn btn-sm bg-blue-600 hover:bg-blue-700 text-white w-full border-none font-semibold">
-                          <i class="fas fa-chalkboard-teacher mr-1.5"></i> Ir al Aula
-                        </a>
-                        <button
-                          type="button"
-                          (click)="openPayModal(enrollment)"
-                          class="btn btn-xs btn-outline border-amber-500 text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white w-full font-medium gap-1">
-                          <i class="fas fa-exclamation-triangle"></i> Pagar Cuota (En Gracia)
-                        </button>
-                      } @else {
-                        <!-- Al día / Becado / Completado: acceso directo -->
-                        <a
-                          [routerLink]="['/academy', course.slug, 'aula']"
-                          class="btn btn-sm bg-blue-600 hover:bg-blue-700 text-white w-full border-none font-semibold">
-                          <i class="fas fa-chalkboard-teacher mr-1.5"></i> Ir al Aula
-                        </a>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            }
-          </div>
-        }
-      }
-
-      <!-- TAB 2: Instructor -->
-      @if (activeTab() === 'instructor') {
-        <div class="bg-indigo-50 dark:bg-slate-800/80 rounded-3xl p-8 border border-indigo-100 dark:border-slate-700 mb-8 shadow-xs">
-          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="flex items-center gap-6">
-              <div class="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-white text-2xl shadow-md shadow-indigo-500/20">
-                <i class="fas fa-user-tie"></i>
-              </div>
-              <div>
-                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Portal de Instructor</h2>
-                <p class="text-slate-600 dark:text-slate-400 text-sm mt-0.5">
-                  Tienes <strong class="text-indigo-600 dark:text-indigo-400">{{ authoredCourses().length }}</strong> programas bajo tu cargo.
-                </p>
-              </div>
-            </div>
-            <a
-              routerLink="/instructor"
-              class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none rounded-xl px-6">
-              <i class="fas fa-external-link-alt mr-2"></i> Administrador Docente
-            </a>
-          </div>
+    @if (activeTab() === 'estudios') {
+    <section id="panel-estudios" role="tabpanel" aria-labelledby="tab-estudios" class="space-y-5">
+      @if (studentState() === 'loading') {
+      <div
+        class="flex min-h-64 flex-col items-center justify-center gap-4 rounded-3xl border border-[#D9E2D5] bg-white px-6 py-16 text-center dark:border-white/10 dark:bg-[#141438]"
+        aria-live="polite" aria-busy="true">
+        <span class="h-10 w-10 animate-spin rounded-full border-4 border-[#4CAA47]/20 border-t-[#4CAA47]"
+          aria-hidden="true"></span>
+        <div>
+          <h2 class="font-bold text-[#183616] dark:text-white">Cargando tu academia</h2>
+          <p class="mt-1 text-sm text-[#5B6B57] dark:text-[#BDC0C1]">Estamos buscando tus cursos y tu estado académico.
+          </p>
         </div>
-
-        @if (authoredCourses().length > 0) {
-          <h3 class="font-bold text-lg text-slate-800 dark:text-white mb-4">Tus Cursos Asignados</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @for (course of authoredCourses().slice(0, 6); track course.id) {
-              <div class="card bg-white dark:bg-slate-800 shadow-xs border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden p-5 flex flex-col justify-between">
-                <div>
-                  <h4 class="font-bold text-base text-slate-900 dark:text-white mb-2">{{ course.title }}</h4>
-                  <p class="text-xs text-slate-500 line-clamp-2">{{ course.short_description || 'Sin descripción' }}</p>
-                </div>
-                <div class="mt-4">
-                  <a [routerLink]="['/instructor/builder', course.id]" class="btn btn-xs btn-outline border-indigo-300 text-indigo-600 w-full">
-                    <i class="fas fa-edit mr-1"></i> Gestionar Contenidos
-                  </a>
-                </div>
-              </div>
-            }
-          </div>
-        }
+      </div>
+      } @else if (studentState() === 'error') {
+      <div role="alert"
+        class="rounded-3xl border border-[#AB4948]/40 bg-[#AB4948]/5 px-6 py-12 text-center shadow-sm dark:border-[#AB4948]/50 dark:bg-[#AB4948]/10 sm:px-10">
+        <div
+          class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#AB4948]/12 text-2xl text-[#AB4948] dark:text-[#F08A87]"
+          aria-hidden="true">
+          <i class="fas fa-triangle-exclamation"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-[#183616] dark:text-white">No pudimos cargar tus cursos</h2>
+        <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">{{ loadError() }}</p>
+        <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          @if (!identityMissing()) {
+          <button type="button" (click)="retryStudentLoad()"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+            <i class="fas fa-rotate-right" aria-hidden="true"></i>Reintentar
+          </button>
+          }
+          <a routerLink="/login"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#183616]/20 px-5 py-2.5 text-sm font-bold text-[#183616] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-white/20 dark:text-white dark:hover:bg-white/10">
+            <i class="fas fa-right-to-bracket" aria-hidden="true"></i>Iniciar sesión
+          </a>
+        </div>
+      </div>
+      } @else {
+      @if (incompleteEnrollments() > 0) {
+      <p role="status"
+        class="rounded-xl border border-[#486EAB]/30 bg-[#486EAB]/5 px-4 py-3 text-sm text-[#2F4C78] dark:bg-[#486EAB]/10 dark:text-[#9DBEEF]">
+        <i class="fas fa-circle-info mr-2" aria-hidden="true"></i>
+        {{ incompleteEnrollments() === 1 ? 'Una inscripción no pudo cargarse completa' : incompleteEnrollments() + '
+        inscripciones no pudieron cargarse completas' }}. Si creés que falta un curso, escribinos a soporte.
+      </p>
       }
+      @if (certificatesUnavailable()) {
+      <p role="status"
+        class="rounded-xl border border-[#AB5448]/30 bg-[#AB5448]/5 px-4 py-3 text-sm text-[#8A4038] dark:bg-[#AB5448]/10 dark:text-[#F0A79D]">
+        <i class="fas fa-award mr-2" aria-hidden="true"></i>
+        No pudimos consultar tus certificados. Tus cursos siguen disponibles; volvé a intentar más tarde.
+      </p>
+      }
+
+      @if (courseCards().length === 0) {
+      <div
+        class="rounded-3xl border border-dashed border-[#C6D3C0] bg-white px-6 py-14 text-center shadow-sm dark:border-white/15 dark:bg-[#141438] sm:px-10">
+        <div
+          class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#4CAA47]/10 text-3xl text-[#4CAA47]"
+          aria-hidden="true">
+          <i class="fas fa-book-open"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-[#183616] dark:text-white">Todavía no tenés cursos inscritos</h2>
+        <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#5B6B57] dark:text-[#BDC0C1]">
+          Explorá las capacitaciones de Arecofix Academy y encontrá tu próximo paso en formación técnica.
+        </p>
+        <a routerLink="/academy"
+          class="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+          <i class="fas fa-search" aria-hidden="true"></i>Explorar cursos
+        </a>
+      </div>
+      } @else {
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        @for (card of courseCards(); track card.id) {
+        <article
+          class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#D9E2D5] bg-white shadow-sm transition-shadow hover:shadow-lg dark:border-white/10 dark:bg-[#141438]">
+          <div class="relative aspect-video overflow-hidden bg-[#EEF3EB] dark:bg-white/5">
+            @if (card.course.image_url) {
+            <img [src]="card.course.image_url" [alt]="'Imagen del curso ' + card.course.title"
+              class="h-full w-full object-cover" loading="lazy" decoding="async" width="640" height="360"
+              (error)="onImgError($event)" />
+            } @else {
+            <div class="flex h-full items-center justify-center text-4xl text-[#8A9A85] dark:text-[#BDC0C1]"
+              aria-hidden="true">
+              <i class="fas fa-book"></i>
+            </div>
+            }
+            <span class="absolute right-3 top-3 max-w-[90%] rounded-lg border px-3 py-2 text-xs font-bold shadow-sm"
+              [class]="card.badgeClass" [attr.aria-label]="'Estado: ' + card.badgeLabel">
+              {{ card.badgeLabel }}
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-5">
+            <div class="flex-1">
+              <h2 class="text-lg font-extrabold leading-snug text-[#183616] dark:text-white">{{ card.course.title }}</h2>
+              <p class="mt-2 line-clamp-2 text-sm leading-5 text-[#5B6B57] dark:text-[#BDC0C1]">
+                {{ card.course.short_description || 'Capacitación profesional en Arecofix Academy.' }}
+              </p>
+
+              @if (card.statusNote) {
+              <p class="mt-3 flex items-start gap-2 text-xs leading-5 text-[#5B6B57] dark:text-[#BDC0C1]">
+                <i class="fas fa-circle-info mt-0.5 text-[#486EAB]" aria-hidden="true"></i>
+                <span>{{ card.statusNote }}</span>
+              </p>
+              }
+
+              @if (card.isScholarship) {
+              <div
+                class="mt-4 flex items-start gap-2 rounded-xl border border-[#48AB87]/30 bg-[#48AB87]/10 p-3 text-sm text-[#24684F] dark:text-[#8ED8B8]">
+                <i class="fas fa-award mt-0.5" aria-hidden="true"></i>
+                <span class="font-semibold">Beca 100% activa. Tu acceso está bonificado.</span>
+              </div>
+              } @else if (card.installment; as installment) {
+              <div
+                class="mt-4 rounded-xl border border-[#D9E2D5] bg-[#F3F6F1] p-3 dark:border-white/10 dark:bg-white/5">
+                <div class="mb-2 flex items-center justify-between gap-3 text-xs">
+                  <span class="font-medium text-[#5B6B57] dark:text-[#BDC0C1]">Cuotas regularizadas</span>
+                  <span class="font-bold tabular-nums text-[#183616] dark:text-white">
+                    {{ installment.paid }} / {{ installment.total }}
+                  </span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-[#D9E2D5] dark:bg-white/10" role="progressbar"
+                  aria-label="Cuotas regularizadas" [attr.aria-valuenow]="installment.progress" aria-valuemin="0"
+                  aria-valuemax="100">
+                  <div class="h-full rounded-full bg-[#4CAA47] transition-[width] duration-500"
+                    [style.width.%]="installment.progress"></div>
+                </div>
+                @if (card.nextDueLabel) {
+                <div class="mt-2 flex flex-wrap justify-between gap-1 text-xs">
+                  <span class="text-[#5B6B57] dark:text-[#BDC0C1]">Próximo vencimiento</span>
+                  <time class="font-semibold text-[#183616] dark:text-white"
+                    [attr.datetime]="card.enrollment.next_due_date">{{ card.nextDueLabel }}</time>
+                </div>
+                }
+              </div>
+              } @else {
+              <div
+                class="mt-4 rounded-xl border border-dashed border-[#D9E2D5] bg-[#F3F6F1] p-3 text-xs text-[#5B6B57] dark:border-white/15 dark:bg-white/5 dark:text-[#BDC0C1]">
+                <i class="fas fa-circle-info mr-1" aria-hidden="true"></i>
+                Esta inscripción no tiene un plan de cuotas informado.
+              </div>
+              }
+            </div>
+
+            <div class="mt-5 space-y-2 border-t border-[#EEF3EB] pt-4 dark:border-white/10">
+              @if (card.certificate; as certificate) {
+              @if (certificate.downloadUrl) {
+              <a [href]="certificate.downloadUrl" target="_blank" rel="noopener noreferrer"
+                class="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#48AB87] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#347F64] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48AB87]">
+                <i class="fas fa-file-pdf" aria-hidden="true"></i>Descargar certificado
+              </a>
+              }
+              @if (certificate.verifyId; as verifyId) {
+              <a [routerLink]="['/academy/verify', verifyId]"
+                class="flex min-h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#D9E2D5] px-3 py-2 text-xs font-semibold text-[#183616] transition-colors hover:bg-[#F3F6F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-white/15 dark:text-white dark:hover:bg-white/10">
+                <i class="fas fa-qrcode" aria-hidden="true"></i>Validar certificado
+              </a>
+              }
+              }
+
+              @if (card.status === 'suspended' || card.status === 'pending_payment') {
+              <button type="button" (click)="openPayModal(card.enrollment)"
+                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#AB4948] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#873A39] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AB4948]">
+                <i class="fas fa-credit-card" aria-hidden="true"></i>Pagar cuota / Regularizar
+              </button>
+              <p class="text-center text-xs leading-5 text-[#5B6B57] dark:text-[#BDC0C1]">
+                Regularizá tu cuota para recuperar el acceso a las clases y evaluaciones.
+              </p>
+              } @else if (card.status === 'grace_period') {
+              <a [routerLink]="['/academy', card.course.slug, 'aula']"
+                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+                <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>Ir al Aula
+              </a>
+              <button type="button" (click)="openPayModal(card.enrollment)"
+                class="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#AB5448]/60 px-3 py-2 text-xs font-bold text-[#AB5448] transition-colors hover:bg-[#AB5448] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AB5448] dark:text-[#F0A79D]">
+                <i class="fas fa-exclamation-circle" aria-hidden="true"></i>Regularizar cuota
+              </button>
+              } @else if (card.canEnterClassroom) {
+              <a [routerLink]="['/academy', card.course.slug, 'aula']"
+                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#61D95B] hover:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+                <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>Ir al Aula
+              </a>
+              } @else {
+              <p class="flex items-start gap-2 rounded-xl bg-[#F3F6F1] p-3 text-xs leading-5 text-[#5B6B57] dark:bg-white/5 dark:text-[#BDC0C1]">
+                <i class="fas fa-lock mt-0.5 text-[#AB4948]" aria-hidden="true"></i>
+                <span>El aula no está habilitada para esta inscripción. Escribinos a soporte para revisar tu caso.</span>
+              </p>
+              }
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+      }
+      }
+    </section>
+    }
+
+    @if (activeTab() === 'instructor' && canAccessInstructorPortal()) {
+    <section id="panel-instructor" role="tabpanel" aria-labelledby="tab-instructor">
+      <div class="mb-7 rounded-2xl border border-[#486EAB]/25 bg-[#486EAB]/10 p-5 dark:bg-[#486EAB]/15 sm:p-7">
+        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <div class="flex items-center gap-4">
+            <div
+              class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#486EAB] text-2xl text-white shadow-sm"
+              aria-hidden="true">
+              <i class="fas fa-user-tie"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#486EAB] dark:text-[#91B5EC]">Área docente</p>
+              <h2 class="text-xl font-extrabold text-[#183616] dark:text-white sm:text-2xl">Portal de Instructor</h2>
+              <p class="mt-1 text-sm text-[#5B6B57] dark:text-[#BDC0C1]">
+                @if (instructorState() === 'loading') {
+                Cargando tus cursos asignados…
+                } @else if (instructorState() === 'error') {
+                No pudimos obtener tus cursos.
+                } @else {
+                {{ isAdmin() ? 'Administrás' : 'Tenés' }}
+                <strong class="text-[#486EAB] dark:text-[#91B5EC]">{{ authoredCoursesTotal() }}</strong>
+                {{ authoredCoursesTotal() === 1 ? 'curso asignado' : 'cursos asignados' }}.
+                }
+              </p>
+            </div>
+          </div>
+          <a routerLink="/instructor"
+            class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#486EAB] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#38598D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#486EAB] sm:w-auto">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>Administrar cursos
+          </a>
+        </div>
+      </div>
+
+      @if (instructorState() === 'loading') {
+      <div
+        class="flex min-h-48 flex-col items-center justify-center gap-3 rounded-2xl border border-[#D9E2D5] bg-white px-6 py-12 text-center dark:border-white/10 dark:bg-[#141438]"
+        aria-live="polite" aria-busy="true">
+        <span class="h-8 w-8 animate-spin rounded-full border-4 border-[#486EAB]/20 border-t-[#486EAB]"
+          aria-hidden="true"></span>
+        <p class="text-sm text-[#5B6B57] dark:text-[#BDC0C1]">Cargando los cursos del portal docente…</p>
+      </div>
+      } @else if (instructorState() === 'error') {
+      <div role="alert"
+        class="rounded-2xl border border-[#AB4948]/40 bg-[#AB4948]/5 px-6 py-10 text-center dark:border-[#AB4948]/50 dark:bg-[#AB4948]/10">
+        <p class="font-semibold text-[#183616] dark:text-white">{{ instructorError() }}</p>
+        <button type="button" (click)="retryInstructorLoad()"
+          class="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#486EAB] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#38598D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#486EAB]">
+          <i class="fas fa-rotate-right" aria-hidden="true"></i>Reintentar
+        </button>
+      </div>
+      } @else if (authoredCoursesTotal() > 0) {
+      <div class="mb-4 flex items-end justify-between gap-3">
+        <h3 class="text-lg font-extrabold text-[#183616] dark:text-white">Tus cursos asignados</h3>
+        @if (authoredCoursesTruncated()) {
+        <span class="text-xs text-[#5B6B57] dark:text-[#BDC0C1]">Mostrando {{ visibleAuthoredCourses().length }} de {{
+          authoredCoursesTotal() }}</span>
+        }
+      </div>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        @for (course of visibleAuthoredCourses(); track course.id) {
+        <article
+          class="flex flex-col justify-between rounded-2xl border border-[#D9E2D5] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#141438]">
+          <div>
+            <h4 class="font-bold leading-snug text-[#183616] dark:text-white">{{ course.title }}</h4>
+            <p class="mt-2 line-clamp-2 text-sm leading-5 text-[#5B6B57] dark:text-[#BDC0C1]">
+              {{ course.short_description || 'Sin descripción disponible.' }}
+            </p>
+          </div>
+          <a [routerLink]="['/instructor/builder', course.id]"
+            class="mt-5 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#486EAB]/50 px-4 py-2 text-sm font-bold text-[#486EAB] transition-colors hover:bg-[#486EAB] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#486EAB] dark:text-[#91B5EC]">
+            <i class="fas fa-edit" aria-hidden="true"></i>Gestionar contenidos
+          </a>
+        </article>
+        }
+      </div>
+      } @else {
+      <div class="rounded-2xl border border-dashed border-[#C6D3C0] px-6 py-10 text-center dark:border-white/15">
+        <p class="font-semibold text-[#183616] dark:text-white">Todavía no tenés cursos asignados.</p>
+        <p class="mt-1 text-sm text-[#5B6B57] dark:text-[#BDC0C1]">Cuando se te asigne un curso, aparecerá en esta
+          sección.</p>
+      </div>
+      }
+    </section>
     }
   </div>
+</main>
 
-  <!-- MODAL 5.3: PAGAR CUOTA (ALUMNO) -->
-  @if (showPayModal() && selectedEnrollmentForPay(); as sel) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col">
-        <!-- Modal Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-5 flex items-center justify-between shrink-0">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-blue-200">Arecofix Academy</span>
-            <h3 class="text-lg font-bold">Pagar Cuota de Curso</h3>
-          </div>
-          <button
-            type="button"
-            (click)="closePayModal()"
-            class="text-white/80 hover:text-white p-1 rounded-lg">
-            <i class="fas fa-times text-lg"></i>
-          </button>
+@if (showPayModal() && selectedEnrollmentForPay(); as sel) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-5"
+  role="presentation" (click)="onModalBackdropClick($event)">
+  <section role="dialog" aria-modal="true" aria-labelledby="pay-modal-title" aria-describedby="pay-modal-description"
+    tabindex="-1" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="closePayModal()"
+    class="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#D9E2D5] bg-white shadow-2xl dark:border-white/10 dark:bg-[#141438]"
+    (click)="$event.stopPropagation()">
+    <header class="flex shrink-0 items-center justify-between gap-4 bg-[#183616] px-5 py-4 text-white sm:px-6">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A9DCA5]">Arecofix Academy</p>
+        <h2 id="pay-modal-title" class="mt-1 text-lg font-extrabold">Regularizar cuota</h2>
+        <p id="pay-modal-description" class="mt-1 text-xs text-white/75">Realizá la transferencia y enviá el comprobante
+          para su verificación.</p>
+      </div>
+      <button type="button" (click)="closePayModal()" aria-label="Cerrar ventana"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+      <div
+        class="space-y-2 rounded-xl border border-[#D9E2D5] bg-[#F3F6F1] p-4 text-sm dark:border-white/10 dark:bg-white/5">
+        <div class="flex items-start justify-between gap-4">
+          <span class="text-[#5B6B57] dark:text-[#BDC0C1]">Curso</span>
+          <strong class="max-w-[65%] text-right text-[#183616] dark:text-white">{{ sel.course?.title || 'Curso inscripto'
+            }}</strong>
         </div>
-
-        <!-- Modal Content (Scrollable) -->
-        <div class="p-6 overflow-y-auto space-y-5 flex-1">
-          <!-- Summary Card -->
-          <div class="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700/60 text-xs space-y-1.5">
-            <div class="flex justify-between">
-              <span class="text-slate-500">Curso:</span>
-              <span class="font-bold text-slate-800 dark:text-slate-100">{{ sel.course?.title }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Cuota a regularizar:</span>
-              <span class="font-bold text-blue-600 dark:text-blue-400">
-                Cuota N° {{ (sel.installments_paid || 0) + 1 }} de {{ sel.installments_count || 1 }}
-              </span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Importe mensual:</span>
-              <span class="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
-                ${{ (sel.installment_amount || (sel.agreed_price ? sel.agreed_price / (sel.installments_count || 1) : 0)) | number:'1.0-0' }} ARS
-              </span>
-            </div>
-          </div>
-
-          <!-- Opción 1: Transferencia Bancaria -->
-          <div class="border border-blue-200 dark:border-blue-900/50 rounded-xl p-4 bg-blue-50/40 dark:bg-blue-950/20 space-y-3">
-            <div class="flex items-center gap-2 text-blue-900 dark:text-blue-300 font-bold text-sm">
-              <i class="fas fa-university"></i>
-              <span>Transferencia Bancaria Directa</span>
-            </div>
-            
-            <div class="space-y-2 text-xs">
-              <div class="flex items-center justify-between bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                <div>
-                  <span class="text-[10px] text-slate-400 uppercase font-semibold block">Alias CBU</span>
-                  <span class="font-mono font-bold text-slate-800 dark:text-slate-100 text-sm">ARECOFIX</span>
-                </div>
-                <button
-                  type="button"
-                  (click)="copyToClipboard('ARECOFIX', 'Alias')"
-                  class="btn btn-xs btn-outline border-blue-300 text-blue-600 gap-1">
-                  <i class="fas fa-copy"></i> Copiar
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                <div>
-                  <span class="text-[10px] text-slate-400 uppercase font-semibold block">CBU</span>
-                  <span class="font-mono font-bold text-slate-800 dark:text-slate-100 text-xs">0140026703518851410948</span>
-                </div>
-                <button
-                  type="button"
-                  (click)="copyToClipboard('0140026703518851410948', 'CBU')"
-                  class="btn btn-xs btn-outline border-blue-300 text-blue-600 gap-1">
-                  <i class="fas fa-copy"></i> Copiar
-                </button>
-              </div>
-
-              <div class="text-[11px] text-slate-500 space-y-0.5 pt-1">
-                <div><strong>Banco:</strong> Banco de la Provincia de Buenos Aires</div>
-                <div><strong>Titular:</strong> Ezequiel Enrico Areco</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Opción 2: Mercado Pago (Próximamente) -->
-          <div class="border border-slate-200 dark:border-slate-700 rounded-xl p-3 bg-slate-50 dark:bg-slate-900/40 flex items-center justify-between opacity-70">
-            <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <i class="fas fa-credit-card text-blue-500"></i>
-              <span>Mercado Pago (Tarjetas, Débito, Dinero en cuenta)</span>
-            </div>
-            <span class="badge badge-sm badge-ghost text-[10px]">Próximamente</span>
-          </div>
-
-          <!-- Sección 3: Ya transferí -> Subir Comprobante -->
-          <form (ngSubmit)="submitProof()" class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700">
-            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-              <i class="fas fa-cloud-upload-alt text-blue-600"></i>
-              <span>Subir Comprobante de Transferencia</span>
-            </h4>
-
-            <!-- File input -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Adjuntar archivo (PDF, JPG, PNG) *
-              </label>
-              <input
-                type="file"
-                accept=".pdf,image/png,image/jpeg,image/webp"
-                (change)="onProofFileSelected($event)"
-                required
-                class="file-input file-input-bordered file-input-sm w-full text-xs"
-              />
-              @if (selectedProofFile()) {
-                <span class="text-[11px] text-emerald-600 mt-1 block">
-                  ✓ Archivo seleccionado: {{ selectedProofFile()?.name }} ({{ ((selectedProofFile()?.size || 0) / 1024).toFixed(0) }} KB)
-                </span>
-              }
-            </div>
-
-            <!-- Monto transferido -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Monto Transferido ($) *
-              </label>
-              <input
-                type="number"
-                min="1"
-                [ngModel]="proofAmount()"
-                (ngModelChange)="proofAmount.set($event)"
-                name="proofAmount"
-                required
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
-              />
-            </div>
-
-            <!-- Notas -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Número de transacción / Comentarios (opcional)
-              </label>
-              <input
-                type="text"
-                placeholder="Ej: Operación N° 849203 desde Banco Nación"
-                [ngModel]="proofNotes()"
-                (ngModelChange)="proofNotes.set($event)"
-                name="proofNotes"
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
-              />
-            </div>
-
-            <div class="pt-2">
-              <button
-                type="submit"
-                [disabled]="isSubmittingProof() || !selectedProofFile()"
-                class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white w-full border-none shadow-sm gap-2">
-                @if (isSubmittingProof()) {
-                  <span class="loading loading-spinner loading-xs"></span>
-                  <span>Enviando Comprobante...</span>
-                } @else {
-                  <i class="fas fa-check-circle"></i>
-                  <span>Enviar Comprobante para Verificación</span>
-                }
-              </button>
-            </div>
-          </form>
+        <div class="flex items-center justify-between gap-4">
+          <span class="text-[#5B6B57] dark:text-[#BDC0C1]">Cuota</span>
+          <strong class="text-[#183616] dark:text-white">
+            @if (selectedInstallment(); as installment) {
+            @if (installment.nextNumber) {
+            N.º {{ installment.nextNumber }} de {{ installment.total }}
+            } @else {
+            Plan completo ({{ installment.total }} de {{ installment.total }})
+            }
+            } @else {
+            Sin plan de cuotas informado
+            }
+          </strong>
         </div>
-
-        <!-- Modal Footer -->
-        <div class="p-3 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-700 flex justify-end shrink-0">
-          <button
-            type="button"
-            (click)="closePayModal()"
-            class="btn btn-sm btn-ghost text-slate-600 dark:text-slate-400">
-            Cerrar
-          </button>
+        <div class="flex items-center justify-between gap-4">
+          <span class="text-[#5B6B57] dark:text-[#BDC0C1]">Importe sugerido</span>
+          <strong class="font-mono text-base text-[#4CAA47]">{{ suggestedAmount() |
+            currency:'ARS':'symbol':'1.0-0':'es-AR' }}</strong>
         </div>
       </div>
-    </div>
-  }
-</div>
 
+      <section class="space-y-3 rounded-xl border border-[#486EAB]/30 bg-[#486EAB]/5 p-4 dark:bg-[#486EAB]/10"
+        aria-labelledby="transfer-title">
+        <h3 id="transfer-title"
+          class="flex items-center gap-2 text-sm font-extrabold text-[#486EAB] dark:text-[#91B5EC]">
+          <i class="fas fa-university" aria-hidden="true"></i>Datos para transferencia bancaria
+        </h3>
+        <div
+          class="flex items-center justify-between gap-3 rounded-lg border border-[#D9E2D5] bg-white p-3 dark:border-white/10 dark:bg-[#141438]">
+          <div class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#5B6B57]">Alias</span>
+            <strong class="font-mono text-sm text-[#183616] dark:text-white">ARECOFIX</strong>
+          </div>
+          <button type="button" (click)="copyToClipboard('ARECOFIX', 'Alias')"
+            class="rounded-lg border border-[#486EAB]/40 px-3 py-2 text-xs font-bold text-[#486EAB] transition-colors hover:bg-[#486EAB] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#486EAB] dark:text-[#91B5EC]">
+            <i class="fas fa-copy mr-1" aria-hidden="true"></i>Copiar
+          </button>
+        </div>
+        <div
+          class="flex items-center justify-between gap-3 rounded-lg border border-[#D9E2D5] bg-white p-3 dark:border-white/10 dark:bg-[#141438]">
+          <div class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#5B6B57]">CBU</span>
+            <strong class="break-all font-mono text-xs text-[#183616] dark:text-white">0140026703518851410948</strong>
+          </div>
+          <button type="button" (click)="copyToClipboard('0140026703518851410948', 'CBU')"
+            class="shrink-0 rounded-lg border border-[#486EAB]/40 px-3 py-2 text-xs font-bold text-[#486EAB] transition-colors hover:bg-[#486EAB] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#486EAB] dark:text-[#91B5EC]">
+            <i class="fas fa-copy mr-1" aria-hidden="true"></i>Copiar
+          </button>
+        </div>
+        <div class="space-y-1 text-xs text-[#5B6B57] dark:text-[#BDC0C1]">
+          <p><strong>Banco:</strong> Banco de la Provincia de Buenos Aires</p>
+          <p><strong>Titular:</strong> Ezequiel Enrico Areco</p>
+        </div>
+      </section>
+
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-[#D9E2D5] px-4 py-3 text-xs dark:border-white/10">
+        <span class="flex items-center gap-2 text-[#5B6B57] dark:text-[#BDC0C1]">
+          <i class="fas fa-credit-card text-[#8A9A85]" aria-hidden="true"></i>Mercado Pago
+        </span>
+        <span
+          class="rounded-full bg-[#EEF3EB] px-2.5 py-1 font-bold text-[#5B6B57] dark:bg-white/10 dark:text-[#BDC0C1]">Próximamente</span>
+      </div>
+
+      <form (ngSubmit)="submitProof()" class="space-y-4 border-t border-[#EEF3EB] pt-5 dark:border-white/10">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#183616] dark:text-white">Enviar comprobante de pago</h3>
+          <p class="mt-1 text-xs leading-5 text-[#5B6B57] dark:text-[#BDC0C1]">Adjuntá el comprobante para que podamos
+            verificar la transferencia.</p>
+        </div>
+
+        <div>
+          <label for="proof-file" class="mb-1.5 block text-xs font-bold text-[#183616] dark:text-white">Comprobante (PDF,
+            JPG o PNG) *</label>
+          <input id="proof-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+            (change)="onProofFileSelected($event)" required aria-describedby="proof-file-help"
+            [attr.aria-invalid]="proofFileError() ? 'true' : 'false'"
+            [attr.aria-describedby]="proofFileError() ? 'proof-file-help proof-file-error' : 'proof-file-help'"
+            class="block min-h-11 w-full rounded-xl border border-[#C6D3C0] bg-white text-xs text-[#183616] file:mr-3 file:min-h-11 file:border-0 file:bg-[#EEF3EB] file:px-3 file:font-bold file:text-[#183616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:border-white/15 dark:bg-white/5 dark:text-white dark:file:bg-white/10 dark:file:text-white" />
+          <p id="proof-file-help" class="mt-1 text-[11px] text-[#5B6B57] dark:text-[#BDC0C1]">Tamaño máximo: {{
+            maxProofSizeMb }} MB.</p>
+          <div aria-live="polite">
+            @if (selectedProofFile(); as file) {
+            <p class="mt-2 break-all text-xs font-medium text-[#347F64] dark:text-[#8ED8B8]">
+              <i class="fas fa-check-circle mr-1" aria-hidden="true"></i>{{ file.name }} · {{ (file.size /
+              1024).toFixed(0) }} KB
+            </p>
+            }
+          </div>
+          @if (proofFileError()) {
+          <p id="proof-file-error" class="mt-2 text-xs font-semibold text-[#AB4948]" role="alert">{{ proofFileError() }}
+          </p>
+          }
+        </div>
+
+        <div>
+          <label for="proof-amount" class="mb-1.5 block text-xs font-bold text-[#183616] dark:text-white">Monto
+            transferido (ARS) *</label>
+          <input id="proof-amount" type="number" min="1" step="0.01" [ngModel]="proofAmount()"
+            (ngModelChange)="proofAmount.set($event); proofAmountError.set(null)" name="proofAmount" required
+            [attr.aria-invalid]="proofAmountError() ? 'true' : 'false'"
+            [attr.aria-describedby]="proofAmountError() ? 'proof-amount-error' : null"
+            class="min-h-11 w-full rounded-xl border border-[#C6D3C0] bg-white px-3 py-2 text-sm font-semibold text-[#183616] outline-none transition focus:border-[#4CAA47] focus:ring-2 focus:ring-[#4CAA47]/20 dark:border-white/15 dark:bg-white/5 dark:text-white" />
+          @if (proofAmountError()) {
+          <p id="proof-amount-error" class="mt-2 text-xs font-semibold text-[#AB4948]" role="alert">{{ proofAmountError()
+            }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="proof-notes" class="mb-1.5 block text-xs font-bold text-[#183616] dark:text-white">Número de
+            operación o comentario (opcional)</label>
+          <input id="proof-notes" type="text" maxlength="500" placeholder="Ej.: Operación N.º 849203"
+            [ngModel]="proofNotes()" (ngModelChange)="proofNotes.set($event)" name="proofNotes"
+            class="min-h-11 w-full rounded-xl border border-[#C6D3C0] bg-white px-3 py-2 text-sm text-[#183616] outline-none transition focus:border-[#4CAA47] focus:ring-2 focus:ring-[#4CAA47]/20 dark:border-white/15 dark:bg-white/5 dark:text-white" />
+        </div>
+
+        <button type="submit" [disabled]="isSubmittingProof() || !selectedProofFile()"
+          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4CAA47] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#61D95B] hover:text-[#183616] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47]">
+          @if (isSubmittingProof()) {
+          <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+            aria-hidden="true"></span>
+          Enviando comprobante...
+          } @else {
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>Enviar para verificación
+          }
+        </button>
+      </form>
+    </div>
+
+    <footer
+      class="flex shrink-0 justify-end border-t border-[#D9E2D5] bg-[#F3F6F1] px-4 py-3 dark:border-white/10 dark:bg-white/5">
+      <button type="button" (click)="closePayModal()"
+        class="min-h-10 rounded-lg px-4 py-2 text-sm font-semibold text-[#5B6B57] transition-colors hover:bg-[#E4EBE0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4CAA47] dark:text-[#BDC0C1] dark:hover:bg-white/10">
+        Cerrar
+      </button>
+    </footer>
+  </section>
+</div>
+}

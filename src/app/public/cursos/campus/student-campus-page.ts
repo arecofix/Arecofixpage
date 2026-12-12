@@ -1,257 +1,544 @@
 ﻿import {
+  ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
+  OnDestroy,
   OnInit,
   signal,
-  effect,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink, Router } from '@angular/router';
-import {
-  CoursesService,
-  Course,
-  Module,
-  CourseExamQuestion,
-} from '@app/core/services/courses.service';
-import { AuthService } from '@app/core/services/auth.service';
-import { ModuleContent } from '@app/admin/courses/materials/admin-course-materials-page';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { A11yModule } from '@angular/cdk/a11y';
 import { firstValueFrom } from 'rxjs';
 
-import { ToastService } from '@app/shared/services/toast.service';
-import { AcademySubscriptionService } from '@app/core/services/academy-subscription.service';
-import { MembershipCheckResult } from '@app/features/courses/domain/entities/academy-subscription.entity';
+import {
+  Course,
+  CourseExamQuestion,
+  CoursesService,
+  Module,
+} from '@app/core/services/courses.service';
+import { AuthService } from '@app/core/services/auth.service';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
+import { ToastService } from '@app/shared/services/toast.service';
+import { ModuleContent } from '@app/admin/courses/materials/admin-course-materials-page';
 import { EnrollmentStatusCalculator } from '@app/features/courses/domain/services/enrollment-status.calculator';
-import { EffectiveEnrollmentStatus } from '@app/features/courses/domain/entities/course.entity';
+import {
+  EffectiveEnrollmentStatus,
+  EnrollmentStatus,
+  PaymentPlanStatus,
+} from '@app/features/courses/domain/entities/course.entity';
+
+type CampusState = 'loading' | 'ready' | 'no-access' | 'not-found' | 'error';
+
+/** Roles con acceso de staff al aula (pueden ver borradores y módulos aún bloqueados). */
+const STAFF_ROLES = new Set<string>(['admin', 'staff', 'super_admin', 'tenant_owner']);
+/** Roles a los que se les ofrece el acceso directo al editor del curso. */
+const EDITOR_ROLES = new Set<string>(['admin', 'super_admin', 'instructor']);
+
+const DEFAULT_COURSE_IMAGE = '/assets/img/cursos/1.jpg';
+const MAX_DESCRIPTION_BLOCKS = 6;
+const MAX_BLOCK_LENGTH = 320;
+
+interface EnrollmentRow {
+  id: string;
+  status: EnrollmentStatus | string;
+  payment_plan_status?: PaymentPlanStatus | string | null;
+  next_due_date?: string | null;
+}
+
+export interface CampusModuleView {
+  id: string;
+  order: number;
+  title: string;
+  description: string | null;
+  contents: ModuleContent[];
+  /** Bloqueo real (fecha programada o secuencia pendiente), independiente de los permisos del visitante. */
+  locked: boolean;
+  unlockNote: string | null;
+  completed: number;
+  total: number;
+  percent: number;
+  expanded: boolean;
+  hasExam: boolean;
+}
+
+export interface ExamResultView {
+  score: number;
+  passed: boolean;
+  correct_answers: number;
+  total_questions: number;
+  progress?: unknown;
+}
+
+interface ExamProgressPayload {
+  progress?: number;
+  certificate_id?: string;
+}
 
 @Component({
   selector: 'app-student-campus-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, A11yModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './student-campus-page.html',
 })
-export class StudentCampusPage implements OnInit {
-  private route = inject(ActivatedRoute);
-  private coursesService = inject(CoursesService);
-  private authService = inject(AuthService);
-  private router = inject(Router);
-  private toastService = inject(ToastService);
-  private academySubscriptionService = inject(AcademySubscriptionService);
-  private supabase = inject(SUPABASE_CLIENT);
-  enrollmentEffectiveStatus = signal<EffectiveEnrollmentStatus | null>(null);
+export class StudentCampusPage implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly coursesService = inject(CoursesService);
+  private readonly authService = inject(AuthService);
+  private readonly toastService = inject(ToastService);
+  private readonly supabase = inject(SUPABASE_CLIENT);
 
-  loading = signal(true);
-  course = signal<Course | null>(null);
-  modules = signal<Module[]>([]);
-  moduleContentsMap: Record<string, ModuleContent[]> = {};
+  /** Estado de la vista completa (evita combinar varios booleanos sueltos). */
+  readonly state = signal<CampusState>('loading');
+  readonly loadError = signal<string | null>(null);
 
-  hasAccess = signal(false);
-  isGracePeriod = signal(false);
-  isBlocked = signal(false);
-  isSubscribing = signal(false);
-  membershipCheck = signal<MembershipCheckResult | null>(null);
+  readonly course = signal<Course | null>(null);
+  readonly modules = signal<Module[]>([]);
+  private readonly contentsMap = signal<Record<string, ModuleContent[]>>({});
+  private readonly expandedModuleId = signal<string | null>(null);
+  readonly contentsError = signal(false);
 
-  // Progress state
-  progress = signal<number>(0);
-  completedContents = signal<Set<string>>(new Set());
-  certificateId = signal<string | null>(null);
-  markingCompleted = signal<Record<string, boolean>>({});
+  readonly hasAccess = signal(false);
+  readonly isGracePeriod = signal(false);
+  readonly isBlocked = signal(false);
+  readonly enrollmentEffectiveStatus = signal<EffectiveEnrollmentStatus | null>(null);
 
-  isAuthor = signal(false);
-  isAdmin = signal(false);
+  readonly isAuthor = signal(false);
+  readonly isStaff = signal(false);
+  readonly role = signal<string | null>(null);
 
-  // Exam state
-  activeExam: ModuleContent | null = null;
-  activeExamQuestions = signal<CourseExamQuestion[]>([]);
+  readonly completedContents = signal<ReadonlySet<string>>(new Set<string>());
+  readonly certificateId = signal<string | null>(null);
+  readonly serverProgress = signal<number | null>(null);
+  readonly markingCompleted = signal<Record<string, boolean>>({});
+  readonly avatarFailed = signal(false);
+
+  // --- Examen ---
+  readonly activeExam = signal<ModuleContent | null>(null);
+  readonly activeExamQuestions = signal<CourseExamQuestion[]>([]);
   activeExamAnswers: Record<string, number> = {};
-  examLoading = signal(false);
-  submittingExam = signal(false);
-  examResult = signal<{ score: number; passed: boolean; correct_answers: number; total_questions: number; progress?: unknown } | null>(null);
-  examTimeRemaining = signal<number | null>(null);
+  readonly examLoading = signal(false);
+  readonly submittingExam = signal(false);
+  readonly examResult = signal<ExamResultView | null>(null);
+  readonly examTimeRemaining = signal<number | null>(null);
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
-  ngOnInit() {
+  // --- Derivados ---
+  readonly courseId = computed(() => this.course()?.id ?? '');
+  readonly courseSlug = computed(() => this.course()?.slug ?? '');
+
+  readonly canEditCourse = computed(() => {
+    if (this.isAuthor()) return true;
+    const currentRole = this.role();
+    return !!currentRole && EDITOR_ROLES.has(currentRole);
+  });
+
+  /** Autor o staff pueden previsualizar módulos todavía bloqueados. */
+  readonly canPreviewLocked = computed(() => this.isAuthor() || this.isStaff());
+
+  readonly heroImage = computed(() => this.resolveAssetUrl(this.course()?.image_url) ?? DEFAULT_COURSE_IMAGE);
+  readonly heroSummary = computed(() => this.course()?.short_description?.trim() || null);
+
+  readonly courseLevelLabel = computed(() => {
+    switch (this.course()?.level) {
+      case 'basic':
+        return 'Nivel básico';
+      case 'intermediate':
+        return 'Nivel intermedio';
+      case 'advanced':
+        return 'Nivel avanzado';
+      case 'all':
+        return 'Todos los niveles';
+      default:
+        return null;
+    }
+  });
+
+  readonly instructorName = computed(() => this.course()?.instructor_name?.trim() || null);
+  readonly instructorRole = computed(() => this.course()?.instructor_role?.trim() || 'Docente');
+  readonly instructorBio = computed(() => this.course()?.instructor_bio?.trim() || null);
+  readonly instructorInitials = computed(() => {
+    const name = this.instructorName();
+    if (!name) return '';
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('');
+  });
+  readonly instructorAvatar = computed(() => {
+    if (this.avatarFailed()) return null;
+    return this.resolveAssetUrl(this.course()?.instructor_avatar);
+  });
+
+  readonly totalModules = computed(() => this.modules().length);
+
+  private readonly allContents = computed<ModuleContent[]>(() =>
+    Object.values(this.contentsMap()).flat()
+  );
+
+  readonly totalLessons = computed(() => this.allContents().length);
+
+  readonly completedLessons = computed(() => {
+    const completed = this.completedContents();
+    return this.allContents().filter((content) => !!content.id && completed.has(content.id)).length;
+  });
+
+  private readonly examCount = computed(
+    () => this.allContents().filter((content) => content.type === 'exam').length
+  );
+
+  readonly courseDescriptionBlocks = computed(() =>
+    this.buildDescriptionBlocks(this.course()?.description)
+  );
+
+  readonly audienceItems = computed(() =>
+    (this.course()?.audience_list ?? [])
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter((item) => item.length > 0)
+  );
+
+  readonly courseIncludes = computed<string[]>(() => {
+    const items: string[] = [];
+    const modules = this.totalModules();
+    const lessons = this.totalLessons();
+
+    if (modules > 0) {
+      items.push(modules === 1 ? '1 módulo de contenido' : `${modules} módulos de contenido`);
+    }
+    if (lessons > 0) {
+      items.push(
+        lessons === 1 ? '1 clase y material de estudio' : `${lessons} clases y materiales de estudio`
+      );
+    }
+    const exams = this.examCount();
+    if (exams > 0) {
+      items.push(exams === 1 ? '1 examen de autoevaluación' : `${exams} exámenes de autoevaluación`);
+    }
+    const contentHours = this.course()?.hours_content ?? 0;
+    if (contentHours > 0) {
+      items.push(`${contentHours} horas de contenido`);
+    }
+    const duration = this.course()?.duration?.trim();
+    if (duration) {
+      items.push(`Duración: ${duration}`);
+    }
+    items.push('Certificado digital con validación QR');
+    return items;
+  });
+
+  /** Métrica honesta: si hay módulos bloqueados no conocemos el total de clases del curso. */
+  readonly hasLockedModules = computed(() => this.modules().some((module) => this.isDateLocked(module)));
+  readonly lessonsMetricLabel = computed(() => {
+    const total = this.totalLessons();
+    if (total === 0) return null;
+    if (this.hasLockedModules()) {
+      return total === 1 ? '1 clase disponible' : `${total} clases disponibles`;
+    }
+    return total === 1 ? '1 clase' : `${total} clases`;
+  });
+
+  readonly progressPercent = computed(() => {
+    if (this.certificateId()) return 100;
+
+    const reported = this.serverProgress();
+    if (reported !== null && Number.isFinite(reported)) {
+      return this.clampPercent(reported);
+    }
+
+    const total = this.totalLessons();
+    if (total === 0) return 0;
+
+    const ratio = Math.round((this.completedLessons() / total) * 100);
+    // Si hay contenido bloqueado, el 100% local no equivale a curso finalizado.
+    return this.hasLockedModules() ? Math.min(ratio, 99) : this.clampPercent(ratio);
+  });
+
+  readonly moduleViews = computed<CampusModuleView[]>(() => {
+    const modules = this.modules();
+    const contentsMap = this.contentsMap();
+    const completed = this.completedContents();
+    const expandedId = this.expandedModuleId();
+    const blocked = this.isBlocked();
+    const sequential = this.course()?.unlock_strategy === 'SEQUENTIAL';
+
+    return modules.map((module, index) => {
+      const id = module.id ?? `module-${index}`;
+      const contents = contentsMap[id] ?? [];
+      const dateLocked = this.isDateLocked(module);
+
+      let sequenceLocked = false;
+      if (!dateLocked && sequential && index > 0) {
+        const previousId = modules[index - 1]?.id;
+        const previousContents = previousId ? contentsMap[previousId] ?? [] : [];
+        if (previousContents.length > 0) {
+          sequenceLocked = !previousContents.every(
+            (content) => !!content.id && completed.has(content.id)
+          );
+        }
+      }
+
+      const locked = blocked || dateLocked || sequenceLocked;
+      const done = contents.filter((content) => !!content.id && completed.has(content.id)).length;
+      const total = contents.length;
+
+      return {
+        id,
+        order: index + 1,
+        title: module.title,
+        description: module.description?.trim() ? module.description : null,
+        contents,
+        locked,
+        unlockNote: locked ? this.buildUnlockNote(module, dateLocked, sequenceLocked, blocked) : null,
+        completed: done,
+        total,
+        percent: total > 0 ? Math.round((done / total) * 100) : 0,
+        expanded: expandedId === id,
+        hasExam: contents.some((content) => content.type === 'exam'),
+      };
+    });
+  });
+
+  readonly certificatePdfUrl = computed(() => {
+    const id = this.certificateId();
+    return id ? `/api/academy/certificates/${id}/pdf` : null;
+  });
+
+  ngOnInit(): void {
+    const slug = this.route.snapshot.paramMap.get('slug');
+    if (!slug) {
+      this.state.set('not-found');
+      return;
+    }
+    void this.loadCourseData(slug);
+  }
+
+  ngOnDestroy(): void {
+    this.clearExamTimer();
+  }
+
+  retry(): void {
     const slug = this.route.snapshot.paramMap.get('slug');
     if (slug) {
-      this.loadCourseData(slug);
-    } else {
-      this.loading.set(false);
+      void this.loadCourseData(slug);
     }
   }
 
-  async loadCourseData(slug: string) {
-    this.loading.set(true);
+  // --- Carga ---
 
-    // 1. Get Course details
-    this.coursesService.getCourseBySlug(slug).subscribe(async (res) => {
-      if (!res.data) {
-        this.loading.set(false);
+  async loadCourseData(slug: string): Promise<void> {
+    this.state.set('loading');
+    this.loadError.set(null);
+    this.contentsError.set(false);
+    this.avatarFailed.set(false);
+
+    try {
+      const authState = await this.authService.waitForAuth();
+      const profile = authState.profile ?? this.authService.getCurrentProfile();
+      const currentRole = profile?.role ?? null;
+      this.role.set(currentRole);
+      this.isStaff.set(!!currentRole && STAFF_ROLES.has(currentRole));
+
+      const courseResult = await firstValueFrom(this.coursesService.getCourseBySlug(slug));
+      if (courseResult.error) {
+        throw courseResult.error;
+      }
+      const course = courseResult.data;
+      if (!course) {
+        this.course.set(null);
+        this.state.set('not-found');
         return;
       }
-      this.course.set(res.data);
-      const courseId = res.data.id;
+      this.course.set(course);
 
-      const profile = this.authService.getCurrentProfile();
-      if (profile && res.data.author_id === profile.id) {
-        this.isAuthor.set(true);
-      }
+      const isAuthor = !!profile?.id && course.author_id === profile.id;
+      this.isAuthor.set(isAuthor);
 
-      // 2. Validate Access â€” check role and enrollment directly
-      let accessConfirmed = false;
+      const email = (authState.user?.email ?? profile?.email ?? '').trim().toLowerCase();
+      const userId = authState.user?.id ?? profile?.id ?? null;
 
-      // 2a. Admins and staff always have access (Verified profile role check)
-      const userSession = await this.authService.getSession();
-      const verifiedProfile = this.authService.getCurrentProfile();
-      const userRole = verifiedProfile?.role;
-      if (
-        userRole &&
-        ['admin', 'staff', 'super_admin', 'tenant_owner'].includes(userRole)
-      ) {
-        accessConfirmed = true;
-        this.isAdmin.set(true);
-      }
-
-      // 2b. Course author always has access
-      if (this.isAuthor()) {
-        accessConfirmed = true;
-      }
-
-      // 2c. For regular students: check enrollment & calculate effective status (5.2)
-      if (!accessConfirmed) {
-        const userEmail = (userSession?.user?.email || profile?.email || '').trim().toLowerCase();
-        const userId = userSession?.user?.id || profile?.id;
-        if (userEmail || userId) {
-          let q = this.supabase
-            .from('course_enrollments')
-            .select('id, status, payment_plan_status, next_due_date, agreed_price, installments_count, installment_amount, installments_paid')
-            .eq('course_id', courseId)
-            .in('status', ['confirmed', 'in_progress', 'completed']);
-
-          if (userEmail && userId) {
-            q = q.or(`email.ilike.${userEmail},user_id.eq.${userId}`);
-          } else if (userId) {
-            q = q.eq('user_id', userId);
-          } else {
-            q = q.ilike('email', userEmail);
-          }
-
-          const { data: enrollmentData } = await q.limit(1).maybeSingle();
-          if (enrollmentData) {
-            accessConfirmed = true;
-
-            if (!this.isAdmin() && !this.isAuthor()) {
-              const effectiveStatus = EnrollmentStatusCalculator.calculate(
-                enrollmentData.payment_plan_status || enrollmentData.status,
-                enrollmentData.next_due_date
-              );
-              this.enrollmentEffectiveStatus.set(effectiveStatus);
-
-              if (effectiveStatus === 'grace_period') {
-                this.isGracePeriod.set(true);
-              } else if (effectiveStatus === 'suspended' || effectiveStatus === 'pending_payment') {
-                this.isBlocked.set(true);
-              }
-            }
-          }
+      let access = isAuthor || this.isStaff();
+      if (!access) {
+        const enrollment = await this.findEnrollment(course.id, email, userId);
+        if (enrollment) {
+          access = true;
+          this.applyEnrollmentStatus(enrollment);
         }
       }
+      this.hasAccess.set(access);
 
-      this.hasAccess.set(accessConfirmed);
+      const modulesResult = await firstValueFrom(
+        this.coursesService.getModulesByCourseId(course.id)
+      );
+      const modules = modulesResult.data ?? [];
+      this.modules.set(modules);
+      this.expandedModuleId.set(this.firstOpenModuleId(modules));
 
-      // 3. Load modules and their contents (for enrolled/authorized users)
-      this.coursesService
-        .getModulesByCourseId(courseId)
-        .subscribe(async (modulesRes) => {
-          if (modulesRes.data) {
-            this.modules.set(modulesRes.data);
+      if (access && !this.isBlocked()) {
+        await this.loadContents(modules);
+      }
+      if (access) {
+        await this.loadProgress(course.id, email);
+      }
 
-            // Lazy blocking: only load contents if user has access AND is not blocked (5.2)
-            if (accessConfirmed && !this.isBlocked()) {
-              for (const mod of modulesRes.data) {
-                // Only fetch contents for unlocked modules (or for admins/authors)
-                const shouldLoad =
-                  this.isModuleUnlocked(mod) || this.isAuthor() || this.isAdmin();
-                if (!shouldLoad) continue;
-                try {
-                  const contentsRes = await firstValueFrom(
-                    this.coursesService.getModuleContents(mod.id!)
-                  );
-                  if (contentsRes?.data) {
-                    this.moduleContentsMap[mod.id!] = contentsRes.data;
-                  }
-                } catch (e) {
-                  console.error('Error loading contents for module', mod.id, e);
-                }
-              }
-            }
-
-            // Fetch progress
-            this.coursesService
-              .getCourseProgress(courseId)
-              .subscribe((progressRes) => {
-                if (progressRes.data) {
-                  this.progress.set(progressRes.data.progress);
-                  this.completedContents.set(
-                    new Set(progressRes.data.completed_contents),
-                  );
-                  this.certificateId.set(
-                    progressRes.data.certificate_id || null,
-                  );
-                }
-                this.loading.set(false);
-              });
-          } else {
-            this.loading.set(false);
-          }
-        });
-    });
+      this.state.set(access ? 'ready' : 'no-access');
+    } catch (error) {
+      this.loadError.set(this.describeError(error));
+      this.state.set('error');
+    }
   }
 
-  getImageSrc(url: string | null | undefined): string {
-    if (!url) return '/assets/img/cursos/1.jpg';
-    if (url.startsWith('http') || url.startsWith('/')) {
-      return url;
+  private async findEnrollment(
+    courseId: string,
+    email: string,
+    userId: string | null
+  ): Promise<EnrollmentRow | null> {
+    if (!email && !userId) return null;
+
+    let query = this.supabase
+      .from('course_enrollments')
+      .select('id, status, payment_plan_status, next_due_date')
+      .eq('course_id', courseId)
+      .in('status', ['confirmed', 'in_progress', 'completed']);
+
+    if (email && userId) {
+      query = query.or(`email.ilike.${email},user_id.eq.${userId}`);
+    } else if (userId) {
+      query = query.eq('user_id', userId);
+    } else {
+      query = query.ilike('email', email);
     }
-    return '/' + url;
+
+    const { data, error } = await query.limit(1).maybeSingle();
+    if (error) return null;
+    return (data ?? null) as EnrollmentRow | null;
   }
 
-  /** Returns true if the module is currently accessible to students */
-  isModuleUnlocked(mod: Module | null | undefined): boolean {
-    if (!mod) return false;
-    if (this.isBlocked()) return false;
-    // 1. If unlock_date is specified and in the future, it is locked
-    if (mod.unlock_date && new Date(mod.unlock_date) > new Date()) {
-      return false;
-    }
+  private applyEnrollmentStatus(enrollment: EnrollmentRow): void {
+    if (this.isAuthor() || this.isStaff()) return;
 
-    // 2. If course unlock strategy is SEQUENTIAL, check if prior module is fully completed
-    const currentCourse = this.course();
-    if (currentCourse?.unlock_strategy === 'SEQUENTIAL') {
-      const allMods = this.modules();
-      const currentIndex = allMods.findIndex((m) => m.id === mod.id);
-      if (currentIndex > 0) {
-        const prevMod = allMods[currentIndex - 1];
-        const prevContents = this.moduleContentsMap[prevMod.id!];
-        if (prevContents && prevContents.length > 0) {
-          const completed = this.completedContents();
-          const allPrevCompleted = prevContents.every((c) => completed.has(c.id!));
-          if (!allPrevCompleted) {
-            return false;
-          }
+    const effective = EnrollmentStatusCalculator.calculate(
+      enrollment.payment_plan_status || enrollment.status,
+      enrollment.next_due_date
+    );
+    this.enrollmentEffectiveStatus.set(effective);
+    this.isGracePeriod.set(effective === 'grace_period');
+    this.isBlocked.set(effective === 'suspended' || effective === 'pending_payment');
+  }
+
+  private async loadContents(modules: Module[]): Promise<void> {
+    const canPreview = this.canPreviewLocked();
+    const loadable = modules.filter(
+      (module): module is Module & { id: string } =>
+        !!module.id && (canPreview || !this.isDateLocked(module))
+    );
+
+    const results = await Promise.allSettled(
+      loadable.map(async (module) => {
+        const result = await firstValueFrom(this.coursesService.getModuleContents(module.id));
+        if (result.error) {
+          throw result.error;
         }
+        return [module.id, result.data ?? []] as const;
+      })
+    );
+
+    const nextMap: Record<string, ModuleContent[]> = {};
+    let failed = false;
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        nextMap[result.value[0]] = result.value[1];
+      } else {
+        failed = true;
       }
     }
 
-    return true;
+    this.contentsMap.set(nextMap);
+    this.contentsError.set(failed);
   }
 
-  /** Formats an ISO date string to a human-readable date (es-AR locale) */
+  private async loadProgress(courseId: string, email: string): Promise<void> {
+    try {
+      const result = await firstValueFrom(
+        this.coursesService.getCourseProgress(courseId, email || undefined)
+      );
+      if (result.data) {
+        this.completedContents.set(new Set(result.data.completed_contents));
+        this.certificateId.set(result.data.certificate_id ?? null);
+      }
+    } catch {
+      // El progreso local (contenidos ya cargados) sigue siendo utilizable.
+    }
+  }
+
+  // --- Módulos ---
+
+  /** Compatibilidad con la lógica previa: indica si el módulo está habilitado. */
+  isModuleUnlocked(module: Module | null | undefined): boolean {
+    if (!module) return false;
+    const view = this.moduleViews().find((item) => item.id === module.id);
+    return view ? !view.locked : false;
+  }
+
+  isDateLocked(module: Module | null | undefined): boolean {
+    if (!module?.unlock_date) return false;
+    const unlockTime = new Date(module.unlock_date).getTime();
+    return Number.isFinite(unlockTime) && unlockTime > Date.now();
+  }
+
+  onModuleSelected(moduleId: string): void {
+    this.expandedModuleId.set(moduleId);
+  }
+
+  toggleModule(moduleId: string): void {
+    this.expandedModuleId.set(this.expandedModuleId() === moduleId ? null : moduleId);
+  }
+
+  scrollToModule(moduleId: string, event?: Event): void {
+    event?.preventDefault();
+    this.expandedModuleId.set(moduleId);
+
+    if (typeof document === 'undefined') return;
+    const target = document.getElementById(`module-${moduleId}`);
+    // jsdom (tests) no implementa scrollIntoView: se ignora sin romper.
+    if (typeof target?.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  private firstOpenModuleId(modules: Module[]): string | null {
+    const open = modules.find((module) => !!module.id && !this.isDateLocked(module));
+    return open?.id ?? modules[0]?.id ?? null;
+  }
+
+  private buildUnlockNote(
+    module: Module,
+    dateLocked: boolean,
+    sequenceLocked: boolean,
+    blocked: boolean
+  ): string {
+    if (dateLocked) {
+      const date = this.formatUnlockDate(module.unlock_date);
+      return date ? `Disponible el ${date}` : 'Disponible próximamente';
+    }
+    if (sequenceLocked) {
+      return 'Se habilita al completar el módulo anterior';
+    }
+    if (blocked) {
+      return 'Acceso suspendido hasta regularizar tu cuota';
+    }
+    return 'Disponible próximamente';
+  }
+
   formatUnlockDate(iso: string | null | undefined): string {
     if (!iso) return '';
-    return new Date(iso).toLocaleString('es-AR', {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString('es-AR', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -260,214 +547,390 @@ export class StudentCampusPage implements OnInit {
     });
   }
 
-  formatTimer(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  moduleStatusLabel(view: CampusModuleView): string {
+    if (view.locked) return 'Bloqueado';
+    if (view.total === 0) return 'Sin materiales';
+    if (view.completed === view.total) return 'Completado';
+    if (view.completed > 0) return 'En curso';
+    return 'Sin comenzar';
+  }
+
+  // --- Recursos ---
+
+  resourceHref(resource: ModuleContent): string | null {
+    if (resource.type === 'text') return null;
+    const url = (resource.url ?? '').trim();
+    if (!url || url === '#') return null;
+    return url;
+  }
+
+  resourceTitle(resource: ModuleContent): string {
+    return resource.title?.trim() || this.getTypeLabel(resource.type);
+  }
+
+  isCompleted(contentId: string | undefined): boolean {
+    return !!contentId && this.completedContents().has(contentId);
+  }
+
+  isMarking(contentId: string | undefined): boolean {
+    return !!contentId && !!this.markingCompleted()[contentId];
   }
 
   getTypeLabel(type: string): string {
     switch (type) {
       case 'video':
-        return 'Video Clase';
+        return 'Video clase';
       case 'document':
-        return 'Material de Estudio';
+        return 'Material de estudio';
       case 'link':
-        return 'Enlace Externo';
+        return 'Enlace externo';
       case 'text':
         return 'Lectura';
       case 'exam':
         return 'Examen';
+      case 'image':
+        return 'Imagen';
       default:
         return 'Recurso';
     }
   }
 
-  markContentAsCompleted(contentId: string, event: Event) {
+  getTypeIcon(type: string): string {
+    switch (type) {
+      case 'video':
+        return 'fas fa-play';
+      case 'document':
+        return 'fas fa-file-pdf';
+      case 'link':
+        return 'fas fa-link';
+      case 'text':
+        return 'fas fa-align-left';
+      case 'exam':
+        return 'fas fa-clipboard-list';
+      case 'image':
+        return 'fas fa-image';
+      default:
+        return 'fas fa-paperclip';
+    }
+  }
+
+  getTypeTone(type: string): string {
+    switch (type) {
+      case 'video':
+        return 'bg-[#AB4948]/10 text-[#AB4948] dark:bg-[#AB4948]/20 dark:text-[#F0A79D]';
+      case 'document':
+        return 'bg-[#486EAB]/10 text-[#2F4C78] dark:bg-[#486EAB]/20 dark:text-[#9DBEEF]';
+      case 'link':
+        return 'bg-[#4CAA47]/12 text-[#2E6E2B] dark:bg-[#4CAA47]/20 dark:text-[#BBECB8]';
+      case 'exam':
+        return 'bg-[#6C5AA8]/12 text-[#4B3D7A] dark:bg-[#6C5AA8]/25 dark:text-[#C9BCF0]';
+      case 'text':
+        return 'bg-[#C07C2B]/12 text-[#8A5A16] dark:bg-[#C07C2B]/20 dark:text-[#F0C48C]';
+      default:
+        return 'bg-[#5B6B57]/10 text-[#5B6B57] dark:bg-white/10 dark:text-[#BDC0C1]';
+    }
+  }
+
+  markContentAsCompleted(contentId: string, event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+
     if (this.isBlocked()) {
-      this.toastService.show('Tu membresÃ­a estÃ¡ vencida o suspendida. Renueva tu membresÃ­a para continuar.', 'error');
+      this.toastService.show(
+        'Tu membresía está vencida o suspendida. Renueva tu membresía para continuar.',
+        'error'
+      );
       return;
     }
     if (this.completedContents().has(contentId)) return;
 
-    this.markingCompleted.update((v) => ({ ...v, [contentId]: true }));
-    this.coursesService.markContentCompleted(contentId).subscribe((res) => {
-      this.markingCompleted.update((v) => ({ ...v, [contentId]: false }));
-      if (!res.error && res.data) {
-        this.progress.set(res.data.progress);
-        const newSet = new Set(this.completedContents());
-        newSet.add(contentId);
-        this.completedContents.set(newSet);
+    this.markingCompleted.update((state) => ({ ...state, [contentId]: true }));
+    this.coursesService.markContentCompleted(contentId).subscribe({
+      next: (res) => {
+        this.markingCompleted.update((state) => ({ ...state, [contentId]: false }));
+        if (res.error || !res.data) {
+          this.toastService.show('No pudimos guardar tu progreso. Intentá nuevamente.', 'error');
+          return;
+        }
+        if (typeof res.data.progress === 'number') {
+          this.serverProgress.set(res.data.progress);
+        }
+        const updated = new Set(this.completedContents());
+        updated.add(contentId);
+        this.completedContents.set(updated);
         if (res.data.certificate_id) {
           this.certificateId.set(res.data.certificate_id);
         }
-      }
-    });
-  }
-
-  payMembership() {
-    this.isSubscribing.set(true);
-    this.academySubscriptionService.createSubscriptionPreference({
-      backUrl: typeof window !== 'undefined' ? window.location.href.split('?')[0] : undefined
-    }).subscribe({
-      next: (res) => {
-        this.isSubscribing.set(false);
-        if (res.success && res.init_point) {
-          if (typeof window !== 'undefined') {
-            window.location.href = res.init_point;
-          }
-        } else {
-          this.toastService.show(res.error || 'Error al conectar con Mercado Pago', 'error');
-        }
       },
       error: () => {
-        this.isSubscribing.set(false);
-        this.toastService.show('Error al iniciar suscripciÃ³n', 'error');
-      }
+        this.markingCompleted.update((state) => ({ ...state, [contentId]: false }));
+        this.toastService.show('No pudimos guardar tu progreso. Intentá nuevamente.', 'error');
+      },
     });
   }
 
-  // --- Exam Logic ---
+  onAvatarError(): void {
+    this.avatarFailed.set(true);
+  }
 
-  openExam(resource: ModuleContent) {
+  // --- Examen ---
+
+  openExam(resource: ModuleContent): void {
     if (this.isBlocked()) {
-      this.toastService.show('Tu membresÃ­a estÃ¡ vencida o suspendida. Renueva tu membresÃ­a para continuar.', 'error');
+      this.toastService.show(
+        'Tu membresía está vencida o suspendida. Renueva tu membresía para continuar.',
+        'error'
+      );
       return;
     }
-    this.activeExam = resource;
+
+    this.activeExam.set(resource);
     this.examResult.set(null);
     this.activeExamAnswers = {};
     this.examLoading.set(true);
 
-    // Restore saved answers from localStorage if any
-    try {
-      const savedAnswers = localStorage.getItem(`exam_answers_${resource.id}`);
-      if (savedAnswers) {
-        this.activeExamAnswers = JSON.parse(savedAnswers);
+    const storage = this.storage;
+    if (storage && resource.id) {
+      try {
+        const saved = storage.getItem(`exam_answers_${resource.id}`);
+        if (saved) {
+          this.activeExamAnswers = JSON.parse(saved) as Record<string, number>;
+        }
+      } catch {
+        // Respuestas previas corruptas: se empieza de cero.
       }
-    } catch (e) {
-      console.warn('Could not restore saved exam answers', e);
     }
 
-    // Timer setup
-    const timeLimitMinutes = (resource.metadata as { time_limit_minutes?: number } | undefined)?.time_limit_minutes || 15;
+    const metadata = resource.metadata as { time_limit_minutes?: number } | undefined;
+    const timeLimitMinutes = metadata?.time_limit_minutes || 15;
     const totalSeconds = timeLimitMinutes * 60;
     const storageKey = `exam_start_${resource.id}`;
-    let startTime = Number(localStorage.getItem(storageKey));
-    if (!startTime || isNaN(startTime)) {
+    let startTime = 0;
+
+    if (storage) {
+      const stored = Number(storage.getItem(storageKey));
+      if (Number.isFinite(stored) && stored > 0) {
+        startTime = stored;
+      } else {
+        startTime = Date.now();
+        storage.setItem(storageKey, String(startTime));
+      }
+    } else {
       startTime = Date.now();
-      localStorage.setItem(storageKey, String(startTime));
     }
 
     const elapsed = Math.floor((Date.now() - startTime) / 1000);
     const remaining = Math.max(0, totalSeconds - elapsed);
     this.examTimeRemaining.set(remaining);
 
-    if (this.timerInterval) {
-      clearInterval(this.timerInterval);
-    }
+    this.clearExamTimer();
 
     if (remaining <= 0) {
       this.toastService.show('El tiempo para este examen ha expirado.', 'info');
     } else {
       this.timerInterval = setInterval(() => {
-        const curr = this.examTimeRemaining();
-        if (curr === null || curr <= 1) {
-          if (this.timerInterval) clearInterval(this.timerInterval);
+        const current = this.examTimeRemaining();
+        if (current === null || current <= 1) {
+          this.clearExamTimer();
           this.examTimeRemaining.set(0);
-          this.toastService.show('Â¡Tiempo agotado! Enviando examen automÃ¡ticamente...', 'info');
+          this.toastService.show('¡Tiempo agotado! Enviando examen automáticamente...', 'info');
           this.submitExam();
         } else {
-          this.examTimeRemaining.set(curr - 1);
+          this.examTimeRemaining.set(current - 1);
         }
       }, 1000);
     }
 
-    this.coursesService.getExamQuestions(resource.id!).subscribe((res) => {
+    const contentId = resource.id;
+    if (!contentId) {
       this.examLoading.set(false);
-      this.activeExamQuestions.set(res.data || []);
+      this.activeExamQuestions.set([]);
+      return;
+    }
+
+    this.coursesService.getExamQuestions(contentId).subscribe((res) => {
+      this.examLoading.set(false);
+      this.activeExamQuestions.set(res.data ?? []);
     });
   }
 
-  onAnswerChange(questionId: string, optionIndex: number) {
+  onAnswerChange(questionId: string, optionIndex: number): void {
     this.activeExamAnswers[questionId] = optionIndex;
-    if (this.activeExam?.id) {
-      try {
-        localStorage.setItem(`exam_answers_${this.activeExam.id}`, JSON.stringify(this.activeExamAnswers));
-      } catch (e) {
-        console.warn('Could not save exam answers', e);
-      }
+    const storage = this.storage;
+    const examId = this.activeExam()?.id;
+    if (!storage || !examId) return;
+    try {
+      storage.setItem(`exam_answers_${examId}`, JSON.stringify(this.activeExamAnswers));
+    } catch {
+      // Sin persistencia local: el examen sigue funcionando en memoria.
     }
   }
 
-  closeExam() {
+  closeExam(): void {
     if (this.submittingExam()) return;
-    if (this.timerInterval) {
-      clearInterval(this.timerInterval);
-      this.timerInterval = null;
-    }
-    this.activeExam = null;
+    this.clearExamTimer();
+    this.activeExam.set(null);
+    this.examResult.set(null);
+    this.examTimeRemaining.set(null);
   }
 
-  submitExam() {
-    if (!this.activeExam) return;
+  submitExam(): void {
+    const exam = this.activeExam();
+    if (!exam?.id) return;
 
-    if (this.timerInterval) {
-      clearInterval(this.timerInterval);
-      this.timerInterval = null;
-    }
+    this.clearExamTimer();
 
     const questions = this.activeExamQuestions();
     const timeRemaining = this.examTimeRemaining();
-    // Only check if all answered if time hasn't expired
     if (timeRemaining !== 0) {
-      for (const q of questions) {
-        if (this.activeExamAnswers[q.id] === undefined) {
-          this.toastService.show(
-            'Por favor, responde a todas las preguntas antes de entregar el examen.',
-            'info'
-          );
-          return;
-        }
+      const unanswered = questions.some(
+        (question) => this.activeExamAnswers[question.id] === undefined
+      );
+      if (unanswered) {
+        this.toastService.show(
+          'Por favor, responde a todas las preguntas antes de entregar el examen.',
+          'info'
+        );
+        return;
       }
     }
 
     this.submittingExam.set(true);
-
-    const payload = Object.keys(this.activeExamAnswers).map((qId) => ({
-      question_id: qId,
-      selected_index: this.activeExamAnswers[qId],
+    const examId = exam.id;
+    const payload = Object.keys(this.activeExamAnswers).map((questionId) => ({
+      question_id: questionId,
+      selected_index: this.activeExamAnswers[questionId],
     }));
 
-    const examId = this.activeExam.id!;
-
-    this.coursesService
-      .submitExam(examId, payload)
-      .subscribe((res) => {
+    this.coursesService.submitExam(examId, payload).subscribe({
+      next: (res) => {
         this.submittingExam.set(false);
-        // Clean up storage
-        localStorage.removeItem(`exam_start_${examId}`);
-        localStorage.removeItem(`exam_answers_${examId}`);
+        const storage = this.storage;
+        if (storage) {
+          storage.removeItem(`exam_start_${examId}`);
+          storage.removeItem(`exam_answers_${examId}`);
+        }
 
         if (res.error) {
-          const errMsg = typeof res.error === 'string' ? res.error : (res.error as { message?: string })?.message || 'Error desconocido';
-          this.toastService.show('Error al enviar el examen: ' + errMsg, 'error');
-        } else {
-          this.examResult.set(res.data);
-          const data = res.data as { progress?: { progress: number; certificate_id?: string } } | null;
-          // Update progress if passed
-          if (data?.progress) {
-            this.progress.set(data.progress.progress);
-            const newSet = new Set(this.completedContents());
-            newSet.add(examId);
-            this.completedContents.set(newSet);
-            if (data.progress.certificate_id) {
-              this.certificateId.set(data.progress.certificate_id);
-            }
-          }
+          this.toastService.show('Error al enviar el examen: ' + this.describeError(res.error), 'error');
+          return;
         }
-      });
+
+        this.examResult.set(res.data);
+
+        const examProgress = (res.data?.progress ?? null) as ExamProgressPayload | null;
+        if (typeof examProgress?.progress === 'number') {
+          this.serverProgress.set(examProgress.progress);
+        }
+        if (examProgress?.certificate_id) {
+          this.certificateId.set(examProgress.certificate_id);
+        }
+        if (res.data?.passed) {
+          const updated = new Set(this.completedContents());
+          updated.add(examId);
+          this.completedContents.set(updated);
+        }
+      },
+      error: () => {
+        this.submittingExam.set(false);
+        this.toastService.show('No pudimos enviar el examen. Intentá nuevamente.', 'error');
+      },
+    });
+  }
+
+  formatTimer(seconds: number): string {
+    const safeSeconds = Math.max(0, Math.floor(seconds));
+    const minutes = Math.floor(safeSeconds / 60);
+    const rest = safeSeconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${rest.toString().padStart(2, '0')}`;
+  }
+
+  // --- Utilidades ---
+
+  private clearExamTimer(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+  }
+
+  private get storage(): Storage | null {
+    try {
+      return typeof window !== 'undefined' ? window.localStorage : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private resolveAssetUrl(url: string | null | undefined): string | null {
+    const trimmed = (url ?? '').trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('http') || trimmed.startsWith('/')) {
+      return trimmed;
+    }
+    return `/${trimmed}`;
+  }
+
+  /** Compatibilidad con la plantilla anterior. */
+  getImageSrc(url: string | null | undefined): string {
+    return this.resolveAssetUrl(url) ?? DEFAULT_COURSE_IMAGE;
+  }
+
+  private clampPercent(value: number): number {
+    return Math.max(0, Math.min(100, Math.round(value)));
+  }
+
+  private buildDescriptionBlocks(raw: string | null | undefined): string[] {
+    const text = (raw ?? '').replace(/\r\n/g, '\n').trim();
+    if (!text) return [];
+
+    const blocks: string[] = [];
+    const paragraphs = text.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean);
+
+    for (const paragraph of paragraphs) {
+      const lines = paragraph
+        .split('\n')
+        .map((line) => line.replace(/^[-•*]\s*/, '').trim())
+        .filter(Boolean);
+
+      if (lines.length > 1) {
+        blocks.push(...lines);
+        continue;
+      }
+      if (paragraph.length <= MAX_BLOCK_LENGTH) {
+        blocks.push(paragraph);
+        continue;
+      }
+      blocks.push(...this.splitSentences(paragraph));
+    }
+
+    return blocks.slice(0, MAX_DESCRIPTION_BLOCKS);
+  }
+
+  private splitSentences(paragraph: string): string[] {
+    const sentences = paragraph.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) ?? [paragraph];
+    const chunks: string[] = [];
+    let current = '';
+
+    for (const sentence of sentences) {
+      if (current && (current + sentence).trim().length > MAX_BLOCK_LENGTH) {
+        chunks.push(current.trim());
+        current = sentence;
+      } else {
+        current += sentence;
+      }
+    }
+    if (current.trim()) {
+      chunks.push(current.trim());
+    }
+    return chunks;
+  }
+
+  private describeError(error: unknown): string {
+    if (error instanceof Error && error.message) return error.message;
+    if (typeof error === 'string' && error.trim()) return error;
+    const message = (error as { message?: unknown } | null)?.message;
+    if (typeof message === 'string' && message.trim()) return message;
+    return 'No pudimos cargar el aula virtual. Revisá tu conexión e intentá de nuevo.';
   }
 }

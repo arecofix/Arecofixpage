@@ -4,7 +4,8 @@ import {
 } from '../entities/course.entity';
 
 export class EnrollmentStatusCalculator {
-  private static readonly GRACE_PERIOD_DAYS = 7;
+  /** Días de gracia posteriores al vencimiento antes de suspender la inscripción. */
+  public static readonly GRACE_PERIOD_DAYS = 7;
 
   /**
    * Calculates effective enrollment status mirroring the PostgreSQL
@@ -28,6 +29,13 @@ export class EnrollmentStatusCalculator {
     }
     if (normalizedStatus === 'scholarship') {
       return 'scholarship';
+    }
+    // Un estado explícito de suspensión/mora no debe "reactivarse" por falta de fecha.
+    if (normalizedStatus === 'suspended' || normalizedStatus === 'overdue') {
+      return 'suspended';
+    }
+    if (normalizedStatus === 'grace_period' && !nextDueDate) {
+      return 'grace_period';
     }
 
     // If no due date is defined, return base status (e.g. pending_payment / active)
@@ -58,6 +66,30 @@ export class EnrollmentStatusCalculator {
     }
 
     return 'suspended';
+  }
+
+  /**
+   * Fecha límite del período de gracia. Es la única fuente de verdad de la
+   * regla: la interfaz no debe volver a sumar días por su cuenta.
+   */
+  public static graceDeadline(
+    nextDueDate: Date | string | null | undefined
+  ): Date | null {
+    if (!nextDueDate) {
+      return null;
+    }
+
+    const dueDate = nextDueDate instanceof Date
+      ? new Date(nextDueDate.getTime())
+      : new Date(nextDueDate);
+
+    if (Number.isNaN(dueDate.getTime())) {
+      return null;
+    }
+
+    const deadline = new Date(dueDate.getTime());
+    deadline.setDate(deadline.getDate() + EnrollmentStatusCalculator.GRACE_PERIOD_DAYS);
+    return deadline;
   }
 }
 

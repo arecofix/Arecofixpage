@@ -7,7 +7,14 @@ module.exports = {
     '<rootDir>/node_modules/',
     '<rootDir>/dist/',
     '<rootDir>/cypress/',
-    '<rootDir>/e2e-playwright/'  // ⬅️ ESTO ES LO QUE FALTABA
+    '<rootDir>/e2e-playwright/',  // ⬅️ ESTO ES LO QUE FALTABA
+    // Snapshots de releases anteriores: son copias del código, no fuentes del
+    // proyecto. Si se ejecutan, sus specs duplicados fallan por configuración
+    // desactualizada y tapan los resultados reales.
+    '<rootDir>/.release-stock-rpc/',
+    '<rootDir>/release-artifacts/',
+    // Workers tests usan `node:test`, no Jest.
+    '<rootDir>/cloudflare/'
   ],
 
   coverageDirectory: 'coverage',

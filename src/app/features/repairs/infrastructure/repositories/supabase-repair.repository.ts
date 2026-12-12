@@ -143,39 +143,54 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
     override update(id: string, repair: Partial<Repair>): Observable<Repair> {
         const dbPayload = RepairOrderMapper.mapUpdateToDb(repair);
         const tenantId = this.tenantService.getTenantId();
+        const nextStatusId = (repair as Partial<Repair>).current_status_id;
 
-        return from(
-            this.supabase
-                .from(this.tableName)
-                .update(dbPayload)
-                .eq('id', id)
-                .eq('tenant_id', tenantId)
-        ).pipe(
-            switchMap(async (res: { error?: unknown }) => {
-                const updateError = (res as { error?: { code?: string; message?: string } })?.error;
+        return from(this.getPersistedStatusId(id, tenantId)).pipe(
+            switchMap(async (previousStatusId) => {
+                if (Object.keys(dbPayload).length > 0) {
+                    const res = await this.supabase
+                        .from(this.tableName)
+                        .update(dbPayload)
+                        .eq('id', id)
+                        .eq('tenant_id', tenantId)
+                        .select('id');
 
-                if (updateError) {
-                    const code = (updateError as { code?: string }).code ?? '';
-                    const message = (updateError as { message?: string }).message ?? '';
+                    const updateError = (res as { error?: { code?: string; message?: string } })?.error;
+                    const updatedRows = (res as { data?: Array<{ id: string }> | null })?.data;
 
-                    const isBrokenTrigger = code === '42P01' && message.includes('repair_statuses');
-                    const isPostgrest116 = code === 'PGRST116';
+                    if (updateError) {
+                        const code = updateError.code ?? '';
+                        const message = updateError.message ?? '';
 
-                    if (isBrokenTrigger) {
-                        console.warn('⚠️ [DB Trigger Broken] Saltando trigger de historial obsoleto. Iniciando bypass...');
-                        await this._updateViaRpcBypass(id, dbPayload, tenantId);
-                    } else if (!isPostgrest116) {
-                        throw updateError;
+                        const isBrokenTrigger = code === '42P01' && message.includes('repair_statuses');
+                        const isPostgrest116 = code === 'PGRST116';
+
+                        if (isBrokenTrigger) {
+                            console.warn('⚠️ [DB Trigger Broken] Saltando trigger de historial obsoleto. Iniciando bypass...');
+                            await this._updateViaRpcBypass(id, dbPayload, tenantId);
+                        } else if (!isPostgrest116) {
+                            throw updateError;
+                        }
+                    } else if (!updatedRows || updatedRows.length === 0) {
+                        // PostgREST does not return an error when RLS (or the tenant
+                        // filter) silently excludes the row. Reporting success here
+                        // produced impossible "ghost" edits, so we fail loudly.
+                        throw new Error(
+                            'No se pudo actualizar la reparación: la orden no existe o no tenés permisos sobre su sucursal.'
+                        );
                     }
                 }
 
-                // Log status change (proactive)
-                const repairRecord = repair as unknown as Record<string, unknown>;
-                if ((repair as Partial<Repair>).current_status_id) {
-                    await this.logStatusChange(id, (repair as Partial<Repair>).current_status_id!, repairRecord['technician_notes'] as string);
+                // History is only meaningful when the status actually transitions.
+                // The edit form always sends current_status_id, so logging on mere
+                // presence used to create duplicate history rows on every save.
+                if (nextStatusId !== undefined && Number(nextStatusId) !== Number(previousStatusId)) {
+                    const repairRecord = repair as unknown as Record<string, unknown>;
+                    await this.logStatusChange(id, nextStatusId, repairRecord['technician_notes'] as string);
                 }
 
                 // Sync collections
+                const repairRecord = repair as unknown as Record<string, unknown>;
                 if (repairRecord['parts'] !== undefined) await this.syncParts(id, repairRecord['parts'] as RepairPart[] || []);
                 if (repairRecord['images'] !== undefined) await this.syncImages(id, repairRecord['images'] as string[] || []);
 
@@ -183,6 +198,28 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
                 return repair as Repair;
             })
         );
+    }
+
+    /**
+     * Reads the persisted status so callers can detect real transitions.
+     * Returns null when the row cannot be read (it will be surfaced by the update).
+     */
+    private async getPersistedStatusId(id: string, tenantId: string): Promise<number | null> {
+        try {
+            const { data, error } = await this.supabase
+                .from(this.tableName)
+                .select('current_status_id')
+                .eq('id', id)
+                .eq('tenant_id', tenantId)
+                .maybeSingle();
+
+            if (error || !data) return null;
+
+            const status = Number((data as { current_status_id?: number }).current_status_id);
+            return Number.isFinite(status) ? status : null;
+        } catch {
+            return null;
+        }
     }
 
     /**

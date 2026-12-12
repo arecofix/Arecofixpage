@@ -40,7 +40,7 @@
               <div class="alert alert-warning text-sm rounded-xl">
                 <i class="fas fa-exclamation-triangle"></i>
                 <span
-                  >Este curso no tiene mÃ³dulos creados. EdÃ­talo primero para
+                  >Este curso no tiene módulos creados. Edítalo primero para
                   agregar el temario.</span
                 >
               </div>
@@ -149,7 +149,7 @@
                     </div>
                   </div>
 
-                  <!-- â”€â”€ DRIP CONTENT PANEL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+                  <!-- ── DRIP CONTENT PANEL ────────────────────────────── -->
                   <div
                     class="rounded-xl border p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4"
                     [class.border-emerald-200]="
@@ -235,7 +235,7 @@
                             Programado
                           </p>
                           <p class="text-xs text-amber-600 dark:text-amber-500">
-                            Se habilitarÃ¡ el
+                            Se habilitará el
                             {{
                               formatUnlockDate(
                                 $safeNavigationMigration(
@@ -258,7 +258,7 @@
                             Bloqueado
                           </p>
                           <p class="text-xs text-slate-400">
-                            Sin fecha programada â€” los alumnos no pueden acceder
+                            Sin fecha programada — los alumnos no pueden acceder
                             al contenido
                           </p>
                         </div>
@@ -313,7 +313,7 @@
                       </button>
                     </div>
                   </div>
-                  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+                  <!-- ──────────────────────────────────────────────────── -->
                 </div>
 
                 <div class="p-6 space-y-4 bg-slate-50 dark:bg-slate-800/50">
@@ -331,7 +331,7 @@
                         class="fas fa-box-open text-4xl text-slate-300 dark:text-slate-600 mb-3"
                       ></i>
                       <p class="text-slate-500 font-medium">
-                        No hay recursos en este mÃ³dulo.
+                        No hay recursos en este módulo.
                       </p>
                       <p class="text-xs text-slate-400 mt-1">
                         Haz clic en "Agregar Recurso" para comenzar.
@@ -384,7 +384,7 @@
                               type="text"
                               [(ngModel)]="content.title"
                               class="input input-sm border-slate-200 dark:border-slate-700 focus:border-blue-500 w-full font-bold text-gray-900 dark:text-white"
-                              placeholder="TÃ­tulo del recurso..."
+                              placeholder="Título del recurso..."
                             />
                           </div>
 
@@ -395,7 +395,7 @@
                                 type="text"
                                 [(ngModel)]="content.url"
                                 class="input input-sm border-slate-200 dark:border-slate-700 text-xs w-full text-slate-500"
-                                placeholder="URL del archivo (o sÃºbelo usando el botÃ³n)"
+                                placeholder="URL del archivo (o súbelo usando el botón)"
                               />
 
                               <label
@@ -414,7 +414,7 @@
                             <textarea
                               [(ngModel)]="content.url"
                               class="textarea textarea-bordered border-slate-200 dark:border-slate-700 w-full text-sm h-24"
-                              placeholder="Escribe el contenido aquÃ­..."
+                              placeholder="Escribe el contenido aquí..."
                             ></textarea>
                           } @else if (content.type === 'exam') {
                             <div class="flex items-center gap-3">
@@ -505,7 +505,7 @@
               >
                 <i class="fas fa-hand-pointer text-5xl mb-4 opacity-20"></i>
                 <p class="font-medium text-lg">
-                  Selecciona un MÃ³dulo del Temario
+                  Selecciona un Módulo del Temario
                 </p>
                 <p class="text-sm mt-1">
                   Para visualizar y gestionar sus recursos educativos.
@@ -541,7 +541,7 @@
               <div class="form-control">
                 <label class="label"
                   ><span class="label-text font-bold"
-                    >Puntaje mÃ­nimo para aprobar (%)</span
+                    >Puntaje mínimo para aprobar (%)</span
                   ></label
                 >
                 <input
@@ -555,7 +555,7 @@
               <div class="form-control">
                 <label class="label"
                   ><span class="label-text font-bold"
-                    >Tiempo lÃ­mite (minutos)</span
+                    >Tiempo límite (minutos)</span
                   ></label
                 >
                 <input
@@ -601,7 +601,7 @@
                       type="text"
                       [(ngModel)]="q.question_text"
                       class="input input-bordered w-full"
-                      placeholder="Ej: Â¿QuÃ© es HTML?"
+                      placeholder="Ej: ¿Qué es HTML?"
                     />
                   </div>
 
@@ -631,7 +631,7 @@
                             trackOptionChange(q, optIndex, $event)
                           "
                           class="input input-sm input-bordered w-full max-w-md"
-                          placeholder="OpciÃ³n..."
+                          placeholder="Opción..."
                         />
                         <button
                           class="btn btn-xs btn-ghost text-red-400"
@@ -646,7 +646,7 @@
                       class="btn btn-xs btn-outline mt-2"
                       (click)="addOption(q)"
                     >
-                      <i class="fas fa-plus"></i> AÃ±adir opciÃ³n
+                      <i class="fas fa-plus"></i> Añadir opción
                     </button>
                   </div>
                 </div>
@@ -658,7 +658,7 @@
                 class="btn btn-outline btn-block border-dashed"
                 (click)="addQuestion()"
               >
-                <i class="fas fa-plus"></i> AÃ±adir Nueva Pregunta
+                <i class="fas fa-plus"></i> Añadir Nueva Pregunta
               </button>
             </div>
 

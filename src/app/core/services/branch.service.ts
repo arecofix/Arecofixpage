@@ -174,6 +174,25 @@ export class BranchService {
   }
 
   /**
+   * Resolves the data scope used by every admin surface (dashboard KPIs, listings, summaries).
+   * Single source of truth so a KPI and its detail table can never disagree:
+   *  1. An explicitly selected branch in the UI always wins.
+   *  2. super_admin / tenant_owner without a selection operate globally (null = all branches).
+   *  3. Any other role is restricted to its assigned branch.
+   */
+  resolveAdminScopeBranchId(profile?: { role?: string | null; branch_id?: string | null } | null): string | null {
+    const contextId = this.getCurrentBranchId();
+    if (contextId) return contextId;
+
+    const currentProfile = profile ?? this.auth.getCurrentProfile();
+    const role = currentProfile?.role;
+
+    if (this.auth.isSuperAdmin() || role === 'tenant_owner') return null;
+
+    return currentProfile?.branch_id || null;
+  }
+
+  /**
    * Obtiene la información completa de una sucursal basándose en su slug
    */
   async getBranchBySlug(slug: string): Promise<Branch | null> {

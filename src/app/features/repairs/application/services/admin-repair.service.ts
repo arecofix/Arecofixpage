@@ -18,7 +18,6 @@ import { CustomerSnapshot } from '@app/domain/events/types/customer-snapshot';
 import { RepairItemSnapshot } from '@app/domain/events/types/repair-item-snapshot';
 import { RepairTotalsSnapshot } from '@app/domain/events/types/repair-totals-snapshot';
 import { CustomerService } from '@app/features/customers/application/services/customer.service';
-import { BranchContextService } from '@app/core/services/branch-context.service';
 import { BranchService } from '@app/core/services/branch.service';
 import { WhatsappService } from '@app/core/services/whatsapp.service';
 import { RepairWorkflowService } from './repair-workflow.service';
@@ -32,7 +31,6 @@ export class AdminRepairService {
     private repository = inject(RepairRepository);
     private auth = inject(AuthService);
     private eventBus = inject(IEventBus);
-    private branchContextService = inject(BranchContextService);
     private branchService = inject(BranchService);
     private customerService = inject(CustomerService);
     private whatsappService = inject(WhatsappService);
@@ -65,14 +63,13 @@ export class AdminRepairService {
  
         const profile = await this.auth.getUserProfile(user.id);
         
-        // Priority: 
-        // 1. Global context from sidebar (SuperAdmins)
-        // 2. Fixed branch from profile (Staff)
-        const contextBranchId = this.branchContextService.getBranchId();
-        const branch_id = contextBranchId || profile?.branch_id;
+        // Single scope resolution shared with the dashboard: an explicit branch
+        // wins, global roles without selection see the whole tenant, staff is
+        // always restricted to their assigned branch.
+        const branch_id = this.branchService.resolveAdminScopeBranchId(profile) ?? undefined;
  
         // Logic: If the selected branch is "Central", we also want to see repairs without branch_id (legacy)
-        const isCentral = await this.isCentralBranch(branch_id);
+        const isCentral = branch_id ? await this.isCentralBranch(branch_id) : false;
  
         return firstValueFrom(this.repository.getAdminList({ branch_id, includeOrphans: isCentral, limit, offset, searchTerm }));
     }
@@ -89,10 +86,9 @@ export class AdminRepairService {
         }
 
         const profile = await this.auth.getUserProfile(user.id);
-        const contextBranchId = this.branchContextService.getBranchId();
-        const branch_id = contextBranchId || profile?.branch_id;
+        const branch_id = this.branchService.resolveAdminScopeBranchId(profile) ?? undefined;
 
-        const isCentral = await this.isCentralBranch(branch_id);
+        const isCentral = branch_id ? await this.isCentralBranch(branch_id) : false;
 
         return firstValueFrom(this.repository.getWorkshopSummary(branch_id, isCentral, month, year));
     }
@@ -335,18 +331,33 @@ export class AdminRepairService {
             payload.device_id = originalRepair.device_id;
         }
 
-        // Logic: Set completed_at if status changes to final
-        if (payload.current_status_id && this.isFinalStatus(payload.current_status_id)) {
+        // Logic: Set completed_at only when the order actually transitions to a final
+        // status. Re-saving an already delivered order must never overwrite its
+        // original delivery timestamp.
+        const previousStatusId = Number(originalRepair.current_status_id);
+        const nextStatusId = payload.current_status_id !== undefined ? Number(payload.current_status_id) : undefined;
+        const statusChanged = nextStatusId !== undefined && nextStatusId !== previousStatusId;
+
+        if (statusChanged && this.isFinalStatus(nextStatusId)) {
             if (!payload.completed_at) {
                 payload.completed_at = new Date().toISOString();
             }
+        }
+
+        // Branch ownership is immutable after creation. The edit form resolves the
+        // admin's own branch, which used to silently reassign orders that belonged
+        // to another branch. Always preserve the original attribution here.
+        if (originalRepair.branch_id) {
+            payload.branch_id = originalRepair.branch_id;
+        } else {
+            delete payload.branch_id;
         }
 
         // [REFAC] Delegate to workflow service to handle stock reconciliation
         await this.repairWorkflowService.processUpdateRepair(id, payload);
 
         // [AUTOMATED NOTIFICATION] Status Change
-        if (originalRepair && payload.current_status_id && originalRepair.current_status_id !== payload.current_status_id) {
+        if (statusChanged) {
             const currentRepair = { ...originalRepair, ...payload };
             if (currentRepair.customer_phone) {
                 if (payload.current_status_id === RepairStatus.READY_FOR_PICKUP) {
