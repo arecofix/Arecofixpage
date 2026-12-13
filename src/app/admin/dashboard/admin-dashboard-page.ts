@@ -31,7 +31,6 @@ import { AdminProductService } from '@app/admin/products/services/admin-product.
 import { FinanceReportService } from '@app/features/analytics/application/services/finance-report.service';
 import { NumberUtils } from '@app/shared/utils/number.utils';
 import { Branch, BranchService } from '@app/core/services/branch.service';
-import { BranchContextService } from '@app/core/services/branch-context.service';
 import { FormsModule } from '@angular/forms';
 import { FinanceService } from '@app/features/finance/application/services/finance.service';
 import { NotificationService } from '@app/core/services/notification.service';
@@ -148,7 +147,7 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
 
   // Trend Charts
   public trendChartData?: ChartData<'bar'>;
-  public trendChartType: 'bar' = 'bar';
+  public trendChartType = 'bar' as const;
   public trendChartOptions: ChartConfiguration['options'] = {
     responsive: true,
     maintainAspectRatio: false,
@@ -172,7 +171,7 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
   };
 
   public revenueOriginChartData?: ChartData<'doughnut'>;
-  public revenueOriginChartType: 'doughnut' = 'doughnut';
+  public revenueOriginChartType = 'doughnut' as const;
   public revenueOriginChartOptions: ChartConfiguration<'doughnut'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
@@ -312,6 +311,12 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
 
   private branchService = inject(BranchService);
 
+  /**
+   * Active admin data scope. Shared with the repairs listing so KPIs and
+   * tables always query the same branch (or the whole tenant for global roles).
+   */
+  activeBranchId = computed(() => this.branchService.resolveAdminScopeBranchId());
+
   // Branches for SuperAdmin
   branches = signal<Branch[]>([]);
 
@@ -342,7 +347,6 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
     },
   };
 
-  private branchContextService = inject(BranchContextService);
   private loadStats$ = new Subject<string | undefined>();
   private loadMetrics$ = new Subject<{
     range: 'today' | '7days' | 'month' | 'year';
@@ -456,7 +460,7 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
 
     // React to branch changes globally
     effect(() => {
-      const branchId = this.branchContextService.currentBranchId();
+      const branchId = this.activeBranchId();
       if (!isPlatformBrowser(this.platformId) || !this.isDashboardMounted) return;
       this.loadStats$.next(branchId || undefined);
       this.loadBusinessMetrics(this.selectedRange(), branchId || undefined);
@@ -644,7 +648,7 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
     }
 
     const targetRange = range || this.selectedRange();
-    const activeBranchId = branchId !== undefined ? branchId : this.branchContextService.currentBranchId();
+    const activeBranchId = branchId !== undefined ? branchId : this.activeBranchId();
 
     this.loadMetrics$.next({
       range: targetRange,
@@ -704,7 +708,7 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
 
   onRangeChange(range: 'today' | '7days' | 'month' | 'year') {
     this.selectedRange.set(range);
-    const branchId = this.branchContextService.currentBranchId();
+    const branchId = this.activeBranchId();
     this.loadBusinessMetrics(range, branchId || undefined);
     this.loadAnalytics(range, branchId || undefined);
   }
@@ -718,10 +722,19 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Advanced analytics (top products, RFM, repairs by brand) are computed by
+   * `get_admin_dashboard_analytics`, which filters by neither tenant nor branch
+   * and is invoked with the service_role key. It is therefore a super-admin
+   * only view: a branch `admin` used to receive every tenant's numbers.
+   * Scoping it per tenant requires a new RPC signature (documented follow-up).
+   */
   loadAnalytics(range?: 'today' | '7days' | 'month' | 'year', branchId?: string) {
     if (!isPlatformBrowser(this.platformId)) return;
+    if (!this.isSuperAdmin()) return;
+
     const targetRange = range || this.selectedRange();
-    const activeBranchId = branchId !== undefined ? branchId : this.branchContextService.currentBranchId();
+    const activeBranchId = branchId !== undefined ? branchId : this.activeBranchId();
 
     this.loadAnalytics$.next({
       range: targetRange,
@@ -778,7 +791,7 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
 
   forceRetryStats() {
     this.loading.set(false);
-    const branchId = this.branchContextService.currentBranchId();
+    const branchId = this.activeBranchId();
     this.loadStats$.next(branchId || undefined);
     this.loadBusinessMetrics(this.selectedRange(), branchId || undefined);
   }
@@ -884,7 +897,7 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
 
     this.savingFinance.set(true);
     try {
-      const activeBranchId = this.branchContextService.currentBranchId();
+      const activeBranchId = this.activeBranchId();
 
       const payload = {
         amount: form.amount,

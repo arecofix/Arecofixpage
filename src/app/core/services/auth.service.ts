@@ -824,6 +824,22 @@ export class AuthService {
         }
 
         if (error) {
+          const message = String(error.message || '').toLowerCase();
+          const isInvalidRefreshToken =
+            message.includes('invalid refresh token') ||
+            message.includes('refresh token not found') ||
+            message.includes('refresh_token') ||
+            message.includes('token is expired') ||
+            message.includes('invalid jwt');
+
+          if (isInvalidRefreshToken) {
+            // Expected after the refresh token rotates or expires on another
+            // device: SupabaseService cleans the session once. Logging this as an
+            // error produced the "always broken" toast/banner on mobile.
+            this.logger.warn('[AuthService] Refresh token no longer valid; session will be cleared.', message);
+            return null;
+          }
+
           this.logger.error('Error refreshing session', error);
           return null;
         }
@@ -833,7 +849,9 @@ export class AuthService {
         return session;
       } catch (err) {
         clearTimeout(timeoutId);
-        this.logger.error('[AuthService] Exception or timeout in refreshSession', err);
+        // Timeouts and offline drops are expected on mobile networks; they are
+        // not fatal, so log as warning instead of error.
+        this.logger.warn('[AuthService] Exception or timeout in refreshSession', String((err as Error)?.message || err));
         return null;
       } finally {
         this.refreshInFlightPromise = null;

@@ -142,12 +142,11 @@ export class AdminLayout implements OnInit {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed()
       )
-      .subscribe((event: NavigationEnd) => {
+      .subscribe(() => {
         if (isPlatformBrowser(this.platformId)) {
           this.preferencesService.closeSidebar();
         }
         this.closeDrawerOnMobile();
-        this.handleSedeCentralRedirect(event);
       });
   }
 
@@ -185,16 +184,18 @@ export class AdminLayout implements OnInit {
     }
   }
 
-  private handleSedeCentralRedirect(event: NavigationEnd) {
-    const urlString = event.urlAfterRedirects || event.url;
-    const urlSegments = urlString.split('/').filter((s: string) => s);
-    const isSedeCentralUrl = urlSegments.length > 0 && urlSegments[0] === 'admin';
-
-    if (isSedeCentralUrl && this.branchService.getCurrentBranchId() !== null) {
-      this.branchService.setCurrentBranch(null);
-      this.updateBranding(null);
-    }
-  }
+  /**
+   * Keeps the shell branding aligned with the active admin scope.
+   * IMPORTANT: never clear the selected branch here. Doing it on every
+   * /admin/* navigation silently reset the scope to "global", so the dashboard
+   * and the repairs listing resolved different branches for the same session.
+   */
+  /**
+   * NOTE: the shell branding is driven by the effect() in the constructor, which
+   * tracks the active branch signal. That is why the previous per-navigation
+   * reset of the branch (which made the dashboard and the repairs list resolve
+   * different scopes) is gone: nothing needs to run on navigation.
+   */
 
   private ensureBranchInList(assignedBranch: Branch) {
     if (!this.branches().find((b) => b.id === assignedBranch.id)) {
@@ -205,12 +206,10 @@ export class AdminLayout implements OnInit {
   private handleAssignedBranchLogic(assignedBranch: Branch) {
     if (!this.isSuperAdmin()) {
       this.branchService.setCurrentBranch(assignedBranch);
-    } else {
-      const currentSelectedId = this.branchService.getCurrentBranchId();
-      if (!currentSelectedId) {
-        this.branchService.setCurrentBranch(assignedBranch);
-      }
     }
+    // Global roles stay on "Sede Central" (global scope) until they explicitly
+    // pick a branch; auto-assigning their profile branch caused the dashboard
+    // and the repairs list to disagree about the current scope.
   }
 
   // TrackBy estable

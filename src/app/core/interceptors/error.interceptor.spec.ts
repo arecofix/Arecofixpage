@@ -9,7 +9,7 @@ import {
   withInterceptors,
   withXhr,
 } from '@angular/common/http';
-import { globalErrorInterceptor } from './error.interceptor';
+import { globalErrorInterceptor, resetGlobalErrorToastDedupe } from './error.interceptor';
 import { NotificationService } from '../services/notification.service';
 import { LoggerService } from '../services/logger.service';
 
@@ -20,6 +20,7 @@ describe('globalErrorInterceptor (QA Network Protection)', () => {
   let mockLogger: any;
 
   beforeEach(() => {
+    resetGlobalErrorToastDedupe();
     mockNotification = { showError: jest.fn() };
     mockLogger = { error: jest.fn(), warn: jest.fn() };
 
@@ -43,14 +44,13 @@ describe('globalErrorInterceptor (QA Network Protection)', () => {
     httpMock.verify();
   });
 
-  it('should intercept 401 status code and gracefully notify session expiration', () => {
+  it('should treat 401 silently (session is recovered by AuthService) without a duplicate toast', () => {
     http.get('/api/secure-data').subscribe({
       next: () => fail('request should have failed with 401'),
       error: (err) => {
-        expect(mockLogger.error).toHaveBeenCalled();
-        expect(mockNotification.showError).toHaveBeenCalledWith(
-          'Tu sesión ha expirado.',
-        );
+        expect(mockLogger.warn).toHaveBeenCalledWith(expect.stringContaining('[Auth] 401'));
+        expect(mockLogger.error).not.toHaveBeenCalled();
+        expect(mockNotification.showError).not.toHaveBeenCalled();
       },
     });
 

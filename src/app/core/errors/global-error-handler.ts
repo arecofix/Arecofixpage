@@ -22,9 +22,62 @@ export class GlobalErrorHandler implements ErrorHandler {
     private notification = inject(NotificationService);
     private injector = inject(Injector);
 
+    private static readonly TOAST_DEDUPE_MS = 3000;
+    private lastToast = { key: '', at: 0 };
+
+    /**
+     * Shows a toast unless the exact same message was already shown a moment ago.
+     * Interceptors and callers frequently report the same failure twice.
+     */
+    private notifyOnce(type: 'error' | 'info', message: string): void {
+        const key = `${type}:${message}`;
+        const now = Date.now();
+        if (this.lastToast.key === key && now - this.lastToast.at < GlobalErrorHandler.TOAST_DEDUPE_MS) {
+            return;
+        }
+        this.lastToast = { key, at: now };
+        if (type === 'info') {
+            this.notification.showInfo(message);
+        } else {
+            this.notification.showError(message);
+        }
+    }
+
+    /**
+     * Session/token noise is expected after expired or rotated refresh tokens.
+     * AuthService/SupabaseService already recover silently; showing a generic
+     * error toast here is what made the mobile app look "always broken".
+     */
+    private isAuthNoise(error: unknown, errorString: string): boolean {
+        if (error instanceof HttpErrorResponse && error.status === 401) return true;
+
+        const tokens = [
+            'invalid refresh token',
+            'refresh token not found',
+            'refresh_token',
+            'error refreshing session',
+            'failed to refresh',
+            'token is expired',
+            'invalid jwt',
+            'jwt expired',
+            'jwseerror',
+            'invalid number of parts',
+            'authapierror',
+            'authsessionmissing',
+            'pgrst301',
+        ];
+        return tokens.some((token) => errorString.includes(token));
+    }
+
     handleError(error: any): void {
         const errorString = String(error?.message || error || '').toLowerCase();
-        
+
+        // 0. Auth/session failures are recovered by the auth layer, never toasted here
+        if (this.isAuthNoise(error, errorString)) {
+            this.logger.warn('Session/token error handled silently by the auth layer', errorString);
+            return;
+        }
+
         // 1. Detect Chunk Loading Errors (Common after new deploys in idle sessions)
         if (
             errorString.includes('loading chunk') || 
@@ -57,7 +110,7 @@ export class GlobalErrorHandler implements ErrorHandler {
         this.logger.warn('Chunk loading error detected. Forcing application reload...');
         
         const message = 'Se ha detectado una nueva versión de la aplicación. Cargando actualizaciones...';
-        this.notification.showInfo(message);
+        this.notifyOnce('info', message);
         
         // Wait a bit for the notification to be seen before reloading
         setTimeout(() => {
@@ -106,7 +159,7 @@ export class GlobalErrorHandler implements ErrorHandler {
                 message = `Error inesperado (${error.status}). Por favor intenta nuevamente.`;
         }
 
-        this.notification.showError(message);
+        this.notifyOnce('error', message);
     }
 
     /**
@@ -131,7 +184,7 @@ export class GlobalErrorHandler implements ErrorHandler {
             message = error.message || 'Ocurrió un error inesperado.';
         }
 
-        this.notification.showError(message);
+        this.notifyOnce('error', message);
     }
 
     /**
@@ -139,6 +192,6 @@ export class GlobalErrorHandler implements ErrorHandler {
      */
     private handleUnknownError(error: Error): void {
         const message = 'Ocurrió un error inesperado. Por favor intenta nuevamente.';
-        this.notification.showError(message);
+        this.notifyOnce('error', message);
     }
 }

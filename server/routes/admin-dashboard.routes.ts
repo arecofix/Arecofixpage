@@ -79,7 +79,7 @@ async function requireAdminAuth(req: Request, res: Response, next: () => void): 
     // 2. Fetch profile role & tenant_id using service_role to ensure reliable verification
     const { headers: adminHeaders } = getServiceRoleConfig();
     const profileRes = await fetch(
-      `${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=id,role,is_active,tenant_id`,
+      `${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=id,role,is_active,tenant_id,branch_id`,
       { headers: adminHeaders }
     );
     const profiles = profileRes.ok ? await profileRes.json() : [];
@@ -196,6 +196,63 @@ adminDashboardRoutes.get('/db-health', requireAdminAuth, async (_req: Request, r
   }
 });
 
+export interface MetricsScopeProfile {
+  role?: string | null;
+  tenant_id?: string | null;
+  branch_id?: string | null;
+}
+
+export type MetricsScopeResult =
+  | { ok: true; tenantId?: string; branchId?: string }
+  | { ok: false; status: number; error: string };
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Resolves the tenant/branch the metrics RPC is allowed to read.
+ *
+ * The RPC runs with the service_role key, so RLS is bypassed: this is the only
+ * authorization boundary. Rules:
+ *  - super_admin may target any tenant/branch (or all branches when omitted);
+ *  - every other role is pinned to the tenant and branch of its verified
+ *    profile (the admin UI never offers them a branch switcher, so any other
+ *    value can only come from a stale/tampered client).
+ */
+export function resolveMetricsScope(
+  profile: MetricsScopeProfile | undefined,
+  requestedBranchId?: string,
+  requestedTenantId?: string,
+): MetricsScopeResult {
+  const isGlobalAdmin = profile?.role === 'super_admin';
+  const profileTenantId = profile?.tenant_id || undefined;
+  const profileBranchId = profile?.branch_id || undefined;
+
+  if (!isGlobalAdmin && !profileTenantId) {
+    return { ok: false, status: 403, error: 'Tu perfil no tiene un tenant asignado.' };
+  }
+
+  if (requestedTenantId && !isGlobalAdmin && requestedTenantId !== profileTenantId) {
+    return { ok: false, status: 403, error: 'No tenés permisos sobre ese tenant.' };
+  }
+
+  if (requestedBranchId && !isGlobalAdmin && requestedBranchId !== profileBranchId) {
+    return { ok: false, status: 403, error: 'No tenés permisos sobre esa sucursal.' };
+  }
+
+  const tenantId = isGlobalAdmin ? (requestedTenantId || profileTenantId) : profileTenantId;
+  const branchId = isGlobalAdmin ? requestedBranchId : profileBranchId;
+
+  if (branchId && !UUID_REGEX.test(branchId)) {
+    return { ok: false, status: 400, error: 'branch_id inválido.' };
+  }
+
+  if (tenantId && !UUID_REGEX.test(tenantId)) {
+    return { ok: false, status: 400, error: 'tenant_id inválido.' };
+  }
+
+  return { ok: true, tenantId, branchId };
+}
+
 /**
  * GET /api/admin/dashboard/analytics
  * Returns top products sold, RFM customer segmentation, and repair statistics by brand/model/issues
@@ -203,6 +260,19 @@ adminDashboardRoutes.get('/db-health', requireAdminAuth, async (_req: Request, r
 adminDashboardRoutes.get('/analytics', requireAdminAuth, async (req: Request, res: Response): Promise<void> => {
   const range = (req.query['range'] as string) || 'month';
   const branchId = req.query['branch_id'] as string | undefined;
+
+  // `private.get_admin_dashboard_analytics` filters by neither tenant nor
+  // branch and is called here with service_role, which bypasses its own role
+  // gate. Enforce the gate it advertises ("Super Administrador") at the edge,
+  // otherwise any branch admin receives every tenant's numbers.
+  const authProfile = (req as any).profile as MetricsScopeProfile | undefined;
+  if (authProfile?.role !== 'super_admin') {
+    res.status(403).json({
+      success: false,
+      error: 'Acceso denegado: las métricas analíticas avanzadas requieren rol super_admin.'
+    });
+    return;
+  }
 
   try {
     const { supabaseUrl, headers } = getServiceRoleConfig();
@@ -251,19 +321,29 @@ adminDashboardRoutes.get('/metrics', requireAdminAuth, async (req: Request, res:
   const range = (req.query['range'] as string) || 'month';
   const startDate = req.query['start_date'] as string | undefined;
   const endDate = req.query['end_date'] as string | undefined;
-  const branchId = req.query['branch_id'] as string | undefined;
+  const requestedBranchId = req.query['branch_id'] as string | undefined;
   const queryTenantId = req.query['tenant_id'] as string | undefined;
   const simulateFailure = req.query['simulate_failure'] as string | undefined;
 
-  const authProfile = (req as any).profile;
-  const effectiveTenantId = queryTenantId || authProfile?.tenant_id || undefined;
+  const authProfile = (req as any).profile as MetricsScopeProfile | undefined;
+
+  // This endpoint aggregates with the service_role key, so RLS will NOT protect
+  // it. The scope must therefore be enforced here, from the verified profile.
+  const scope = resolveMetricsScope(authProfile, requestedBranchId, queryTenantId);
+  if (!scope.ok) {
+    res.status(scope.status).json({ success: false, error: scope.error });
+    return;
+  }
+
+  const effectiveTenantId = scope.tenantId;
+  const effectiveBranchId = scope.branchId;
 
   const partialErrors: Record<string, string> = {};
 
   try {
     const { supabaseUrl, headers } = getServiceRoleConfig();
 
-    console.log(`[AdminDashboard] Fetching metrics range=${range}, tenant=${effectiveTenantId || 'default'}, branch=${branchId || 'all'}`);
+    console.log(`[AdminDashboard] Fetching metrics range=${range}, tenant=${effectiveTenantId || 'default'}, branch=${effectiveBranchId || 'all'}`);
 
     // Adversarial testing simulation
     if (simulateFailure === 'academy') {
@@ -279,7 +359,7 @@ adminDashboardRoutes.get('/metrics', requireAdminAuth, async (req: Request, res:
         p_range: range,
         p_start_date: startDate || null,
         p_end_date: endDate || null,
-        p_branch_id: branchId || null
+        p_branch_id: effectiveBranchId || null
       })
     });
 

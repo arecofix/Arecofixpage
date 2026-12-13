@@ -34,7 +34,7 @@ export class SupabaseRepairRepository extends BaseRepository<Repair> implements 
             return of(null);
         }
 
-        let query = this.supabase.from(this.tableName)
+        const query = this.supabase.from(this.tableName)
             .select('*, parts:repair_parts_used(*, product:products(name)), images:repair_images(image_url), client:profiles!repairs_client_id_fkey(id, first_name, last_name, phone, email, dni), assigned_technician:profiles!repairs_assigned_technician_id_fkey(id, first_name, last_name), status:repair_status_types(id, name, color, icon), device:customer_devices!device_id(id, type, imei, passcode, model:models(name, brand_id))')
             .eq('id', id);
 

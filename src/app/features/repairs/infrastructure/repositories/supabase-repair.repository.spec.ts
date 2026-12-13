@@ -126,3 +126,103 @@ describe('SupabaseRepairRepository.getAdminList', () => {
     expect(countsChain.gte).not.toHaveBeenCalled();
   });
 });
+
+describe('SupabaseRepairRepository.update', () => {
+  interface State {
+    persisted: { data: { current_status_id: number } | null; error: unknown };
+    updateResult: { data: Array<{ id: string }> | null; error: unknown };
+    payloads: Array<Record<string, unknown>>;
+    history: Array<Record<string, unknown>>;
+  }
+
+  let repo: SupabaseRepairRepository;
+  let state: State;
+
+  const createChain = () => {
+    const chain: any = {};
+    chain.eq = jest.fn(() => chain);
+    chain.is = jest.fn(() => chain);
+    chain.select = jest.fn(() => chain);
+    chain.update = jest.fn((payload: Record<string, unknown>) => {
+      state.payloads.push(payload);
+      return chain;
+    });
+    chain.maybeSingle = jest.fn(() => Promise.resolve(state.persisted));
+    chain.insert = jest.fn((payload: Record<string, unknown>) => {
+      state.history.push(payload);
+      return Promise.resolve({ error: null });
+    });
+    chain.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+      Promise.resolve(state.updateResult).then(resolve, reject);
+    return chain;
+  };
+
+  beforeEach(() => {
+    state = {
+      persisted: { data: { current_status_id: 1 }, error: null },
+      updateResult: { data: [{ id: 'rep-1' }], error: null },
+      payloads: [],
+      history: [],
+    };
+
+    const mockSupabase: any = {
+      from: jest.fn(() => createChain()),
+      auth: { getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'user-1' } } }) },
+      rpc: jest.fn().mockResolvedValue({ error: null }),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        SupabaseRepairRepository,
+        { provide: SUPABASE_CLIENT, useValue: mockSupabase },
+        { provide: LoggerService, useValue: { log: jest.fn(), warn: jest.fn(), error: jest.fn() } },
+        { provide: TenantService, useValue: { getTenantId: () => '11111111-1111-1111-1111-111111111111' } },
+        { provide: BranchContextService, useValue: { getBranchId: () => null } },
+        { provide: SupabaseErrorHandlerService, useValue: { handleError: jest.fn() } },
+        { provide: SupabaseStorageService, useValue: { uploadFile: jest.fn() } },
+      ],
+    });
+
+    repo = TestBed.inject(SupabaseRepairRepository);
+  });
+
+  it('updates the row and logs the status history once when the status really changes', async () => {
+    state.persisted = { data: { current_status_id: 1 }, error: null };
+
+    await firstValueFrom(repo.update('rep-1', { current_status_id: 3, technician_notes: 'ok' }));
+
+    expect(state.payloads[0]).toMatchObject({ current_status_id: 3, technician_notes: 'ok' });
+    expect(state.history).toHaveLength(1);
+    expect(state.history[0]).toMatchObject({ repair_id: 'rep-1', status_type_id: 3 });
+  });
+
+  it('does not duplicate history when the status did not change', async () => {
+    state.persisted = { data: { current_status_id: 3 }, error: null };
+
+    await firstValueFrom(repo.update('rep-1', { current_status_id: 3, technician_notes: 'edit' }));
+
+    expect(state.payloads).toHaveLength(1);
+    expect(state.history).toHaveLength(0);
+  });
+
+  it('rejects when the update affects 0 rows (RLS or branch filter excluded the order)', async () => {
+    state.updateResult = { data: [], error: null };
+
+    await expect(
+      firstValueFrom(repo.update('rep-1', { current_status_id: 3 })),
+    ).rejects.toThrow(/no existe o no tenés permisos/i);
+
+    // The history insert must not happen for a write that never landed
+    expect(state.history).toHaveLength(0);
+  });
+
+  it('rejects when PostgREST returns a permission error', async () => {
+    state.updateResult = { data: null, error: { code: '42501', message: 'permission denied for table repairs' } };
+
+    await expect(
+      firstValueFrom(repo.update('rep-1', { current_status_id: 3 })),
+    ).rejects.toMatchObject({ code: '42501' });
+
+    expect(state.history).toHaveLength(0);
+  });
+});

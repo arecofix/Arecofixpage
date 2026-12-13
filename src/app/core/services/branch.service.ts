@@ -1,4 +1,5 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from './auth.service';
 import { Product } from '@app/features/products/domain/entities/product.entity';
 import { Observable, firstValueFrom } from 'rxjs';
@@ -36,6 +37,28 @@ export class BranchService {
 
   constructor() {
     this.hydrateFromStorage();
+    this.clearSelectionOnSignOut();
+  }
+
+  /**
+   * A shared phone must never inherit the previous admin's branch scope.
+   * The admin branch lives in BranchService (not in the auth state), so when the
+   * session ends we drop the selection and the persisted id here; otherwise the
+   * next user resolved `resolveAdminScopeBranchId()` to a branch they cannot see
+   * (empty listings and wrong KPIs).
+   */
+  private clearSelectionOnSignOut(): void {
+    if (typeof window === 'undefined') return;
+    this.auth.authState$
+      .pipe(takeUntilDestroyed())
+      .subscribe((state) => {
+        if (state.isInitialized && !state.user) this.clearSelection();
+      });
+  }
+
+  /** Clears the active admin branch selection (memory + localStorage + context). */
+  clearSelection(): void {
+    this.setCurrentBranch(null);
   }
 
   /**

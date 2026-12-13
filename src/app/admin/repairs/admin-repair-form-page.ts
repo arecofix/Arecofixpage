@@ -852,11 +852,14 @@ export class AdminRepairFormPage implements OnInit, OnDestroy {
     this.error.set(null);
 
     try {
-      // 1. Resolve branch ID with centralized logic
-      const branchIdActual =
-        await this.branchService.resolveEffectiveBranchId();
+      // 1. Resolve branch ID only for creation. On update the branch is preserved
+      // by AdminRepairService.update() so editing never reassigns the order.
+      const isUpdate = !!this.id;
+      const branchIdActual = isUpdate
+        ? null
+        : await this.branchService.resolveEffectiveBranchId();
 
-      if (!branchIdActual) {
+      if (!isUpdate && !branchIdActual) {
         console.error('❌ [AdminRepairForm] No se detectó sucursal activa');
         const errorMsg =
           'Sucursal no detectada. Selecciona una en el panel superior.';
@@ -944,7 +947,9 @@ export class AdminRepairFormPage implements OnInit, OnDestroy {
         device_id: formDeviceId || (this.id ? undefined : null), // Preserved on update, resolved on create
         images: this.images(),
         parts: this.parts(),
-        branch_id: branchIdActual,
+        // Branch is assigned once, at creation. Edits must keep the original
+        // attribution (a super admin edited orders from other branches before).
+        ...(isUpdate ? {} : { branch_id: branchIdActual as string }),
         customer_phone,
         customer_name,
         customer_email,

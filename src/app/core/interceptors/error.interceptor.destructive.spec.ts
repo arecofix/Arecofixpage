@@ -9,7 +9,7 @@ import {
   withInterceptors,
   withXhr,
 } from '@angular/common/http';
-import { globalErrorInterceptor } from './error.interceptor';
+import { globalErrorInterceptor, resetGlobalErrorToastDedupe } from './error.interceptor';
 import { NotificationService } from '../services/notification.service';
 import { LoggerService } from '../services/logger.service';
 
@@ -20,6 +20,7 @@ describe('globalErrorInterceptor (Destructive HTTP & Edge-Case Battery)', () => 
   let mockLogger: { error: jest.Mock; warn: jest.Mock };
 
   beforeEach(() => {
+    resetGlobalErrorToastDedupe();
     mockNotification = { showError: jest.fn() };
     mockLogger = { error: jest.fn(), warn: jest.fn() };
 

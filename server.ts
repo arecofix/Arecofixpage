@@ -35,6 +35,7 @@ import { academySubscriptionRoutes } from './server/routes/academy-subscription.
 import { adminDashboardRoutes } from './server/routes/admin-dashboard.routes';
 import { servicesRoutes } from './server/routes/services.routes';
 import { chatbotRoutes } from './server/routes/chatbot.routes';
+import { logsRoutes } from './server/routes/logs.routes';
 
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
@@ -66,6 +67,11 @@ export function app(): express.Express {
 
   // Aplicar middlewares de seguridad y CSP
   server.use(securityMiddleware);
+
+  // Client log sink must run BEFORE the global body parsers: it accepts raw
+  // text/JSON/beacon blobs and must always answer 204 (a malformed body used to
+  // surface as an HTML 400 from express.json()).
+  server.use('/api/logs', logsRoutes);
 
   // Parse JSON and form bodies for API routes
   server.use(express.json({ limit: '2mb' }));
@@ -102,6 +108,12 @@ export function app(): express.Express {
   server.use('/api/webhooks/mercadopago-academy', (req, res, next) => {
     req.url = '/webhook';
     academySubscriptionRoutes(req, res, next);
+  });
+
+  // Any unknown /api/* path must answer JSON 404 instead of falling through to
+  // the SSR renderer (which returned HTML and confused clients).
+  server.use('/api', (_req, res) => {
+    res.status(404).json({ success: false, error: 'Not found' });
   });
 
   // Interceptor 301 SSR para servicios con slug renombrado (preserva SEO)
@@ -203,16 +215,33 @@ export function app(): express.Express {
     const userAgent = headers['user-agent']?.toLowerCase() || '';
     const isBot = /googlebot|facebookexternalhit|whatsapp|twitterbot|linkedinbot|bingbot|pinterest/i.test(userAgent);
 
-    // Setting optimal Cache-Control headers natively for Firebase Hosting to read
-    if (isBot) {
-      // Bots: We want to cache metadata on the CDN for a shorter time or not at all
-      // to ensure link previews update quickly when changed.
+    const pathname = (originalUrl.split('?')[0] || '/').replace(/\/+$/, '') || '/';
+
+    /**
+     * Never let a CDN/browser keep a stale shell for authenticated screens:
+     * the HTML references hashed bundles, so caching it produced old chunks
+     * being served to logged-in users (that is how a removed widget kept
+     * appearing on mobile for days).
+     */
+    const isPrivateRoute =
+      pathname === '/admin' || pathname.startsWith('/admin/') ||
+      /^\/[^/]+\/admin(\/|$)/.test(pathname) ||          // /:slug/admin
+      /^\/academy\/[^/]+\/aula(\/|$)/.test(pathname) ||   // aula virtual
+      ['/login', '/register', '/perfil', '/checkout', '/upgrade-required'].some(
+        (prefix) => pathname === prefix || pathname.startsWith(prefix + '/')
+      );
+
+    if (isPrivateRoute) {
+      res.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+    } else if (isBot) {
+      // Bots: keep link previews fresh but allow a short CDN cache.
       res.set('Cache-Control', 'public, max-age=300, s-maxage=600');
     } else {
-      // Regular Users: CDN cache for optimal performance (e.g., 1 hour)
-      // Adjust these values as needed for your content update frequency
-      res.set('Cache-Control', 'public, max-age=600, s-maxage=3600');
+      // Public HTML: browsers always revalidate (cheap 304 via ETag) so a new
+      // deploy is picked up immediately, while the CDN can still absorb bursts.
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=30');
     }
+    res.set('Vary', 'User-Agent');
 
     commonEngine
       .render({
@@ -227,7 +256,6 @@ export function app(): express.Express {
       .then((html) => {
         // Detect 404: if the requested path doesn't match any known valid prefix,
         // return a real HTTP 404 so bots and crawlers see the correct status.
-        const pathname = originalUrl.split('?')[0].replace(/\/$/, '') || '/';
         const validPrefixes = [
           '/', '/celular', '/servicios', '/productos', '/repuestos',
           '/categorias', '/nosotros', '/contacto', '/academy', '/blog',

@@ -18,7 +18,59 @@ export class SupabaseService {
   private cacheMap = new Map<string, { data: string; headers: [string, string][]; status: number; statusText: string; expiresAt: number }>();
   private cacheEpoch = 0;
 
+  /** Guards the "invalid session" recovery so it runs once, never in a loop. */
+  private sessionCleanupPromise: Promise<void> | null = null;
+  private lastSessionCleanupAt = 0;
+  private static readonly SESSION_CLEANUP_THROTTLE_MS = 30_000;
+
   private pendingTasks = inject(PendingTasks);
+
+  /**
+   * Removes every persisted Supabase auth key (localStorage + sessionStorage).
+   * The remember-me flag decides which store is used, so both are cleaned.
+   */
+  private clearPersistedAuthTokens(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.removeItem('supabase-auth-token');
+      sessionStorage.removeItem('supabase-auth-token');
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('sb-') && key.endsWith('-auth-token')) localStorage.removeItem(key);
+      });
+      Object.keys(sessionStorage).forEach(key => {
+        if (key.startsWith('sb-') && key.endsWith('-auth-token')) sessionStorage.removeItem(key);
+      });
+    } catch {
+      // Storage can be blocked (private mode / iOS quota); never throw.
+    }
+  }
+
+  /**
+   * Invalid refresh tokens (HTTP 400 on /auth/v1/token?grant_type=refresh_token)
+   * are terminal: retrying just floods the network and the console with errors.
+   * This runs the recovery ONCE (single-flight + 30s throttle) so mobile clients
+   * do not spin in a signOut loop while the user keeps browsing.
+   */
+  private recoverInvalidSession(reason: string): void {
+    if (typeof window === 'undefined') return;
+    if (this.sessionCleanupPromise) return; // already recovering
+    const now = Date.now();
+    if (now - this.lastSessionCleanupAt < SupabaseService.SESSION_CLEANUP_THROTTLE_MS) return;
+    this.lastSessionCleanupAt = now;
+
+    this.sessionCleanupPromise = (async () => {
+      try {
+        this.logger.warn(`[Auth] Invalid session detected (${reason}). Clearing local session once.`);
+        this.clearPersistedAuthTokens();
+        // scope: 'local' prevents another network round-trip to /auth/v1/logout
+        await this.client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+      } catch {
+        // Recovery must never break navigation.
+      } finally {
+        this.sessionCleanupPromise = null;
+      }
+    })();
+  }
 
   private cache(key: string, value: { data: string; headers: [string, string][]; status: number; statusText: string; expiresAt: number }): void {
     // En SSR NO cachear en memoria (causa memory leak en el heap de Node.js)
@@ -186,18 +238,18 @@ export class SupabaseService {
               break; // Skip retries, go straight to failover
           }
 
-          // Intercept 400 refresh token expiration without throwing disruptive errors
-          if (!response.ok && response.status === 400 && (requestUrl.includes('grant_type=refresh_token') || requestUrl.includes('/auth/v1/token'))) {
-             if (typeof window !== 'undefined') {
-                localStorage.removeItem('supabase-auth-token');
-                sessionStorage.removeItem('supabase-auth-token');
-                Object.keys(localStorage).forEach(key => {
-                  if (key.startsWith('sb-') && key.endsWith('-auth-token')) localStorage.removeItem(key);
-                });
-                Object.keys(sessionStorage).forEach(key => {
-                  if (key.startsWith('sb-') && key.endsWith('-auth-token')) sessionStorage.removeItem(key);
-                });
-             }
+          // Intercept 400 refresh token expiration without throwing disruptive errors.
+          // Only the refresh grant qualifies: a failed password login also answers
+          // 400 from /auth/v1/token, and treating it as a dead session would wipe
+          // the credentials of an already logged-in user who mistyped a password.
+          const isTokenEndpoint = requestUrl.includes('/auth/v1/token');
+          const isRefreshGrant = requestUrl.includes('grant_type=refresh_token')
+            || (isTokenEndpoint && requestUrl.includes('refresh_token'));
+
+          if (!response.ok && response.status === 400 && isRefreshGrant) {
+             // Single throttled recovery: clear the persisted session and sign out
+             // locally once. Never alert()/reload() here (that looped on mobile).
+             this.recoverInvalidSession('refresh_token 400');
           }
 
           // Intercept 401 JWT errors directly from PostgREST
@@ -211,21 +263,9 @@ export class SupabaseService {
                          console.warn('[SupabaseCache] Detected 401 JWT error in Cypress test, ignoring to prevent reload loop');
                          return response;
                       }
-                      console.warn('[SupabaseCache] Detected 401 JWT error from DB, clearing corrupted storage immediately.');
-                      localStorage.removeItem('supabase-auth-token');
-                      sessionStorage.removeItem('supabase-auth-token');
-                      Object.keys(localStorage).forEach(key => {
-                        if (key.startsWith('sb-') && key.endsWith('-auth-token')) localStorage.removeItem(key);
-                      });
-                      Object.keys(sessionStorage).forEach(key => {
-                        if (key.startsWith('sb-') && key.endsWith('-auth-token')) sessionStorage.removeItem(key);
-                      });
-                      // Only alert and reload if we haven't done it recently
-                      if (!sessionStorage.getItem('reloaded_from_jwt_error')) {
-                        sessionStorage.setItem('reloaded_from_jwt_error', 'true');
-                        alert('Tu sesión antigua no es compatible y fue borrada. Por favor vuelve a ingresar o navega normalmente.');
-                        window.location.reload();
-                      }
+                      // No alert() + reload(): that combination trapped mobile users
+                      // in a reload loop. Recover the session silently instead.
+                      this.recoverInvalidSession('401 JWT error');
                    }
                 }
              } catch (e) {
@@ -373,7 +413,13 @@ export class SupabaseService {
       send() {}
       addEventListener(type: string, listener: unknown) {
         if (type === 'error' || type === 'close') {
-          Promise.resolve().then(() => (listener as Function)({ code: 1000 }));
+          Promise.resolve().then(() => {
+            if (typeof listener === 'function') {
+              (listener as (ev: unknown) => void)({ code: 1000 });
+            } else if (listener && typeof (listener as { handleEvent?: unknown }).handleEvent === 'function') {
+              (listener as { handleEvent: (ev: unknown) => void }).handleEvent({ code: 1000 });
+            }
+          });
         }
       }
       removeEventListener() {}
@@ -460,8 +506,7 @@ export class SupabaseService {
         // If token refresh fails, sign out cleanly to allow public navigation
         if (event === 'TOKEN_REFRESHED') {
           if (!session) {
-            this.logger.info('Token refresh expired, signed out cleanly');
-            this.client.auth.signOut().catch(() => {});
+            this.recoverInvalidSession('TOKEN_REFRESHED without session');
           }
         }
         
@@ -486,24 +531,7 @@ export class SupabaseService {
         ) {
           this.logger.warn('Detected invalid token or session in unhandled rejection, cleaning storage');
           event.preventDefault();
-          
-          // Clear all potentially corrupted storage directly
-          localStorage.removeItem('supabase-auth-token');
-          sessionStorage.removeItem('supabase-auth-token');
-          
-          // Iterar sobre las claves para borrar los del proyecto específico (ej: sb-db.arecofix.com.ar-auth-token)
-          Object.keys(localStorage).forEach(key => {
-            if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
-              localStorage.removeItem(key);
-            }
-          });
-          Object.keys(sessionStorage).forEach(key => {
-            if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
-              sessionStorage.removeItem(key);
-            }
-          });
-          
-          this.client.auth.signOut().catch(() => {});
+          this.recoverInvalidSession('unhandled rejection');
         }
       });
     }

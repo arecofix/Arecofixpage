@@ -34,6 +34,13 @@
     "!/admin/**",
     "!/dashboard/**",
     "!/api/**",
-    "!/rest/**"
+    "!/rest/**",
+    "!/login",
+    "!/register",
+    "!/perfil",
+    "!/perfil/**",
+    "!/checkout",
+    "!/checkout/**",
+    "!/academy/*/aula"
   ]
 }

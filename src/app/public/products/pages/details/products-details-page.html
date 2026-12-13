@@ -462,19 +462,6 @@
                 </div>
                 <i class="fas fa-check-circle ml-auto text-brand-700 dark:text-[#61D95B]" aria-hidden="true"></i>
               </div>
-              } @else {
-              <div>
-                <label for="review-name"
-                  class="mb-2 flex items-center gap-2 text-xs font-bold text-neutral-700 dark:text-neutral-300">
-                  <i class="fas fa-user text-primary" aria-hidden="true"></i>
-                  <span>Tu nombre</span>
-                </label>
-
-                <input id="review-name" type="text" name="review-name" [(ngModel)]="newReview().name"
-                  autocomplete="name" maxlength="80" placeholder="Ej. Juan"
-                  class="block w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-3 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
-              </div>
-              }
 
               <div>
                 <label for="review-rating"
@@ -516,6 +503,21 @@
                 Publicar opinión
                 }
               </button>
+              } @else {
+              <div
+                class="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 p-4 text-center">
+                <i class="fas fa-lock mb-2 text-lg text-primary" aria-hidden="true"></i>
+                <p class="text-sm font-bold text-neutral-900 dark:text-white">Iniciá sesión para opinar</p>
+                <p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+                  Las opiniones se asocian a tu cuenta para evitar spam. Tu nombre se toma de tu perfil.
+                </p>
+                <a [routerLink]="'/login'" [queryParams]="{ returnUrl: router.url }"
+                  class="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-content transition-colors hover:brightness-105">
+                  <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
+                  Iniciar sesión
+                </a>
+              </div>
+              }
 
             </div>
           </div>

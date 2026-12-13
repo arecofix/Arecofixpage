@@ -125,11 +125,28 @@ export class StructuredLoggerService {
   }
 
   private sendToExternalService(entry: LogEntry): void {
-    // Implementation for external logging service (Sentry, LogRocket, etc.)
-    // This would be implemented based on the chosen service
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon('/api/logs', JSON.stringify(entry));
+    // Never run on SSR (no navigator) nor crash if the API is unavailable.
+    if (typeof navigator === 'undefined' || typeof window === 'undefined') return;
+
+    const payload = JSON.stringify(entry);
+
+    if (typeof navigator.sendBeacon === 'function') {
+      // Blob keeps Content-Type: application/json so the server can parse it.
+      const body = typeof Blob !== 'undefined'
+        ? new Blob([payload], { type: 'application/json' })
+        : payload;
+      navigator.sendBeacon('/api/logs', body);
+      return;
     }
+
+    void fetch('/api/logs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {
+      // Logging must never break the app
+    });
   }
 
   // Performance logging

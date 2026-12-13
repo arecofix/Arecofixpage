@@ -173,15 +173,24 @@ export class ProductsDetailsPage {
     const product = this.product();
     if (!product || this.isSubmittingReview()) return;
 
+    // product_reviews RLS only allows inserts when tenant_id matches the current
+    // authenticated tenant (pr_insert). Guest submissions always ended in 401.
+    if (!this.isLoggedIn()) {
+      this.notificationService.showWarning('Iniciá sesión para publicar tu opinión.');
+      return;
+    }
+
     const reviewData = this.newReview();
-    const rawUserName = this.isLoggedIn()
-      ? this.currentUserName()
-      : reviewData.name;
-    const userName = (rawUserName || '').trim();
+    const userName = (this.currentUserName() || '').trim();
     const comment = (reviewData.comment || '').trim();
 
-    if (!userName || !comment) {
-      this.notificationService.showWarning('Por favor completá tu nombre y comentario.');
+    if (!userName) {
+      this.notificationService.showWarning('No pudimos obtener tu nombre de perfil. Actualizá tus datos e intentá nuevamente.');
+      return;
+    }
+
+    if (!comment) {
+      this.notificationService.showWarning('Por favor escribí tu comentario.');
       return;
     }
 
@@ -204,7 +213,9 @@ export class ProductsDetailsPage {
 
       this.newReview.set({ name: '', comment: '', rating: 5 });
       this.loadReviews(product.id);
-      this.notificationService.showSuccess('¡Gracias por tu opinión! Será revisada antes de publicarse.');
+      // There is no moderation flag in product_reviews: the row is published
+      // immediately, so do not promise a review step that does not exist.
+      this.notificationService.showSuccess('¡Gracias por tu opinión!');
     } catch (error: unknown) {
       console.error('Error submitting review:', error);
       this.notificationService.showError('No se pudo enviar la opinión. Intentá nuevamente.');
