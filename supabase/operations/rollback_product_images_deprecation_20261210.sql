@@ -1,5 +1,5 @@
--- Manual rollback only. Restores the former public read policy and anonymous
--- grants recorded in _backup_product_images_security_20261210.
+﻿-- Manual rollback only. Restores the former public read policy and anonymous
+-- grants recorded in private._backup_product_images_security_20261210.
 -- This intentionally reopens public reads; review that exposure before running.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -7,7 +7,7 @@ LOCK TABLE public.product_images IN ACCESS EXCLUSIVE MODE;
 
 DO $verify_backup$
 BEGIN
-  IF to_regclass('public._backup_product_images_security_20261210') IS NULL THEN
+  IF to_regclass('private._backup_product_images_security_20261210') IS NULL THEN
     RAISE EXCEPTION 'Product image security backup table is missing';
   END IF;
 END
@@ -34,7 +34,7 @@ DECLARE
 BEGIN
   FOR v_row IN
     SELECT definition
-    FROM public._backup_product_images_security_20261210
+    FROM private._backup_product_images_security_20261210
     WHERE record_type = 'grant'
       AND definition->>'grantee' = 'anon'
   LOOP
@@ -50,7 +50,7 @@ BEGIN
   END LOOP;
 
   SELECT definition->>'comment' INTO v_comment
-  FROM public._backup_product_images_security_20261210
+  FROM private._backup_product_images_security_20261210
   WHERE record_type = 'table' AND record_name = 'comment';
   IF v_comment IS NULL THEN
     COMMENT ON TABLE public.product_images IS NULL;

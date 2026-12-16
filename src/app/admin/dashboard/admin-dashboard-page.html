@@ -79,7 +79,7 @@
         <i class="fas fa-calendar-alt"></i>
       </div>
       <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Rango de Métricas</span>
+        <label for="date-range-filter" class="text-xs font-bold uppercase tracking-wider text-slate-500">Rango de Métricas</label>
         <!-- Select accessible for testing and screen readers -->
         <div class="flex items-center gap-2 mt-0.5">
           <select
@@ -98,9 +98,10 @@
     </div>
 
     <!-- Quick pills for ranges -->
-    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/60 p-1 rounded-xl">
+    <div role="group" aria-label="Rango rápido de métricas" class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/60 p-1 rounded-xl">
       <button
         (click)="onRangeChange('today')"
+        [attr.aria-pressed]="selectedRange() === 'today'"
         class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
         [class.bg-blue-700]="selectedRange() === 'today'"
         [class.text-white]="selectedRange() === 'today'"
@@ -112,6 +113,7 @@
       </button>
       <button
         (click)="onRangeChange('7days')"
+        [attr.aria-pressed]="selectedRange() === '7days'"
         class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
         [class.bg-blue-700]="selectedRange() === '7days'"
         [class.text-white]="selectedRange() === '7days'"
@@ -123,6 +125,7 @@
       </button>
       <button
         (click)="onRangeChange('month')"
+        [attr.aria-pressed]="selectedRange() === 'month'"
         class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
         [class.bg-blue-700]="selectedRange() === 'month'"
         [class.text-white]="selectedRange() === 'month'"
@@ -134,6 +137,7 @@
       </button>
       <button
         (click)="onRangeChange('year')"
+        [attr.aria-pressed]="selectedRange() === 'year'"
         class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
         [class.bg-blue-700]="selectedRange() === 'year'"
         [class.text-white]="selectedRange() === 'year'"
@@ -148,13 +152,15 @@
     <!-- Branch switch or refresh -->
     <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
       @if (isSuperAdmin() && branches().length > 0) {
+        <label for="branch-filter" class="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">Sucursal</label>
         <select
+          id="branch-filter"
           [value]="activeBranchId() || 'global'"
           (change)="onBranchChange($event)"
           aria-label="Sucursal activa del dashboard"
           class="select select-sm select-bordered rounded-lg bg-slate-50 dark:bg-slate-700 font-semibold text-xs"
         >
-          <option value="global" [selected]="!activeBranchId()">Todas las sucursales</option>
+          <option value="global" [selected]="!activeBranchId()">Todas las sucursales (global)</option>
           @for (b of branches(); track b.id) {
             <option [value]="b.id" [selected]="b.id === activeBranchId()">{{ b.name }}</option>
           }
@@ -166,6 +172,7 @@
         [disabled]="loadingBusinessMetrics()"
         class="btn btn-sm btn-ghost border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
         title="Actualizar métricas"
+        aria-label="Actualizar métricas del dashboard"
       >
         <i class="fas fa-sync-alt" [class.animate-spin]="loadingBusinessMetrics()"></i>
       </button>
@@ -173,9 +180,10 @@
   </div>
 
   <!-- Navigation Tabs Bar for Advanced Analytics & DB Health -->
-  <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-8 no-scrollbar" id="dashboard-views-nav">
+  <div role="group" aria-label="Vistas del dashboard" class="flex items-center gap-2 overflow-x-auto pb-2 mb-8 no-scrollbar" id="dashboard-views-nav">
     <button
       (click)="setActiveViewTab('general')"
+      [attr.aria-pressed]="activeViewTab() === 'general'"
       class="px-4 py-2.5 rounded-2xl text-xs md:text-sm font-black transition-all flex items-center gap-2 whitespace-nowrap shadow-sm"
       [class.bg-blue-700]="activeViewTab() === 'general'"
       [class.text-white]="activeViewTab() === 'general'"
@@ -194,6 +202,7 @@
 
     <button
       (click)="setActiveViewTab('products')"
+      [attr.aria-pressed]="activeViewTab() === 'products'"
       class="px-4 py-2.5 rounded-2xl text-xs md:text-sm font-black transition-all flex items-center gap-2 whitespace-nowrap shadow-sm"
       [class.bg-blue-700]="activeViewTab() === 'products'"
       [class.text-white]="activeViewTab() === 'products'"
@@ -212,6 +221,7 @@
 
     <button
       (click)="setActiveViewTab('customers')"
+      [attr.aria-pressed]="activeViewTab() === 'customers'"
       class="px-4 py-2.5 rounded-2xl text-xs md:text-sm font-black transition-all flex items-center gap-2 whitespace-nowrap shadow-sm"
       [class.bg-blue-700]="activeViewTab() === 'customers'"
       [class.text-white]="activeViewTab() === 'customers'"
@@ -230,6 +240,7 @@
 
     <button
       (click)="setActiveViewTab('repairs')"
+      [attr.aria-pressed]="activeViewTab() === 'repairs'"
       class="px-4 py-2.5 rounded-2xl text-xs md:text-sm font-black transition-all flex items-center gap-2 whitespace-nowrap shadow-sm"
       [class.bg-blue-700]="activeViewTab() === 'repairs'"
       [class.text-white]="activeViewTab() === 'repairs'"
@@ -248,6 +259,7 @@
 
     <button
       (click)="setActiveViewTab('health')"
+      [attr.aria-pressed]="activeViewTab() === 'health'"
       class="px-4 py-2.5 rounded-2xl text-xs md:text-sm font-black transition-all flex items-center gap-2 whitespace-nowrap shadow-sm"
       [class.bg-emerald-600]="activeViewTab() === 'health'"
       [class.text-white]="activeViewTab() === 'health'"
@@ -273,6 +285,7 @@
   @if (error()) {
     <div
       id="dashboard-error-panel"
+      role="alert" aria-atomic="true"
       class="mb-8 p-6 rounded-3xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in"
     >
       <div class="flex items-center gap-4">
@@ -280,7 +293,7 @@
           <i class="fas fa-exclamation-circle"></i>
         </div>
         <div>
-          <h4 class="font-bold text-base leading-tight">Error al cargar las métricas</h4>
+          <h2 class="font-bold text-base leading-tight">Error al cargar las métricas</h2>
           <p class="text-xs text-rose-700 dark:text-rose-300 mt-1">
             {{ error() }}
           </p>
@@ -298,7 +311,8 @@
 
   <!-- Skeleton Loader State (DaisyUI skeleton) -->
   @if (isLoading()) {
-    <div id="dashboard-skeleton-loader" class="space-y-8 animate-pulse mb-8">
+    <div id="dashboard-skeleton-loader" role="status" aria-busy="true" aria-live="polite" class="space-y-8 animate-pulse mb-8">
+      <span class="sr-only">Cargando métricas del dashboard…</span>
       <!-- 4 KPI Card Skeletons -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="skeleton h-44 w-full rounded-3xl bg-slate-200/70 dark:bg-slate-800/80"></div>
@@ -328,6 +342,7 @@
     @if (partialErrors()) {
       <div
         id="partial-error-banner"
+        role="status" aria-live="polite"
         class="mb-8 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 flex items-start sm:items-center justify-between gap-4 shadow-sm animate-fade-in"
       >
         <div class="flex items-center gap-3.5">
@@ -335,7 +350,7 @@
             <i class="fas fa-exclamation-triangle"></i>
           </div>
           <div>
-            <h4 class="font-bold text-sm leading-tight">Aviso de Disponibilidad Parcial</h4>
+            <h2 class="font-bold text-sm leading-tight">Aviso de Disponibilidad Parcial</h2>
             @for (entry of objectEntries(partialErrors()!); track entry[0]) {
               <p class="text-xs font-medium text-amber-800 dark:text-amber-300 mt-0.5">
                 {{ entry[1] }}
@@ -350,6 +365,7 @@
           (click)="partialErrors.set(null)"
           class="btn btn-xs btn-ghost text-amber-800 hover:bg-amber-200/50 dark:text-amber-200 rounded-lg"
           title="Cerrar aviso"
+          aria-label="Cerrar aviso de disponibilidad parcial"
         >
           <i class="fas fa-times"></i>
         </button>
@@ -396,7 +412,7 @@
             {{ (dashboardData()?.kpis?.net_balance ?? 0) >= 0 ? '+ Positivo' : '- Negativo' }}
           </span>
         </div>
-        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Balance Neto</p>
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Balance Neto</p>
         <h3
           class="text-3xl font-black tracking-tight leading-none mb-3"
           [class.text-emerald-600]="(dashboardData()?.kpis?.net_balance ?? 0) >= 0"
@@ -428,7 +444,7 @@
             Ver Pedidos <i class="fas fa-arrow-right text-[10px]"></i>
           </a>
         </div>
-        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Ventas E-commerce</p>
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Ventas E-commerce</p>
         <h3 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none mb-3">
           $ {{ (dashboardData()?.kpis?.ecommerce_amount ?? 0) | number:'1.0-0' }}
         </h3>
@@ -454,12 +470,12 @@
             Ver Taller <i class="fas fa-arrow-right text-[10px]"></i>
           </a>
         </div>
-        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Reparaciones Pendientes</p>
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Reparaciones Pendientes</p>
         <div class="flex items-baseline gap-2 mb-2">
           <h3 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
             {{ dashboardData()?.kpis?.active_repairs_count ?? 0 }}
           </h3>
-          <span class="text-xs text-slate-400 font-semibold">equipos activos</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">equipos activos</span>
         </div>
 
         <!-- Alerta si hay más de 5 retrasadas -->
@@ -490,14 +506,14 @@
             Ver Cursos <i class="fas fa-arrow-right text-[10px]"></i>
           </a>
         </div>
-        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Alumnos en Academia</p>
+        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Alumnos en Academia</p>
         <div class="flex items-baseline gap-2 mb-1">
           <h3 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
             {{ dashboardData()?.kpis?.alumnos_matriculados ?? dashboardData()?.kpis?.active_subscriptions_count ?? 0 }}
           </h3>
-          <span class="text-xs text-slate-400 font-semibold">alumnos matriculados</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">alumnos matriculados</span>
         </div>
-        <p class="text-[11px] text-slate-400 font-medium mb-3">
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mb-3">
           {{ dashboardData()?.kpis?.alumnos_becados ?? 1 }} becado
         </p>
         <div class="pt-3 border-t border-slate-100 dark:border-slate-700/60 font-medium">
@@ -525,7 +541,7 @@
             <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               <i class="fas fa-chart-bar text-blue-700 mr-1"></i> Tendencia de Ingresos vs Egresos
             </h3>
-            <p class="text-xs text-slate-400 font-medium mt-0.5">Evolución mensual consolidada (Caja, Tienda y Taller)</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Evolución mensual consolidada (Caja, Tienda y Taller)</p>
           </div>
           <div class="flex items-center gap-3 text-xs font-bold">
             <span class="flex items-center gap-1.5 text-blue-900 dark:text-blue-400">
@@ -546,7 +562,7 @@
               [type]="trendChartType"
             ></canvas>
           } @else {
-            <div class="h-full flex items-center justify-center text-slate-400 text-sm">
+            <div class="h-full flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm">
               <i class="fas fa-chart-line mr-2 opacity-50"></i> Sin registros históricos para graficar
             </div>
           }
@@ -562,7 +578,7 @@
           <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <i class="fas fa-pie-chart text-amber-500 mr-1"></i> Origen de Ingresos
           </h3>
-          <p class="text-xs text-slate-400 font-medium mt-0.5">Distribución proporcional por canal de negocio</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Distribución proporcional por canal de negocio</p>
         </div>
 
         <div class="h-60 w-full relative flex items-center justify-center">
@@ -574,7 +590,7 @@
               [type]="revenueOriginChartType"
             ></canvas>
           } @else {
-            <div class="h-full flex items-center justify-center text-slate-400 text-sm">
+            <div class="h-full flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm">
               <i class="fas fa-circle-notch mr-2 opacity-50"></i> Sin movimientos registrados
             </div>
           }
@@ -583,19 +599,19 @@
         <!-- Breakdown items -->
         <div class="grid grid-cols-3 gap-2 pt-4 border-t border-slate-100 dark:border-slate-700/60 text-center">
           <div>
-            <span class="text-[10px] uppercase font-bold text-slate-400 block">E-commerce</span>
+            <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">E-commerce</span>
             <strong class="text-xs font-black text-blue-700 dark:text-blue-400">
               ${{ (dashboardData()?.charts?.revenue_by_origin?.ecommerce ?? 0) | number:'1.0-0' }}
             </strong>
           </div>
           <div>
-            <span class="text-[10px] uppercase font-bold text-slate-400 block">Taller</span>
+            <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Taller</span>
             <strong class="text-xs font-black text-amber-600 dark:text-amber-400">
               ${{ (dashboardData()?.charts?.revenue_by_origin?.repairs ?? 0) | number:'1.0-0' }}
             </strong>
           </div>
           <div>
-            <span class="text-[10px] uppercase font-bold text-slate-400 block">Academia</span>
+            <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Academia</span>
             <strong class="text-xs font-black text-emerald-600 dark:text-emerald-400">
               ${{ (dashboardData()?.charts?.revenue_by_origin?.academy ?? 0) | number:'1.0-0' }}
             </strong>
@@ -631,7 +647,7 @@
                 <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center text-sm">
                   <i class="fas fa-boxes"></i>
                 </div>
-                <h4 class="font-black text-base text-slate-900 dark:text-white">Stock Crítico</h4>
+                <h3 class="font-black text-base text-slate-900 dark:text-white">Stock Crítico</h3>
               </div>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
                 {{ dashboardData()?.alerts?.critical_stock_items?.length ?? 0 }} en alerta
@@ -639,7 +655,7 @@
             </div>
 
             @if ((dashboardData()?.alerts?.critical_stock_items?.length ?? 0) === 0) {
-              <div class="py-8 text-center text-slate-400 text-sm">
+              <div class="py-8 text-center text-slate-500 dark:text-slate-400 text-sm">
                 <i class="fas fa-check-circle text-emerald-500 text-2xl mb-2"></i>
                 <p class="font-bold text-slate-700 dark:text-slate-300">Stock saludable</p>
                 <p class="text-xs">No hay productos por debajo del umbral mínimo.</p>
@@ -650,13 +666,13 @@
                   <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between text-xs">
                     <div class="truncate max-w-[65%]">
                       <p class="font-bold text-slate-900 dark:text-white truncate" [title]="item.name">{{ item.name }}</p>
-                      <p class="text-[11px] text-slate-400 font-mono">{{ item.sku || 'SKU N/A' }}</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{{ item.sku || 'SKU N/A' }}</p>
                     </div>
                     <div class="text-right flex-shrink-0">
                       <span class="inline-block px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400 font-black">
                         Stock: {{ item.stock }}
                       </span>
-                      <span class="text-[10px] text-slate-400 block mt-0.5">Mín: {{ item.min_stock_alert }}</span>
+                      <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">Mín: {{ item.min_stock_alert }}</span>
                     </div>
                   </div>
                 }
@@ -685,7 +701,7 @@
                 <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 flex items-center justify-center text-sm">
                   <i class="fas fa-wrench"></i>
                 </div>
-                <h4 class="font-black text-base text-slate-900 dark:text-white">Retiros > 48hs</h4>
+                <h3 class="font-black text-base text-slate-900 dark:text-white">Retiros > 48hs</h3>
               </div>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                 {{ dashboardData()?.alerts?.overdue_pickup_repairs?.length ?? 0 }} pendientes
@@ -693,7 +709,7 @@
             </div>
 
             @if ((dashboardData()?.alerts?.overdue_pickup_repairs?.length ?? 0) === 0) {
-              <div class="py-8 text-center text-slate-400 text-sm">
+              <div class="py-8 text-center text-slate-500 dark:text-slate-400 text-sm">
                 <i class="fas fa-check-circle text-emerald-500 text-2xl mb-2"></i>
                 <p class="font-bold text-slate-700 dark:text-slate-300">Retiros al día</p>
                 <p class="text-xs">No hay equipos demorados en el mostrador.</p>
@@ -710,7 +726,7 @@
                       <span class="inline-block px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold">
                         {{ repair.hours_waiting }} hs esperando
                       </span>
-                      <span class="text-[10px] text-slate-400 block mt-0.5">Saldo: ${{ (repair.final_cost ?? 0) | number:'1.0-0' }}</span>
+                      <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">Saldo: ${{ (repair.final_cost ?? 0) | number:'1.0-0' }}</span>
                     </div>
                   </div>
                 }
@@ -739,7 +755,7 @@
                 <div class="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 flex items-center justify-center text-sm">
                   <i class="fas fa-graduation-cap"></i>
                 </div>
-                <h4 class="font-black text-base text-slate-900 dark:text-white">Alumnos por Vencer</h4>
+                <h3 class="font-black text-base text-slate-900 dark:text-white">Alumnos por Vencer</h3>
               </div>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
                 {{ dashboardData()?.alerts?.expiring_grace_subscriptions?.length ?? 0 }} en riesgo
@@ -747,7 +763,7 @@
             </div>
 
             @if ((dashboardData()?.alerts?.expiring_grace_subscriptions?.length ?? 0) === 0) {
-              <div class="py-8 text-center text-slate-400 text-sm">
+              <div class="py-8 text-center text-slate-500 dark:text-slate-400 text-sm">
                 <i class="fas fa-check-circle text-emerald-500 text-2xl mb-2"></i>
                 <p class="font-bold text-slate-700 dark:text-slate-300">Cuotas al día</p>
                 <p class="text-xs">Sin alumnos en período de gracia crítico.</p>
@@ -758,7 +774,7 @@
                   <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between text-xs">
                     <div class="truncate max-w-[65%]">
                       <p class="font-bold text-slate-900 dark:text-white truncate">{{ sub.student_name }}</p>
-                      <p class="text-[11px] text-slate-400 truncate">{{ sub.user_email }}</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">{{ sub.user_email }}</p>
                     </div>
                     <div class="text-right flex-shrink-0">
                       <span class="inline-block px-2 py-0.5 rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300 font-bold">
@@ -808,16 +824,16 @@
           <span class="ml-3 text-sm font-bold text-slate-500">Cargando ranking de productos...</span>
         </div>
       } @else if ((analyticsData()?.top_products?.length ?? 0) === 0) {
-        <div class="py-16 text-center text-slate-400">
+        <div class="py-16 text-center text-slate-500 dark:text-slate-400">
           <i class="fas fa-box-open text-4xl mb-3 opacity-40"></i>
-          <h4 class="font-bold text-base text-slate-700 dark:text-slate-300">Sin ventas en este período</h4>
+          <h3 class="font-bold text-base text-slate-700 dark:text-slate-300">Sin ventas en este período</h3>
           <p class="text-xs">No se registraron pedidos completados en el rango seleccionado.</p>
         </div>
       } @else {
         <div class="overflow-x-auto">
           <table class="table table-zebra w-full text-left" id="table-top-products">
             <thead>
-              <tr class="text-xs uppercase font-black text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
+              <tr class="text-xs uppercase font-black text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
                 <th class="py-3 px-4"># Posición</th>
                 <th class="py-3 px-4">Producto</th>
                 <th class="py-3 px-4">Categoría</th>
@@ -849,7 +865,7 @@
                   </td>
                   <td class="py-3.5 px-4">
                     <p class="font-bold text-slate-900 dark:text-white leading-tight">{{ prod.product_name }}</p>
-                    <p class="text-xs text-slate-400 font-mono">{{ prod.sku }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ prod.sku }}</p>
                   </td>
                   <td class="py-3.5 px-4">
                     <span class="badge badge-sm font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-none">
@@ -937,16 +953,16 @@
             <span class="ml-3 text-sm font-bold text-slate-500">Cargando segmentación de clientes...</span>
           </div>
         } @else if ((analyticsData()?.customer_analytics?.top_customers?.length ?? 0) === 0) {
-          <div class="py-16 text-center text-slate-400">
+          <div class="py-16 text-center text-slate-500 dark:text-slate-400">
             <i class="fas fa-user-slash text-4xl mb-3 opacity-40"></i>
-            <h4 class="font-bold text-base text-slate-700 dark:text-slate-300">Sin datos de clientes en el período</h4>
+            <h3 class="font-bold text-base text-slate-700 dark:text-slate-300">Sin datos de clientes en el período</h3>
             <p class="text-xs">No se encontraron clientes con órdenes pagadas registradas.</p>
           </div>
         } @else {
           <div class="overflow-x-auto">
             <table class="table table-zebra w-full text-left" id="table-customers-rfm">
               <thead>
-                <tr class="text-xs uppercase font-black text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
+                <tr class="text-xs uppercase font-black text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
                   <th class="py-3 px-4">Cliente</th>
                   <th class="py-3 px-4">Email</th>
                   <th class="py-3 px-4 text-center">Frecuencia</th>
@@ -1022,10 +1038,10 @@
           <!-- 1. Tickets por Marca -->
           <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-700/30 border border-slate-200/60 dark:border-slate-700/50 flex flex-col justify-between">
             <div>
-              <h4 class="font-black text-base text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <h3 class="font-black text-base text-slate-900 dark:text-white mb-1 flex items-center gap-2">
                 <i class="fas fa-tag text-blue-600"></i> Reparaciones por Marca
-              </h4>
-              <p class="text-xs text-slate-400 mb-4">Fabricantes con mayor número de equipos ingresados</p>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Fabricantes con mayor número de equipos ingresados</p>
 
               <div class="space-y-3" id="list-repairs-by-brand">
                 @for (brand of analyticsData()?.repair_analytics?.by_brand ?? []; track brand.brand_name) {
@@ -1046,17 +1062,17 @@
           <!-- 2. Tickets por Modelo -->
           <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-700/30 border border-slate-200/60 dark:border-slate-700/50 flex flex-col justify-between">
             <div>
-              <h4 class="font-black text-base text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <h3 class="font-black text-base text-slate-900 dark:text-white mb-1 flex items-center gap-2">
                 <i class="fas fa-mobile-alt text-amber-600"></i> Modelos Más Reparados
-              </h4>
-              <p class="text-xs text-slate-400 mb-4">Equipos con mayor recurrencia de servicio técnico</p>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Equipos con mayor recurrencia de servicio técnico</p>
 
               <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1" id="list-repairs-by-model">
                 @for (mod of analyticsData()?.repair_analytics?.by_model ?? []; track mod.model_name) {
                   <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
                     <div>
                       <p class="font-bold text-slate-900 dark:text-white">{{ mod.model_name }}</p>
-                      <p class="text-[11px] text-slate-400">{{ mod.brand_name }}</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ mod.brand_name }}</p>
                     </div>
                     <span class="badge badge-sm bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold">
                       {{ mod.repair_count }} rep.
@@ -1070,10 +1086,10 @@
           <!-- 3. Fallas Comunes / Causa Raíz -->
           <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-700/30 border border-slate-200/60 dark:border-slate-700/50 flex flex-col justify-between">
             <div>
-              <h4 class="font-black text-base text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <h3 class="font-black text-base text-slate-900 dark:text-white mb-1 flex items-center gap-2">
                 <i class="fas fa-exclamation-triangle text-rose-500"></i> Fallas Recurrentes
-              </h4>
-              <p class="text-xs text-slate-400 mb-4">Problemas técnicos más diagnosticados</p>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Problemas técnicos más diagnosticados</p>
 
               <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1" id="list-common-issues">
                 @for (issue of analyticsData()?.repair_analytics?.common_issues ?? []; track issue.issue) {
@@ -1171,7 +1187,7 @@
           <div class="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/50">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs uppercase font-black text-amber-600 dark:text-amber-400 tracking-wider">Bloqueos & Queries</span>
-              <span class="text-xs text-slate-400 font-mono">{{ dbHealthData()?.timestamp }}</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ dbHealthData()?.timestamp }}</span>
             </div>
             <h3 class="text-2xl font-black text-slate-900 dark:text-white">
               {{ dbHealthData()?.performance?.blocked_locks ?? 0 }} bloqueos
@@ -1182,13 +1198,13 @@
 
         <!-- Table Stats -->
         <div class="mb-8">
-          <h4 class="font-black text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+          <h3 class="font-black text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
             <i class="fas fa-table text-blue-600"></i> Métricas por Tabla (Volumen, Tuplas Muertas y Vacuum)
-          </h4>
+          </h3>
           <div class="overflow-x-auto">
             <table class="table table-zebra w-full text-left" id="table-db-stats">
               <thead>
-                <tr class="text-xs uppercase font-black text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
+                <tr class="text-xs uppercase font-black text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
                   <th class="py-3 px-4">Tabla</th>
                   <th class="py-3 px-4 text-center">Filas Estimadas</th>
                   <th class="py-3 px-4 text-center">Tuplas Muertas</th>
@@ -1233,28 +1249,28 @@
 
         <!-- Data Freshness -->
         <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-700/30 border border-slate-200/60 dark:border-slate-700/50">
-          <h4 class="font-black text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+          <h3 class="font-black text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
             <i class="fas fa-history text-indigo-500"></i> Frescura de Datos (Últimas Actividades Registradas)
-          </h4>
+          </h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
             <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
-              <span class="text-slate-400 font-bold block mb-1">Último Pedido</span>
+              <span class="text-slate-500 dark:text-slate-400 font-bold block mb-1">Último Pedido</span>
               <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ dbHealthData()?.data_freshness?.last_order || 'N/A' }}</strong>
             </div>
             <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
-              <span class="text-slate-400 font-bold block mb-1">Última Reparación</span>
+              <span class="text-slate-500 dark:text-slate-400 font-bold block mb-1">Última Reparación</span>
               <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ dbHealthData()?.data_freshness?.last_repair || 'N/A' }}</strong>
             </div>
             <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
-              <span class="text-slate-400 font-bold block mb-1">Último Movimiento Caja</span>
+              <span class="text-slate-500 dark:text-slate-400 font-bold block mb-1">Último Movimiento Caja</span>
               <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ dbHealthData()?.data_freshness?.last_cash_movement || 'N/A' }}</strong>
             </div>
             <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
-              <span class="text-slate-400 font-bold block mb-1">Último Alumno / Curso</span>
+              <span class="text-slate-500 dark:text-slate-400 font-bold block mb-1">Último Alumno / Curso</span>
               <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ dbHealthData()?.data_freshness?.last_enrollment || 'N/A' }}</strong>
             </div>
             <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
-              <span class="text-slate-400 font-bold block mb-1">Último Producto</span>
+              <span class="text-slate-500 dark:text-slate-400 font-bold block mb-1">Último Producto</span>
               <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ dbHealthData()?.data_freshness?.last_product || 'N/A' }}</strong>
             </div>
           </div>
@@ -1266,7 +1282,7 @@
 
   <!-- Manual Movement Registration Modal -->
   @if (showFinanceModal()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="finance-modal-title">
       <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-700">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-3">
@@ -1274,20 +1290,21 @@
               <i class="fas fa-coins"></i>
             </div>
             <div>
-              <h3 class="text-xl font-black text-slate-900 dark:text-white">Registrar Movimiento de Caja</h3>
-              <p class="text-xs text-slate-400">Ingreso o egreso directo en el libro diario de tesorería.</p>
+              <h3 id="finance-modal-title" class="text-xl font-black text-slate-900 dark:text-white">Registrar Movimiento de Caja</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ingreso o egreso directo en el libro diario de tesorería.</p>
             </div>
           </div>
-          <button (click)="showFinanceModal.set(false)" class="btn btn-sm btn-ghost btn-circle">
+          <button (click)="showFinanceModal.set(false)" class="btn btn-sm btn-ghost btn-circle" aria-label="Cerrar registro de movimiento de caja">
             <i class="fas fa-times"></i>
           </button>
         </div>
 
         <!-- Tipo: Ingreso vs Egreso -->
-        <div class="grid grid-cols-2 gap-3 mb-5">
+        <div role="group" aria-label="Tipo de movimiento" class="grid grid-cols-2 gap-3 mb-5">
           <button
             type="button"
             (click)="changeFinanceType('income')"
+            [attr.aria-pressed]="financeForm().type === 'income'"
             class="py-3 px-4 rounded-2xl font-bold text-sm border-2 transition-all flex items-center justify-center gap-2"
             [class.border-emerald-500]="financeForm().type === 'income'"
             [class.bg-emerald-50]="financeForm().type === 'income'"
@@ -1300,6 +1317,7 @@
           <button
             type="button"
             (click)="changeFinanceType('expense')"
+            [attr.aria-pressed]="financeForm().type === 'expense'"
             class="py-3 px-4 rounded-2xl font-bold text-sm border-2 transition-all flex items-center justify-center gap-2"
             [class.border-rose-500]="financeForm().type === 'expense'"
             [class.bg-rose-50]="financeForm().type === 'expense'"
@@ -1313,8 +1331,9 @@
 
         <!-- Monto -->
         <div class="mb-4">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Monto en ARS ($)</label>
+          <label for="finance-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Monto en ARS ($)</label>
           <input
+            id="finance-amount"
             type="number"
             min="1"
             [ngModel]="financeForm().amount"
@@ -1326,8 +1345,9 @@
 
         <!-- Categoría -->
         <div class="mb-4">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Categoría</label>
+          <label for="finance-category" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Categoría</label>
           <select
+            id="finance-category"
             [ngModel]="financeForm().category"
             (ngModelChange)="updateFinanceField('category', $event)"
             class="select select-bordered w-full rounded-xl text-sm font-semibold"
@@ -1340,8 +1360,9 @@
 
         <!-- Notas -->
         <div class="mb-6">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Notas / Motivo</label>
+          <label for="finance-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Notas / Motivo</label>
           <input
+            id="finance-notes"
             type="text"
             [ngModel]="financeForm().notes"
             (ngModelChange)="updateFinanceField('notes', $event)"

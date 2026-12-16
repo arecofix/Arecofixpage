@@ -95,8 +95,8 @@
                             </h3>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5"><i class="fas fa-user text-indigo-400"></i> Nombre Completo *</label>
-                                    <input type="text" formControlName="customer_name" name="customer_name" list="repair-clients-list" (input)="onSelectClient($any($event.target).value)" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" [class.border-red-500]="repairForm.get('customer_name')?.invalid && repairForm.get('customer_name')?.touched" placeholder="Buscar o escribir nombre..." autocomplete="off">
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5" for="field-customer_name"><i class="fas fa-user text-indigo-400"></i> Nombre Completo *</label>
+                                     <input id="field-customer_name" type="text" formControlName="customer_name" name="customer_name" list="repair-clients-list" (input)="onSelectClient($any($event.target).value)" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" [class.border-red-500]="repairForm.get('customer_name')?.invalid && repairForm.get('customer_name')?.touched" placeholder="Buscar o escribir nombre..." autocomplete="off">
                                     @if (repairForm.get('customer_name')?.invalid && repairForm.get('customer_name')?.touched) {
                                         <p class="text-[10px] text-red-500 mt-1 font-semibold">El nombre es obligatorio (mín. 3 letras).</p>
                                     }
@@ -107,22 +107,22 @@
                                     </datalist>
                                 </div>
                                 <div>
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5"><i class="fab fa-whatsapp text-emerald-500"></i> Teléfono WhatsApp</label>
-                                    <input type="text" formControlName="customer_phone" name="customer_phone" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="Ej: 1125960900">
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5" for="field-customer_phone"><i class="fab fa-whatsapp text-emerald-500"></i> Teléfono WhatsApp</label>
+                                     <input id="field-customer_phone" type="text" formControlName="customer_phone" name="customer_phone" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="Ej: 1125960900">
                                 </div>
                                 <div>
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5"><i class="fas fa-envelope text-yellow-500"></i> Correo Electrónico</label>
-                                    <input type="email" formControlName="customer_email" name="customer_email" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="cliente@correo.com">
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5" for="field-customer_email"><i class="fas fa-envelope text-yellow-500"></i> Correo Electrónico</label>
+                                     <input id="field-customer_email" type="email" formControlName="customer_email" name="customer_email" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="cliente@correo.com">
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 border-t border-gray-200 dark:border-gray-700/40 pt-4">
                                 <div>
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5"><i class="fas fa-id-card text-purple-400"></i> DNI / Identificación</label>
-                                    <input type="text" formControlName="customer_dni" name="customer_dni" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="Nro de DNI o documento">
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5" for="field-customer_dni"><i class="fas fa-id-card text-purple-400"></i> DNI / Identificación</label>
+                                     <input id="field-customer_dni" type="text" formControlName="customer_dni" name="customer_dni" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="Nro de DNI o documento">
                                 </div>
                                 <div>
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5"><i class="fas fa-money-bill-wave text-emerald-500"></i> Forma de Pago</label>
-                                    <select formControlName="payment_method" name="payment_method" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all select select-bordered">
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5" for="field-payment_method"><i class="fas fa-money-bill-wave text-emerald-500"></i> Forma de Pago</label>
+                                     <select id="field-payment_method" formControlName="payment_method" name="payment_method" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all select select-bordered">
                                         <option value="efectivo">Efectivo</option>
                                         <option value="transferencia">Transferencia / QR</option>
                                         <option value="tarjeta">Tarjeta de Crédito/Débito</option>
@@ -186,8 +186,8 @@
                                     </div>
                                 </div>
                                 <div class="md:col-span-3">
-                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Marca</label>
-                                    <select formControlName="brand_id" name="brand_id" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all select select-bordered">
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5" for="field-brand_id">Marca</label>
+                                     <select id="field-brand_id" formControlName="brand_id" name="brand_id" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all select select-bordered">
                                         <option [ngValue]="null">Seleccionar Marca</option>
                                         @for (brand of brands(); track brand.id) {
                                             <option [value]="brand.id">{{ brand.name }}</option>
@@ -195,8 +195,8 @@
                                     </select>
                                 </div>
                                 <div class="md:col-span-5">
-                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Modelo *</label>
-                                    <input type="text" formControlName="device_model" name="device_model" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" [class.border-red-500]="repairForm.get('device_model')?.invalid && repairForm.get('device_model')?.touched" placeholder="Ej: Galaxy S23, iPhone 15 Pro">
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5" for="field-device_model">Modelo *</label>
+                                     <input id="field-device_model" type="text" formControlName="device_model" name="device_model" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" [class.border-red-500]="repairForm.get('device_model')?.invalid && repairForm.get('device_model')?.touched" placeholder="Ej: Galaxy S23, iPhone 15 Pro">
                                     @if (repairForm.get('device_model')?.invalid && repairForm.get('device_model')?.touched) {
                                         <p class="text-[10px] text-red-500 mt-1 font-semibold">El modelo es obligatorio.</p>
                                     }
@@ -205,8 +205,8 @@
                             
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 border-t border-gray-200 dark:border-gray-700/40 pt-4">
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">IMEI / Nro de Serie</label>
-                                    <input type="text" formControlName="imei" name="imei" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all font-mono placeholder-gray-400 dark:placeholder-gray-500" placeholder="15 dígitos o serie del fabricante">
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5" for="field-imei">IMEI / Nro de Serie</label>
+                                     <input id="field-imei" type="text" formControlName="imei" name="imei" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all font-mono placeholder-gray-400 dark:placeholder-gray-500" placeholder="15 dígitos o serie del fabricante">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Accesorios Dejados</label>
@@ -226,8 +226,8 @@
                                 </div>
                             </div>
                             <div class="mt-4 border-t border-gray-200 dark:border-gray-700/40 pt-4" formGroupName="checklist">
-                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Estado físico al ingresar:</label>
-                                <input type="text" formControlName="physical_condition" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="Detallar rayones, módulo astillado, faltante de botones...">
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5" for="field-physical_condition">Estado físico al ingresar:</label>
+                                 <input id="field-physical_condition" type="text" formControlName="physical_condition" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500" placeholder="Detallar rayones, módulo astillado, faltante de botones...">
                             </div>
                         </div>
 
@@ -238,7 +238,7 @@
                             </h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center justify-between mb-1.5">
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center justify-between mb-1.5" for="field-issue_description">
                                         <span class="flex items-center gap-1">
                                             <i class="fas fa-exclamation-circle text-rose-500"></i> Falla Declarada *
                                         </span>
@@ -248,7 +248,7 @@
                                             </span>
                                         }
                                     </label>
-                                    <textarea formControlName="issue_description" name="issue_description" rows="3" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none placeholder-gray-400 dark:placeholder-gray-500" [class.border-red-500]="repairForm.get('issue_description')?.invalid && repairForm.get('issue_description')?.touched" placeholder="Detalle de la falla reportada por el cliente..."></textarea>
+                                     <textarea id="field-issue_description" formControlName="issue_description" name="issue_description" rows="3" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none placeholder-gray-400 dark:placeholder-gray-500" [class.border-red-500]="repairForm.get('issue_description')?.invalid && repairForm.get('issue_description')?.touched" placeholder="Detalle de la falla reportada por el cliente..."></textarea>
                                     <div class="flex flex-wrap gap-1.5 mt-2">
                                         <span class="text-[10px] text-gray-400 font-semibold self-center mr-1">Sugerencias:</span>
                                         @for (cat of canonicalCategories.slice(0, 6); track cat) {
@@ -266,8 +266,8 @@
                                     }
                                 </div>
                                 <div>
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5"><i class="fas fa-eye text-amber-500"></i> Estado Físico / Observaciones</label>
-                                    <textarea formControlName="technician_notes" name="technician_notes" rows="3" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none placeholder-gray-400 dark:placeholder-gray-500" placeholder="Ej: Pantalla astillada, rayones de uso..."></textarea>
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5" for="field-technician_notes"><i class="fas fa-eye text-amber-500"></i> Estado Físico / Observaciones</label>
+                                     <textarea id="field-technician_notes" formControlName="technician_notes" name="technician_notes" rows="3" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none placeholder-gray-400 dark:placeholder-gray-500" placeholder="Ej: Pantalla astillada, rayones de uso..."></textarea>
                                 </div>
                                 <div class="md:col-span-2">
                                     <div class="flex justify-between items-center mb-1.5">
@@ -303,7 +303,7 @@
                                                         <span class="font-bold text-gray-900 dark:text-white min-w-16 text-right">
                                                             {{ ((part.unit_price_at_time || 0) * (part.quantity || 1)) | currency:'ARS':'symbol':'1.0-0' }}
                                                         </span>
-                                                        <button type="button" (click)="removePart(idx)" class="text-red-400 hover:text-red-500 p-1.5 rounded-md hover:bg-red-500/10 transition-colors" title="Eliminar repuesto">
+                                                        <button type="button" (click)="removePart(idx)" class="text-red-400 hover:text-red-500 p-1.5 rounded-md hover:bg-red-500/10 transition-colors" title="Eliminar repuesto" aria-label="Eliminar repuesto">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
                                                     </div>
@@ -315,8 +315,8 @@
                                     <textarea formControlName="technical_report" name="technical_report" rows="3" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none placeholder-gray-400 dark:placeholder-gray-500" placeholder="Descripción detallada del informe técnico..."></textarea>
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5"><i class="fas fa-shield-alt text-purple-400"></i> Garantía Otorgada</label>
-                                    <input type="text" formControlName="warranty" name="warranty" placeholder="Ej: 90 días en pantalla" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500">
+                                    <label class="flex text-xs font-semibold text-gray-700 dark:text-gray-300 items-center gap-1 mb-1.5" for="field-warranty"><i class="fas fa-shield-alt text-purple-400"></i> Garantía Otorgada</label>
+                                     <input id="field-warranty" type="text" formControlName="warranty" name="warranty" placeholder="Ej: 90 días en pantalla" class="w-full bg-white dark:bg-[#101828] border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder-gray-400 dark:placeholder-gray-500">
                                 </div>
                             </div>
                             
@@ -342,7 +342,7 @@
                                             <div class="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 shadow-xs">
                                                 <img [src]="img" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300" alt="Repair image" />
                                                 <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                                     <button type="button" (click)="removeImage(i)" class="btn btn-circle btn-xs bg-red-500 border-none text-white shadow-xl hover:scale-110">
+                                                     <button type="button" (click)="removeImage(i)" class="btn btn-circle btn-xs bg-red-500 border-none text-white shadow-xl hover:scale-110" title="Eliminar imagen de evidencia" aria-label="Eliminar imagen de evidencia">
                                                         <i class="fas fa-trash"></i>
                                                     </button>
                                                 </div>
@@ -357,21 +357,21 @@
                     <div class="bg-gray-50 dark:bg-[#1A253A] rounded-2xl p-6 border border-gray-200 dark:border-gray-700/50 shadow-inner">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                             <div>
-                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Fecha Entrada</label>
-                                <input type="text" [value]="date | date:'dd/MM/yyyy HH:mm'" readonly class="w-full bg-white dark:bg-[#101828] border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none">
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="field-fecha-entrada">Fecha Entrada</label>
+                                 <input id="field-fecha-entrada" type="text" [value]="date | date:'dd/MM/yyyy HH:mm'" readonly class="w-full bg-white dark:bg-[#101828] border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Presupuesto Estimado</label>
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="field-estimated_cost">Presupuesto Estimado</label>
                                 <div class="relative">
                                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">$</span>
-                                    <input type="number" formControlName="estimated_cost" name="estimated_cost" class="w-full bg-white dark:bg-[#101828] border border-gray-200 dark:border-gray-700 rounded-lg pl-7 pr-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[#3498DB] focus:ring-1 focus:ring-[#3498DB]/30">
+                                     <input id="field-estimated_cost" type="number" formControlName="estimated_cost" name="estimated_cost" class="w-full bg-white dark:bg-[#101828] border border-gray-200 dark:border-gray-700 rounded-lg pl-7 pr-3 py-2 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[#3498DB] focus:ring-1 focus:ring-[#3498DB]/30">
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">Cobrado / Seña</label>
+                                <label class="block text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1" for="field-deposit_amount">Cobrado / Seña</label>
                                 <div class="relative">
                                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 font-bold">$</span>
-                                    <input type="number" formControlName="deposit_amount" name="deposit_amount" class="w-full bg-white dark:bg-[#101828] border border-emerald-500/50 rounded-lg pl-7 pr-3 py-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm focus:outline-none focus:border-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.1)]">
+                                     <input id="field-deposit_amount" type="number" formControlName="deposit_amount" name="deposit_amount" class="w-full bg-white dark:bg-[#101828] border border-emerald-500/50 rounded-lg pl-7 pr-3 py-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm focus:outline-none focus:border-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.1)]">
                                 </div>
                             </div>
                         </div>
@@ -379,9 +379,9 @@
                         <!-- 4 Highlight Boxes -->
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div class="bg-white dark:bg-[#101828] border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex flex-col justify-center items-center">
-                                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Recargo %</span>
+                                <label for="field-surcharge_percentage" class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Recargo %</label>
                                 <div class="relative w-full max-w-[80px]">
-                                    <input type="number" formControlName="surcharge_percentage" name="surcharge_percentage" class="bg-transparent text-xl font-bold text-gray-900 dark:text-white text-center w-full focus:outline-none border-b border-gray-300 dark:border-gray-600 focus:border-indigo-500">
+                                    <input type="number" id="field-surcharge_percentage" formControlName="surcharge_percentage" name="surcharge_percentage" class="bg-transparent text-xl font-bold text-gray-900 dark:text-white text-center w-full focus:outline-none border-b border-gray-300 dark:border-gray-600 focus:border-indigo-500">
                                 </div>
                             </div>
                             <div class="bg-white dark:bg-[#101828] border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex flex-col justify-center items-center">
@@ -389,8 +389,8 @@
                                 <span class="text-xl font-bold text-gray-900 dark:text-white">$ {{ ((repairForm.value.estimated_cost || 0) * (repairForm.value.surcharge_percentage || 0)) / 100 }}</span>
                             </div>
                             <div class="bg-white dark:bg-[#101828] border border-[#3498DB]/50 shadow-[0_0_15px_rgba(52,152,219,0.15)] rounded-xl p-4 flex flex-col justify-center items-center">
-                                <span class="text-xs font-semibold text-[#3498DB] uppercase tracking-wider mb-1">Total Servicio</span>
-                                <input type="number" formControlName="final_cost" name="final_cost" class="bg-transparent text-2xl font-black text-gray-900 dark:text-white text-center w-full focus:outline-none">
+                                <label for="field-final_cost" class="text-xs font-semibold text-[#3498DB] uppercase tracking-wider mb-1">Total Servicio</label>
+                                <input type="number" id="field-final_cost" formControlName="final_cost" name="final_cost" class="bg-transparent text-2xl font-black text-gray-900 dark:text-white text-center w-full focus:outline-none">
                             </div>
                             <div class="bg-white dark:bg-[#101828] border border-[#F39C12]/50 shadow-[0_0_15px_rgba(243,156,18,0.15)] rounded-xl p-4 flex flex-col justify-center items-center">
                                 <span class="text-xs font-semibold text-[#F39C12] uppercase tracking-wider mb-1">Saldo a Cobrar</span>
@@ -419,9 +419,9 @@
                                 </select>
                             </div>
                             <div class="flex gap-2 justify-between mt-1">
-                                <button type="button" (click)="addShortcut()" class="btn btn-sm btn-circle bg-gray-200 dark:bg-gray-800 border-none text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-700" title="Guardar campos actuales como nuevo atajo"><i class="fas fa-plus"></i></button>
-                                <button type="button" (click)="editShortcut()" [disabled]="!selectedShortcutId()" class="btn btn-sm btn-circle bg-gray-200 dark:bg-gray-800 border-none text-blue-500 hover:bg-blue-100 disabled:opacity-50" title="Sobrescribir atajo con campos actuales"><i class="fas fa-pen"></i></button>
-                                <button type="button" (click)="deleteShortcut()" [disabled]="!selectedShortcutId()" class="btn btn-sm btn-circle bg-gray-200 dark:bg-gray-800 border-none text-red-500 hover:bg-red-100 disabled:opacity-50" title="Eliminar atajo seleccionado"><i class="fas fa-trash"></i></button>
+                                <button type="button" (click)="addShortcut()" class="btn btn-sm btn-circle bg-gray-200 dark:bg-gray-800 border-none text-gray-500 hover:bg-gray-300 dark:hover:bg-gray-700" title="Guardar campos actuales como nuevo atajo" aria-label="Guardar campos actuales como nuevo atajo"><i class="fas fa-plus"></i></button>
+                                <button type="button" (click)="editShortcut()" [disabled]="!selectedShortcutId()" class="btn btn-sm btn-circle bg-gray-200 dark:bg-gray-800 border-none text-blue-500 hover:bg-blue-100 disabled:opacity-50" title="Sobrescribir atajo con campos actuales" aria-label="Sobrescribir atajo con campos actuales"><i class="fas fa-pen"></i></button>
+                                <button type="button" (click)="deleteShortcut()" [disabled]="!selectedShortcutId()" class="btn btn-sm btn-circle bg-gray-200 dark:bg-gray-800 border-none text-red-500 hover:bg-red-100 disabled:opacity-50" title="Eliminar atajo seleccionado" aria-label="Eliminar atajo seleccionado"><i class="fas fa-trash"></i></button>
                                 <button type="button" (click)="applyShortcut()" [disabled]="!selectedShortcutId()" class="btn btn-sm bg-[#34C759] hover:bg-emerald-500 text-white border-none rounded-lg flex-1 ml-2 disabled:opacity-50 disabled:bg-gray-400">Aplicar</button>
                             </div>
                             <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 leading-tight text-center">Selecciona un atajo y presiona Aplicar para llenar los campos de falla y trabajo. Usa (+) para crear uno nuevo.</p>
@@ -524,7 +524,7 @@
                 <i class="fas fa-box text-[#34C759] bg-[#34C759]/10 w-10 h-10 rounded-full flex items-center justify-center"></i> 
                 Catálogo de Stock
             </h3>
-            <button type="button" class="btn btn-sm btn-circle btn-ghost text-gray-500 dark:text-gray-400 shadow-none border-none hover:bg-gray-200 dark:bg-gray-700 hover:text-gray-900 dark:hover:text-white focus:outline-none" (click)="showProductModal.set(false)">
+            <button type="button" class="btn btn-sm btn-circle btn-ghost text-gray-500 dark:text-gray-400 shadow-none border-none hover:bg-gray-200 dark:bg-gray-700 hover:text-gray-900 dark:hover:text-white focus:outline-none" (click)="showProductModal.set(false)" title="Cerrar selector de productos" aria-label="Cerrar selector de productos">
                 <i class="fas fa-times text-lg"></i>
             </button>
         </div>
@@ -594,20 +594,20 @@
                         
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-lg mb-4 text-left">
                             <div class="sm:col-span-3">
-                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">Nombre del repuesto</label>
-                                <input type="text" [value]="manualPartName() || searchQuery()" (input)="manualPartName.set($any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="Nombre del repuesto" />
+                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1" for="field-nombre-del-repuesto">Nombre del repuesto</label>
+                                 <input id="field-nombre-del-repuesto" type="text" [value]="manualPartName() || searchQuery()" (input)="manualPartName.set($any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="Nombre del repuesto" />
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">Precio al cliente ($)</label>
-                                <input type="number" min="0" step="100" [value]="manualPartPrice()" (input)="manualPartPrice.set(+$any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="0" />
+                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1" for="field-precio-al-cliente">Precio al cliente ($)</label>
+                                 <input id="field-precio-al-cliente" type="number" min="0" step="100" [value]="manualPartPrice()" (input)="manualPartPrice.set(+$any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="0" />
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">Costo insumo ($)</label>
-                                <input type="number" min="0" step="100" [value]="manualPartCost()" (input)="manualPartCost.set(+$any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="0" />
+                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1" for="field-costo-insumo">Costo insumo ($)</label>
+                                 <input id="field-costo-insumo" type="number" min="0" step="100" [value]="manualPartCost()" (input)="manualPartCost.set(+$any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="0" />
                             </div>
                             <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">Stock inicial</label>
-                                <input type="number" min="1" [value]="manualPartStock()" (input)="manualPartStock.set(+$any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="1" />
+                                <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1" for="field-stock-inicial">Stock inicial</label>
+                                 <input id="field-stock-inicial" type="number" min="1" [value]="manualPartStock()" (input)="manualPartStock.set(+$any($event.target).value)" class="w-full bg-white dark:bg-[#1a253a] border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#34C759]" placeholder="1" />
                             </div>
                         </div>
 
