@@ -650,17 +650,19 @@ academySubscriptionRoutes.get('/certificates/:id/pdf', async (req: Request, res:
     }
 
     const certData = await rpcRes.json();
-    if (!certData || !certData.success) {
-      res.status(404).send('Certificado inválido o no encontrado');
+    // Sprint 0.6: la RPC pública solo devuelve certificados con status='valid' y
+    // sin PII. Defensa en profundidad: exigir success y status === 'valid'.
+    // Certificados revocados / inexistentes / inválidos -> 404.
+    if (!certData || !certData.success || certData.status !== 'valid') {
+      res.status(404).json({ success: false, error: 'certificate_not_found' });
       return;
     }
 
-    // Generate dynamic PDF
+    // Generate dynamic PDF (payload seguro: id, course_name, student_name, issued_at)
     const pdfBytes = await generateCertificatePdf({
-      certificateId: certData.certificate_id,
+      certificateId: certData.id,
       studentName: certData.student_name,
-      courseTitle: certData.course_title,
-      instructorName: certData.instructor_name,
+      courseTitle: certData.course_name,
       issuedAt: certData.issued_at
     });
 
