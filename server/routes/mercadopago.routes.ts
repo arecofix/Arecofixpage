@@ -273,21 +273,27 @@ mercadopagoRoutes.post('/create-preference', async (req: Request, res: Response)
  */
 mercadopagoRoutes.post('/webhook', async (req: Request, res: Response): Promise<void> => {
   const correlationId = crypto.randomUUID();
+  // Sprint 0.4 (remediación de seguridad): fail-closed.
+  // Antes: si MP_WEBHOOK_SECRET no estaba configurado se OMITÍA la validación
+  // de firma (fail-open). Ahora sin secreto configurado se responde 503.
   const webhookSecret = getMpWebhookSecret();
+  if (!webhookSecret) {
+    console.error(`[MercadoPago][Webhook][${correlationId}] MP_WEBHOOK_SECRET not configured - rejecting (fail-closed).`);
+    res.status(503).json({ success: false, error: 'webhook_secret_not_configured' });
+    return;
+  }
 
   // Extract payment/data ID
   const dataId = String(req.body?.data?.id || req.query?.['data.id'] || req.query?.['id'] || '');
   const xSignature = req.headers['x-signature'] as string | undefined;
   const xRequestId = req.headers['x-request-id'] as string | undefined;
 
-  // 1. Signature validation (if secret is configured)
-  if (webhookSecret) {
-    const isValid = verifyMpSignature(xSignature, xRequestId, dataId, webhookSecret);
-    if (!isValid) {
-      console.warn(`[MercadoPago][Webhook][${correlationId}] Invalid HMAC signature rejected.`);
-      res.status(401).send('Invalid signature');
-      return;
-    }
+  // 1. Signature validation (mandatory, always)
+  const isValid = verifyMpSignature(xSignature, xRequestId, dataId, webhookSecret);
+  if (!isValid) {
+    console.warn(`[MercadoPago][Webhook][${correlationId}] Invalid HMAC signature rejected.`);
+    res.status(401).send('Invalid signature');
+    return;
   }
 
   // 2. Respond 200 OK immediately to satisfy Mercado Pago SLA

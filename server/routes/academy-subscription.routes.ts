@@ -368,7 +368,18 @@ academySubscriptionRoutes.post('/subscribe', async (req: Request, res: Response)
  */
 academySubscriptionRoutes.post('/webhook', async (req: Request, res: Response): Promise<void> => {
   const correlationId = crypto.randomUUID();
-  const webhookSecret = getMpWebhookSecret() || 'arecofix_academy_wh_secret_2026';
+
+  // Sprint 0.4 (remediación de seguridad): fail-closed.
+  // Antes: si MP_WEBHOOK_SECRET no estaba configurado se usaba el secreto
+  // hardcodeado 'arecofix_academy_wh_secret_2026' (conocido públicamente en el
+  // repo), permitiendo falsificar webhooks. Ahora, sin secreto configurado se
+  // rechaza con 503 y nunca se valida contra un valor por defecto.
+  const webhookSecret = getMpWebhookSecret();
+  if (!webhookSecret) {
+    console.error(`[AcademyWebhook][${correlationId}] MP_WEBHOOK_SECRET not configured - rejecting (fail-closed).`);
+    res.status(503).json({ success: false, error: 'webhook_secret_not_configured' });
+    return;
+  }
 
   const dataId = String(req.body?.data?.id || req.query?.['data.id'] || req.query?.['id'] || '');
   const xSignature = req.headers['x-signature'] as string | undefined;
