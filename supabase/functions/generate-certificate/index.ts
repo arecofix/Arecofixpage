@@ -3,15 +3,47 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
 import QRCode from "https://esm.sh/qrcode@1.5.3";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+// Sprint 0.3 (remediación de seguridad): allowlist explícita de orígenes.
+// Antes: 'Access-Control-Allow-Origin: *' permitía invocarla desde cualquier sitio.
+const ALLOWED_ORIGINS = new Set([
+  'https://arecofix.com.ar',
+  'https://www.arecofix.com.ar',
+  'https://studio.arecofix.com.ar',
+]);
+
+const FALLBACK_ORIGIN = 'https://arecofix.com.ar';
+
+function buildCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.has(origin) ? origin : FALLBACK_ORIGIN,
+    'Vary': 'Origin',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  };
+}
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
+
+  // Sprint 0.3 (remediación de seguridad): kill switch.
+  // Esta función emitía certificados sin verificar rol, inscripción confirmada ni
+  // pago, y escribía en course_certificates usando service_role (saltando RLS).
+  // Queda deshabilitada hasta implementar autorización real (docente/admin con
+  // inscripción confirmada). Ver docs/REMEDIATION_20261217_SPRINT0.md.
+  // La función NO está desplegada (HTTP 404), por lo que este cambio es solo de
+  // repositorio: no hay deploy pendiente.
+  return new Response(
+    JSON.stringify({ error: 'disabled_during_security_remediation' }),
+    {
+      status: 503,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    },
+  );
 
   try {
     const { courseId, studentName, studentDni, studentEmail, courseName, tenantId } = await req.json();
