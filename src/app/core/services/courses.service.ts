@@ -599,19 +599,46 @@ export class CoursesService {
         );
     }
 
-    getCertificate(certId: string): Observable<{ data: unknown, error: unknown }> {
+    getCertificate(certId: string): Observable<{ data: CertificatePublicData | null, error: unknown }> {
+        // Sprint 0.7 (T3): consumir la RPC pública del Sprint 0.6 (sin PII y solo
+        // status='valid') en lugar de leer directamente course_certificates.
         return from(
-            this.supabase
-                .from('course_certificates')
-                .select('*, courses(title)')
-                .eq('id', certId)
-                .single()
+            this.supabase.rpc('get_public_certificate_data', { p_cert_id: certId })
         ).pipe(
-            map(res => ({ data: res.data, error: res.error })),
+            map(res => {
+                const payload = res.data as Record<string, unknown> | null;
+                if (
+                    res.error ||
+                    !payload ||
+                    payload['success'] !== true ||
+                    payload['status'] !== 'valid' ||
+                    typeof payload['id'] !== 'string'
+                ) {
+                    return { data: null, error: res.error ?? null };
+                }
+                return {
+                    data: {
+                        id: payload['id'],
+                        status: 'valid' as const,
+                        student_name: typeof payload['student_name'] === 'string' ? payload['student_name'] : '',
+                        course_name: typeof payload['course_name'] === 'string' ? payload['course_name'] : '',
+                        issued_at: typeof payload['issued_at'] === 'string' ? payload['issued_at'] : ''
+                    },
+                    error: null
+                };
+            }),
             catchError(error => {
-                this.logger.error(`Failed to get certificate: ${certId}`, error);
+                this.logger.error(`Failed to get public certificate: ${certId}`, error);
                 return of({ data: null, error });
             })
         );
     }
+}
+
+export interface CertificatePublicData {
+    id: string;
+    status: 'valid';
+    student_name: string;
+    course_name: string;
+    issued_at: string;
 }

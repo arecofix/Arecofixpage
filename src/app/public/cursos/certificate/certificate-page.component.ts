@@ -7,19 +7,10 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CoursesService } from '@app/core/services/courses.service';
+import { CertificatePublicData, CoursesService } from '@app/core/services/courses.service';
 import { TenantService } from '@app/core/services/tenant.service';
 
-export interface CertificateDetail {
-  id: string;
-  student_name: string;
-  student_dni?: string;
-  course_id: string;
-  issued_at: string;
-  courses?: {
-    title: string;
-  };
-}
+export type CertificateDetail = CertificatePublicData;
 
 @Component({
   selector: 'app-certificate-page',
@@ -127,7 +118,7 @@ export interface CertificateDetail {
                 ha completado satisfactoriamente los requisitos del curso de
               </p>
               <h3 class="text-4xl font-black text-slate-800">
-                {{ certificate()?.courses?.title }}
+                {{ certificate()?.course_name }}
               </h3>
             </div>
 
@@ -255,8 +246,10 @@ export class CertificatePageComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.coursesService.getCertificate(id).subscribe((res) => {
-        if (res.data && typeof res.data === 'object' && Object.keys(res.data).length > 0 && (res.data as any).id) {
-          this.certificate.set(res.data as CertificateDetail);
+        // Defensa en profundidad: la RPC 0.6 ya exige status='valid'; se revalida acá.
+        const data = res.data;
+        if (data && data.status === 'valid' && typeof data.id === 'string') {
+          this.certificate.set(data);
         } else {
           this.certificate.set(null);
         }
