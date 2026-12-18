@@ -1,10 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { OrderService } from './order.service';
-import { SupabaseStorageService } from '@app/core/services/supabase-storage.service';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
 import { OrderStatus, TERMINAL_ORDER_STATUSES } from '../../domain/entities/order.entity';
 import { TenantService } from '@app/core/services/tenant.service';
 import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
+import { environment } from '@env/environment';
 import { interval, Subscription, firstValueFrom } from 'rxjs';
 
 export interface PaymentTicket {
@@ -20,7 +20,6 @@ export interface PaymentTicket {
 })
 export class PaymentService {
   private orderService    = inject(OrderService);
-  private storageService  = inject(SupabaseStorageService);
   private supabase        = inject(SUPABASE_CLIENT);
   private tenantService   = inject(TenantService);
 
@@ -51,17 +50,43 @@ export class PaymentService {
   }
 
   /**
-   * Uploads a payment proof file to Supabase Storage and updates order status.
+   * Uploads a payment proof to the PRIVATE `payment-proofs` bucket and updates
+   * the order with the authenticated endpoint URL (Sprint 0.7c / Critical 2).
+   *
+   * The previous implementation uploaded to public-assets through the
+   * Cloudflare R2 worker and stored a public CDN URL, which exposed every
+   * payment proof to anyone with the link.
    */
   async uploadPaymentProof(orderId: string, file: File): Promise<string> {
     this.isUploadingProof.set(true);
     try {
-      const url = await this.storageService.uploadFile(
-        file,
-        'payment-proofs',
-        'public-assets',
-        { context: 'PaymentProof' }
-      );
+      const allowedMimeTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedMimeTypes.includes(file.type)) {
+        throw new Error('El comprobante debe ser PDF, JPG, PNG o WebP.');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('El comprobante no puede superar los 5 MB.');
+      }
+
+      const tenantId = this.tenantService.getTenantId();
+      const extensionCandidate = file.name.split('.').pop()?.toLowerCase() ?? '';
+      const fileExt = /^[a-z0-9]{1,8}$/.test(extensionCandidate) ? extensionCandidate : 'bin';
+      const storagePath = `${tenantId}/payment-proofs/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+
+      const { error: uploadError } = await this.supabase.storage
+        .from('payment-proofs')
+        .upload(storagePath, file, {
+          contentType: file.type,
+          cacheControl: '3600',
+          upsert: false,
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const encodedPath = storagePath.split('/').map(encodeURIComponent).join('/');
+      const url = `${environment.supabaseUrl}/storage/v1/object/authenticated/payment-proofs/${encodedPath}`;
       this.proofUploadUrl.set(url);
 
       // Transition order to AWAITING_VERIFICATION + save proof URL in one patch
@@ -74,11 +99,13 @@ export class PaymentService {
         })
         .eq('id', orderId);
 
-      const tenantId = this.tenantService.getTenantId();
       if (tenantId !== TENANT_CONSTANTS.FALLBACK_ID) {
         query = query.eq('tenant_id', tenantId);
       }
-      await query;
+      const { error: updateError } = await query;
+      if (updateError) {
+        throw updateError;
+      }
 
       // Also update the reactive status signal
       this.orderStatus.set('awaiting_verification');
