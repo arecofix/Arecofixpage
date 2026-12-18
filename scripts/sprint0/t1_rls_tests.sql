@@ -2,10 +2,9 @@
 CREATE TEMP TABLE t1_results (name text PRIMARY KEY, ok boolean NOT NULL, detail text);
 GRANT INSERT, SELECT ON t1_results TO anon, authenticated;
 
--- storage.objects has a protect_delete() trigger that blocks any DELETE (even when
--- RLS would filter all rows). Disable triggers for this test transaction ONLY so
--- DELETE RLS policies can be evaluated. Does NOT affect RLS; rolled back.
-SET LOCAL session_replication_role = replica;
+-- Sprint 0.7b: NO session_replication_role=replica. The real protect_delete()
+-- trigger stays active; authenticated DELETE reaches RLS by design (migration 7b).
+-- anon direct DELETE remains blocked by the trigger.
 
 -- ============================================================
 -- Post-migration assertions (run inside the test transaction)
@@ -113,10 +112,14 @@ END $$;
 DO $$
 DECLARE n integer;
 BEGIN
-  DELETE FROM storage.objects
-  WHERE bucket_id='public-assets' AND name='products/000c2719-e4bb-46ce-92e2-bed4f6ad1e57.webp';
-  GET DIAGNOSTICS n = ROW_COUNT;
-  INSERT INTO t1_results VALUES ('anon_delete_public_asset_denied', n = 0, 'rows=' || n);
+  BEGIN
+    DELETE FROM storage.objects
+    WHERE bucket_id='public-assets' AND name='products/000c2719-e4bb-46ce-92e2-bed4f6ad1e57.webp';
+    GET DIAGNOSTICS n = ROW_COUNT;
+    INSERT INTO t1_results VALUES ('anon_delete_public_asset_denied', n = 0, 'rows=' || n);
+  EXCEPTION WHEN insufficient_privilege THEN
+    INSERT INTO t1_results VALUES ('anon_delete_public_asset_denied', true, 'blocked by protect_delete/RLS sqlstate=' || SQLSTATE);
+  END;
 END $$;
 
 DO $$
@@ -286,3 +289,4 @@ SELECT json_build_object(
   'failures', coalesce(json_agg(json_build_object('name', name, 'detail', detail)) FILTER (WHERE NOT ok), '[]'::json)
 )::text AS t1_test_summary
 FROM t1_results;
+
