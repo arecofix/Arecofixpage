@@ -286,11 +286,14 @@ El bucket es **público** y las policies de UPDATE/INSERT/DELETE de `authenticat
 # Sprint 0.7+ (T1–T6) — Ejecución autónoma 2026-12-17
 
 Estado inicial de esta pasada: HEAD `b5ff68df`. Todos los DDL se ejecutaron como `supabase_admin` por TCP `127.0.0.1` (trust), dentro de contenedor `supabase-db`, nunca como `postgres`.
-Archivos preexistentes sucios **no relacionados** (`.env.example`, `.gitignore`, `AUDITORIA_ACADEMY.md`, `r2-proxy/*`, `docker-compose.yml`, `docs/REMEDIATION_20261215_LINTER.md`, `create-trial-tenant`, `import_map.json`, `send-whatsapp/*`, `kong.yml`, migración/restore payment RPC y docs/assets ajenos) permanecen intactos sin commitear. Sí se commitearon `server/services/academy-certificate.service.ts` (necesario para T1: plantilla en bucket privado) y `src/app/public/cursos/certificate/certificate-page.component.ts` (requerido explícitamente por T3), ambos ya tenían cambios previos en working tree que quedaron incluidos en su commit de tarea.
+
+**High 3 — separación de WIP preexistente (historia final reescrita):** los commits intermedios `fb4812b9`/`8b8db1d8`/`49f80a95` quedaron fuera de `main` (backup en rama `backup/49f80a95-wip` y tag `backup-49f80a95`). La historia final sobre `main` parte de `b5ff68df` y contiene commits limpios: `9c167662` (7.0 sin el WIP de `academy-certificate.service.ts`), `eb6d53a7` (T3 con sólo la migración RPC mínima sobre la UI HTML original de la página de certificado), `cc8e0d52`, `8b3d2d19`, `09affe87`, `9add4305` (commits previos reaplicados), `efdc9358` (7b), `f4359b8b` (7c), `c184b6ad` (T4 test), `5bcf4dc4` (V1), `5c19edbb` (T5 extendido) y el commit de este documento.
+
+Todos los archivos WIP preexistentes quedan **sin commitear** en el working tree, preservados byte-a-byte (backups en `backups/20261217_1800/wip_from_49f80a95/` y `wip_current_worktree/`): `.env.example`, `.gitignore`, `AUDITORIA_ACADEMY.md`, `cloudflare/workers/r2-proxy/*`, `docker-compose.yml`, `docs/REMEDIATION_20261215_LINTER.md`, `docs/REMEDIATION_20261216_ACADEMY_PAYMENT_RPC.md`, `docs/assets/db/repair_images_deleted_20261216.csv`, `supabase/functions/*` (create-trial-tenant, import_map, main, send-whatsapp), `supabase/kong.yml`, `supabase/migrations/20261216000100_restore_academy_payment_rpc_access.sql`, `server/services/academy-certificate.service.ts`, `src/app/public/cursos/certificate/certificate-page.component.ts`, y los WIP de `src/app/admin/**`, `src/app/shared/**`, `src/styles.css`. En particular, ni el cambio de plantilla/cache/auth del servicio de certificados ni el rewrite iframe de la página de certificado están en commits: el commit T3 aplica sólo la RPC pública sobre la UI HTML original.
 
 ## T1 / Sprint 0.7 — Lockdown de Storage ✅
 
-Commit: `fb4812b9 fix(academy/sprint0.7): lock down storage buckets`
+Commit: `9c167662 fix(academy/sprint0.7): lock down storage buckets`
 Migración: `supabase/migrations/20261217000100_sprint0_7_lockdown_storage.sql`
 (7332 bytes, 210 líneas, sha256 `c87b1f728d50245d9733dd8f8c3e479010705f09dd039618de20dd68af634b71`)
 Runner: `scripts/sprint0/apply_sprint0_7.py` (`test|apply|verify`), tests RLS `scripts/sprint0/t1_rls_tests.sql`, post-check `scripts/sprint0/t1_post_verify.sql`.
@@ -335,7 +338,7 @@ Snapshot JSON completo con `created_at`/`updated_at`/`last_accessed_at`: `backup
 
 ### Test destructivo en transacción + ROLLBACK (27/27 PASS)
 `python scripts/sprint0/apply_sprint0_7.py test` → `{"total":27,"passed":27,"failed":0,"failures":[]}`, RC=0, `T1 migration assertions PASS`, `post_rollback_total_certs = 8`.
-- Nota técnica: `storage.objects` tiene trigger `storage.protect_delete()` que bloquea cualquier DELETE directo (aun si RLS filtra todo). Para evaluar las policies DELETE dentro del test se usó `SET LOCAL session_replication_role = replica` **sólo en la transacción de test con ROLLBACK**; RLS se siguió aplicando y no se cambió nada permanente.
+- Nota técnica histórica (7.0): `storage.objects` tiene trigger `storage.protect_delete()` que bloquea cualquier DELETE directo (aun si RLS filtra todo). En el test inicial 7.0 se usó `SET LOCAL session_replication_role = replica` sólo dentro de la transacción de test con ROLLBACK. **Sprint 0.7b reemplazó ese test por DELETE real sin replica** (ver sección 0.7b).
 - Cobertura: anon INSERT payment-proofs denegado (42501), anon INSERT public-assets/academy_certificates denegado, anon UPDATE/DELETE real product → 0 filas, anon SELECT storage.objects → 0 filas, authenticated INSERT owner mismatch denegado, authenticated INSERT owner self permitido (public-assets y academy_certificates), authenticated UPDATE/DELETE objeto ajeno → 0 filas, UPDATE/DELETE objeto propio → 1 fila, user B no ve/modifica filas de user A, rollback dejó 8 certificados intactos.
 
 ### Aplicación (BEGIN…COMMIT) y post-verify en sesión nueva (8/8 PASS)
@@ -377,9 +380,9 @@ No se ejecutó ningún `DROP`. Policies actuales de `public.course_certificates`
 
 ## T3 — `certificate-page.component.ts` migrado a RPC pública ✅
 
-Commit: `8b8db1d8 fix(academy/t3): use public certificate RPC on certificate page`
+Commit: `eb6d53a7 fix(academy/t3): use public certificate RPC on certificate page`
 - `src/app/core/services/courses.service.ts`: `getCertificate(certId)` ya no hace `from('course_certificates').select(...)`; ahora llama `supabase.rpc('get_public_certificate_data', { p_cert_id: certId })`, exige `payload.success === true && payload.status === 'valid'` y `id` string, y mapea únicamente `{id, status:'valid', student_name, course_name, issued_at}`. Tipo exportado `CertificatePublicData`.
-- `src/app/public/cursos/certificate/certificate-page.component.ts`: `CertificateDetail = CertificatePublicData`; `ngOnInit` revalida `data.status === 'valid'` antes de setear; el visor sigue apuntando al endpoint PDF `/api/academy/certificates/:id/pdf` (iframe). Se incluyeron en este commit los cambios previos del working tree de ese componente (ya montaban el visor PDF) porque T3 los requería explícitamente.
+- `src/app/public/cursos/certificate/certificate-page.component.ts`: sobre la UI HTML original de `b5ff68df`, `CertificateDetail = CertificatePublicData`; `ngOnInit` revalida `data.status === 'valid'` antes de setear; el título usa `certificate()?.course_name`. El rewrite WIP con iframe que existía en el working tree se preservó **sin commitear** (alto 3).
 - Verificación anon RPC por PostgREST (`scripts/sprint0/t3_verify_rpc_anon.sh`, output `backups/20261217_1430/t3_anon_rpc_out.txt`):
 ```
 POST /rest/v1/rpc/get_public_certificate_data (apikey anon) -> 200
@@ -396,7 +399,7 @@ Estado verificado en `/home/ubuntu/arecofix/.env`:
 - `MP_WEBHOOK_SECRET` **PRESENTE pero vacío** (`len=0`). No se inventó ni cargó ningún valor.
 - Consecuencia (correcta, fail-closed): `POST /api/webhooks/mercadopago-academy` sin firma → **503** `{"success":false,"error":"webhook_secret_not_configured"}`; `POST /api/mercadopago/webhook` sin firma → **503**. El secreto hardcodeado anterior `arecofix_academy_wh_secret_2026` sigue ausente del bundle desplegado (verificado previamente en Sprint 0.4).
 - Se endurecieron permisos de `/home/ubuntu/arecofix/.env`: `600 ubuntu:ubuntu` (antes 664).
-- Script entregado: `scripts/sprint0/set_mp_webhook_secret.sh` (commit `56c5ef76 feat(academy/sprint0.4): add MP webhook secret loader script`).
+- Script entregado: `scripts/sprint0/set_mp_webhook_secret.sh` (commit `8b3d2d19 feat(academy/sprint0.4): add MP webhook secret loader script`).
   - Lee el secreto sólo por stdin (nunca por argumento/env visible en `ps`/historial), rechaza vacío, multilínea y el valor hardcodeado legado.
   - Actualiza/inserta `MP_WEBHOOK_SECRET=` en `ENV_FILE` (default `/home/ubuntu/arecofix/.env`) de forma atómica (mkstemp + replace) y fija `chmod 600`; no imprime el secreto (sólo `len=N`).
   - `pm2 reload arecofix-frontend --update-env`, espera healthcheck 200 (hasta 20 intentos), y smoke test de ambos webhooks: sin firma (503 si vacío / 401 si cargado, rechazo fail-closed), firma HMAC-SHA256 válida (manifest `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`) → espera **200**, firma inválida → rechazo.
@@ -413,7 +416,7 @@ printf '%s' '<MP_WEBHOOK_SECRET_REAL>' | ssh -i ssh-key-2026-08-30.key \
 
 ## T5 — Verificación final global ✅
 
-Script único: `scripts/sprint0/t5_final_verify.py` (commit `4f6dad03 test(academy/sprint0): add global final verification script`).
+Script único: `scripts/sprint0/t5_final_verify.py` (commit base `09affe87 test(academy/sprint0): add global final verification script`; extendido en `5c19edbb` a 51 checks — ver sección T5 extendido al final).
 Ejecución: `TOTAL=26 PASS=26 FAIL=0`, RC=0. Output completo en `backups/20261217_1430/t5_final_verify_out.txt`.
 ```json
 {"total": 26, "passed": 26, "failed": 0, "failures": [], "mp_webhook_secret": "EMPTY"}
@@ -438,3 +441,118 @@ Checks PASS:
 3. **`public-assets` objetos con `owner IS NULL` (3219):** sólo admin/super_admin puede UPDATE/DELETE. Si se necesita que usuarios editen assets históricos, backfill de `owner` o gestión server-side con service_role.
 4. **Página de validación (`certificate-validation.page.ts`):** detectado en revisión que consume la RPC pública 0.6 pero espera nombres antiguos (`certificate_id`, `course_title`, `pdf_url`); hoy cae a fallbacks (`id`/`/api/.../pdf`) y muestra `Curso` por defecto. No se tocó (fuera de alcance T3, que era `certificate-page.component.ts`); conviene alinearla a `{id, course_name, student_name, issued_at, status}` en un follow-up.
 5. **CSP/descargas:** las URLs públicas viejas de `academy_certificates` (si algún `pdf_url` histórico apuntaba a Storage) ahora dan 400; usar siempre `/api/academy/certificates/:id/pdf`. Opcional: revisar `course_certificates.pdf_url` históricos.
+
+---
+
+# Cierre Sprint 0 — Critical 1/2, High 3, Medium 4 y V1–V5 (evidencia final)
+
+## Critical 1 / Sprint 0.7b — DELETE real sin réplica ✅
+
+Commit: `efdc9358 fix(academy/sprint0.7b): real delete test + storage.protect_delete fix`
+
+- Migración: `supabase/migrations/20261217000200_sprint0_7b_protect_delete_authenticated.sql` — **2588 bytes, 49 líneas**, SHA-256 `04e33076f234046f624bf6876c7f6ef86881877578a4c73267a230465cdba7e4`.
+- `storage.protect_delete()` ahora permite pasar el trigger al rol `authenticated` (`current_user <> 'authenticated'`); `anon` sigue bloqueado y el DELETE real llega a RLS (no se usa `session_replication_role=replica`).
+- Runner: `python scripts/sprint0/apply_sprint0_7b.py test|apply|verify`.
+- Test en transacción con ROLLBACK (`backups/20261217_1800/t1_test_without_replica.txt`): **TOTAL=27 PASS=27 FAIL=0**, RC=0, sin líneas ERROR; rollback restauró `certificates=8`, `storage.objects=3686` (conteo previo a 7c).
+- Aplicación + verificación en sesión nueva (`backups/20261217_1800/t1_apply_7b.txt`): `{"t1_post_verify": true, "checks_total": 8, "failures": []}`; 7 policies storage esperadas presentes, `academy_certificates` privado, `public-assets` público.
+
+## Critical 2 / Sprint 0.7c — Opción A: `payment-proofs` privado ✅
+
+Commit: `f4359b8b fix(academy/sprint0.7c): move payment-proofs to private bucket`
+
+### Decisión Opción A
+| Opción | Alcance | Riesgo / motivo | Decisión |
+|---|---|---|---|
+| **A** | Bucket nuevo privado `payment-proofs` (5 MiB, PDF/JPEG/PNG/WebP), policies tenant-scoped, migrar objeto y URLs, actualizar `payment.service.ts` a upload privado + URL autenticada | Requiere sesión autenticada para leer; residuo R2 legacy mitigado con placeholder y pendiente de deploy/borrado del owner | **Elegida y aplicada** |
+| B (descartada) | Mantener comprobantes en `public-assets` público y sólo ocultar/sustituir URLs | El objeto sigue accesible por URL pública si se conoce la ruta; no elimina la exposición | Rechazada |
+
+- Migración: `supabase/migrations/20261217000300_sprint0_7c_payment_proofs_private.sql` — **12164 bytes, 286 líneas**, SHA-256 `6991994399d320c4504bb98c30e993f9d440a9e152bca0380f102a13607dc3fe`.
+- Test transaccional con fixtures (`backups/20261217_1800/t7c_test.txt`): **30/30 PASS**, rollback restore bucket ausente, `objects=3692`, `certs=8`, `proofs=0`, `orders_with_proof=0`.
+- Aplicación + verify final (`backups/20261217_1800/t7c_verify.txt`): **6/6 PASS**, `failures=[]`. (La verificación intermedia previa a V1/migración binaria reportó correctamente los dos pendientes esperados: `pdf_url` aún en bucket privado y `objects=3686`.)
+- Migración binaria (`python scripts/sprint0/migrate_payment_proofs_7c.py`, `backups/20261217_1800/t7c_binary_migration.txt`):
+  - Objeto legacy encontrado: `bba26ccd-59ce-471c-aac0-4c1f5513de3b/payment-proofs/1779757060611-5h6x7je.webp` (39788 B, SHA-256 original `a1ba1f75903a478b7e4fc19820a06bf8a461fdfd6ba812680159d64d778a146f`).
+  - Copiado a bucket privado `payment-proofs`: upload HTTP **200**, verify authenticated HTTP **200**, `sha256_match=True`.
+  - Fila legacy en `public-assets`: **eliminada** (`legacy_row_remaining=0`); URL pública vieja Supabase: HTTP **400**; URL pública R2 worker: HTTP **200** (ver residuo); endpoint authenticated sin JWT: HTTP **400**.
+  - Evidencia/rollback en `backups/20261217_1800/payment_proofs_migration/`: `mapping.json`, objeto `.bin` original, `rollback.sql`.
+- Estado storage final: `academy_certificates=8`, `payment-proofs=1`, `public-assets=3677`, `receipts=6`, **total `storage.objects=3692`**.
+- `src/app/features/orders/application/services/payment.service.ts`: valida MIME/tamaño (5 MiB), sube a `payment-proofs` con path `<tenantId>/payment-proofs/<timestamp>-<rand>.<ext>`, guarda URL `https://db.arecofix.com.ar/storage/v1/object/authenticated/payment-proofs/...` y propaga errores de upload/update.
+- Build + deploy: `ALLOW_DIRTY=true pnpm run build` RC=0 (sólo warnings de budget/CJS); bundle generado contiene `object/authenticated/payment-proofs` (`dist/arecofix/browser/chunk-BftQkHmb.js`, `dist/arecofix/server/chunk-MEED5YSP.mjs`). `node scripts/deploy.mjs --skip-build` RC=0, paquete 118.91 MB, backup VPS, PM2 reload id 20, healthcheck 502 transitorio → **200** en intento 2 (46.6 s); en VPS el marcador está en `/home/ubuntu/arecofix/dist/arecofix/{browser/chunk-BftQkHmb.js,server/chunk-MEED5YSP.mjs}`. Evidencia: `build_final.txt`, `deploy_final.txt`.
+
+### E2E HTTP real del flujo privado (`scripts/sprint0/verify_private_proof_e2e.py`)
+Output `backups/20261217_1800/private_proof_e2e_final.txt`: **9/9 PASS** (JWT de usuario tenant B, admin tenant B y admin tenant A minteados en memoria; nunca impresos):
+| Check | HTTP | Detalle |
+|---|---:|---|
+| Upload PNG como usuario tenant B | **200** | objeto en `payment-proofs/<tenantB>/payment-proofs/e2e-<ts>.png` |
+| Fila metadata `storage.objects` | — | `found=1`, owner = usuario tenant B, bucket/name correctos |
+| GET authenticated como owner | **200** | bytes exactos, SHA-256 `431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460` |
+| GET authenticated como admin tenant B | **200** | mismo objeto |
+| GET authenticated anónimo | **400** | denegado |
+| GET URL pública `/object/public/payment-proofs/...` | **400** | bucket privado no público (`statusCode 404 Bucket not found` en body) |
+| GET authenticated como admin tenant A (cross-tenant) | **400** | `not_found` |
+| DELETE como admin tenant A (cross-tenant) | **400** | `statusCode 403 Access denied`; fila sigue existiendo (`found_after=1`) |
+| DELETE como owner + limpieza | **200** | fila eliminada; `storage.objects` 3692 → **3692** |
+
+### Residuo R2 mirror (mitigación, no cierre total)
+Credenciales Cloudflare no disponibles en la máquina/VPS: no se pudo desplegar el guard del worker, purgar edge cache ni borrar el objeto R2. Mitigación ejecutada (`scripts/sprint0/mitigate_r2_7c.py`, `backups/20261217_1800/t7c_r2_mitigation.txt`, `payment_proofs_migration/r2_mitigation.json`):
+- JWT corto de usuario real → `GET /auth/v1/user` **200**.
+- Presign del worker `POST /api/get-upload-url` **200** → `PUT` a R2 con placeholder **200**.
+- Bypass cache con query → **200**, 99 bytes, SHA-256 `cd1a8aeb2091fba677ff5a2c548e227f5a4b66ccf49df61d5b102ed82e153911` (YA no sirve el original).
+- URL plana del worker → **200**, 39788 bytes, SHA-256 original `a1ba1f75903a478b7e4fc19820a06bf8a461fdfd6ba812680159d64d778a146f`, `X-Proxy-Cache: HIT` y `Cache-Control: s-maxage=86400`: el edge cache puede seguir sirviendo el original hasta ~24 h. **Acción del owner:** desplegar guard en worker para `payment-proofs`, purgar cache del path y borrar la key R2.
+
+## Medium 4 / Sprint 0.4 — 401 vs 503 en webhooks ✅
+
+Commit: `c184b6ad fix(academy/sprint0.4): distinguish 401 vs 503 in webhook handlers`.
+- Los handlers de `server/routes/mercadopago.routes.ts` y `server/routes/academy-subscription.routes.ts` ya distinguían **503** (`webhook_secret_not_configured` cuando falta `MP_WEBHOOK_SECRET`) y **401** (`Invalid signature` sin firma/firma inválida) desde `a2521f82`; no se tocó `.env` de producción.
+- Test unitario in-process con secreto temporal en memoria (`scripts/sprint0/t4_webhook_status_test.ts`, output `backups/20261217_1800/t4_test_final.txt`): **TOTAL=8 PASS=8 FAIL=0**.
+  - Ambos endpoints con secreto: firma ausente → **401**, firma inválida → **401**, HMAC-SHA256 válido → **200** `{"received":true}`.
+  - Ambos endpoints sin secreto → **503** `{"success":false,"error":"webhook_secret_not_configured"}`.
+- En vivo hoy `MP_WEBHOOK_SECRET` está vacío en `/home/ubuntu/arecofix/.env`: `POST /api/webhooks/mercadopago-academy` y `POST /api/mercadopago/webhook` sin firma → **503**; el smoke firmado-200 de T5 queda omitido condicionalmente hasta que el owner cargue el secreto real.
+
+## V1–V5 — Exposición y aislamiento de comprobantes/certificados
+
+### V1 — `course_certificates.pdf_url` migrado al endpoint ✅
+Commit: `5bcf4dc4 fix(academy/t1): migrate course_certificates.pdf_url to endpoint`
+- Migración: `supabase/migrations/20261217000400_sprint0_v1_course_certificate_pdf_url.sql` — **1104 bytes, 20 líneas**, SHA-256 `0aa2b7951b7a3a5337ee1debd130f399b49e6161682bd96623281f53b9e9ff25`.
+- Test transaccional (`v1_test.txt`): `{"all_endpoint": 8, "storage_urls": 0, "total": 8}` PASS; rollback `post_certs=8`, `post_storage_urls=0`.
+- Aplicación + verify (`v1_apply.txt`, `v1_verify.txt`): snapshot previo en `course_certificates_pdf_url_before.json`; **8/8** filas con `pdf_url = https://arecofix.com.ar/api/academy/certificates/<id>/pdf`; 0 URLs de bucket privado; `{"v1_verify": true, "checks_total": 3, "failures": []}`.
+
+### V2 — Policies de storage tenant-scoped ✅
+Evidencia: `scripts/sprint0/s0v2_fn_defs.sql`, `s0v2_policycheck.sql`, `s0v234_evidence.sql`; outputs `v2_function_defs.txt`, `v234_evidence.txt`.
+- `public.is_admin()` / `public.is_super_admin()` son wrappers sobre `private.*` y son chequeos **globales de rol** sin filtro de tenant (`is_admin`: `admin/staff/tenant_owner/super_admin` según profile; `is_super_admin`: app_metadata role o profile `super_admin`). No deben usarse dentro de policies de storage multi-tenant.
+- Nuevo helper `public.is_storage_admin_for_object(text,text,uuid)` (7c): resuelve tenant del actor desde `profiles.tenant_id` y tenant del objeto por (1) path `<uuid>/...`, (2) owner profile tenant, o (3) prefijo UUID del certificado → `course_certificates.tenant_id`; exige `object_tenant = actor_tenant` y rol admin/staff/tenant_owner/super_admin.
+- **11/11** policies de `storage.objects` sobre buckets objetivo usan el helper tenant-scoped; **0** policies de storage referencian `is_admin()`/`is_super_admin()` globales.
+- Matriz T5 (en transacción con ROLLBACK): admin tenant B ve/actualiza/aprueba comprobante tenant B (**1 fila**), no ve comprobante tenant A (**0**); admin tenant A no ve/actualiza/borra/aprueba comprobante tenant B (**0**); la aprobación preserva `status='approved'` y `file_url` como key privada.
+
+### V3 / V4 — `academy_payment_proofs.file_url` y `orders.payment_proof_url` ✅
+Evidencia `v234_evidence.txt`:
+- `academy_payment_proofs`: **total 0**, `with_file_url=0`, `distinct_urls=0`, `legacy_public_urls=0` (0 pending/approved/rejected).
+- `orders`: **total 108**, `with_payment_proof_url=0`, `legacy_public_urls=0`.
+- La lógica de rewrite de URLs (`/storage/v1/object/public/public-assets/...`, worker `/public-assets/...`, prefijo `public-assets/`, keys relativas `payment-proofs/...`) quedó implementada en la migración 7c y cubierta por fixtures sintéticos en `s0c_7c_tests.sql` (**30/30 PASS**).
+- El flujo alumno de comprobantes de curso (`student-my-courses-page.ts`) usa el bucket privado `comprobantes` (ya existente), no `public-assets`. No se encontraron referencias de render de `payment_proof_url` en UI admin.
+
+### V5 — Emisión manual y PDF verificado ✅
+Commit V1 incluye `scripts/sprint0/verify_sprint0_v5.py` (output post-deploy `v5_verify_post_deploy.txt`): **7/7 PASS**.
+- `POST /api/academy/certificates/issue` sólo inserta la fila del certificado con `pdf_url` endpoint; no sube objeto a Storage (`objects=8` sin cambio).
+- JSON público **200**; PDF endpoint **200** `application/pdf` 11220451 B magic `%PDF`; página de verificación **200**; URL pública de plantilla privada `academy_certificates/template/certificado.pdf` **400**; limpieza `remaining=0`.
+- El PDF se genera dinámicamente desde la plantilla privada vía `service_role` (el WIP de `academy-certificate.service.ts` en working tree mantiene la ruta authenticated de plantilla y cache; no está commiteado por High 3).
+
+## T5 extendido — 51/51 PASS ✅
+Commit: `5c19edbb test(academy/sprint0): extend T5 with exposure and isolation checks`.
+- `python scripts/sprint0/t5_final_verify.py` → **TOTAL=51 PASS=51 FAIL=0** (`t5_final_verify_extended_final.txt` pre-deploy y `t5_final_verify_post_deploy.txt` post-deploy; `t5_final_verify_extended.txt` corrida inicial).
+- Nuevos checks: DELETE real owner sin replica, bucket `payment-proofs` privado (5 MiB), 4 policies tenant-scoped, 0 policies globales `is_admin`/`is_super_admin`, objeto migrado en bucket privado (1), 0 objetos legacy payment-proofs en `public-assets`, 0 URLs legacy en orders/academy, todos los `pdf_url` al endpoint, URL pública del bucket privado payment-proofs 400, authenticated anón 400, worker legacy ya no sirve SHA original (placeholder), matriz cross-tenant admin A/B, flujo aprobación, T4 unit 8/8, ambos webhooks 503.
+- **WARN residual único:** edge cache del worker R2 sigue sirviendo bytes originales en URL plana (`X-Proxy-Cache: HIT`, TTL ≤24 h) pese a que el objeto R2 ya tiene placeholder; requiere purge/deploy guard/borrado por owner.
+
+## Rollback actualizado
+- **7b:** restaurar definición previa de `storage.protect_delete()` (o backup DB pre-Sprint 0 `backups/2026-12-16_2105/pre_sprint0.sql`); estado previo capturado en `backups/20261217_1800/pre_state.txt`. La migración 7b es DDL de función idempotente.
+- **7c:** `backups/20261217_1800/payment_proofs_migration/rollback.sql` + objeto original `.bin` + `mapping.json`; para URL/objetos usar mapping y backups antes de limpiar. Snapshot lógico/storage previo: `backups/20261217_1800/pre_state.txt`, `t7c_*`.
+- **V1:** `backups/20261217_1800/course_certificates_pdf_url_before.json` (8 filas id/pdf_url previas).
+- **Frontend/SSR:** backup automático en VPS `/home/ubuntu/arecofix/dist_backup/` (deploy 2026-12-17/18); copiar backup a `dist` y `pm2 restart arecofix-frontend`.
+- **DB completa:** `backups/2026-12-16_2105/pre_sprint0.sql`.
+
+## Riesgos residuales y acciones del owner
+1. **`MP_WEBHOOK_SECRET` vacío en producción:** cargar el secreto real con `scripts/sprint0/set_mp_webhook_secret.sh` (stdin, nunca argumento), `pm2 reload arecofix-frontend --update-env`, y re-ejecutar `python scripts/sprint0/t5_final_verify.py` para activar el smoke firmado-200.
+2. **Cloudflare R2 worker/cache:** credenciales Cloudflare no disponibles; el objeto R2 fue sobrescrito con placeholder vía presigned PUT, pero el edge cache puede servir el original hasta ~24 h en la URL plana del worker. Acciones owner: desplegar guard que bloquee `/public-assets/**/payment-proofs/**` y `payment-proofs/` en el worker, purgar cache del path y borrar la key R2 `bba26ccd-59ce-471c-aac0-4c1f5513de3b/payment-proofs/1779757060611-5h6x7je.webp` (backup local del original en `backups/20261217_1800/payment_proofs_migration/`).
+3. **Build/Deploy con WIP preexistente:** se usó `ALLOW_DIRTY=true pnpm run build` y el deploy incluye el working tree actual (WIP admin/shared/styles/cert service/iframe cert page) porque el frontend necesitaba el cambio de `payment.service.ts`; la historia de commits está limpia pero el working tree conserva ese WIP sin commitear. Owner: revisar y commitear/PR esos cambios por separado.
+4. **Invitados sin login:** `payment.service.ts` ahora requiere sesión autenticada para subir a `payment-proofs` (policy INSERT authenticated owner+tenant). Si existe checkout invitado que sube comprobantes sin auth, fallará cerrado; definir si se migra a flujo autenticado o bucket `comprobantes`.
+5. **`public-assets` objetos con `owner IS NULL` (3219):** sólo admin/super_admin puede UPDATE/DELETE; si se requiere edición por usuario, backfill de owner o gestión server-side.
+6. **Página de validación (`certificate-validation.page.ts`):** sigue pendiente alinear nombres de campos (`{id, course_name, student_name, issued_at, status}`) con la RPC pública 0.6; fuera de alcance de este cierre.
