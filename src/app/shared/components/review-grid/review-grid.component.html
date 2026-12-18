@@ -8,9 +8,9 @@
       @for (item of items; track item) {
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl shadow-lg dark:shadow-[0_0_4px_rgba(0,0,0,0.1)] border border-gray-100 dark:border-gray-800">
           <div class="flex items-center gap-4 mb-4">
-            <img [src]="item.image" [alt]="item.name" class="w-12 h-12 rounded-full object-cover">
+            <img [src]="item.image" [alt]="item.name" width="48" height="48" loading="lazy" class="w-12 h-12 rounded-full object-cover">
             <div>
-              <h4 class="font-bold text-gray-900 dark:text-white">{{ item.name }}</h4>
+              <h3 class="font-bold text-gray-900 dark:text-white">{{ item.name }}</h3>
               <div class="flex text-yellow-400">
                 @for (star of [1,2,3,4,5]; track star) {
                   <span>

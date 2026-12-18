@@ -382,14 +382,14 @@ export const HOME_CONTENT: Record<'en' | 'es', HomeContent> = {
       subtitle: 'What Clients Say',
       items: [
         {
-          image: 'assets/img/utils/profile-placeholder.png',
+          image: 'assets/img/utils/profile-placeholder-168.webp',
           name: 'Municipality of Marcos Paz',
           role: 'Government',
           company: 'Envion Program',
           text: 'Excellent technical team, providing robust support and system management.',
         },
         {
-          image: 'assets/img/utils/profile-placeholder.png',
+          image: 'assets/img/utils/profile-placeholder-168.webp',
           name: 'International Client',
           role: 'CEO',
           company: 'Tech Startup',
@@ -805,14 +805,14 @@ export const HOME_CONTENT: Record<'en' | 'es', HomeContent> = {
       subtitle: 'Confían en Nosotros',
       items: [
         {
-          image: 'assets/img/utils/profile-placeholder.png',
+          image: 'assets/img/utils/profile-placeholder-168.webp',
           name: 'Municipio de Marcos Paz',
           role: 'Gobierno',
           company: 'Sec. de Modernización',
           text: 'Arecofix modernizó nuestros sistemas legados con una eficiencia increíble.',
         },
         {
-          image: 'assets/img/utils/profile-placeholder.png',
+          image: 'assets/img/utils/profile-placeholder-168.webp',
           name: 'Startup USA',
           role: 'CTO',
           company: 'Fintech',

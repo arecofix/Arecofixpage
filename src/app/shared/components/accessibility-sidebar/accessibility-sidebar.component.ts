@@ -7,6 +7,7 @@ import {
   ViewChild,
   ElementRef,
   effect,
+  input,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -28,6 +29,9 @@ import {
 export class AccessibilitySidebarComponent {
   public preferencesService = inject(PreferencesService);
   public wawService = inject(WawAccessibilityService);
+
+  /** Controls whether the fixed floating trigger button is rendered (disabled in admin where header trigger is used). */
+  readonly showFloatingTrigger = input<boolean>(true);
 
   @ViewChild('closeBtn') closeBtn?: ElementRef<HTMLButtonElement>;
 

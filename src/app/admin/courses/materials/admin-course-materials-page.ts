@@ -1,4 +1,4 @@
-﻿import {
+import {
   Component,
   inject,
   OnInit,
@@ -20,6 +20,7 @@ import {
 import { ProductMediaService } from '@app/admin/products/services/product-media.service';
 import { NotificationService } from '@app/core/services/notification.service';
 import { LoggerService } from '@app/core/services/logger.service';
+import { UiButtonComponent, UiSkeletonComponent } from '@app/shared/ui';
 
 export interface ModuleContent {
   id?: string;
@@ -34,7 +35,7 @@ export interface ModuleContent {
 @Component({
   selector: 'app-admin-course-materials-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, UiButtonComponent, UiSkeletonComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-course-materials-page.html',
 })

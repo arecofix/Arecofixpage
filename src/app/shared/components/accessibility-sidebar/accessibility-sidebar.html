@@ -8,7 +8,8 @@
 <!-- Panel principal (role="dialog" es CRUCIAL para ciegos) -->
 <div
   class="fixed right-0 top-0 h-dvh w-80 max-w-[90vw] bg-base-100 border-l border-base-300 transform transition-transform duration-300 z-[1000] flex flex-col shadow-2xl"
-  [class.translate-x-full]="!sidebarOpen()" role="dialog" aria-modal="true" aria-labelledby="sidebar-title">
+  [class.translate-x-full]="!sidebarOpen()" [attr.aria-hidden]="!sidebarOpen()"
+  [attr.inert]="!sidebarOpen() ? '' : null" role="dialog" aria-modal="true" aria-labelledby="sidebar-title">
   <!-- Header fijo -->
   <div class="shrink-0 bg-base-200 border-b border-base-300 p-4"
     style="padding-top: max(1rem, env(safe-area-inset-top));">
@@ -265,7 +266,8 @@
 </div>
 
 <!-- Botón flotante (Toggle) -->
-<!-- Se oculta si el panel está abierto o si WAW está abierto -->
+<!-- Se oculta si showFloatingTrigger es false, si el panel está abierto o si WAW está abierto -->
+@if (showFloatingTrigger()) {
 <button (click)="preferencesService.toggleSidebar()"
   class="fixed right-0 top-1/2 -translate-y-1/2 z-[1000] p-3 bg-brand-primary hover:bg-brand-primary-hover text-primary-content rounded-l-xl transition-all shadow-lg focus:ring-4 focus:ring-brand-primary/50 focus:outline-none"
   [class.hidden]="sidebarOpen() || wawService.isWawOpen()" [attr.aria-expanded]="sidebarOpen()"
@@ -274,3 +276,4 @@
   title="Accesibilidad">
   <i class="fas fa-universal-access text-xl" aria-hidden="true"></i>
 </button>
+}

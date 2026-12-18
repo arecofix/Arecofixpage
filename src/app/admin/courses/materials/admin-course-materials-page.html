@@ -1,4 +1,4 @@
-﻿    <div class="max-w-6xl mx-auto pb-12">
+    <div class="max-w-6xl mx-auto pb-12">
       <!-- Header -->
       <div
         class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4"
@@ -23,9 +23,7 @@
       </div>
 
       @if (loading()) {
-        <div class="flex justify-center py-20">
-          <span class="loading loading-spinner loading-lg text-blue-500"></span>
-        </div>
+        <ui-skeleton variant="rows" [count]="4" />
       } @else {
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <!-- Left Sidebar: Modules List -->
@@ -140,7 +138,7 @@
                         <li>
                           <a (click)="addResource('exam')"
                             ><i
-                              class="fas fa-clipboard-list text-purple-500"
+                              class="fas fa-clipboard-list text-[#4CAA47]"
                             ></i>
                             Examen (Cuestionario)</a
                           >
@@ -318,11 +316,7 @@
 
                 <div class="p-6 space-y-4 bg-slate-50 dark:bg-slate-800/50">
                   @if (loadingContents()) {
-                    <div class="flex justify-center py-10">
-                      <span
-                        class="loading loading-spinner text-blue-500"
-                      ></span>
-                    </div>
+                    <ui-skeleton variant="rows" [count]="3" />
                   } @else if (contents().length === 0) {
                     <div
                       class="text-center py-12 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl bg-white dark:bg-slate-800"
@@ -364,7 +358,7 @@
                             </div>
                           } @else if (content.type === 'exam') {
                             <div
-                              class="w-10 h-10 rounded-full bg-purple-50 text-purple-500 flex items-center justify-center"
+                              class="w-10 h-10 rounded-full bg-[#4CAA47]/15 text-[#2E6E2B] dark:text-[#61D95B] flex items-center justify-center"
                             >
                               <i class="fas fa-clipboard-list"></i>
                             </div>
@@ -523,45 +517,49 @@
         [class.modal-open]="editingExamContent !== null"
       >
         <div
-          class="modal-box max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl"
+          class="modal-box max-w-4xl p-0 overflow-hidden bg-[var(--ds-surface-card)] border border-[var(--ds-border-subtle)] rounded-[var(--ds-radius-card)] elevation-3"
         >
-          <button
-            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-            (click)="closeExamEditor()"
-          >
-            <i class="fas fa-times"></i>
-          </button>
-          <h3 class="font-bold text-xl mb-4 text-slate-800 dark:text-white">
-            <i class="fas fa-clipboard-list text-purple-500 mr-2"></i>
-            Configurar Examen
-          </h3>
+          <div class="bg-[#183616] text-white p-5 flex items-center justify-between border-b border-white/10">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#61D95B]">Evaluación</span>
+              <h3 class="text-lg font-bold flex items-center gap-2">
+                <i class="fas fa-clipboard-list text-[#61D95B]" aria-hidden="true"></i>
+                <span>Configurar Examen</span>
+              </h3>
+            </div>
+            <button
+              type="button"
+              class="text-[#BDC0C1] hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer"
+              (click)="closeExamEditor()"
+              aria-label="Cerrar modal"
+            >
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+          </div>
 
+          <div class="p-6 max-h-[75vh] overflow-y-auto">
           @if (editingExamContent) {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <div class="form-control">
-                <label class="label"
-                  ><span class="label-text font-bold"
-                    >Puntaje mínimo para aprobar (%)</span
-                  ></label
-                >
+              <div>
+                <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
+                  Puntaje mínimo para aprobar (%)
+                </label>
                 <input
                   type="number"
                   [(ngModel)]="editingExamContent.metadata.passing_score"
-                  class="input input-bordered w-full"
+                  class="ds-input"
                   min="1"
                   max="100"
                 />
               </div>
-              <div class="form-control">
-                <label class="label"
-                  ><span class="label-text font-bold"
-                    >Tiempo límite (minutos)</span
-                  ></label
-                >
+              <div>
+                <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
+                  Tiempo límite (minutos)
+                </label>
                 <input
                   type="number"
                   [(ngModel)]="editingExamContent.metadata.time_limit_minutes"
-                  class="input input-bordered w-full"
+                  class="ds-input"
                   min="1"
                   max="180"
                   placeholder="Ej: 15"
@@ -569,48 +567,49 @@
               </div>
             </div>
 
-            <div class="divider">
+            <div class="divider text-xs font-bold uppercase tracking-wider text-[var(--ds-text-muted)]">
               Preguntas ({{
                 editingExamContent.metadata.questions?.length || 0
               }})
             </div>
 
-            <div class="space-y-6">
+            <div class="space-y-4">
               @for (
                 q of editingExamContent.metadata.questions;
                 track $index;
                 let qIndex = $index
               ) {
                 <div
-                  class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 relative"
+                  class="bg-[var(--ds-surface-subtle)] p-4 rounded-xl border border-[var(--ds-border-subtle)] relative"
                 >
                   <button
-                    class="btn btn-sm btn-square btn-ghost text-red-500 absolute top-2 right-2"
+                    type="button"
+                    ui-button
+                    variant="ghost"
+                    size="xs"
+                    class="text-[#AB4948] hover:bg-[#AB4948]/12 absolute top-3 right-3"
                     (click)="removeQuestion(qIndex)"
+                    aria-label="Eliminar pregunta"
                   >
-                    <i class="fas fa-trash"></i>
+                    <i class="fas fa-trash" aria-hidden="true"></i>
                   </button>
 
-                  <div class="form-control w-full pr-10 mb-4">
-                    <label class="label"
-                      ><span class="label-text font-bold"
-                        >Pregunta {{ qIndex + 1 }}</span
-                      ></label
-                    >
+                  <div class="w-full pr-10 mb-4">
+                    <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
+                      Pregunta {{ qIndex + 1 }}
+                    </label>
                     <input
                       type="text"
                       [(ngModel)]="q.question_text"
-                      class="input input-bordered w-full"
+                      class="ds-input"
                       placeholder="Ej: ¿Qué es HTML?"
                     />
                   </div>
 
-                  <label class="label py-0 mb-2"
-                    ><span class="label-text text-xs text-slate-500"
-                      >Opciones (Marca la correcta)</span
-                    ></label
-                  >
-                  <div class="space-y-2 pl-4">
+                  <span class="block text-xs font-semibold text-[var(--ds-text-muted)] mb-2">
+                    Opciones (Marca la correcta)
+                  </span>
+                  <div class="space-y-2 pl-2 sm:pl-4">
                     @for (
                       opt of q.options;
                       track optIndex;
@@ -630,44 +629,59 @@
                           (ngModelChange)="
                             trackOptionChange(q, optIndex, $event)
                           "
-                          class="input input-sm input-bordered w-full max-w-md"
+                          class="ds-input max-w-md"
                           placeholder="Opción..."
                         />
                         <button
-                          class="btn btn-xs btn-ghost text-red-400"
+                          type="button"
+                          ui-button
+                          variant="ghost"
+                          size="xs"
+                          class="text-[#AB4948]"
                           (click)="removeOption(q, optIndex)"
                           [disabled]="q.options.length <= 2"
+                          aria-label="Eliminar opción"
                         >
-                          <i class="fas fa-times"></i>
+                          <i class="fas fa-times" aria-hidden="true"></i>
                         </button>
                       </div>
                     }
                     <button
-                      class="btn btn-xs btn-outline mt-2"
+                      type="button"
+                      ui-button
+                      variant="outline"
+                      size="xs"
+                      class="mt-2"
                       (click)="addOption(q)"
                     >
-                      <i class="fas fa-plus"></i> Añadir opción
+                      <i class="fas fa-plus" aria-hidden="true"></i> Añadir opción
                     </button>
                   </div>
                 </div>
               }
             </div>
 
-            <div class="mt-6">
+            <div class="mt-5">
               <button
-                class="btn btn-outline btn-block border-dashed"
+                type="button"
+                ui-button
+                variant="outline"
+                size="sm"
+                [fullWidth]="true"
+                class="border-dashed"
                 (click)="addQuestion()"
               >
-                <i class="fas fa-plus"></i> Añadir Nueva Pregunta
+                <i class="fas fa-plus" aria-hidden="true"></i> Añadir Nueva Pregunta
               </button>
             </div>
 
-            <div class="modal-action mt-8">
-              <button class="btn btn-primary px-8" (click)="closeExamEditor()">
+            <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-[var(--ds-border-subtle)]">
+              <button type="button" ui-button variant="primary" size="md" (click)="closeExamEditor()">
                 Listo
               </button>
             </div>
           }
+          </div>
         </div>
         <form
           method="dialog"

@@ -8,16 +8,40 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { CoursesService, Course } from '@app/core/services/courses.service';
 import { CertificatesService, Certificate } from '@app/features/courses/application/services/certificates.service';
 import { ToastService } from '@app/shared/services/toast.service';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
+import {
+  UiBadgeComponent,
+  UiButtonComponent,
+  UiCardComponent,
+  UiEmptyStateComponent,
+  UiMetricCardComponent,
+  UiSkeletonComponent,
+} from '@app/shared/ui';
+import {
+  AcademyCourseCardComponent,
+  CourseCardDensity,
+} from './components/academy-course-card.component';
 
 @Component({
   selector: 'app-admin-courses-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    UiButtonComponent,
+    UiBadgeComponent,
+    UiCardComponent,
+    UiEmptyStateComponent,
+    UiMetricCardComponent,
+    UiSkeletonComponent,
+    AcademyCourseCardComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-courses-page.html',
 })
@@ -34,6 +58,8 @@ export class AdminCoursesPage implements OnInit {
   loading = signal(true);
   certificatesLoading = signal(false);
   activeTab = signal<'activos' | 'pendientes' | 'certificados'>('activos');
+  courseSearchQuery = signal('');
+  courseDensity = signal<CourseCardDensity>('comfortable');
 
   // Pagination State
   currentPage = signal(1);
@@ -55,11 +81,31 @@ export class AdminCoursesPage implements OnInit {
   );
 
   filteredCourses = computed(() => {
-    if (this.activeTab() === 'pendientes') {
-      return this.courses().filter((c) => c.status === 'PENDING');
-    }
-    return this.courses().filter((c) => c.status !== 'PENDING');
+    const tab = this.activeTab();
+    const query = this.courseSearchQuery().trim().toLowerCase();
+
+    const byTab =
+      tab === 'pendientes'
+        ? this.courses().filter((c) => c.status === 'PENDING')
+        : this.courses().filter((c) => c.status !== 'PENDING');
+
+    if (!query) return byTab;
+
+    return byTab.filter(
+      (c) =>
+        c.title.toLowerCase().includes(query) ||
+        c.slug.toLowerCase().includes(query) ||
+        (c.level && c.level.toLowerCase().includes(query))
+    );
   });
+
+  copyCertificateId(id: string) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(id).then(() => {
+        this.toastService.show('ID de certificado copiado al portapapeles', 'info');
+      });
+    }
+  }
 
   paginatedCourses = computed(() => {
     const list = this.filteredCourses();

@@ -122,6 +122,7 @@ export class WawAccessibilityService {
     this.initPromise = (async () => {
       try {
         await this.preinjectSprites();
+        this.ensureSpeechSynthesisFallback();
 
         const { default: WAWClass } = await import('waw-widget');
 
@@ -175,6 +176,34 @@ export class WawAccessibilityService {
       });
       this.unlisteners.push(unlisten);
     }
+  }
+
+  /**
+   * Prevents waw-widget's getAvailableVoices() from throwing
+   * "Cannot read properties of undefined (reading 'name')" when
+   * speechSynthesis.getVoices() returns an empty list (e.g. headless/SSR/initial load).
+   */
+  private ensureSpeechSynthesisFallback(): void {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    const synth = window.speechSynthesis;
+    if (!synth || typeof synth.getVoices !== 'function') {
+      return;
+    }
+    const origGetVoices = synth.getVoices.bind(synth);
+    const fallbackVoice = {
+      default: true,
+      lang: 'es-AR',
+      localService: true,
+      name: 'Default',
+      voiceURI: 'Default',
+    } as SpeechSynthesisVoice;
+
+    synth.getVoices = (): SpeechSynthesisVoice[] => {
+      const voices = origGetVoices();
+      return voices && voices.length > 0 ? voices : [fallbackVoice];
+    };
   }
 
   /**

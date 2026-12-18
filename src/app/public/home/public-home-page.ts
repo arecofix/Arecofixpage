@@ -7,7 +7,7 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { isPlatformBrowser, NgOptimizedImage } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs/operators';
@@ -34,7 +34,6 @@ type StepNumber = 1 | 2 | 3 | 4;
   standalone: true,
   imports: [
     RouterModule,
-    NgOptimizedImage,
     HomeMethodologyComponent,
     HomePillarsComponent,
     HomeMetricsComponent,

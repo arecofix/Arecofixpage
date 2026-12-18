@@ -23,7 +23,7 @@ import { ReactiveFormsModule, ControlContainer, FormGroupDirective } from '@angu
                 <h3
                   class="font-bold text-gray-900 dark:text-white flex items-center gap-2"
                 >
-                  <i class="fas fa-calendar-alt text-purple-500"></i> Cursada y
+                  <i class="fas fa-calendar-alt text-[#4CAA47]"></i> Cursada y
                   Logística
                 </h3>
               </div>

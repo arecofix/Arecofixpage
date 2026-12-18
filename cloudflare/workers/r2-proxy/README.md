@@ -10,7 +10,7 @@ The list is paginated with `limit` (capped at 100) and the opaque `cursor` retur
 
 `POST /api/get-upload-url` validates the Supabase session and checks that the object key belongs to the authenticated profile's tenant. `super_admin` may upload under a UUID tenant prefix. It rejects anonymous requests.
 
-The public trial form uses `POST /api/trial-logo`, which writes through the R2 binding instead of issuing an unrestricted presigned URL. The Worker accepts only JPEG, PNG, or WebP, streams at most 2 MB, and generates a random key under `public-trials/logos/`. It allows three uploads per Cloudflare client IP in a fixed one-hour window (up to 6 MiB/hour/IP), backed by a SQLite Durable Object. The endpoint returns `429` with `Retry-After` when exceeded and fails closed with `503` if the rate limiter binding or Cloudflare client IP is missing.
+The public trial form uses `POST /api/trial-logo`, which writes through the R2 binding instead of issuing an unrestricted presigned URL. The Worker accepts only JPEG, PNG, or WebP, streams at most 2 MB, and generates a random key under `public-trials/logos/`. It allows three uploads per Cloudflare client IP in a fixed one-hour window (up to 6 MiB/hour/IP), backed by a SQLite Durable Object. The endpoint returns `429` with `Retry-After` when exceeded and fails closed with `503` if the rate limiter binding or Cloudflare client IP is missing or malformed.
 
 ## Worker configuration
 

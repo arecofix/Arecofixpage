@@ -285,10 +285,24 @@ test('allows three trial logos per IP, returns 429 on the fourth, and resets aft
     assert.equal(Number(limited.headers.get('Retry-After')), 3600);
     assert.equal(writes, 3);
 
-    now += 60 * 60 * 1000;
+    now += 60 * 60 * 1000 - 1;
+    const stillLimited = await worker.fetch(trialLogoRequest(), env, { waitUntil() {} });
+    assert.equal(stillLimited.status, 429);
+    assert.equal(Number(stillLimited.headers.get('Retry-After')), 1);
+    assert.equal(writes, 3);
+
+    now += 1;
     const afterReset = await worker.fetch(trialLogoRequest(), env, { waitUntil() {} });
     assert.equal(afterReset.status, 201);
     assert.equal(writes, 4);
+
+    for (let count = 0; count < 2; count += 1) {
+      const response = await worker.fetch(trialLogoRequest(), env, { waitUntil() {} });
+      assert.equal(response.status, 201);
+    }
+    const limitedInNewWindow = await worker.fetch(trialLogoRequest(), env, { waitUntil() {} });
+    assert.equal(limitedInNewWindow.status, 429);
+    assert.equal(writes, 6);
   } finally {
     Date.now = originalNow;
   }
@@ -309,4 +323,71 @@ test('fails closed when a public trial upload has no Cloudflare client IP', asyn
   );
 
   assert.equal(response.status, 503);
+});
+
+test('fails closed when CF-Connecting-IP is malformed and accepts valid IPv6 clients', async () => {
+  const env = {
+    TRIAL_LOGO_LIMITER: createTrialLogoLimiterNamespace(),
+    ASSETS_BUCKET: { async put() {} },
+  };
+  for (const malformedIp of [
+    'not-an-ip',
+    '999.999.999.999',
+    '198.51.100.10, 203.0.113.5',
+    '2001:db8:::1',
+    '2001:db8::1::2',
+    'ipv4:1:2:3:4:5:6:7',
+  ]) {
+    const response = await worker.fetch(trialLogoRequest(malformedIp), {
+      ...env,
+      ASSETS_BUCKET: { async put() { assert.fail(`must reject before storing IP ${malformedIp}`); } },
+    }, { waitUntil() {} });
+    assert.equal(response.status, 503);
+  }
+
+  const validIpv6 = await worker.fetch(trialLogoRequest('2001:db8::1'), env, { waitUntil() {} });
+  assert.equal(validIpv6.status, 201);
+  const validIpv4Mapped = await worker.fetch(trialLogoRequest('::ffff:192.0.2.128'), env, { waitUntil() {} });
+  assert.equal(validIpv4Mapped.status, 201);
+});
+
+test('keeps the trial logo counter across Durable Object cold starts and redeploys', async () => {
+  const originalNow = Date.now;
+  let now = 5_000_000;
+  Date.now = () => now;
+  const state = createSqliteState();
+  let writes = 0;
+
+  // Simulates a new isolate/Durable Object instance after a cold start or deploy:
+  // every request constructs a fresh class instance backed by the same SQLite state.
+  const coldStartingNamespace = {
+    idFromName(name) { return name; },
+    get() {
+      return {
+        fetch: (request) => new TrialLogoRateLimiter(state).fetch(request),
+      };
+    },
+  };
+  const env = {
+    TRIAL_LOGO_LIMITER: coldStartingNamespace,
+    ASSETS_BUCKET: { async put() { writes += 1; } },
+  };
+
+  try {
+    for (let count = 0; count < 3; count += 1) {
+      const response = await worker.fetch(trialLogoRequest('203.0.113.20'), env, { waitUntil() {} });
+      assert.equal(response.status, 201);
+    }
+
+    const limitedAfterRestart = await worker.fetch(
+      trialLogoRequest('203.0.113.20'),
+      env,
+      { waitUntil() {} },
+    );
+    assert.equal(limitedAfterRestart.status, 429);
+    assert.equal(Number(limitedAfterRestart.headers.get('Retry-After')), 3600);
+    assert.equal(writes, 3);
+  } finally {
+    Date.now = originalNow;
+  }
 });

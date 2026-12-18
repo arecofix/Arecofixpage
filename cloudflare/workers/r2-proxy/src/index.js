@@ -60,7 +60,7 @@ const TRIAL_LOGO_RATE_WINDOW_MS = 60 * 60 * 1000;
 
 async function checkTrialLogoRateLimit(request, env) {
   const ipAddress = request.headers.get('CF-Connecting-IP')?.trim();
-  if (!ipAddress || !env.TRIAL_LOGO_LIMITER) {
+  if (!ipAddress || !isValidIpAddress(ipAddress) || !env.TRIAL_LOGO_LIMITER) {
     return jsonResponse({ error: 'Trial logo rate limiting is not configured' }, 503);
   }
 
@@ -185,6 +185,45 @@ async function resolveAuthenticatedProfile(request, env) {
 
 function isUuid(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function isValidIpAddress(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 45) return false;
+  if (isValidIpv4(value)) return true;
+  return isValidIpv6(value);
+}
+
+function isValidIpv4(value) {
+  const parts = value.split('.');
+  if (parts.length !== 4) return false;
+  return parts.every((part) => /^(0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255);
+}
+
+function isValidIpv6(value) {
+  if (!value.includes(':')) return false;
+
+  let candidate = value;
+  let embeddedIpv4Groups = 0;
+  if (candidate.includes('.')) {
+    const lastColon = candidate.lastIndexOf(':');
+    if (lastColon === -1 || !isValidIpv4(candidate.slice(lastColon + 1))) return false;
+    const prefix = candidate.slice(0, lastColon);
+    if (!/^[0-9a-f:]*$/i.test(prefix)) return false;
+    candidate = `${prefix}:ipv4`;
+    embeddedIpv4Groups = 2;
+  } else if (!/^[0-9a-f:]+$/i.test(candidate)) {
+    return false;
+  }
+
+  const sections = candidate.split('::');
+  if (sections.length > 2) return false;
+  const head = sections[0] ? sections[0].split(':') : [];
+  const tail = sections.length === 2 && sections[1] ? sections[1].split(':') : [];
+  const groups = [...head, ...tail];
+  const groupCount = groups.length + embeddedIpv4Groups;
+
+  if (sections.length === 2 ? groupCount >= 8 : groupCount !== 8) return false;
+  return groups.every((group) => (embeddedIpv4Groups > 0 && group === 'ipv4') || /^[0-9a-f]{1,4}$/i.test(group));
 }
 
 function jsonResponse(payload, status = 200, additionalHeaders = {}) {

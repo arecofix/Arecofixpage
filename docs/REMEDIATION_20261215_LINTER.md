@@ -66,8 +66,12 @@ recreado el 2026-11-18: sólo sobrevivió `public-assets`. Quedaron 51 filas en
   `docs/assets/db/orphan_storage_objects_deleted_20261215.tsv`.
 - Resultado: `academy_certificates` = 8 objetos (7 certificados + plantilla), todos 200;
   `repair-images` = 0; los enlaces muertos pasan de 500 a 400 `NoSuchKey`.
-  `repair_images` conserva 5 filas que apuntaban a ese bucket (archivos irrecuperables,
-  ya estaban rotas desde el 18/11).
+- **2026-12-16 — `repair_images`**: se verificó archivo por archivo. Las 7 filas con URL
+  `worker.arecofix.com.ar/public-assets/...` funcionan (200, las sirve el Worker). Las 5
+  filas que apuntaban a `api.arecofix.com.ar/repair-images/...` tenían el archivo
+  irrecuperable (búsqueda en todo el disco sin copias) y se eliminaron; respaldo en
+  `docs/assets/db/repair_images_deleted_20261216.csv`. `repair_images` queda con 7 filas,
+  todas con URL operativa, 0 referencias muertas.
 
 ## Rollback
 

@@ -1,15 +1,15 @@
-version: '3.8'
-
+# Stack self-hosted de Supabase para Arecofix.
+# Reutiliza la red y el volumen de datos existentes en producción (proyecto `arecofix`).
 services:
   db:
     image: supabase/postgres:15.1.0.117
     container_name: supabase-db
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     command:
@@ -18,26 +18,48 @@ services:
       - config_file=/etc/postgresql/postgresql.conf
       - -c
       - pgaudit.log=all
+    networks:
+      - supabase
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   rest:
     image: postgrest/postgrest:v12.0.2
     container_name: supabase-rest
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       PGRST_DB_URI: postgres://postgres:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/postgres
-      PGRST_DB_SCHEMA: public,storage,graphql_public
+      PGRST_DB_SCHEMA: public,zarx,storage,graphql_public
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       PGRST_SERVER_PORT: 3000
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+    networks:
+      - supabase
 
   kong:
     image: kong:2.8.1
     container_name: supabase-kong
-    restart: always
+    restart: unless-stopped
+    depends_on:
+      rest:
+        condition: service_started
+      auth:
+        condition: service_started
+      realtime:
+        condition: service_started
+      studio:
+        condition: service_started
+      functions:
+        condition: service_healthy
     ports:
       - "8000:8000"
       - "8443:8443"
@@ -50,49 +72,83 @@ services:
       KONG_ADMIN_ERROR_LOG: /dev/stderr
       KONG_ADMIN_LISTEN: "0.0.0.0:8001"
     volumes:
-      - ./supabase/kong.yml:/var/lib/kong/kong.yml
+      - ./supabase/kong.yml:/var/lib/kong/kong.yml:ro
+    networks:
+      - supabase
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8000"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
 
   meta:
-    image: supabase/postgres-meta:v0.99.0
+    image: supabase/postgres-meta:v0.96.6
     container_name: supabase-meta
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       PG_META_PORT: 8080
       PG_META_DB_HOST: db
+      PG_META_DB_PORT: 5432
       PG_META_DB_NAME: postgres
-      PG_META_DB_USER: postgres
+      PG_META_DB_USER: supabase_admin
       PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      PG_META_CRYPTO_KEY: ${PG_META_CRYPTO_KEY:-}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
+    networks:
+      - supabase
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:8080/health').then((r) => {if (r.status !== 200) throw new Error(r.status)})\""]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   studio:
     image: supabase/studio:latest
     container_name: supabase-studio
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - meta
-      - rest
-      - db
+      db:
+        condition: service_healthy
+      meta:
+        condition: service_healthy
+      rest:
+        condition: service_started
     environment:
-      STUDIO_PG_META_URL: http://meta:8080
+      STUDIO_PG_META_URL: http://supabase-meta:8080
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
-      SUPABASE_URL: http://kong:8000
-      SUPABASE_PUBLIC_URL: http://localhost:8000
+      SUPABASE_URL: http://supabase-kong:8000
+      SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL:-https://db.arecofix.com.ar}
       SUPABASE_ANON_KEY: ${ANON_KEY:?ANON_KEY is required}
       SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY:?SERVICE_ROLE_KEY is required}
+      SNIPPETS_MANAGEMENT_FOLDER: /snippets
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
     ports:
-      - "54323:3000"
+      - "127.0.0.1:54323:3000"
+    networks:
+      - supabase
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"const net=require('net');const s=net.connect(3000,'127.0.0.1',()=>{s.end();process.exit(0)});s.on('error',()=>process.exit(1));setTimeout(()=>process.exit(1),3000)\""]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
   auth:
     image: supabase/gotrue:v2.164.0
     container_name: supabase-auth
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
-      - "9999:9999"
+      - "127.0.0.1:9999:9999"
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
@@ -101,49 +157,96 @@ services:
       API_EXTERNAL_URL: https://db.arecofix.com.ar
       GOTRUE_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       GOTRUE_SITE_URL: https://arecofix.com.ar
-      GOTRUE_URI_ALLOW_LIST: https://arecofix.com.ar,http://localhost:4200,http://127.0.0.1:4200
+      GOTRUE_URI_ALLOW_LIST: "https://arecofix.com.ar,https://arecofix.com.ar/*,https://arecofix.com.ar/**,https://www.arecofix.com.ar,https://www.arecofix.com.ar/*,https://www.arecofix.com.ar/**,https://zarx.arecofix.com.ar,https://zarx.arecofix.com.ar/*,https://zarx.arecofix.com.ar/**,https://zarx-arecofix.web.app,https://zarx-arecofix.web.app/*,https://zarx-arecofix.web.app/**,https://zarx-sec.web.app,https://zarx-sec.web.app/*,https://zarx-sec.web.app/**,http://localhost:4200,http://localhost:4200/*,http://localhost:4200/**,http://127.0.0.1:4200,http://127.0.0.1:4200/*,http://127.0.0.1:4200/**,https://cav-yours.arecofix.com.ar,http://localhost:8080"
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_EXTERNAL_GOOGLE_ENABLED: "true"
       GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:?GOOGLE_OAUTH_CLIENT_ID is required}
       GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:?GOOGLE_OAUTH_CLIENT_SECRET is required}
       GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: https://db.arecofix.com.ar/auth/v1/callback
-      GOTRUE_MAILER_EXTERNAL_HOSTS: db.arecofix.com.ar
+      GOTRUE_MAILER_EXTERNAL_HOSTS: "db.arecofix.com.ar,arecofix.com.ar,www.arecofix.com.ar,zarx.arecofix.com.ar,zarx-arecofix.web.app,localhost"
       GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "true"
       GOTRUE_DB_MIGRATIONS_PATH: /usr/local/etc/auth/migrations
+    networks:
+      - supabase
 
-  trial-function:
-    image: denoland/deno:alpine
-    container_name: supabase-trial-function
-    restart: always
+  realtime:
+    image: supabase/realtime:v2.134.10
+    container_name: supabase-realtime
+    restart: unless-stopped
     depends_on:
-      - kong
-      - db
-    volumes:
-      - ./supabase/functions/create-trial-tenant:/app
-    working_dir: /app
+      db:
+        condition: service_healthy
     environment:
-      SUPABASE_URL: http://kong:8000
-      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
-      RATE_LIMIT_PER_HOUR: ${RATE_LIMIT_PER_HOUR:-5}
-      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
-      NODE_ENV: production
-    command: run -A index.ts
+      SEED_SELF_HOST: "true"
+      # Tenant que resuelve Kong al reenviar /realtime/v1 (Host: supabase-realtime)
+      SELF_HOST_TENANT_NAME: supabase-realtime
+      DB_PORT: "5432"
+      RUN_JANITOR: "true"
+      DNS_NODES: ""
+      DB_ENC_KEY: ${REALTIME_DB_ENC_KEY:?REALTIME_DB_ENC_KEY is required}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
+      PORT: "4000"
+      SECRET_KEY_BASE: ${REALTIME_SECRET_KEY_BASE:?REALTIME_SECRET_KEY_BASE is required}
+      API_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      METRICS_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      DB_HOST: db
+      APP_NAME: realtime
+      DB_NAME: postgres
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+      RLIMIT_NOFILE: "10000"
+      DB_USER: supabase_admin
+      SLOT_NAME_SUFFIX: ""
+      LANG: en_US.UTF-8
+      LANGUAGE: en_US:en
+      LC_ALL: en_US.UTF-8
+      MIX_ENV: prod
+      ECTO_IPV6: "true"
+    networks:
+      - supabase
 
-  whatsapp-function:
-    image: denoland/deno:alpine
-    container_name: supabase-whatsapp-function
-    restart: always
+  functions:
+    image: supabase/edge-runtime:v1.74.0
+    container_name: supabase-functions
+    restart: unless-stopped
     depends_on:
-      - kong
-      - db
-    volumes:
-      - ./supabase/functions/send-whatsapp:/app
-    working_dir: /app
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env.functions
+        required: false
     environment:
-      SUPABASE_URL: http://kong:8000
-      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_URL: http://supabase-kong:8000
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?SERVICE_ROLE_KEY is required}
       NODE_ENV: production
-    command: run -A index.ts
+    volumes:
+      - ./supabase/functions:/home/deno/functions:ro
+    command:
+      - start
+      - --main-service
+      - /home/deno/functions/main
+    ports:
+      - "127.0.0.1:9000:9000"
+    networks:
+      supabase:
+        aliases:
+          - functions
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  supabase:
+    external: true
+    name: arecofix_default
 
 volumes:
   pgdata:
+    external: true
+    name: arecofix_pgdata

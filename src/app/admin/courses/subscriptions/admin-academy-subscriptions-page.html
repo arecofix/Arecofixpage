@@ -1,19 +1,21 @@
-<div class="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-4 sm:p-6 lg:p-8">
-  <!-- Top Navigation & Header -->
+<div class="min-h-screen bg-[var(--ds-surface-canvas)] text-[var(--ds-text-primary)] p-2 sm:p-4 lg:p-6">
   <div class="max-w-7xl mx-auto space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-      <div>
-        <nav class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
-          <a routerLink="/admin/dashboard" class="hover:text-primary transition-colors">Dashboard</a>
-          <span>/</span>
-          <a routerLink="/admin/courses" class="hover:text-primary transition-colors">Academia</a>
-          <span>/</span>
-          <span class="text-slate-700 dark:text-slate-200 font-medium">Alumnos y Cobros</span>
+    <!-- Top Navigation & Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[var(--ds-border-subtle)] pb-5">
+      <div class="relative pl-4">
+        <div class="absolute left-0 top-0.5 bottom-0.5 w-1 rounded-full bg-[#4CAA47]" aria-hidden="true"></div>
+        <nav class="flex items-center gap-2 text-xs text-[var(--ds-text-muted)] mb-1" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="hover:text-[#4CAA47] transition-colors">Dashboard</a>
+          <span aria-hidden="true">/</span>
+          <a routerLink="/admin/courses" class="hover:text-[#4CAA47] transition-colors">Academia</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-[var(--ds-text-primary)] font-semibold">Alumnos y Cobros</span>
         </nav>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-          <span>🎓</span> Gestión de Alumnos y Cobros
+        <h1 class="text-ds-h1 text-[var(--ds-text-primary)] flex items-center gap-2.5">
+          <i class="fas fa-users-gear text-[#4CAA47] text-2xl" aria-hidden="true"></i>
+          <span>Gestión de Alumnos y Cobros</span>
         </h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p class="text-ds-body text-[var(--ds-text-secondary)] mt-1">
           Control financiero de matrículas, emisión de recibos oficiales, estado de cuotas y seguimiento de cursada.
         </p>
       </div>
@@ -21,149 +23,216 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
+          ui-button
+          variant="outline"
+          size="sm"
           (click)="exportCsv()"
-          class="btn btn-sm btn-outline border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          Exportar CSV
+        >
+          <i class="fas fa-file-csv" aria-hidden="true"></i>
+          <span>Exportar CSV</span>
         </button>
 
         <button
           type="button"
+          ui-button
+          variant="primary"
+          size="sm"
           (click)="openEnrollModal()"
-          class="btn btn-sm bg-blue-600 hover:bg-blue-700 text-white font-medium border-none shadow-sm gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-          </svg>
-          Matricular Alumno
+        >
+          <i class="fas fa-plus" aria-hidden="true"></i>
+          <span>Matricular Alumno</span>
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Quick Stats Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-      <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700/60 shadow-xs">
-        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Total Matriculados</span>
-        <span class="text-2xl font-bold text-slate-900 dark:text-white mt-1 block">{{ stats().total }}</span>
-        <span class="text-[11px] text-slate-500 mt-1 block">Alumnos no cancelados</span>
-      </div>
+    <!-- Quick Stats Cards (Urgent Suspended highlighted) -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3" aria-label="Resumen de matrículas">
+      <ui-metric-card
+        label="Total Matriculados"
+        [value]="stats().total"
+        hint="Alumnos activos y vigentes"
+        icon="fas fa-users"
+        tone="info"
+      />
 
-      <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-emerald-200 dark:border-emerald-900/50 shadow-xs">
-        <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Al Día</span>
-        <span class="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1 block">{{ stats().active }}</span>
-        <span class="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-1 block">Cuotas regularizadas</span>
-      </div>
+      <ui-metric-card
+        label="Al Día"
+        [value]="stats().active"
+        hint="Cuotas regularizadas"
+        icon="fas fa-check-circle"
+        tone="primary"
+      />
 
-      <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-amber-200 dark:border-amber-900/50 shadow-xs">
-        <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">Pendientes / Gracia</span>
-        <span class="text-2xl font-bold text-amber-700 dark:text-amber-300 mt-1 block">{{ stats().pending }}</span>
-        <span class="text-[11px] text-amber-600/80 dark:text-amber-400/80 mt-1 block">Esperando primer o prox. pago</span>
-      </div>
+      <ui-metric-card
+        label="Pendientes / Gracia"
+        [value]="stats().pending"
+        hint="Próximo pago pendiente"
+        icon="fas fa-clock"
+        tone="warning"
+        [highlight]="stats().pending > 0"
+      />
 
-      <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-cyan-200 dark:border-cyan-900/50 shadow-xs">
-        <span class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider block">Becados</span>
-        <span class="text-2xl font-bold text-cyan-700 dark:text-cyan-300 mt-1 block">{{ stats().scholarship }}</span>
-        <span class="text-[11px] text-cyan-600/80 dark:text-cyan-400/80 mt-1 block">Costo bonificado 100%</span>
-      </div>
+      <ui-metric-card
+        label="Becados"
+        [value]="stats().scholarship"
+        hint="Costo bonificado 100%"
+        icon="fas fa-award"
+        tone="secondary"
+      />
 
-      <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-rose-200 dark:border-rose-900/50 shadow-xs">
-        <span class="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider block">Suspendidos</span>
-        <span class="text-2xl font-bold text-rose-700 dark:text-rose-300 mt-1 block">{{ stats().suspended }}</span>
-        <span class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-1 block">Mora &gt; 7 días</span>
-      </div>
-    </div>
+      <ui-metric-card
+        label="Suspendidos"
+        [value]="stats().suspended"
+        hint="Mora > 7 días (Urgente)"
+        icon="fas fa-exclamation-triangle"
+        tone="danger"
+        [highlight]="stats().suspended > 0"
+        class="col-span-2 lg:col-span-1"
+      />
+    </section>
 
     <!-- Filters & Search Toolbar -->
-    <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700/60 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <!-- Search Input -->
-      <div class="relative flex-1 max-w-md">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-        <input
-          type="text"
-          placeholder="Buscar por alumno, email, DNI o curso..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)"
-          class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
-        />
-      </div>
+    <ui-card [elevation]="1" padding="sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <i class="fas fa-search text-xs text-[var(--ds-text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+          <input
+            type="text"
+            placeholder="Buscar por alumno, email, DNI o curso..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            class="ds-input pl-9"
+            aria-label="Buscar alumnos"
+          />
+        </div>
 
-      <!-- State Filter Pills -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs font-medium">
-        <button
-          type="button"
-          (click)="selectedFilter.set('all')"
-          class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          [ngClass]="selectedFilter() === 'all' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'">
-          Todos ({{ enrollments().length }})
-        </button>
-        <button
-          type="button"
-          (click)="selectedFilter.set('pending_payment')"
-          class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          [ngClass]="selectedFilter() === 'pending_payment' ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200'">
-          Pendientes
-        </button>
-        <button
-          type="button"
-          (click)="selectedFilter.set('active')"
-          class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          [ngClass]="selectedFilter() === 'active' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200'">
-          Al día
-        </button>
-        <button
-          type="button"
-          (click)="selectedFilter.set('grace_period')"
-          class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          [ngClass]="selectedFilter() === 'grace_period' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200'">
-          En gracia
-        </button>
-        <button
-          type="button"
-          (click)="selectedFilter.set('suspended')"
-          class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          [ngClass]="selectedFilter() === 'suspended' ? 'bg-rose-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200'">
-          Suspendidos
-        </button>
-        <button
-          type="button"
-          (click)="selectedFilter.set('scholarship')"
-          class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          [ngClass]="selectedFilter() === 'scholarship' ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200'">
-          Becados
-        </button>
-        <button
-          type="button"
-          (click)="selectedFilter.set('cancelled')"
-          class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-          [ngClass]="selectedFilter() === 'cancelled' ? 'bg-slate-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200'">
-          Cancelados
-        </button>
-      </div>
-    </div>
+        <!-- State Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-xs font-semibold">
+          <button
+            type="button"
+            (click)="selectedFilter.set('all')"
+            class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            [ngClass]="
+              selectedFilter() === 'all'
+                ? 'bg-[#4CAA47] text-[#183616] shadow-xs'
+                : 'bg-[var(--ds-surface-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+            "
+          >
+            Todos ({{ enrollments().length }})
+          </button>
 
-    <!-- Table Section (4.1) -->
-    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700/60 shadow-xs overflow-hidden">
-      <!-- Loading State -->
+          <button
+            type="button"
+            (click)="selectedFilter.set('suspended')"
+            class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+            [ngClass]="
+              selectedFilter() === 'suspended'
+                ? 'bg-[#AB4948] text-white shadow-xs'
+                : 'bg-[#AB4948]/10 text-[#8C3332] dark:text-[#F29695] hover:bg-[#AB4948]/20'
+            "
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+            Suspendidos ({{ stats().suspended }})
+          </button>
+
+          <button
+            type="button"
+            (click)="selectedFilter.set('grace_period')"
+            class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            [ngClass]="
+              selectedFilter() === 'grace_period'
+                ? 'bg-[#AB5448] text-white shadow-xs'
+                : 'bg-[var(--ds-surface-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+            "
+          >
+            En gracia
+          </button>
+
+          <button
+            type="button"
+            (click)="selectedFilter.set('pending_payment')"
+            class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            [ngClass]="
+              selectedFilter() === 'pending_payment'
+                ? 'bg-[#183616] text-white dark:bg-white dark:text-[#183616]'
+                : 'bg-[var(--ds-surface-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+            "
+          >
+            Pendientes
+          </button>
+
+          <button
+            type="button"
+            (click)="selectedFilter.set('active')"
+            class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            [ngClass]="
+              selectedFilter() === 'active'
+                ? 'bg-[#4CAA47] text-[#183616]'
+                : 'bg-[var(--ds-surface-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+            "
+          >
+            Al día
+          </button>
+
+          <button
+            type="button"
+            (click)="selectedFilter.set('scholarship')"
+            class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            [ngClass]="
+              selectedFilter() === 'scholarship'
+                ? 'bg-[#48AB87] text-[#183616]'
+                : 'bg-[var(--ds-surface-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+            "
+          >
+            Becados
+          </button>
+
+          <button
+            type="button"
+            (click)="selectedFilter.set('cancelled')"
+            class="px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            [ngClass]="
+              selectedFilter() === 'cancelled'
+                ? 'bg-[#444354] text-white'
+                : 'bg-[var(--ds-surface-subtle)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+            "
+          >
+            Cancelados
+          </button>
+        </div>
+      </div>
+    </ui-card>
+
+    <!-- Table Section -->
+    <ui-card [elevation]="1" padding="none" class="overflow-hidden">
       @if (loading()) {
-        <div class="py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
-          <span class="loading loading-spinner loading-md text-blue-600"></span>
-          <span class="text-sm">Cargando matrículas y estado de cuotas...</span>
-        </div>
+        <ui-skeleton variant="table" [count]="6" [columns]="7" />
       } @else if (filteredEnrollments().length === 0) {
-        <div class="py-16 text-center text-slate-500">
-          <svg class="w-12 h-12 mx-auto text-slate-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-          </svg>
-          <p class="font-medium text-slate-700 dark:text-slate-300">No se encontraron alumnos con los criterios seleccionados</p>
-          <p class="text-xs text-slate-500 mt-1">Modificá el término de búsqueda o el filtro de estado.</p>
-        </div>
+        <ui-empty-state
+          icon="fas fa-users-slash"
+          title="No se encontraron alumnos"
+          description="Ningún alumno coincide con los criterios de búsqueda o el estado seleccionado."
+          [actionLabel]="searchQuery() || selectedFilter() !== 'all' ? 'Limpiar filtros' : ''"
+          actionIcon="fas fa-times"
+          (actionClick)="searchQuery.set(''); selectedFilter.set('all')"
+        >
+          <button
+            empty-actions
+            type="button"
+            ui-button
+            variant="primary"
+            size="sm"
+            (click)="openEnrollModal()"
+          >
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            <span>Matricular Alumno</span>
+          </button>
+        </ui-empty-state>
       } @else {
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 dark:bg-slate-900/60 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+          <table class="w-full min-w-[820px] text-left text-sm">
+            <thead class="bg-[var(--ds-surface-subtle)] text-[11px] uppercase font-bold text-[var(--ds-text-muted)] border-b border-[var(--ds-border-subtle)] tracking-wider">
               <tr>
                 <th class="py-3 px-4">Alumno</th>
                 <th class="py-3 px-4">Curso</th>
@@ -174,15 +243,20 @@
                 <th class="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-700/60">
+            <tbody class="divide-y divide-[var(--ds-border-subtle)]">
               @for (row of filteredEnrollments(); track row.id) {
                 <tr
-                  class="hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors"
-                  [ngClass]="row.payment_plan_status === 'cancelled' ? 'opacity-60 bg-slate-50/40 dark:bg-slate-800/40' : ''">
+                  class="hover:bg-[var(--ds-surface-subtle)]/50 transition-colors"
+                  [ngClass]="{
+                    'opacity-60 bg-[var(--ds-surface-subtle)]/40': row.payment_plan_status === 'cancelled',
+                    'border-l-4 border-l-[#AB4948] bg-[#AB4948]/[0.04]': row.effective_status === 'suspended' && row.payment_plan_status !== 'cancelled',
+                    'border-l-4 border-l-[#AB5448] bg-[#AB5448]/[0.03]': row.effective_status === 'grace_period' && row.payment_plan_status !== 'cancelled'
+                  }"
+                >
                   <!-- Alumno -->
                   <td class="py-3.5 px-4">
-                    <div class="font-semibold text-slate-900 dark:text-white">{{ row.full_name }}</div>
-                    <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                    <div class="font-semibold text-[var(--ds-text-primary)]">{{ row.full_name }}</div>
+                    <div class="text-xs text-[var(--ds-text-muted)] flex flex-wrap items-center gap-1.5 mt-0.5">
                       <span>{{ row.email }}</span>
                       @if (row.phone) {
                         <span>•</span>
@@ -194,33 +268,31 @@
                       }
                     </div>
                     @if (row.notes) {
-                      <div class="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5 truncate max-w-xs" [title]="row.notes">
+                      <div class="text-[11px] text-[#AB5448] dark:text-[#F09A8E] font-medium mt-0.5 truncate max-w-xs" [title]="row.notes">
                         Nota: {{ row.notes }}
                       </div>
                     }
                   </td>
 
                   <!-- Curso -->
-                  <td class="py-3.5 px-4 font-medium text-slate-800 dark:text-slate-200">
+                  <td class="py-3.5 px-4 font-medium text-[var(--ds-text-primary)]">
                     {{ row.course_title }}
                   </td>
 
                   <!-- Cuotas -->
                   <td class="py-3.5 px-4 text-center">
                     @if (row.effective_status === 'scholarship') {
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-cyan-100 dark:bg-cyan-900/40 text-cyan-800 dark:text-cyan-300">
-                        Becado
-                      </span>
+                      <ui-badge variant="secondary">Becado</ui-badge>
                     } @else {
                       <div class="inline-flex flex-col items-center">
-                        <span class="font-bold text-slate-800 dark:text-slate-100">
+                        <span class="font-bold text-[var(--ds-text-primary)] font-mono text-xs">
                           {{ row.installments_paid }} / {{ row.installments_count }}
                         </span>
-                        <div class="w-16 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mt-1 overflow-hidden">
+                        <div class="w-16 bg-[var(--ds-surface-subtle)] rounded-full h-1.5 mt-1 overflow-hidden border border-[var(--ds-border-subtle)]">
                           <div
-                            class="bg-blue-600 h-1.5 rounded-full"
-                            [style.width.%]="(row.installments_paid / (row.installments_count || 1)) * 100">
-                          </div>
+                            class="bg-[#4CAA47] h-full rounded-full transition-all"
+                            [style.width.%]="(row.installments_paid / (row.installments_count || 1)) * 100"
+                          ></div>
                         </div>
                       </div>
                     }
@@ -229,13 +301,13 @@
                   <!-- Plan / Importe -->
                   <td class="py-3.5 px-4 text-right">
                     @if (row.effective_status === 'scholarship') {
-                      <span class="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">$0</span>
+                      <span class="text-xs font-mono font-semibold text-[#2E6E2B] dark:text-[#61D95B]">$0</span>
                     } @else {
-                      <div class="font-mono font-semibold text-slate-900 dark:text-white">
+                      <div class="font-mono font-semibold text-[var(--ds-text-primary)]">
                         ${{ (row.installment_amount || (row.agreed_price / (row.installments_count || 1))) | number:'1.0-0' }}
-                        <span class="text-xs font-normal text-slate-500">/mes</span>
+                        <span class="text-xs font-normal text-[var(--ds-text-muted)]">/mes</span>
                       </div>
-                      <div class="text-xs font-mono text-slate-500">
+                      <div class="text-xs font-mono text-[var(--ds-text-muted)]">
                         Total: ${{ row.agreed_price | number:'1.0-0' }}
                       </div>
                     }
@@ -243,56 +315,63 @@
 
                   <!-- Estado -->
                   <td class="py-3.5 px-4 text-center">
-                    <span
-                      class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border"
-                      [ngClass]="getStatusBadgeClass(row.effective_status)">
-                      {{ getStatusLabel(row.effective_status, row.next_due_date) }}
-                    </span>
+                    <app-academy-enrollment-status-badge
+                      [status]="row.effective_status"
+                      [dueDate]="row.next_due_date"
+                    />
                   </td>
 
                   <!-- Próx. Vencimiento -->
                   <td class="py-3.5 px-4 text-center text-xs font-mono">
                     @if (row.payment_plan_status === 'cancelled') {
-                      <span class="text-slate-400">Cancelado</span>
+                      <span class="text-[var(--ds-text-muted)]">Cancelado</span>
                     } @else if (row.effective_status === 'scholarship') {
-                      <span class="text-slate-400">Sin vto.</span>
+                      <span class="text-[var(--ds-text-muted)]">Sin vto.</span>
                     } @else if (row.effective_status === 'completed') {
-                      <span class="text-emerald-600 font-semibold">Al día (finalizado)</span>
+                      <span class="text-[#2E6E2B] dark:text-[#61D95B] font-semibold">Al día (finalizado)</span>
                     } @else if (row.next_due_date) {
-                      <span [ngClass]="row.effective_status === 'suspended' ? 'text-rose-600 font-bold' : (row.effective_status === 'grace_period' ? 'text-amber-600 font-bold' : 'text-slate-600 dark:text-slate-300')">
+                      <span
+                        [ngClass]="
+                          row.effective_status === 'suspended'
+                            ? 'text-[#AB4948] dark:text-[#F29695] font-bold'
+                            : row.effective_status === 'grace_period'
+                              ? 'text-[#AB5448] dark:text-[#F09A8E] font-bold'
+                              : 'text-[var(--ds-text-secondary)]'
+                        "
+                      >
                         {{ row.next_due_date | date:'dd/MM/yyyy' }}
                       </span>
                     } @else {
-                      <span class="text-slate-400">—</span>
+                      <span class="text-[var(--ds-text-muted)]">—</span>
                     }
                   </td>
 
                   <!-- Acciones -->
                   <td class="py-3.5 px-4 text-right">
                     <div class="inline-flex items-center gap-1.5">
-                      <!-- Botón Cobrar -->
                       @if (row.payment_plan_status !== 'cancelled' && row.effective_status !== 'scholarship' && row.effective_status !== 'completed') {
                         <button
                           type="button"
+                          ui-button
+                          variant="primary"
+                          size="xs"
                           (click)="openPaymentModal(row)"
-                          class="btn btn-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium border-none shadow-xs gap-1">
-                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                          </svg>
-                          Cobrar
+                        >
+                          <i class="fas fa-dollar-sign" aria-hidden="true"></i>
+                          <span>Cobrar</span>
                         </button>
                       }
 
-                      <!-- Botón Historial -->
                       <button
                         type="button"
+                        ui-button
+                        variant="outline"
+                        size="xs"
                         (click)="openHistoryModal(row)"
-                        class="btn btn-xs btn-outline border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 gap-1"
-                        title="Ver historial de cobros y anulación">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Historial
+                        title="Ver historial de cobros y anulación"
+                      >
+                        <i class="fas fa-history" aria-hidden="true"></i>
+                        <span>Historial</span>
                       </button>
                     </div>
                   </td>
@@ -302,56 +381,54 @@
           </table>
         </div>
       }
-    </div>
+    </ui-card>
   </div>
 
-  <!-- MODAL 4.2: REGISTRAR PAGO -->
+  <!-- MODAL: REGISTRAR PAGO -->
   @if (showPaymentModal() && selectedEnrollmentForPayment(); as sel) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-150">
-        <!-- Modal Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-5 flex items-center justify-between">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+      <div class="bg-[var(--ds-surface-card)] rounded-[var(--ds-radius-card)] elevation-3 max-w-lg w-full overflow-hidden border border-[var(--ds-border-subtle)] animate-in fade-in zoom-in-95 duration-150">
+        <!-- Modal Header (#183616) -->
+        <div class="bg-[#183616] text-white p-5 flex items-center justify-between border-b border-white/10">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-blue-100">Cobro de Cuota</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#61D95B]">Cobro de Cuota</span>
             <h3 class="text-lg font-bold">Registrar Cobro Oficial</h3>
           </div>
           <button
             type="button"
             (click)="closePaymentModal()"
-            class="text-white/80 hover:text-white rounded-lg p-1 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
+            class="text-[#BDC0C1] hover:text-white rounded-lg p-1.5 transition-colors cursor-pointer"
+            aria-label="Cerrar modal"
+          >
+            <i class="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
 
         <!-- Modal Body -->
         <form (ngSubmit)="submitPayment()" class="p-6 space-y-4">
-          <!-- Student & Course Details (Read-only) -->
-          <div class="bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700/60 text-xs space-y-1.5">
-            <div class="flex justify-between">
-              <span class="text-slate-500 font-medium">Alumno:</span>
-              <span class="font-semibold text-slate-800 dark:text-slate-100">{{ sel.full_name }} ({{ sel.email }})</span>
+          <div class="bg-[var(--ds-surface-subtle)] p-3.5 rounded-xl border border-[var(--ds-border-subtle)] text-xs space-y-1.5">
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--ds-text-muted)] font-medium">Alumno:</span>
+              <span class="font-semibold text-[var(--ds-text-primary)] text-right">{{ sel.full_name }} ({{ sel.email }})</span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500 font-medium">Curso:</span>
-              <span class="font-semibold text-slate-800 dark:text-slate-100">{{ sel.course_title }}</span>
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--ds-text-muted)] font-medium">Curso:</span>
+              <span class="font-semibold text-[var(--ds-text-primary)] text-right">{{ sel.course_title }}</span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500 font-medium">Cuota a Cobrar:</span>
-              <span class="font-bold text-blue-600 dark:text-blue-400">
+            <div class="flex justify-between gap-2">
+              <span class="text-[var(--ds-text-muted)] font-medium">Cuota a Cobrar:</span>
+              <span class="font-bold text-[#2E6E2B] dark:text-[#61D95B]">
                 Cuota N° {{ sel.installments_paid + 1 }} de {{ sel.installments_count }}
               </span>
             </div>
           </div>
 
-          <!-- Monto a cobrar -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
               Monto a Cobrar ($ ARS) *
             </label>
             <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">$</span>
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ds-text-muted)] font-semibold">$</span>
               <input
                 type="number"
                 min="1"
@@ -360,24 +437,24 @@
                 (ngModelChange)="paymentAmount.set($event)"
                 name="paymentAmount"
                 required
-                class="w-full pl-8 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                class="ds-input pl-8 font-semibold"
               />
             </div>
-            <span class="text-[11px] text-slate-500 mt-1 block">
+            <span class="text-[11px] text-[var(--ds-text-muted)] mt-1 block">
               Monto acordado por cuota: ${{ sel.installment_amount | number:'1.0-0' }}
             </span>
           </div>
 
-          <!-- Medio de Pago -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
               Medio de Pago *
             </label>
             <select
               [ngModel]="paymentMethod()"
               (ngModelChange)="paymentMethod.set($event)"
               name="paymentMethod"
-              class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+              class="ds-select"
+            >
               <option value="cash">Efectivo en caja</option>
               <option value="transfer">Transferencia bancaria (CBU/Alias)</option>
               <option value="mercadopago">Mercado Pago</option>
@@ -385,9 +462,8 @@
             </select>
           </div>
 
-          <!-- Fecha de Pago -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
               Fecha de Cobro *
             </label>
             <input
@@ -396,13 +472,12 @@
               (ngModelChange)="paymentDate.set($event)"
               name="paymentDate"
               required
-              class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+              class="ds-input"
             />
           </div>
 
-          <!-- Observaciones -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
               Observaciones / Referencia
             </label>
             <input
@@ -411,11 +486,10 @@
               [ngModel]="paymentNotes()"
               (ngModelChange)="paymentNotes.set($event)"
               name="paymentNotes"
-              class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+              class="ds-input"
             />
           </div>
 
-          <!-- Checkbox PDF -->
           <div class="flex items-center gap-2 pt-1">
             <input
               type="checkbox"
@@ -425,29 +499,17 @@
               name="generatePdf"
               class="checkbox checkbox-sm checkbox-primary"
             />
-            <label for="genPdf" class="text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+            <label for="genPdf" class="text-xs text-[var(--ds-text-secondary)] cursor-pointer select-none">
               Generar y descargar recibo oficial PDF (firmado por Ezequiel Enrico Areco)
             </label>
           </div>
 
-          <!-- Modal Footer Actions -->
-          <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
-            <button
-              type="button"
-              (click)="closePaymentModal()"
-              class="btn btn-sm btn-ghost text-slate-600 dark:text-slate-400">
+          <div class="flex items-center justify-end gap-2 pt-4 border-t border-[var(--ds-border-subtle)]">
+            <button type="button" ui-button variant="ghost" size="sm" (click)="closePaymentModal()">
               Cancelar
             </button>
-            <button
-              type="submit"
-              [disabled]="isSubmittingPayment()"
-              class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white font-medium border-none shadow-sm gap-2">
-              @if (isSubmittingPayment()) {
-                <span class="loading loading-spinner loading-xs"></span>
-                <span>Registrando...</span>
-              } @else {
-                <span>Confirmar e Impactar Pago</span>
-              }
+            <button type="submit" ui-button variant="primary" size="sm" [disabled]="isSubmittingPayment()" [loading]="isSubmittingPayment()">
+              <span>{{ isSubmittingPayment() ? 'Registrando...' : 'Confirmar e Impactar Pago' }}</span>
             </button>
           </div>
         </form>
@@ -455,43 +517,42 @@
     </div>
   }
 
-  <!-- MODAL 4.3: HISTORIAL DE PAGOS Y ANULACIÓN -->
+  <!-- MODAL: HISTORIAL DE PAGOS Y ANULACIÓN -->
   @if (showHistoryModal() && selectedEnrollmentForHistory(); as sel) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-150">
-        <!-- Modal Header -->
-        <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+      <div class="bg-[var(--ds-surface-card)] rounded-[var(--ds-radius-card)] elevation-3 max-w-2xl w-full overflow-hidden border border-[var(--ds-border-subtle)] animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-5 bg-[#183616] text-white border-b border-white/10 flex items-center justify-between">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Historial Financiero</span>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Pagos de {{ sel.full_name }}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Curso: {{ sel.course_title }}</p>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#61D95B]">Historial Financiero</span>
+            <h3 class="text-lg font-bold">Pagos de {{ sel.full_name }}</h3>
+            <p class="text-xs text-[#BDC0C1] mt-0.5">Curso: {{ sel.course_title }}</p>
           </div>
           <button
             type="button"
             (click)="closeHistoryModal()"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
+            class="text-[#BDC0C1] hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer"
+            aria-label="Cerrar modal"
+          >
+            <i class="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
 
-        <!-- Modal Body -->
         <div class="p-6">
           @if (historyLoading()) {
-            <div class="py-12 flex flex-col items-center justify-center gap-2 text-slate-500">
-              <span class="loading loading-spinner loading-md text-blue-600"></span>
-              <span class="text-xs">Cargando recibos y pagos...</span>
-            </div>
+            <ui-skeleton variant="rows" [count]="3" />
           } @else if (historyPayments().length === 0) {
-            <div class="py-12 text-center text-slate-500">
-              <p class="font-medium text-slate-700 dark:text-slate-300">No hay pagos registrados para este alumno.</p>
-              <p class="text-xs text-slate-500 mt-1">Podés registrar el primer cobro desde el botón "Cobrar".</p>
-            </div>
+            <ui-empty-state
+              icon="fas fa-receipt"
+              title="Sin pagos registrados"
+              description="No hay recibos emitidos para este alumno todavía. Podés registrar el primer cobro ahora."
+              actionLabel="Registrar Cobro"
+              actionIcon="fas fa-dollar-sign"
+              (actionClick)="closeHistoryModal(); openPaymentModal(sel)"
+            />
           } @else {
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 dark:bg-slate-900/60 font-semibold text-slate-500 uppercase border-b border-slate-200 dark:border-slate-700">
+                <thead class="bg-[var(--ds-surface-subtle)] font-bold text-[var(--ds-text-muted)] uppercase border-b border-[var(--ds-border-subtle)]">
                   <tr>
                     <th class="py-2.5 px-3">Recibo</th>
                     <th class="py-2.5 px-3">Cuota</th>
@@ -502,51 +563,43 @@
                     <th class="py-2.5 px-3 text-right">Acción</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                <tbody class="divide-y divide-[var(--ds-border-subtle)]">
                   @for (pay of historyPayments(); track pay.id) {
-                    <tr [ngClass]="pay.status === 'refunded' ? 'opacity-50 line-through bg-rose-50/20' : ''">
-                      <td class="py-2.5 px-3 font-mono font-semibold text-blue-600 dark:text-blue-400">
+                    <tr [ngClass]="pay.status === 'refunded' ? 'opacity-50 line-through bg-[#AB4948]/5' : ''">
+                      <td class="py-2.5 px-3 font-mono font-semibold text-[#486EAB] dark:text-[#96B8EE]">
                         {{ pay.receipt_number || 'N/A' }}
                       </td>
-                      <td class="py-2.5 px-3 font-medium">
-                        Cuota {{ pay.period_number }}
-                      </td>
-                      <td class="py-2.5 px-3">
-                        {{ pay.paid_at | date:'dd/MM/yyyy' }}
-                      </td>
-                      <td class="py-2.5 px-3 uppercase text-[11px] text-slate-600 dark:text-slate-300">
+                      <td class="py-2.5 px-3 font-medium">Cuota {{ pay.period_number }}</td>
+                      <td class="py-2.5 px-3">{{ pay.paid_at | date:'dd/MM/yyyy' }}</td>
+                      <td class="py-2.5 px-3 uppercase text-[11px] text-[var(--ds-text-secondary)]">
                         {{ pay.payment_method }}
                       </td>
-                      <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                      <td class="py-2.5 px-3 text-right font-mono font-bold text-[var(--ds-text-primary)]">
                         ${{ pay.amount | number:'1.0-0' }}
                       </td>
                       <td class="py-2.5 px-3 text-center">
                         @if (pay.status === 'refunded') {
-                          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">
-                            Anulado
-                          </span>
+                          <ui-badge variant="danger">Anulado</ui-badge>
                         } @else {
-                          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                            Cobrado
-                          </span>
+                          <ui-badge variant="primary">Cobrado</ui-badge>
                         }
                       </td>
                       <td class="py-2.5 px-3 text-right">
                         @if (pay.status === 'approved') {
                           <button
                             type="button"
+                            ui-button
+                            variant="danger"
+                            size="xs"
                             (click)="voidPayment(pay)"
                             [disabled]="isVoiding()[pay.id]"
-                            class="btn btn-xs bg-rose-600 hover:bg-rose-700 text-white font-medium border-none shadow-xs"
-                            title="Anular pago y asentar egreso en caja">
-                            @if (isVoiding()[pay.id]) {
-                              <span class="loading loading-spinner loading-xs"></span>
-                            } @else {
-                              Anular
-                            }
+                            [loading]="!!isVoiding()[pay.id]"
+                            title="Anular pago y asentar egreso en caja"
+                          >
+                            Anular
                           </button>
                         } @else {
-                          <span class="text-slate-400 text-[11px]">—</span>
+                          <span class="text-[var(--ds-text-muted)] text-[11px]">—</span>
                         }
                       </td>
                     </tr>
@@ -557,12 +610,8 @@
           }
         </div>
 
-        <!-- Modal Footer -->
-        <div class="p-4 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-700 flex justify-end">
-          <button
-            type="button"
-            (click)="closeHistoryModal()"
-            class="btn btn-sm btn-ghost text-slate-600 dark:text-slate-400">
+        <div class="p-4 bg-[var(--ds-surface-subtle)] border-t border-[var(--ds-border-subtle)] flex justify-end">
+          <button type="button" ui-button variant="ghost" size="sm" (click)="closeHistoryModal()">
             Cerrar
           </button>
         </div>
@@ -570,31 +619,28 @@
     </div>
   }
 
-  <!-- MODAL 4.4: MATRICULAR ALUMNO MANUALMENTE -->
+  <!-- MODAL: MATRICULAR ALUMNO MANUALMENTE -->
   @if (showEnrollModal()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-150">
-        <!-- Modal Header -->
-        <div class="bg-gradient-to-r from-slate-900 to-blue-900 text-white p-5 flex items-center justify-between">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+      <div class="bg-[var(--ds-surface-card)] rounded-[var(--ds-radius-card)] elevation-3 max-w-lg w-full overflow-hidden border border-[var(--ds-border-subtle)] animate-in fade-in zoom-in-95 duration-150">
+        <div class="bg-[#183616] text-white p-5 flex items-center justify-between border-b border-white/10">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-blue-300">Matriculación Manual</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#61D95B]">Matriculación Manual</span>
             <h3 class="text-lg font-bold">Inscribir Nuevo Alumno</h3>
           </div>
           <button
             type="button"
             (click)="closeEnrollModal()"
-            class="text-white/80 hover:text-white rounded-lg p-1 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
+            class="text-[#BDC0C1] hover:text-white rounded-lg p-1.5 transition-colors cursor-pointer"
+            aria-label="Cerrar modal"
+          >
+            <i class="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
 
-        <!-- Modal Form -->
         <form (ngSubmit)="submitEnrollment()" class="p-6 space-y-4">
-          <!-- Nombre del alumno -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
               Nombre y Apellido *
             </label>
             <input
@@ -604,14 +650,13 @@
               (ngModelChange)="enrollStudentName.set($event)"
               name="studentName"
               required
-              class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+              class="ds-input"
             />
           </div>
 
-          <!-- Email y Teléfono -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
                 Email del Alumno *
               </label>
               <input
@@ -621,12 +666,12 @@
                 (ngModelChange)="enrollEmail.set($event)"
                 name="email"
                 required
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                class="ds-input"
               />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
                 Teléfono / WhatsApp
               </label>
               <input
@@ -635,14 +680,13 @@
                 [ngModel]="enrollPhone()"
                 (ngModelChange)="enrollPhone.set($event)"
                 name="phone"
-                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                class="ds-input"
               />
             </div>
           </div>
 
-          <!-- Selector de Curso -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
               Curso a Cursar *
             </label>
             <select
@@ -650,15 +694,15 @@
               (ngModelChange)="enrollCourseId.set($event); onCourseSelectionChange($event)"
               name="courseId"
               required
-              class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+              class="ds-select"
+            >
               @for (c of courses(); track c.id) {
                 <option [value]="c.id">{{ c.title }}</option>
               }
             </select>
           </div>
 
-          <!-- Checkbox Becado -->
-          <div class="flex items-center gap-2 p-3 bg-cyan-50 dark:bg-cyan-950/30 rounded-lg border border-cyan-200 dark:border-cyan-800/50">
+          <div class="flex items-center gap-2 p-3 bg-[#48AB87]/12 rounded-xl border border-[#48AB87]/35">
             <input
               type="checkbox"
               id="isScholarship"
@@ -667,16 +711,15 @@
               name="isScholarship"
               class="checkbox checkbox-sm checkbox-primary"
             />
-            <label for="isScholarship" class="text-xs text-cyan-900 dark:text-cyan-200 cursor-pointer select-none font-medium">
+            <label for="isScholarship" class="text-xs text-[var(--ds-text-primary)] cursor-pointer select-none font-medium">
               Alumno Becado (acceso completo sin costo ni cuotas a facturar)
             </label>
           </div>
 
-          <!-- Precios y Cuotas si no es becado -->
           @if (!enrollIsScholarship()) {
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
                   Precio Total Acordado ($) *
                 </label>
                 <input
@@ -686,19 +729,20 @@
                   (ngModelChange)="enrollPrice.set($event)"
                   name="agreedPrice"
                   required
-                  class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                  class="ds-input font-semibold"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
                   Cantidad de Cuotas *
                 </label>
                 <select
                   [ngModel]="enrollInstallments()"
                   (ngModelChange)="enrollInstallments.set($event)"
                   name="installmentsCount"
-                  class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+                  class="ds-select"
+                >
                   <option [value]="1">1 cuota (Pago único)</option>
                   <option [value]="2">2 cuotas</option>
                   <option [value]="3">3 cuotas</option>
@@ -711,17 +755,16 @@
               </div>
             </div>
 
-            <!-- Calculador de cuota estimada -->
-            <div class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+            <div class="text-xs text-[var(--ds-text-secondary)] bg-[var(--ds-surface-subtle)] p-2.5 rounded-lg border border-[var(--ds-border-subtle)] flex justify-between items-center">
               <span>Cuota calculada:</span>
-              <span class="font-bold text-slate-900 dark:text-white font-mono">
+              <span class="font-bold text-[var(--ds-text-primary)] font-mono">
                 ${{ (enrollPrice() / (enrollInstallments() || 1)) | number:'1.0-0' }} / mes
               </span>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
                   Fecha Inicio *
                 </label>
                 <input
@@ -729,12 +772,12 @@
                   [ngModel]="enrollStartDate()"
                   (ngModelChange)="enrollStartDate.set($event)"
                   name="startDate"
-                  class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                  class="ds-input"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
                   Día Vencimiento Mensual *
                 </label>
                 <input
@@ -744,15 +787,14 @@
                   [ngModel]="enrollPaymentDay()"
                   (ngModelChange)="enrollPaymentDay.set($event)"
                   name="paymentDay"
-                  class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+                  class="ds-input"
                 />
               </div>
             </div>
           }
 
-          <!-- Notas -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label class="block text-xs font-semibold text-[var(--ds-text-secondary)] mb-1">
               Observaciones internas
             </label>
             <input
@@ -761,28 +803,16 @@
               [ngModel]="enrollNotes()"
               (ngModelChange)="enrollNotes.set($event)"
               name="enrollNotes"
-              class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
+              class="ds-input"
             />
           </div>
 
-          <!-- Actions -->
-          <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
-            <button
-              type="button"
-              (click)="closeEnrollModal()"
-              class="btn btn-sm btn-ghost text-slate-600 dark:text-slate-400">
+          <div class="flex items-center justify-end gap-2 pt-4 border-t border-[var(--ds-border-subtle)]">
+            <button type="button" ui-button variant="ghost" size="sm" (click)="closeEnrollModal()">
               Cancelar
             </button>
-            <button
-              type="submit"
-              [disabled]="isSubmittingEnroll()"
-              class="btn btn-sm bg-blue-600 hover:bg-blue-700 text-white font-medium border-none shadow-sm gap-2">
-              @if (isSubmittingEnroll()) {
-                <span class="loading loading-spinner loading-xs"></span>
-                <span>Matriculando...</span>
-              } @else {
-                <span>Matricular Alumno</span>
-              }
+            <button type="submit" ui-button variant="primary" size="sm" [disabled]="isSubmittingEnroll()" [loading]="isSubmittingEnroll()">
+              <span>{{ isSubmittingEnroll() ? 'Matriculando...' : 'Matricular Alumno' }}</span>
             </button>
           </div>
         </form>

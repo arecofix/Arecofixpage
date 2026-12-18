@@ -27,12 +27,19 @@ export class AnalyticsService {
 
     constructor() {
         if (this.isBrowser) {
-            // Defer analytics initialization to prevent main thread blocking (Improves FCP & TBT)
-            setTimeout(() => {
+            // Defer analytics initialization until first interaction or idle fallback (Improves LCP, FCP & TBT)
+            let initialized = false;
+            const start = () => {
+                if (initialized) return;
+                initialized = true;
                 this.initPostHog();
                 this.initGoogleAnalytics();
                 this.initMetaPixel();
-            }, 3500);
+            };
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evt) => {
+                window.addEventListener(evt, start, { once: true, passive: true });
+            });
+            setTimeout(start, 6000);
         }
         this.setupRouterTracking();
     }
@@ -59,7 +66,11 @@ export class AnalyticsService {
         if (typeof window === 'undefined') return;
 
         // Never run third-party tracking scripts on admin panel or local dev
-        if (window.location.hostname === 'localhost' || window.location.pathname.includes('/admin')) {
+        if (
+            window.location.hostname === 'localhost' ||
+            window.location.hostname === '127.0.0.1' ||
+            window.location.pathname.includes('/admin')
+        ) {
             return;
         }
 

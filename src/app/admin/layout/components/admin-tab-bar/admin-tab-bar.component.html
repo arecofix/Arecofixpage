@@ -1,6 +1,6 @@
 @if (tabs().length > 0) {
   <nav
-    class="w-full bg-slate-100/90 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800 flex items-center relative z-30 select-none print:hidden"
+    class="w-full bg-[var(--ds-surface-subtle)] border-b border-[var(--ds-border-subtle)] flex items-center relative z-30 select-none print:hidden"
     aria-label="Navegación por pestañas"
   >
     <!-- Left Scroll Button (Mobile / Small screens) -->
@@ -8,7 +8,7 @@
       type="button"
       (click)="scrollLeft()"
       aria-label="Desplazar pestañas a la izquierda"
-      class="hidden sm:flex items-center justify-center w-7 h-9 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-200/60 dark:hover:bg-slate-800 transition-colors shrink-0"
+      class="hidden sm:flex items-center justify-center w-7 h-9 text-[var(--ds-text-muted)] hover:text-[#2E6E2B] dark:hover:text-[#61D95B] hover:bg-[#4CAA47]/10 transition-colors shrink-0"
     >
       <i class="fas fa-chevron-left text-[10px]"></i>
     </button>
@@ -37,11 +37,11 @@
             (touchend)="onTouchEnd($event, tab)"
             (click)="onTabClick($event, tab)"
             (keydown)="onKeyDown($event, i)"
-            class="tab-item group relative inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl transition-all duration-150 border-t-2 border-x focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+            class="tab-item group relative inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl transition-all duration-150 border-t-2 border-x focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAA47] cursor-pointer"
             [ngClass]="
               tab.active
-                ? 'bg-white dark:bg-slate-900 border-t-indigo-600 dark:border-t-indigo-500 border-x-gray-200 dark:border-x-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                : 'bg-gray-100/70 dark:bg-slate-800/40 border-transparent text-gray-500 dark:text-gray-400 hover:bg-gray-200/70 dark:hover:bg-slate-800/80 hover:text-gray-700 dark:hover:text-gray-300'
+                ? 'bg-[var(--ds-surface-card)] border-t-[#4CAA47] border-x-[var(--ds-border-subtle)] text-[#183616] dark:text-[#61D95B] elevation-1'
+                : 'bg-transparent border-transparent text-[var(--ds-text-muted)] hover:bg-[var(--ds-surface-card)]/60 hover:text-[var(--ds-text-primary)]'
             "
           >
             <!-- Tab Icon (Contextual) -->
@@ -71,7 +71,7 @@
               {{ tab.title }}
             </span>
 
-            <!-- Close Tab Button (Fat-finger friendly touch area >= 44x44px) -->
+            <!-- Close Tab Button (Compact visual pill with expanded touch target) -->
             <span
               role="button"
               tabindex="0"
@@ -79,7 +79,7 @@
               (click)="closeTab(i, $event)"
               (keydown.enter)="closeTab(i, $event)"
               (keydown.space)="closeTab(i, $event)"
-              class="w-11 h-11 min-w-[44px] min-h-[44px] -mr-2 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-gray-200/80 dark:hover:bg-slate-700/80 transition-colors ml-0.5 cursor-pointer"
+              class="relative w-6 h-6 rounded-full flex items-center justify-center text-[var(--ds-text-muted)] hover:text-[#AB4948] hover:bg-[#AB4948]/12 transition-colors ml-0.5 cursor-pointer before:content-[''] before:absolute before:-inset-2"
             >
               <i class="fas fa-times text-[10px] pointer-events-none"></i>
             </span>
@@ -93,7 +93,7 @@
       type="button"
       (click)="scrollRight()"
       aria-label="Desplazar pestañas a la derecha"
-      class="hidden sm:flex items-center justify-center w-7 h-9 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-200/60 dark:hover:bg-slate-800 transition-colors shrink-0"
+      class="hidden sm:flex items-center justify-center w-7 h-9 text-[var(--ds-text-muted)] hover:text-[#2E6E2B] dark:hover:text-[#61D95B] hover:bg-[#4CAA47]/10 transition-colors shrink-0"
     >
       <i class="fas fa-chevron-right text-[10px]"></i>
     </button>
@@ -105,7 +105,7 @@
         (click)="closeAll()"
         title="Cerrar todas las pestañas"
         aria-label="Cerrar todas las pestañas"
-        class="hidden md:flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg mx-2 transition-colors shrink-0 uppercase tracking-wider"
+        class="hidden md:flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold text-[var(--ds-text-muted)] hover:text-[#AB4948] hover:bg-[#AB4948]/10 rounded-lg mx-2 transition-colors shrink-0 uppercase tracking-wider"
       >
         <i class="fas fa-times-circle"></i>
         <span>Limpiar</span>

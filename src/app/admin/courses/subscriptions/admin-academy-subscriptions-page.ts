@@ -21,6 +21,15 @@ import { ReceiptPdfService } from '@app/features/courses/application/services/re
 import { EnrollmentStatusCalculator } from '@app/features/courses/domain/services/enrollment-status.calculator';
 import { EffectiveEnrollmentStatus } from '@app/features/courses/domain/entities/course.entity';
 import { AcademyPayment } from '@app/features/courses/domain/entities/academy-subscription.entity';
+import {
+  UiBadgeComponent,
+  UiButtonComponent,
+  UiCardComponent,
+  UiEmptyStateComponent,
+  UiMetricCardComponent,
+  UiSkeletonComponent,
+} from '@app/shared/ui';
+import { AcademyEnrollmentStatusBadgeComponent } from '../components/academy-enrollment-status-badge.component';
 
 export interface StudentEnrollmentRow {
   id: string;
@@ -47,7 +56,18 @@ export interface StudentEnrollmentRow {
 @Component({
   selector: 'app-admin-academy-subscriptions-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    UiButtonComponent,
+    UiBadgeComponent,
+    UiCardComponent,
+    UiEmptyStateComponent,
+    UiMetricCardComponent,
+    UiSkeletonComponent,
+    AcademyEnrollmentStatusBadgeComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-academy-subscriptions-page.html'
 })
@@ -67,6 +87,7 @@ export class AdminAcademySubscriptionsPage implements OnInit {
   courses = signal<Course[]>([]);
   searchQuery = signal('');
   selectedFilter = signal<'all' | 'pending_payment' | 'active' | 'grace_period' | 'suspended' | 'scholarship' | 'completed' | 'cancelled'>('all');
+  prioritizeUrgent = signal(true);
 
   // Stats computed
   stats = computed(() => {
@@ -96,6 +117,21 @@ export class AdminAcademySubscriptionsPage implements OnInit {
         e.email.toLowerCase().includes(q) ||
         (e.dni && e.dni.toLowerCase().includes(q)) ||
         e.course_title.toLowerCase().includes(q)
+      );
+    }
+
+    if (f === 'all' && this.prioritizeUrgent()) {
+      const priorityOrder: Record<string, number> = {
+        suspended: 0,
+        grace_period: 1,
+        pending_payment: 2,
+        active: 3,
+        scholarship: 4,
+        completed: 5,
+        cancelled: 6,
+      };
+      list = [...list].sort(
+        (a, b) => (priorityOrder[a.effective_status] ?? 9) - (priorityOrder[b.effective_status] ?? 9)
       );
     }
 
