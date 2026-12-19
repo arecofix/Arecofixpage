@@ -13,8 +13,8 @@
     <div class="flex gap-3">
       <a routerLink="/admin/products" class="btn btn-ghost">Cancelar</a>
       <button type="button" (click)="save()" class="btn btn-primary px-8 shadow-brand"
-        [disabled]="saving() || uploading()" [attr.aria-busy]="saving() || uploading()">
-        @if (saving() || uploading()) {
+        [disabled]="saving() || uploading() || loading()" [attr.aria-busy]="saving() || uploading() || loading()">
+        @if (saving() || uploading() || loading()) {
         <span class="loading loading-spinner text-primary-content"></span>
         } @else {
         <i class="fas fa-save mr-2"></i> Guardar
@@ -31,7 +31,7 @@
   }
 
   <!-- ═══ Form ════════════════════════════════════════ -->
-  <form class="space-y-6 pb-20" novalidate>
+  <form class="space-y-6 pb-20" novalidate [attr.aria-busy]="loading()">
 
     <!-- ─── Sección 1: Información General ─────────── -->
     <section class="card-modern p-6 md:p-8">
@@ -451,7 +451,8 @@
         </div>
         <div class="form-control">
           <label for="field-exchange" class="label font-semibold">Tasa de Cambio (Ref)</label>
-          <input id="field-exchange" type="number" [(ngModel)]="formVal.reference_exchange_rate"
+          <input id="field-exchange" type="number" [ngModel]="formVal.reference_exchange_rate"
+            (ngModelChange)="onReferenceExchangeRateChange($event)"
             name="reference_exchange_rate" class="input input-bordered w-full" [placeholder]="exchangeRate().toString()"
             min="0" />
         </div>
@@ -525,7 +526,8 @@
 
     <!-- ─── Sección 7: Galería Multimedia ────────────── -->
     <section class="card-modern p-6 md:p-8">
-      <app-product-images-manager ngSkipHydration [(images)]="formVal.images" [(uploading)]="uploading"
+      <app-product-images-manager ngSkipHydration [(images)]="formVal.images"
+        [uploading]="uploading()" (uploadingChange)="uploading.set($event)"
         (onError)="handleUploadError($event)">
       </app-product-images-manager>
     </section>

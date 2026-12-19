@@ -6,14 +6,22 @@
     font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif);
 }
 
-// Afinado fino para selects y rangos en modo claro/oscuro sin inflar el CSS
+/* Afinado fino para selects y rangos */
 #cursos-list {
     .range-info {
         --range-shdw: #3b82f6;
     }
 }
 
-// Previene desplazamientos o desbordes en grids densos dentro de contenedores flex
+/* Evita desbordes en grids densos */
 .grid>* {
     min-width: 0;
+}
+
+/* Respiro inferior extra del Hero en mobile:
+   los botones flotantes quedan en el área de padding, no sobre las insignias */
+@media (max-width: 767px) {
+    section[aria-labelledby="academy-hero-title"] {
+        padding-bottom: 6rem;
+    }
 }

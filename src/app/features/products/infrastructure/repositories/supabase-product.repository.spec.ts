@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EnvironmentInjector, runInInjectionContext } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { SupabaseProductRepository } from './supabase-product.repository';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
 import { LoggerService } from '@app/core/services/logger.service';
@@ -8,13 +9,30 @@ import { SupabaseErrorHandlerService } from '@app/core/services/supabase-error-h
 import { StockManagementService } from '@app/features/products/application/services/stock-management.service';
 import { BranchContextService } from '@app/core/services/branch-context.service';
 import { SupabaseStorageService } from '@app/core/services/supabase-storage.service';
+import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
 
 describe('SupabaseProductRepository', () => {
   let repository: SupabaseProductRepository;
-  let mockSupabase: any;
-  let mockQueryBuilder: any;
+  let mockSupabase: {
+    from: jest.Mock;
+    rpc: jest.Mock;
+  };
+  let mockQueryBuilder: {
+    select: jest.Mock;
+    eq: jest.Mock;
+    is: jest.Mock;
+    in: jest.Mock;
+    order: jest.Mock;
+    range: jest.Mock;
+    or: jest.Mock;
+    maybeSingle: jest.Mock;
+    then: jest.Mock;
+  };
+  let errorHandler: { handleError: jest.Mock };
+  let branchContextBranchId: string | null;
 
   beforeEach(() => {
+    branchContextBranchId = null;
     mockQueryBuilder = {
       select: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
@@ -23,42 +41,33 @@ describe('SupabaseProductRepository', () => {
       order: jest.fn().mockReturnThis(),
       range: jest.fn().mockReturnThis(),
       or: jest.fn().mockReturnThis(),
-      then: jest.fn((resolve) => resolve({ data: [], count: 0, error: null }))
+      maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+      then: jest.fn((resolve) => resolve({ data: [], count: 0, error: null })),
     };
 
     mockSupabase = {
       from: jest.fn().mockReturnValue(mockQueryBuilder),
-      rpc: jest.fn().mockResolvedValue({ data: [], error: null })
+      rpc: jest.fn().mockResolvedValue({ data: [], error: null }),
     };
+
+    errorHandler = { handleError: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
         { provide: SUPABASE_CLIENT, useValue: mockSupabase },
         {
           provide: LoggerService,
-          useValue: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() }
+          useValue: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
         },
         {
           provide: TenantService,
-          useValue: { getTenantId: () => '00000000-0000-0000-0000-000000000000' }
+          useValue: { getTenantId: () => '00000000-0000-0000-0000-000000000000' },
         },
-        {
-          provide: SupabaseErrorHandlerService,
-          useValue: { handleError: jest.fn() }
-        },
-        {
-          provide: StockManagementService,
-          useValue: { updateStock: jest.fn() }
-        },
-        {
-          provide: BranchContextService,
-          useValue: { getBranchId: () => null }
-        },
-        {
-          provide: SupabaseStorageService,
-          useValue: { uploadFile: jest.fn() }
-        }
-      ]
+        { provide: SupabaseErrorHandlerService, useValue: errorHandler },
+        { provide: StockManagementService, useValue: { updateStock: jest.fn() } },
+        { provide: BranchContextService, useValue: { getBranchId: () => branchContextBranchId } },
+        { provide: SupabaseStorageService, useValue: { uploadFile: jest.fn() } },
+      ],
     });
 
     const injector = TestBed.inject(EnvironmentInjector);
@@ -77,7 +86,7 @@ describe('SupabaseProductRepository', () => {
       is_active: true,
       meta_title: 'Módulo Samsung A36 OLED - Calidad Original',
       meta_description: 'Comprá tu pantalla original con garantía en Arecofix.',
-      og_image: 'https://db.arecofix.com.ar/storage/v1/object/public/public-assets/products/display.webp'
+      og_image: 'https://db.arecofix.com.ar/storage/v1/object/public/public-assets/products/display.webp',
     };
 
     mockQueryBuilder.then = jest.fn((resolve) =>
@@ -86,7 +95,7 @@ describe('SupabaseProductRepository', () => {
 
     repository.getBySlug('modulo-samsung-a36-oled').subscribe((product) => {
       expect(mockSupabase.from).toHaveBeenCalledWith('products');
-      
+
       // Verify select includes description and SEO metadata
       const selectArg = mockQueryBuilder.select.mock.calls[0][0];
       expect(selectArg).toContain('description');
@@ -130,6 +139,136 @@ describe('SupabaseProductRepository', () => {
     });
   });
 
+  describe('getById', () => {
+    const baseRow = {
+      id: 'product-1',
+      name: 'Módulo con stock',
+      slug: 'modulo-con-stock',
+      description: 'Descripción',
+      price: 1000,
+      stock: 999,
+      sale_price: 0,
+      min_stock_alert: 0,
+      is_active: true,
+      is_featured: false,
+      branch_id: 'branch-1' as string | null,
+      branch_stock: [
+        { branch_id: 'branch-1', quantity: 6, min_stock_alert: 0 },
+        { branch_id: 'branch-2', quantity: 3, min_stock_alert: 2 },
+      ],
+      variants: [
+        {
+          id: 'variant-1',
+          product_id: 'product-1',
+          name: 'Rojo',
+          stock: 2,
+          price: 0,
+          attributes: { color: 'rojo' },
+          is_active: true,
+        },
+      ],
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-02T00:00:00.000Z',
+    };
+
+    it('selects branch stock and variants and maps stock from the product branch', async () => {
+      mockQueryBuilder.maybeSingle.mockResolvedValue({ data: baseRow, error: null });
+
+      const product = await firstValueFrom(repository.getById('product-1'));
+
+      const selectArg = mockQueryBuilder.select.mock.calls[0][0] as string;
+      expect(selectArg).toContain('product_stock_per_branch');
+      expect(selectArg).toContain('product_variants');
+      expect(mockQueryBuilder.eq).toHaveBeenCalledWith('id', 'product-1');
+      expect(mockQueryBuilder.maybeSingle).toHaveBeenCalledTimes(1);
+
+      expect(product).not.toBeNull();
+      expect(product?.id).toBe('product-1');
+      expect(product?.stock).toBe(6);
+      expect(product?.sale_price).toBe(0);
+      expect(product?.min_stock_alert).toBe(0);
+      expect(product?.variants).toHaveLength(1);
+      expect(product?.variants?.[0]).toMatchObject({
+        id: 'variant-1',
+        name: 'Rojo',
+        price: 0,
+        stock: 2,
+      });
+    });
+
+    it('uses the central branch for global products without a stored or context branch', async () => {
+      mockQueryBuilder.maybeSingle.mockResolvedValue({
+        data: {
+          ...baseRow,
+          branch_id: null,
+          branch_stock: [
+            { branch_id: TENANT_CONSTANTS.CENTRAL_BRANCH_ID, quantity: 8, min_stock_alert: 2 },
+          ],
+        },
+        error: null,
+      });
+
+      const product = await firstValueFrom(repository.getById('product-1'));
+
+      expect(product?.stock).toBe(8);
+    });
+
+    it('prefers a valid branch context for global products without a stored branch', async () => {
+      branchContextBranchId = 'branch-context';
+      mockQueryBuilder.maybeSingle.mockResolvedValue({
+        data: {
+          ...baseRow,
+          branch_id: null,
+          branch_stock: [
+            { branch_id: 'branch-context', quantity: 5, min_stock_alert: 2 },
+            { branch_id: TENANT_CONSTANTS.CENTRAL_BRANCH_ID, quantity: 9, min_stock_alert: 2 },
+          ],
+        },
+        error: null,
+      });
+
+      const product = await firstValueFrom(repository.getById('product-1'));
+
+      expect(product?.stock).toBe(5);
+    });
+
+    it('ignores the zero UUID fallback in branch context', async () => {
+      branchContextBranchId = TENANT_CONSTANTS.FALLBACK_ID;
+      mockQueryBuilder.maybeSingle.mockResolvedValue({
+        data: {
+          ...baseRow,
+          branch_id: null,
+          branch_stock: [
+            { branch_id: TENANT_CONSTANTS.CENTRAL_BRANCH_ID, quantity: 7, min_stock_alert: 2 },
+          ],
+        },
+        error: null,
+      });
+
+      const product = await firstValueFrom(repository.getById('product-1'));
+
+      expect(product?.stock).toBe(7);
+    });
+
+    it('returns null when the product does not exist', async () => {
+      mockQueryBuilder.maybeSingle.mockResolvedValue({ data: null, error: null });
+
+      const product = await firstValueFrom(repository.getById('missing'));
+
+      expect(product).toBeNull();
+    });
+
+    it('delegates query errors to the error handler', async () => {
+      const error = { message: 'boom', code: 'PGRST' };
+      mockQueryBuilder.maybeSingle.mockResolvedValue({ data: null, error });
+
+      const product = await firstValueFrom(repository.getById('product-1'));
+
+      expect(product).toBeNull();
+      expect(errorHandler.handleError).toHaveBeenCalledWith(error, 'getById products', true);
+    });
+  });
+
   it('findWithFilters() should automatically disable minimal mode when slug is queried', (done) => {
     mockQueryBuilder.then = jest.fn((resolve) =>
       resolve({ data: [], count: 0, error: null })
@@ -165,6 +304,46 @@ describe('SupabaseProductRepository', () => {
       expect(selectArg).not.toContain('description');
       expect(selectArg).toContain('price');
       expect(selectArg).toContain('name');
+      done();
+    });
+  });
+
+  it('findWithFilters() selects sale_price, min_stock_alert and variant metadata for the public store', (done) => {
+    mockQueryBuilder.then = jest.fn((resolve) =>
+      resolve({ data: [], count: 0, error: null })
+    );
+
+    repository.findWithFilters({ minimal: false }).subscribe(() => {
+      const selectArg = mockQueryBuilder.select.mock.calls[0][0] as string;
+      expect(selectArg).toContain('sale_price');
+      expect(selectArg).toContain('min_stock_alert');
+      expect(selectArg).toContain('model_id');
+      expect(selectArg).toContain('has_variants');
+      expect(selectArg).toContain('variant_options');
+      expect(selectArg).toContain('offer_start_date');
+      expect(selectArg).toContain('offer_end_date');
+      expect(selectArg).toContain('warranty_days');
+      expect(selectArg).toContain('tax_percentage');
+      expect(selectArg).toContain('weight');
+      expect(selectArg).toContain('dimensions');
+      expect(selectArg).toContain('seo_keywords');
+      expect(selectArg).toContain('cross_sell_products');
+      done();
+    });
+  });
+
+  it('findWithFilters() keeps sale_price and min_stock_alert even in minimal mode', (done) => {
+    mockQueryBuilder.then = jest.fn((resolve) =>
+      resolve({ data: [], count: 0, error: null })
+    );
+
+    repository.findWithFilters({ minimal: true }).subscribe(() => {
+      const selectArg = mockQueryBuilder.select.mock.calls[0][0] as string;
+      expect(selectArg).toContain('sale_price');
+      expect(selectArg).toContain('min_stock_alert');
+      expect(selectArg).not.toContain('model_id');
+      expect(selectArg).not.toContain('has_variants');
+      expect(selectArg).not.toContain('variant_options');
       done();
     });
   });

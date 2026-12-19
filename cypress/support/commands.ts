@@ -114,7 +114,7 @@ Cypress.Commands.add('loginRealAdmin', (url = '/', options: { isTauri?: boolean 
   // Intercept other basic things like branches/tenants that could fail in online mock mode
   cy.intercept('**/rest/v1/tenants*', (req) => { const mock = { id: 'bba26ccd-59ce-471c-aac0-4c1f5513de3b', name: 'Arecofix', slug: 'arecofix', is_active: true, features: { hasProducts: true, hasServices: true, hasCourses: true, hasRepairs: true, hasBlog: true } }; req.reply({ statusCode: 200, body: String(req.headers['accept'])?.includes('application/vnd.pgrst.object') ? mock : [mock] }); }).as('getTenants');
 
-  cy.intercept('GET', '**/rest/v1/branches*', (req) => { const mock = { id: 'de967f68-7b15-44c0-bc98-952ccf06e1e5', name: 'Sede Central', slug: null, is_active: true }; req.reply({ statusCode: 200, body: String(req.headers['accept'])?.includes('application/vnd.pgrst.object') ? mock : [mock] }); }).as('getBranches');
+  cy.intercept('GET', '**/rest/v1/branches*', (req) => { const mock = { id: 'de967f68-7b15-44c0-bc98-952ccf06e1e5', name: 'Sede Central', slug: null, is_active: true, tenant_id: 'bba26ccd-59ce-471c-aac0-4c1f5513de3b' }; req.reply({ statusCode: 200, body: String(req.headers['accept'])?.includes('application/vnd.pgrst.object') ? mock : [mock] }); }).as('getBranches');
 
   cy.intercept('GET', '**/auth/v1/user', {
     statusCode: 200,
@@ -185,20 +185,10 @@ Cypress.Commands.add('loginAsAdmin', (url = '/', options = {}) => {
 
   // 1. PRIMERO definimos los interceptores
 
-  cy.intercept('GET', '**/rest/v1/**', (req) => {
-    const url = req.url;
-    if (
-      url.includes('/products') ||
-      url.includes('/orders') ||
-      url.includes('/order_items') ||
-      url.includes('/categories') ||
-      url.includes('/suppliers') ||
-      url.includes('/stock_history') ||
-      url.includes('/courses') ||
-      url.includes('/course_certificates')
-    ) {
-      return;
-    }
+  const catchAllRestUrl =
+    /\/rest\/v1\/(?!(?:products|product_variants|product_stock_per_branch|brands|branches|orders|order_items|categories|suppliers|stock_history|courses|course_certificates|rpc\/get_public_stock_batch)(?:[?#/]|$))/;
+
+  cy.intercept({ method: 'GET', url: catchAllRestUrl }, (req) => {
     req.reply({
       statusCode: 200,
       headers: { 'content-range': '0-0/0', 'Content-Range': '0-0/0' },
@@ -307,7 +297,7 @@ Cypress.Commands.add('loginAsAdmin', (url = '/', options = {}) => {
     });
   }).as('getPublicTenantProfile');
 
-  const mockBranch = { id: 'branch-1', name: 'Sede Central', slug: null, is_active: true };
+  const mockBranch = { id: 'branch-1', name: 'Sede Central', slug: null, is_active: true, tenant_id: 'bba26ccd-59ce-471c-aac0-4c1f5513de3b' };
 
   cy.intercept('GET', '**/rest/v1/branches*', (req) => {
     req.reply({

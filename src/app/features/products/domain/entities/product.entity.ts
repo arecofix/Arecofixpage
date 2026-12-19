@@ -16,7 +16,7 @@ export interface ProductVariant {
     barcode?: string;
     price?: number;
     stock: number;
-    attributes: Record<string, any>;
+    attributes: Record<string, unknown>;
     is_active: boolean;
     image_url?: string;
     created_at: string;
@@ -44,7 +44,7 @@ export interface Product {
     gallery_urls?: string[];
     /** Presentation metadata for the full ordered image set. */
     media_metadata?: Array<{ url: string; color?: string; order?: number }>;
-    specifications?: Record<string, any>;
+    specifications?: Record<string, unknown>;
     is_featured: boolean;
     is_active: boolean;
     is_global?: boolean;
@@ -113,7 +113,7 @@ export interface CreateProductDto {
     image_url?: string;
     gallery_urls?: string[];
     media_metadata?: Array<{ url: string; color?: string; order?: number }>;
-    specifications?: Record<string, any>;
+    specifications?: Record<string, unknown>;
     is_featured?: boolean;
     stock: number;
     min_stock_alert?: number;

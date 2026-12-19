@@ -1,8 +1,10 @@
 describe('Product Creation E2E Forensic Audit Specs', () => {
   beforeEach(() => {
+    setupProductMocks();
     cy.loginAsAdmin('/');
 
-    // Mock lookups for form dropdowns
+    // Mock lookups for form dropdowns - registered AFTER loginAsAdmin
+    // to ensure they take priority over catch-all shadows
     cy.intercept('GET', '**/rest/v1/categories*', {
       statusCode: 200,
       body: [{ id: 'cat-1', name: 'Repuestos', is_active: true }]
@@ -27,7 +29,7 @@ describe('Product Creation E2E Forensic Audit Specs', () => {
     cy.contains('Guardar').click();
 
     // Verify user is alerted with clear client validation message
-    cy.contains('Por favor ingrese el nombre del producto').should('be.visible');
+    cy.contains('El nombre del producto es obligatorio').should('be.visible');
   });
 
   it('debería enviar un payload limpio sin columnas en español inexistentes que provoquen PGRST204', () => {

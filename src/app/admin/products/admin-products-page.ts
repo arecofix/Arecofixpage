@@ -234,17 +234,20 @@ export class AdminProductsPage implements OnInit {
   }
 
   // ─── Carga ────────────────────────────────────────────
+  private loadRequestId = 0;
+
   async loadData(): Promise<void> {
-    if (this.loading()) return;
+    const requestId = ++this.loadRequestId;
     this.loading.set(true);
     try {
-      this.loadSummary();
+      void this.loadSummary();
 
       if (this.brands().length === 0 || this.categories().length === 0) {
         const [brands, categories] = await Promise.all([
           this.productService.getBrands(),
           this.productService.getCategories(),
         ]);
+        if (requestId !== this.loadRequestId) return;
         this.brands.set(brands);
         this.categories.set(categories);
       }
@@ -278,13 +281,17 @@ export class AdminProductsPage implements OnInit {
         include_inactive: true,
       });
 
+      if (requestId !== this.loadRequestId) return;
       this.products.set((response.data ?? []) as unknown as Product[]);
       this.totalItems.set(response.items ?? 0);
     } catch (e: unknown) {
+      if (requestId !== this.loadRequestId) return;
       this.error.set(this.toMessage(e, 'Error al cargar datos'));
     } finally {
-      this.loading.set(false);
-      this.cdr.detectChanges();
+      if (requestId === this.loadRequestId) {
+        this.loading.set(false);
+        this.cdr.detectChanges();
+      }
     }
   }
 

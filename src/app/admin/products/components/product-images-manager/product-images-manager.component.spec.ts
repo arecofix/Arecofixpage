@@ -84,4 +84,67 @@ describe('ProductImagesManagerComponent', () => {
     expect(component.bucketAssets()).toHaveLength(2);
     expect(component.bucketHasMore()).toBe(false);
   });
+
+  describe('template integration', () => {
+    it('never nests a form and uses a type="button" button to add URL images', async () => {
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelectorAll('form')).toHaveLength(0);
+
+      const input = root.querySelector<HTMLInputElement>('#product-image-url');
+      const addButton = Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find((button) =>
+        button.textContent?.includes('Agregar URL')
+      );
+
+      expect(input).not.toBeNull();
+      expect(addButton).toBeDefined();
+      expect(addButton?.getAttribute('type')).toBe('button');
+
+      input!.value = 'https://images.example.com/dom.webp';
+      input!.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      addButton!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.images()).toEqual([{ url: 'https://images.example.com/dom.webp', color: '' }]);
+      expect(component.imageUrlInput()).toBe('');
+    });
+
+    it('adds the URL image when pressing Enter in the URL field', async () => {
+      const root: HTMLElement = fixture.nativeElement;
+      const input = root.querySelector<HTMLInputElement>('#product-image-url');
+      expect(input).not.toBeNull();
+
+      input!.value = 'https://images.example.com/enter.webp';
+      input!.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      input!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(component.images()).toEqual([{ url: 'https://images.example.com/enter.webp', color: '' }]);
+    });
+
+    it('renders one card per image and updates the list after removing an image', () => {
+      component.images.set([
+        { url: 'https://images.example.com/one.webp', color: 'Rojo' },
+        { url: 'https://images.example.com/two.webp', color: '' },
+      ]);
+      fixture.detectChanges();
+
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelectorAll('.image-item')).toHaveLength(2);
+
+      component.removeImage(0);
+      fixture.detectChanges();
+
+      expect(component.images()).toEqual([
+        { url: 'https://images.example.com/two.webp', color: '' },
+      ]);
+      expect(root.querySelectorAll('.image-item')).toHaveLength(1);
+    });
+  });
 });

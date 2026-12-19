@@ -55,6 +55,40 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
     super(supabase, logger);
   }
 
+  override getById(id: string, _options?: { select?: string }): Observable<Product | null> {
+    const selectFields = `
+      *,
+      branch_stock:product_stock_per_branch(quantity, branch_id, min_stock_alert),
+      variants:product_variants(*)`;
+
+    const query = this.applyTenantFilter(
+      this.supabase.from(this.tableName).select(selectFields).eq('id', id)
+    );
+
+    return from(query.maybeSingle()).pipe(
+      map(({ data, error }) => {
+        if (error) {
+          this.errorHandler.handleError(error, 'getById products', this.suppressAuthNotifications);
+        }
+        if (!data) return null;
+
+        const row = data as Record<string, unknown>;
+        const rowBranchId = typeof row['branch_id'] === 'string' && row['branch_id'].trim().length > 0
+          ? row['branch_id']
+          : null;
+        const contextBranchId = this.branchContextService?.getBranchId();
+        const validContextBranchId = contextBranchId &&
+          contextBranchId !== TENANT_CONSTANTS.FALLBACK_ID &&
+          contextBranchId !== TENANT_CONSTANTS.DEFAULT_BRANCH_ID
+          ? contextBranchId
+          : null;
+        const stockBranchId = rowBranchId ?? validContextBranchId ?? TENANT_CONSTANTS.CENTRAL_BRANCH_ID;
+
+        return ProductMapper.mapFromDb(row, stockBranchId);
+      })
+    );
+  }
+
   getBySlug(slug: string, publicStock = false): Observable<Product | null> {
     return this.findWithFilters({ slug, _page: 1, _per_page: 1, minimal: false, public_stock: publicStock }).pipe(
       map(res => (res.data && res.data.length > 0 ? (res.data[0] as unknown as Product) : null))
@@ -88,8 +122,8 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
     const end = start + _per_page - 1;
 
     let selectFields = `
-      id, name, slug, price, retail_price, currency, cost_price, image_url, category_id, brand_id, 
-      is_active, is_featured, sku, barcode, created_at, updated_at, is_global, stock, branch_id`;
+      id, name, slug, price, retail_price, sale_price, currency, cost_price, image_url, category_id, brand_id, 
+      is_active, is_featured, sku, barcode, created_at, updated_at, is_global, stock, min_stock_alert, branch_id`;
 
     if (!params.public_stock) {
       selectFields += `, branch_stock:product_stock_per_branch(quantity, branch_id, min_stock_alert)`;
@@ -97,7 +131,7 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
     selectFields += `, variants:product_variants(*)`;
 
     if (!minimal) {
-      selectFields += ', description, media_metadata, gallery_urls, specifications, meta_title, meta_description, og_image, seo_keywords, warranty_days, tax_percentage, weight, dimensions, cross_sell_products, offer_start_date, offer_end_date';
+      selectFields += ', description, media_metadata, gallery_urls, specifications, meta_title, meta_description, og_image, seo_keywords, warranty_days, tax_percentage, weight, dimensions, cross_sell_products, offer_start_date, offer_end_date, model_id, has_variants, variant_options';
     }
 
     // GET https://<TU_SUPABASE_URL>/rest/v1/products?select=...
@@ -329,7 +363,7 @@ export class SupabaseProductRepository extends BaseRepository<Product> implement
       let fromIdx = 0;
       let hasMore = true;
       const CHUNK = 1000;
-      const select = `id, name, slug, description, price, retail_price, currency, cost_price, image_url, category_id, brand_id, is_active, is_featured, sku, barcode, created_at, updated_at, is_global, stock, branch_id, media_metadata, gallery_urls, branch_stock:product_stock_per_branch(quantity, branch_id), variants:product_variants(*)`;
+      const select = `id, name, slug, description, price, retail_price, sale_price, currency, cost_price, image_url, category_id, brand_id, is_active, is_featured, sku, barcode, created_at, updated_at, is_global, stock, min_stock_alert, branch_id, media_metadata, gallery_urls, branch_stock:product_stock_per_branch(quantity, branch_id), variants:product_variants(*)`;
 
       while (hasMore) {
         let query = this.applyTenantFilter(this.supabase.from('products').select(select));

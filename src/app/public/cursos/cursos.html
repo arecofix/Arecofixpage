@@ -1,68 +1,77 @@
 <!-- Academy Hero -->
-<section class="relative isolate overflow-hidden border-b border-white/10 bg-brand-900 text-white"
+<section class="relative isolate overflow-hidden border-b border-white/10 bg-brand-900 pb-24 text-white md:pb-20"
     aria-labelledby="academy-hero-title">
 
-    <!-- Background decoration -->
-    <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(76,170,71,0.16),transparent_55%)]">
+    <!-- Fondo con profundidad sutil + grilla técnica de baja opacidad -->
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <!-- Degradado radial institucional -->
+        <div
+            class="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(76,170,71,0.14),transparent_55%),radial-gradient(ellipse_at_100%_100%,rgba(15,23,42,0.55),transparent_60%)]">
         </div>
-        <div class="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-500/10 blur-[100px]"></div>
+
+        <!-- Grilla técnica minimalista -->
+        <div
+            class="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:48px_48px]">
+        </div>
+
+        <!-- Glow verde muy tenue, sin halos fuertes -->
+        <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/10 blur-[120px]"></div>
     </div>
 
-    <div class="container mx-auto px-4 py-12 md:py-16 lg:py-20">
+    <div class="container mx-auto px-4 py-10 md:py-14 lg:py-20">
 
-        <!-- Main hero content -->
-        <div class="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+        <!-- Contenido principal -->
+        <div class="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
 
-            <!-- Text content -->
+            <!-- Texto -->
             <div class="max-w-2xl">
 
                 <span
-                    class="mb-5 hidden items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-400 sm:inline-flex">
+                    class="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300 sm:mb-5 sm:px-4 sm:py-2 sm:text-xs">
                     <i class="fas fa-graduation-cap" aria-hidden="true"></i>
                     Arecofix Academy
                 </span>
 
                 <h1 id="academy-hero-title"
-                    class="mt-8 mb-5 font-heading text-3xl font-black leading-tight tracking-tight text-white sm:mt-0 sm:text-4xl lg:text-5xl xl:text-6xl">
+                    class="mb-4 font-heading text-[2rem] font-black leading-[1.1] tracking-tight text-white sm:mb-5 sm:text-4xl lg:text-5xl xl:text-6xl">
                     Formación técnica para un
-                    <span class="text-brand-400">futuro profesional.</span>
+                    <span class="text-white">futuro profesional.</span>
                 </h1>
 
-                <p class="mb-8 max-w-xl text-base leading-relaxed text-gray-200 md:text-lg">
+                <!-- Subtítulo unificado: sin redundancia de modalidad -->
+                <p class="mb-6 max-w-xl text-[15px] leading-relaxed text-gray-200 sm:mb-7 sm:text-base md:text-lg">
                     Formate en reparación de celulares, electrónica aplicada y tecnología
-                    con clases prácticas y acompañamiento real de forma virtual a distancia.
+                    con clases prácticas y acompañamiento real.
                 </p>
 
-                <div class="flex flex-col gap-3 sm:flex-row">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <a href="#cursos-list" (click)="scrollToSection($event, 'cursos-list')"
-                        class="btn min-h-12 rounded-xl border-none bg-brand-500 px-6 text-sm font-bold text-white shadow-lg shadow-brand-500/20 transition-all hover:-translate-y-0.5 hover:bg-brand-400">
+                        class="btn min-h-12 rounded-xl border-none bg-brand-500 px-6 text-sm font-bold text-white shadow-lg shadow-brand-500/20 transition-all hover:-translate-y-0.5 hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">
                         Explorar capacitaciones
                         <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
                     </a>
                 </div>
 
-                <p class="mt-5 flex items-center gap-2 text-xs text-gray-300">
-                    <i class="fas fa-map-marker-alt text-brand-400" aria-hidden="true"></i>
-                    Formación presencial en Marcos Paz y modalidad online.
+                <!-- Ubicación / modalidad concisa debajo del CTA -->
+                <p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-gray-300 sm:mt-5 sm:items-center">
+                    <i class="fas fa-map-marker-alt mt-0.5 shrink-0 text-brand-400 sm:mt-0" aria-hidden="true"></i>
+                    <span>Formación presencial en Marcos Paz y modalidad online.</span>
                 </p>
             </div>
 
-            <!-- Instructor image -->
+            <!-- Tarjeta de imagen: sin halo verde, borde sutil y overlay suave -->
             <div class="relative mx-auto w-full max-w-xl lg:max-w-none">
-                <div class="absolute -inset-4 rounded-3xl border border-brand-500/20 bg-brand-500/5" aria-hidden="true">
-                </div>
-
-                <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-brand-800 shadow-2xl">
+                <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-brand-800">
                     <img src="/assets/img/cursos/profesor.png" alt="Instructor de Arecofix Academy" width="800"
                         height="800" fetchpriority="high" class="aspect-[16/10] w-full object-cover object-center" />
 
+                    <!-- Overlay solo desde abajo para contraste del texto -->
                     <div
-                        class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-900/95 via-brand-900/50 to-transparent p-6 pt-20">
-                        <p class="mt-1 text-lg font-bold text-white">
+                        class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-900/90 via-brand-900/40 to-transparent p-5 pt-24 sm:p-6 sm:pt-28">
+                        <p class="text-lg font-bold text-white sm:text-xl">
                             Aprendé haciendo.
                         </p>
-                        <p class="mt-1 text-sm text-gray-200">
+                        <p class="mt-1 text-sm text-gray-100/90">
                             Formación técnica con enfoque práctico.
                         </p>
                     </div>
@@ -70,17 +79,19 @@
             </div>
         </div>
 
-        <!-- Benefits -->
-        <div class="mt-12 grid grid-cols-2 gap-3 border-t border-white/10 pt-8 lg:mt-16 lg:grid-cols-4 lg:gap-5">
+        <!-- Insignias inferiores: grid equilibrado + respiro inferior -->
+        <div
+            class="mt-10 grid grid-cols-2 gap-2.5 border-t border-white/10 pb-4 pr-16 pt-6 sm:gap-3 sm:pr-0 md:mt-14 md:pt-8 lg:grid-cols-4 lg:gap-5">
             @for (benefit of benefits(); track benefit.title) {
-            <article class="flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-white/5 md:p-4">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10 text-brand-400"
+            <article
+                class="flex min-h-[4.5rem] items-start gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] p-2.5 transition-colors hover:bg-white/5 sm:gap-3 sm:p-3 md:p-4">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10 text-brand-400 sm:h-10 sm:w-10"
                     aria-hidden="true">
-                    <i [class]="benefit.icon"></i>
+                    <i [class]="benefit.icon" class="text-sm sm:text-base"></i>
                 </div>
 
                 <div class="min-w-0">
-                    <h2 class="text-xs font-bold leading-tight text-white md:text-sm">
+                    <h2 class="text-[11px] font-bold leading-tight text-white sm:text-xs md:text-sm">
                         {{ benefit.title }}
                     </h2>
                     <p class="mt-1 hidden text-xs leading-relaxed text-gray-300 sm:block">
@@ -95,7 +106,8 @@
 
 
 <!-- Featured Courses Section -->
-<section id="cursos-list" class="min-h-[420px] bg-brand-50 py-12 transition-colors duration-300 dark:bg-brand-900 md:pb-16">
+<section id="cursos-list"
+    class="min-h-[420px] bg-brand-50 py-12 transition-colors duration-300 dark:bg-brand-900 md:pb-16">
 
     <div class="container mx-auto px-4">
 

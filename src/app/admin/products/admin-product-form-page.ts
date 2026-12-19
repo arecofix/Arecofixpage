@@ -23,6 +23,7 @@ import { Category } from '@app/features/products/domain/entities/category.entity
 import { Branch } from '@app/shared/interfaces/branch.interface';
 import { AdminLayout } from '@app/admin/layout/admin-layout';
 import { BranchContextService } from '@app/core/services/branch-context.service';
+import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
 import { validateProductData } from '@app/features/products/domain/schemas/product.schema';
 import { GsmService } from '@app/public/gsm/services/gsm.service';
 import { formatPrice } from '@app/shared/utils/price-formatter.util';
@@ -77,6 +78,10 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
   readonly exchangeRate = signal<number>(1240);
   readonly priceValidationError = signal<string | null>(null);
 
+  private errorClearTimer: ReturnType<typeof setTimeout> | null = null;
+  private referenceExchangeRateDirty = false;
+  private referenceExchangeRateFromProduct = false;
+
   readonly previewMainPrice = computed(() => {
     return formatPrice(Number(this.price()), this.currency());
   });
@@ -121,10 +126,10 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
     offer_end_date: '',
     warranty_days: 0,
     tax_percentage: 21,
-    weight: 0,
+    weight: null as number | null,
     dimensions: { length: 0, width: 0, height: 0 } as Dimensions,
     seo_keywords: '',
-    sale_price: 0,
+    sale_price: null as number | null,
     reference_exchange_rate: 1240,
     free_shipping: false,
     supplier_id: '',
@@ -171,7 +176,7 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       if (this.id) {
         await this.loadProductForEdit(this.id);
       } else {
-        this.formVal.branch_id = this.branchContextService.getBranchId() || '';
+        this.formVal.branch_id = this.resolveDefaultBranchId();
         this.formVal.reference_exchange_rate = this.exchangeRate();
       }
     } catch (e: unknown) {
@@ -183,6 +188,10 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.errorClearTimer !== null) {
+      clearTimeout(this.errorClearTimer);
+      this.errorClearTimer = null;
+    }
     if (this.adminLayout) {
       this.adminLayout.isMainMenuOpen.set(true);
     }
@@ -197,7 +206,7 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
         next: (rate) => {
           if (rate && rate > 0) {
             this.exchangeRate.set(rate);
-            if (!this.id || !this.formVal.reference_exchange_rate) {
+            if (!this.referenceExchangeRateDirty && !this.referenceExchangeRateFromProduct) {
               this.formVal.reference_exchange_rate = rate;
             }
             this.cdr.markForCheck();
@@ -205,7 +214,7 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
         },
         error: () => {
           this.exchangeRate.set(1240);
-          if (!this.id || !this.formVal.reference_exchange_rate) {
+          if (!this.referenceExchangeRateDirty && !this.referenceExchangeRateFromProduct) {
             this.formVal.reference_exchange_rate = 1240;
           }
         },
@@ -248,6 +257,13 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
     });
 
     const rawDimensions = data.dimensions ?? specs['dimensions'];
+    const productReferenceRate =
+      data.reference_exchange_rate ??
+      (typeof specs['reference_exchange_rate'] === 'number' ? specs['reference_exchange_rate'] : undefined);
+    this.referenceExchangeRateFromProduct =
+      typeof productReferenceRate === 'number' &&
+      Number.isFinite(productReferenceRate) &&
+      productReferenceRate > 0;
 
     this.formVal = {
       sku: data.sku || '',
@@ -255,34 +271,33 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       name: data.name || '',
       slug: data.slug || '',
       description: data.description || '',
-      stock: data.stock || 0,
-      min_stock_alert: data.min_stock_alert ?? 5,
+      stock: this.toNumberOr(data.stock, 0),
+      min_stock_alert: this.toNumberOr(data.min_stock_alert ?? specs['min_stock_alert'], 5),
       brand_id: data.brand_id || '',
       category_id: data.category_id || '',
       is_active: data.is_active ?? true,
       is_featured: data.is_featured ?? false,
-      is_global: data.is_global ?? true,
+      is_global: data.is_global ?? !data.branch_id,
       branch_id: data.branch_id || '',
       model_id: data.model_id || '',
       specifications: specs,
       images,
-      cost_price: data.cost_price || 0,
+      cost_price: this.toNumberOr(data.cost_price, 0),
       meta_title: data.meta_title || '',
       meta_description: data.meta_description || '',
       og_image: data.og_image || '',
       ml_category_id: data.ml_category_id || (specs['ml_category_id'] as string) || '',
       offer_start_date: data.offer_start_date ? data.offer_start_date.substring(0, 16) : '',
       offer_end_date: data.offer_end_date ? data.offer_end_date.substring(0, 16) : '',
-      warranty_days: data.warranty_days ?? (specs['warranty_days'] as number) ?? 0,
-      tax_percentage: data.tax_percentage ?? (specs['tax_percentage'] as number) ?? 21,
-      weight: data.weight ?? (specs['weight'] as number) ?? 0,
+      warranty_days: this.toNumberOr(data.warranty_days ?? specs['warranty_days'], 0),
+      tax_percentage: this.toNumberOr(data.tax_percentage ?? specs['tax_percentage'], 21),
+      weight: this.toOptionalNumber(data.weight ?? specs['weight']),
       dimensions: this.safeDimensions(rawDimensions),
       seo_keywords: data.seo_keywords || (specs['seo_keywords'] as string) || '',
-      sale_price: data.sale_price ?? (specs['sale_price'] as number) ?? 0,
-      reference_exchange_rate:
-        data.reference_exchange_rate ??
-        (specs['reference_exchange_rate'] as number) ??
-        this.exchangeRate(),
+      sale_price: this.toOptionalNumber(data.sale_price ?? specs['sale_price']),
+      reference_exchange_rate: this.referenceExchangeRateFromProduct
+        ? this.toNumberOr(productReferenceRate, this.exchangeRate())
+        : this.exchangeRate(),
       free_shipping: data.free_shipping ?? (specs['free_shipping'] as boolean) ?? false,
       supplier_id: data.supplier_id || (specs['supplier_id'] as string) || '',
       condition: data.condition || (specs['condition'] as string) || 'Nuevo',
@@ -293,8 +308,41 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
         : Array.isArray(specs['tags'])
           ? (specs['tags'] as string[]).join(', ')
           : '',
-      variants: (data.variants ?? []) as VariantItem[],
+      variants: (data.variants ?? []).map((variant, index) => this.normalizeVariant(variant, index)),
     };
+  }
+
+  private normalizeVariant(variant: Partial<ProductVariant>, index: number): VariantItem {
+    const rawAttributes = variant.attributes;
+    const attributes = rawAttributes && typeof rawAttributes === 'object' && !Array.isArray(rawAttributes)
+      ? { ...rawAttributes }
+      : {};
+    return {
+      ...variant,
+      id: typeof variant.id === 'string' && variant.id.length > 0
+        ? variant.id
+        : `temp-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`,
+      name: typeof variant.name === 'string' ? variant.name : '',
+      sku: typeof variant.sku === 'string' ? variant.sku : '',
+      barcode: typeof variant.barcode === 'string' ? variant.barcode : '',
+      price: this.toOptionalNumber(variant.price) ?? undefined,
+      stock: this.toNumberOr(variant.stock, 0),
+      attributes,
+      is_active: variant.is_active !== false,
+    };
+  }
+
+  private toNumberOr(value: unknown, fallback: number): number {
+    if (value === null || value === undefined || value === '') return fallback;
+    const parsed = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  private toOptionalNumber(value: unknown): number | null {
+    if (value === null || value === undefined) return null;
+    if (typeof value === 'string' && value.trim() === '') return null;
+    const parsed = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
   }
 
   private safeDimensions(raw: unknown): Dimensions {
@@ -344,11 +392,93 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
     return true;
   }
 
+  private validateSalePrice(salePrice: number | null, price: number): string | null {
+    if (salePrice === null) return null;
+    if (!Number.isFinite(salePrice) || salePrice < 0) {
+      return 'El precio de oferta debe ser un número mayor o igual a 0.';
+    }
+    if (salePrice > price) {
+      return 'El precio de oferta no puede superar el precio de venta.';
+    }
+    return null;
+  }
+
+  private validateVariants(): string | null {
+    for (let index = 0; index < this.formVal.variants.length; index++) {
+      const variant = this.formVal.variants[index];
+      const label = `Variante ${index + 1}`;
+      if (typeof variant.name !== 'string' || variant.name.trim().length === 0) {
+        return `${label}: el nombre es obligatorio.`;
+      }
+      const stock = Number(variant.stock);
+      if (!Number.isInteger(stock) || stock < 0) {
+        return `${label}: el stock debe ser un número entero mayor o igual a 0.`;
+      }
+      const rawPrice: unknown = variant.price;
+      if (rawPrice !== null && rawPrice !== undefined && String(rawPrice).trim() !== '') {
+        const price = Number(rawPrice);
+        if (!Number.isFinite(price) || price < 0) {
+          return `${label}: el precio debe ser mayor o igual a 0.`;
+        }
+      }
+    }
+    return null;
+  }
+
+  private toVariantPayload(variant: VariantItem): Partial<ProductVariant> {
+    const payload: Partial<ProductVariant> = {
+      id: variant.id,
+      name: variant.name.trim(),
+      stock: this.toNumberOr(variant.stock, 0),
+      attributes: variant.attributes && typeof variant.attributes === 'object' && !Array.isArray(variant.attributes)
+        ? variant.attributes
+        : {},
+      is_active: Boolean(variant.is_active),
+    };
+    const sku = typeof variant.sku === 'string' ? variant.sku.trim() : '';
+    if (sku) payload.sku = sku;
+    const barcode = typeof variant.barcode === 'string' ? variant.barcode.trim() : '';
+    if (barcode) payload.barcode = barcode;
+    if (typeof variant.image_url === 'string' && variant.image_url.trim()) {
+      payload.image_url = variant.image_url.trim();
+    }
+    const price = this.toOptionalNumber(variant.price);
+    if (price !== null) payload.price = price;
+    return payload;
+  }
+
+  private toIsoDate(value: string | null | undefined): string | null {
+    const raw = typeof value === 'string' ? value.trim() : '';
+    if (!raw) return null;
+    const date = new Date(raw);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
+
+  private resolveDefaultBranchId(): string {
+    const contextBranchId = this.branchContextService.getBranchId();
+    if (
+      contextBranchId &&
+      contextBranchId !== TENANT_CONSTANTS.FALLBACK_ID &&
+      contextBranchId !== TENANT_CONSTANTS.DEFAULT_BRANCH_ID
+    ) {
+      return contextBranchId;
+    }
+    return this.branches()[0]?.id ?? '';
+  }
+
+  onReferenceExchangeRateChange(value: number | null): void {
+    this.referenceExchangeRateDirty = true;
+    this.formVal.reference_exchange_rate = this.toNumberOr(value, 0);
+    this.cdr.markForCheck();
+  }
+
   // P0 fix 1.3: al marcar is_global, limpiar branch_id
   onIsGlobalChange(value: boolean): void {
     this.formVal.is_global = value;
     if (value) {
       this.formVal.branch_id = '';
+    } else if (!this.formVal.branch_id) {
+      this.formVal.branch_id = this.resolveDefaultBranchId();
     }
     this.cdr.markForCheck();
   }
@@ -374,7 +504,7 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
 
   generateSlug(): void {
     if (this.formVal.name) {
-      this.formVal.slug = this.productService.slugify(this.formVal.name);
+      this.formVal.slug = this.productService.slugify(this.formVal.name.trim());
       this.cdr.markForCheck();
     }
   }
@@ -401,7 +531,11 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
   handleUploadError(msg: string): void {
     this.error.set(msg);
     this.cdr.markForCheck();
-    setTimeout(() => {
+    if (this.errorClearTimer !== null) {
+      clearTimeout(this.errorClearTimer);
+    }
+    this.errorClearTimer = setTimeout(() => {
+      this.errorClearTimer = null;
       this.error.set(null);
       this.cdr.markForCheck();
     }, 3000);
@@ -418,12 +552,27 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       return;
     }
 
-    this.saving.set(true);
-    this.error.set(null);
-
     const formVal = this.formVal;
     const priceValue = Number(this.price());
     const currencyValue = this.currency();
+    const salePrice = this.toOptionalNumber(formVal.sale_price);
+    const salePriceError = this.validateSalePrice(salePrice, priceValue);
+    if (salePriceError) {
+      this.error.set(salePriceError);
+      this.notificationService.showError(salePriceError);
+      this.cdr.markForCheck();
+      return;
+    }
+    const variantError = this.validateVariants();
+    if (variantError) {
+      this.error.set(variantError);
+      this.notificationService.showError(variantError);
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.saving.set(true);
+    this.error.set(null);
 
     const validation = validateProductData({
       name: formVal.name?.trim(),
@@ -449,7 +598,7 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       return;
     }
 
-    const slug = formVal.slug?.trim() || this.productService.slugify(formVal.name);
+    const slug = formVal.slug?.trim() || this.productService.slugify(formVal.name.trim());
     const primaryImageUrl = formVal.images[0]?.url ?? null;
 
     const specifications: Record<string, unknown> = {
@@ -459,23 +608,29 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       includes_tax: Boolean(formVal.includes_tax),
       free_shipping: Boolean(formVal.free_shipping),
       supplier_id: formVal.supplier_id ? formVal.supplier_id.trim() : null,
-      reference_exchange_rate: formVal.reference_exchange_rate
-        ? Number(formVal.reference_exchange_rate)
-        : null,
+      reference_exchange_rate: this.toOptionalNumber(formVal.reference_exchange_rate),
       tags: formVal.tags
         ? formVal.tags.split(',').map((t) => t.trim()).filter(Boolean)
         : [],
       ml_category_id: formVal.ml_category_id ? formVal.ml_category_id.trim() : null,
     };
 
+    const minStockAlert = this.toNumberOr(formVal.min_stock_alert, 5);
+    const taxPercentage = this.toNumberOr(formVal.tax_percentage, 21);
+    const costPrice = this.toNumberOr(formVal.cost_price, 0);
+    const warrantyDays = this.toNumberOr(formVal.warranty_days, 0);
+    const weight = this.toOptionalNumber(formVal.weight);
+
     const payload: Partial<Product> = {
       name: formVal.name.trim(),
       slug,
+      sku: formVal.sku?.trim() || null,
+      barcode: formVal.barcode?.trim() || null,
       description: formVal.description?.trim() || '',
       price: priceValue,
       currency: currencyValue,
-      stock: Number(formVal.stock) || 0,
-      min_stock_alert: Number(formVal.min_stock_alert) || 5,
+      stock: this.toNumberOr(formVal.stock, 0),
+      min_stock_alert: minStockAlert,
       brand_id: formVal.brand_id || null,
       category_id: formVal.category_id || null,
       is_active: Boolean(formVal.is_active),
@@ -485,31 +640,27 @@ export class AdminProductFormPage implements OnInit, OnDestroy {
       model_id: formVal.model_id || null,
       specifications,
       image_url: primaryImageUrl,
-      cost_price: Number(formVal.cost_price) || 0,
+      cost_price: costPrice,
       meta_title: formVal.meta_title?.trim() || formVal.name?.trim() || null,
       meta_description:
         formVal.meta_description?.trim() ||
         (formVal.description ? formVal.description.substring(0, 160).trim() : null),
       og_image: formVal.og_image?.trim() || primaryImageUrl,
 
-      offer_start_date: formVal.offer_start_date
-        ? new Date(formVal.offer_start_date).toISOString()
-        : null,
-      offer_end_date: formVal.offer_end_date
-        ? new Date(formVal.offer_end_date).toISOString()
-        : null,
-      warranty_days: Number(formVal.warranty_days) || 0,
-      tax_percentage: Number(formVal.tax_percentage) || 21,
-      weight: formVal.weight ? Number(formVal.weight) : null,
+      offer_start_date: this.toIsoDate(formVal.offer_start_date),
+      offer_end_date: this.toIsoDate(formVal.offer_end_date),
+      warranty_days: warrantyDays,
+      tax_percentage: taxPercentage,
+      weight,
       dimensions: formVal.dimensions || { length: 0, width: 0, height: 0 },
       seo_keywords: formVal.seo_keywords?.trim() || null,
-      sale_price: formVal.sale_price ? Number(formVal.sale_price) : undefined,
+      sale_price: salePrice,
 
-      variants: formVal.variants as ProductVariant[],
+      variants: formVal.variants.map((variant) => ({
+        ...this.toVariantPayload(variant),
+        id: variant.id as string,
+      }) as unknown as ProductVariant),
     };
-
-    if (formVal.sku) payload.sku = formVal.sku.trim();
-    if (formVal.barcode) payload.barcode = formVal.barcode.trim();
 
     if (Array.isArray(formVal.images) && formVal.images.length > 0) {
       payload.gallery_urls = formVal.images.map((img) => img.url);

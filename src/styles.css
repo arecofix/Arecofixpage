@@ -1,39 +1,56 @@
 /* ==========================================================================
-   ARECOFIX — DESIGN SYSTEM (v2)
-   Fuente única de verdad para colores, tipografía y capas visuales.
+   ARECOFIX — DESIGN SYSTEM (v3)
+   Fuente única de verdad para colores, tipografía y superficies.
 
-   Cambios v2 (auditoría):
-   • Contraste WCAG AA: texto oscuro sobre verdes (opción A1).
-   • Tokens nuevos: --color-brand-muted, escala brand-50…900, z-index semántico.
-   • Cero hardcoding: rgba/hex sueltos → color-mix + vars.
-   • Alto contraste extendido a la paleta nueva + sintaxis v4 (bg-linear-to-*).
-   • Fix app-root min-height (100dvh).
-   • Fix colisión .delay-* con Tailwind → .animation-delay-*.
-   • animate-blob definido (usado en repuestos/hero).
-   • Alias font-display → Ethnocentric (B).
-   • Deprecación explícita de alias legacy.
+   ARQUITECTURA — @layer con orden de cascade:
+     base       → reset, tipografía, html/body
+     themes     → variables light/dark (custom properties)
+     componentes → botones, cards, glass, gradient
+     utilidades → keyframes, animaciones, delays
+     high-contrast → override accesibilidad
+     impresion  → @media print A4
+
+   Fuera de @layer (mayor prioridad): integraciones externas
+   (react-mfe, CDK, WAW), elementos nativos, view transitions,
+   design system v2.1 (--ds-*).
+
+   PALETA OBLIGATORIA (guía de marca + logo, NO modificar):
+   • #4EA334 → verde base (brand-500, primary, success)
+   • #222149 → negro de marca (brand-900, brand-dark, neutral)
+   • #C9C9C9 → gris de marca (brand-border, base-300 light, base-content dark)
+
+   Derivados permitidos (mantienen coherencia cromática):
+   • Verdes: #61D95B (hover/lima), #48AB87 (secundario), #3B8B38,
+     #2E6E2B, #1F4A1D, #DCF5DA, #BBECB8, #8DDC88, #F1FAF0
+   • Neutrales derivados de #222149: #191836, #333266, #444354
+   • Semánticos fijos: #486EAB (info), #5648AB (accent),
+     #AB5448 (warning), #AB4948 (error)
 
    Pares de contraste verificados (WCAG 2.1):
-   #183616 / #4CAA47 = 4.51:1  ✅ AA normal (mínimo justo)
-   #183616 / #61D95B = 7.6:1   ✅ AAA
-   #FFFFFF / #4CAA47 = 2.84:1  ❌ (por eso se usa texto oscuro)
-   #FFFFFF / #1A1A40 = 14.5:1  ✅ AAA
-   #BDC0C1 / #1A1A40 = 8.9:1   ✅ AAA (solo dark)
-   #BDC0C1 / #FFFFFF = 1.85:1  ❌ (NUNCA usar como texto en light)
-   #4B5563 / #FFFFFF = 7.2:1   ✅ AAA (gris texto en light)
-   #48AB87 / #FFFFFF = 2.69:1  ❌ (verde secundario no sirve como texto en light)
-   #486EAB / #FFFFFF = 5.4:1   ✅ AA
+   #222149 / #4EA334 = 4.79:1   ✅ AA  (primary-content sobre primary)
+   #222149 / #61D95B = 8.38:1   ✅ AAA (primary-content dark)
+   #FFFFFF / #4EA334 = 3.18:1   ❌     (NUNCA texto blanco sobre verde)
+   #222149 / #FFFFFF = 15.20:1  ✅ AAA (texto principal light)
+   #C9C9C9 / #222149 = 9.18:1   ✅ AAA (texto dark)
+   #C9C9C9 / #FFFFFF = 1.66:1   ❌     (NUNCA como texto en light)
+   #444354 / #FFFFFF = 9.65:1   ✅ AAA (muted text light)
+   #48AB87 / #FFFFFF = 2.82:1   ❌     (secundario no sirve como texto light)
+   #48AB87 / #222149 = 5.39:1   ✅ AA  (secundario texto dark)
+   #486EAB / #FFFFFF = 5.13:1   ✅ AA  (info texto light)
+   #5648AB / #FFFFFF = 7.22:1   ✅ AAA (accent texto light)
+   #FFFFFF / #AB5448 = 5.13:1   ✅ AA  (texto en warning)
+   #FFFFFF / #AB4948 = 5.56:1   ✅ AA  (texto en error)
+
+   TIPOGRAFÍA:
+   • Montserrat → body + headings (default)
+   • Ethnocentric → SOLO display decorativo (logo, badges, 1 headline
+     por sección). NUNCA en cuerpo, botones, labels, ni < 24px.
    ========================================================================== */
 
+/* --- Root-level Tailwind v4 directives (MUST stay at root) --- */
 @import "tailwindcss";
 @import "../public/assets/css/react-mfe.css";
 
-:root {
-  --header-height: 4rem;
-}
-
-/* Reemplaza los themes built-in de DaisyUI con la paleta Arecofix.
-   Mismo nombre (light/dark) → no hay que tocar data-theme en index.html. */
 @plugin "daisyui" {
   themes: false;
 }
@@ -45,21 +62,21 @@
 
   --color-base-100: #FFFFFF;
   --color-base-200: #F3F4F6;
-  --color-base-300: #BDC0C1;
-  --color-base-content: #1A1A40;
+  --color-base-300: #C9C9C9;
+  --color-base-content: #222149;
 
-  --color-primary: #4CAA47;
-  --color-primary-content: #183616;
+  --color-primary: #4EA334;
+  --color-primary-content: #222149;
   --color-secondary: #48AB87;
-  --color-secondary-content: #183616;
+  --color-secondary-content: #222149;
   --color-accent: #5648AB;
   --color-accent-content: #FFFFFF;
-  --color-neutral: #1A1A40;
+  --color-neutral: #222149;
   --color-neutral-content: #FFFFFF;
   --color-info: #486EAB;
   --color-info-content: #FFFFFF;
-  --color-success: #4CAA47;
-  --color-success-content: #183616;
+  --color-success: #4EA334;
+  --color-success-content: #222149;
   --color-warning: #AB5448;
   --color-warning-content: #FFFFFF;
   --color-error: #AB4948;
@@ -80,23 +97,24 @@
   prefersdark: true;
   color-scheme: dark;
 
-  --color-base-100: #1A1A40;
-  --color-base-200: #183616;
-  --color-base-300: #2E4A2C;
-  --color-base-content: #BDC0C1;
+  --color-base-100: #222149;
+  --color-base-200: #191836;
+  --color-base-300: #333266;
+  --color-base-content: #C9C9C9;
 
   --color-primary: #61D95B;
-  --color-primary-content: #183616;
+  --color-primary-content: #222149;
   --color-secondary: #48AB87;
-  --color-secondary-content: #FFFFFF;
+  /* WCAG: #222149 / #48AB87 = 5.39:1 AA (antes #FFFFFF fallaba 2.82:1) */
+  --color-secondary-content: #222149;
   --color-accent: #5648AB;
   --color-accent-content: #FFFFFF;
-  --color-neutral: #183616;
-  --color-neutral-content: #BDC0C1;
+  --color-neutral: #191836;
+  --color-neutral-content: #C9C9C9;
   --color-info: #486EAB;
   --color-info-content: #FFFFFF;
   --color-success: #61D95B;
-  --color-success-content: #183616;
+  --color-success-content: #222149;
   --color-warning: #AB5448;
   --color-warning-content: #FFFFFF;
   --color-error: #AB4948;
@@ -120,7 +138,7 @@
 
 @theme {
   /* ------------------------------------------------------------------
-     Escala de verde de marca — base para utilities bg-brand-*
+     Escala de verde de marca
      ------------------------------------------------------------------ */
   --color-brand-50: #F1FAF0;
   --color-brand-100: #DCF5DA;
@@ -128,14 +146,16 @@
   --color-brand-300: #8DDC88;
   --color-brand-400: #61D95B;
   /* lima / hover */
-  --color-brand-500: #4CAA47;
-  /* BASE */
+  --color-brand-500: #4EA334;
+  /* ⚠️ MARCA: #4EA334, #222149, #C9C9C9 son colores obligatorios del logo.
+     NO modificar sin aprobación de diseño. Cualquier otro hex debe derivar
+     de estos o ser semántico (info/warning/error/accent). */
   --color-brand-600: #3B8B38;
   --color-brand-700: #2E6E2B;
   /* verde seguro para texto sobre claro (6.03:1) */
   --color-brand-800: #1F4A1D;
-  --color-brand-900: #183616;
-  /* negro claro / surface */
+  --color-brand-900: #222149;
+  /* negro de marca obligatorio (guía) — surface / texto deep */
 
   /* ------------------------------------------------------------------
      Semánticos de marca
@@ -143,14 +163,17 @@
   --color-brand-primary: var(--color-brand-500);
   --color-brand-primary-hover: var(--color-brand-400);
   --color-brand-secondary: #48AB87;
-  /* verde secundario (fondo, no texto) */
-  --color-brand-dark: #1A1A40;
-  /* negro azulado */
-  --color-brand-surface: var(--color-brand-900);
-  --color-brand-border: #BDC0C1;
-  /* gris estructura */
+  /* verde secundario (fondo, no texto en light) */
+  --color-brand-dark: var(--color-brand-900);
+  /* negro azulado — alias del negro de marca */
+  --color-brand-surface: #191836;
+  /* surface profundo (derivado de #222149) */
+  /* ⚠️ #C9C9C9 sobre #FFFFFF = 1.66:1 (ilegible). Usar SOLO como border
+     o texto sobre dark. Para texto muted en light → --color-brand-muted. */
+  --color-brand-border: #C9C9C9;
+  /* gris estructura — #C9C9C9 obligatorio (guía) */
   --color-brand-muted: #444354;
-  /* NUEVO: gris texto secundario en light */
+  /* gris texto secundario en light (9.65:1) */
   --color-brand-error: #AB4948;
   --color-brand-warning: #AB5448;
   --color-brand-info: #486EAB;
@@ -176,18 +199,18 @@
   --color-brand-blue: var(--color-brand-info);
 
   /* ------------------------------------------------------------------
-     Mapeo daisyUI / utilidades semánticas.
-     Nota (A1): primary-content y secondary-content oscuros para AA.
+     Mapeo daisyUI / utilidades semánticas
      ------------------------------------------------------------------ */
   --color-primary: var(--color-brand-primary);
+  /* ⚠️ WCAG: #222149 sobre #4EA334 = 4.79:1 (AA). NO cambiar a #FFFFFF
+     (3.18:1 ❌). Si tocás la paleta, recalculá contraste. */
   --color-primary-content: var(--color-brand-900);
-  /* #183616 sobre #4CAA47 */
   --color-secondary: var(--color-brand-secondary);
   --color-secondary-content: var(--color-brand-900);
-  /* contraste 5.8:1 */
+  /* #222149 / #48AB87 = 5.39:1 ✅ AA */
   --color-accent: var(--color-brand-accent);
   --color-accent-content: #FFFFFF;
-  /* #5648AB → 8.3:1 ✅ */
+  /* #5648AB → 7.22:1 ✅ AAA */
   --color-neutral: var(--color-brand-dark);
   --color-neutral-content: #FFFFFF;
   --color-info: var(--color-brand-info);
@@ -200,7 +223,7 @@
   --color-error-content: #FFFFFF;
 
   /* ------------------------------------------------------------------
-     Superficies dinámicas — mapean a CSS vars que el .dark redefine.
+     Superficies dinámicas — mapean a CSS vars que .dark redefine
      ------------------------------------------------------------------ */
   --color-base-100: var(--base-100);
   --color-base-200: var(--base-200);
@@ -242,7 +265,7 @@
   --z-popover: 1070;
   --z-tooltip: 1080;
   --z-toast: 1090;
-  --z-widget: 2147483647;
+  --z-widget: 1100;
 
   /* Alto contraste */
   --color-hc-bg: #000000;
@@ -252,42 +275,40 @@
 }
 
 /* ==========================================================================
-   02. TEMA CLARO (variables que @theme consume vía var())
+   02. TEMA CLARO + OSCURO (@layer themes)
    ========================================================================== */
 
-:root {
-  color-scheme: light;
+@layer themes {
+  :root {
+    color-scheme: light;
 
-  --base-100: #FFFFFF;
-  --base-200: #F3F4F6;
-  --base-300: #BDC0C1;
-  /* alineado a --color-brand-border */
-  --base-content: #1A1A40;
+    --base-100: #FFFFFF;
+    --base-200: #F3F4F6;
+    --base-300: #C9C9C9;
+    /* alineado a --color-brand-border */
+    --base-content: #222149;
 
-  /* @deprecated — usar tokens semánticos --z-modal, --z-toast, etc. */
-  --z-1000: 1000;
-  --z-1999: 1999;
-  --z-2000: 2000;
-  --z-3000: 3000;
-  --z-9998: 9998;
-  --z-9999: 9999;
-  --z-10000: 10000;
-}
+    /* @deprecated — usar tokens semánticos --z-modal, --z-toast, etc. */
+    --z-1000: 1000;
+    --z-1999: 1999;
+    --z-2000: 2000;
+    --z-3000: 3000;
+    --z-9998: 9998;
+    --z-9999: 9999;
+    --z-10000: 10000;
+  }
 
-/* ==========================================================================
-   03. TEMA OSCURO
-   ========================================================================== */
+  .dark,
+  :root.dark,
+  html.dark {
+    color-scheme: dark;
 
-.dark,
-:root.dark,
-html.dark {
-  color-scheme: dark;
-
-  --base-100: #1A1A40;
-  --base-200: #183616;
-  --base-300: #2E4A2C;
-  /* diferenciado de base-200 para jerarquía visual */
-  --base-content: #BDC0C1;
+    --base-100: #222149;
+    --base-200: #191836;
+    --base-300: #333266;
+    /* diferenciado de base-200 para jerarquía visual */
+    --base-content: #C9C9C9;
+  }
 }
 
 body.dark {
@@ -295,7 +316,7 @@ body.dark {
 }
 
 /* ==========================================================================
-   04. FUENTES
+   03. FUENTES
    Ethnocentric — verificar licencia comercial en producción:
    https://typodermicfonts.com/ethnocentric/
    ========================================================================== */
@@ -326,617 +347,653 @@ body.dark {
 }
 
 /* ==========================================================================
-   05. BASE GLOBAL
+   04. BASE GLOBAL (@layer base)
    ========================================================================== */
 
-html,
-body {
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  max-width: 100%;
-  overflow-x: clip;
-  font-family: var(--font-body);
-  background-color: var(--base-100);
-  color: var(--base-content);
-}
-
-@supports not (overflow: clip) {
+@layer base {
+  :root {
+    --header-height: 4rem;
+  }
 
   html,
   body {
-    overflow-x: hidden;
-  }
-}
-
-body {
-  margin: 0;
-  line-height: 1.5;
-}
-
-/* Fix v2: app-root sí ocupa el viewport completo (antes min-height:100% no resolvía). */
-app-root {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-}
-
-.bg-dark {
-  background-color: var(--color-brand-dark);
-}
-
-::selection {
-  background-color: var(--color-brand-primary);
-  color: var(--color-primary-content);
-  /* A1: texto oscuro sobre verde */
-}
-
-:where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 3px;
-}
-
-/* ==========================================================================
-   06. COMPONENTES DE MARCA
-   ========================================================================== */
-
-.btn-premium {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary));
-  color: var(--color-primary-content);
-  /* A1: #183616 */
-  font-weight: 700;
-  box-shadow: 0 4px 15px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
-  transition: background 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
-}
-
-.btn-premium:hover {
-  background: linear-gradient(135deg, var(--color-brand-primary-hover), var(--color-brand-primary));
-  color: var(--color-brand-dark);
-  box-shadow: 0 8px 25px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
-  transform: translateY(-2px);
-}
-
-.btn-premium:active {
-  transform: translateY(0);
-}
-
-.footer-link {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  color: var(--color-brand-muted);
-  transition: color 200ms ease;
-}
-
-.footer-link:hover,
-.footer-link:focus-visible {
-  color: var(--color-brand-700);
-  /* verde seguro para texto (6.03:1) */
-}
-
-.dark .footer-link {
-  color: var(--color-brand-border);
-}
-
-.dark .footer-link:hover,
-.dark .footer-link:focus-visible {
-  color: var(--color-brand-primary-hover);
-}
-
-.dropdown-content li>a,
-.dropdown-content li>button,
-.dropdown-content li>span {
-  color: var(--base-content);
-}
-
-.dropdown-content li>a:hover,
-.dropdown-content li>button:hover {
-  background-color: var(--color-brand-primary);
-  color: var(--color-primary-content);
-}
-
-.card-modern {
-  border: 1px solid var(--base-300);
-  border-radius: 1rem;
-  background-color: var(--base-100);
-  box-shadow: var(--shadow-soft);
-  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
-}
-
-.dark .card-modern {
-  background-color: var(--base-200);
-  border-color: color-mix(in srgb, var(--color-brand-border) 20%, transparent);
-}
-
-.card-modern:hover {
-  border-color: var(--color-brand-primary);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
-  transform: translateY(-4px);
-}
-
-/* Superficies translúcidas */
-.glass-panel {
-  border: 1px solid color-mix(in srgb, var(--color-brand-dark) 10%, transparent);
-  background: color-mix(in srgb, #FFFFFF 72%, transparent);
-  color: var(--base-content);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-
-.dark .glass-panel {
-  border-color: color-mix(in srgb, #FFFFFF 12%, transparent);
-  background: color-mix(in srgb, var(--color-brand-surface) 72%, transparent);
-  color: #FFFFFF;
-}
-
-.glass-card {
-  border: 1px solid color-mix(in srgb, var(--color-brand-dark) 8%, transparent);
-  background: color-mix(in srgb, #FFFFFF 82%, transparent);
-  color: var(--base-content);
-  box-shadow: 0 4px 30px color-mix(in srgb, #000000 5%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
-}
-
-.dark .glass-card {
-  border-color: color-mix(in srgb, #FFFFFF 10%, transparent);
-  background: color-mix(in srgb, var(--color-brand-surface) 78%, transparent);
-  color: #FFFFFF;
-  box-shadow: 0 4px 30px color-mix(in srgb, #000000 18%, transparent);
-}
-
-.glass-card:hover {
-  border-color: color-mix(in srgb, var(--color-brand-primary) 55%, transparent);
-  box-shadow: 0 10px 40px color-mix(in srgb, #000000 18%, transparent);
-  transform: translateY(-5px);
-}
-
-/* ==========================================================================
-   07. GRADIENTES DE MARCA
-   ========================================================================== */
-
-.text-gradient {
-  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-primary-hover));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-.text-gradient-blue {
-  background: linear-gradient(135deg, var(--color-brand-info), var(--color-brand-accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-.text-gradient-premium {
-  background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary), var(--color-brand-primary-hover));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: bgPan 6s ease-in-out infinite alternate;
-}
-
-@keyframes bgPan {
-  from {
-    background-position: 0% 50%;
+    width: 100%;
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: clip;
+    font-family: var(--font-body);
+    background-color: var(--base-100);
+    color: var(--base-content);
   }
 
-  to {
-    background-position: 100% 50%;
+  @supports not (overflow: clip) {
+
+    html,
+    body {
+      overflow-x: hidden;
+    }
+  }
+
+  body {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Fix v2: app-root sí ocupa el viewport completo (antes min-height:100% no resolvía). */
+  app-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+
+  .bg-dark {
+    background-color: var(--color-brand-dark);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-primary);
+    color: var(--color-primary-content);
+    /* A1: #222149 sobre #4EA334 */
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 3px;
   }
 }
 
 /* ==========================================================================
-   08. ANIMACIONES Y UTILIDADES DE MOVIMIENTO
-   Nota: se renombró .delay-* → .animation-delay-* para no colisionar con
-   transition-delay de Tailwind v4.
+   05. COMPONENTES DE MARCA (@layer componentes)
+   Incluye: btn-premium, card-modern, glass, gradient de marca.
    ========================================================================== */
 
-@keyframes float {
+@layer componentes {
+  .btn-premium {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary));
+    color: var(--color-primary-content);
+    /* A1: #222149 */
+    font-weight: 700;
+    box-shadow: 0 4px 15px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
+    transition: background 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+  }
 
-  0%,
-  100% {
+  .btn-premium:hover {
+    background: linear-gradient(135deg, var(--color-brand-primary-hover), var(--color-brand-primary));
+    color: var(--color-brand-dark);
+    box-shadow: 0 8px 25px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .btn-premium:active {
     transform: translateY(0);
   }
 
-  50% {
-    transform: translateY(-10px);
+  .footer-link {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    color: var(--color-brand-muted);
+    transition: color 200ms ease;
+  }
+
+  .footer-link:hover,
+  .footer-link:focus-visible {
+    color: var(--color-brand-700);
+    /* verde seguro para texto (6.03:1) */
+  }
+
+  .dark .footer-link {
+    color: var(--color-brand-border);
+  }
+
+  .dark .footer-link:hover,
+  .dark .footer-link:focus-visible {
+    color: var(--color-brand-primary-hover);
+  }
+
+  .dropdown-content li>a,
+  .dropdown-content li>button,
+  .dropdown-content li>span {
+    color: var(--base-content);
+  }
+
+  .dropdown-content li>a:hover,
+  .dropdown-content li>button:hover {
+    background-color: var(--color-brand-primary);
+    color: var(--color-primary-content);
+  }
+
+  .card-modern {
+    border: 1px solid var(--base-300);
+    border-radius: 1rem;
+    background-color: var(--base-100);
+    box-shadow: var(--shadow-soft);
+    transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+  }
+
+  .dark .card-modern {
+    background-color: var(--base-200);
+    border-color: color-mix(in srgb, var(--color-brand-border) 20%, transparent);
+  }
+
+  .card-modern:hover {
+    border-color: var(--color-brand-primary);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+    transform: translateY(-4px);
+  }
+
+  /* Superficies translúcidas */
+  .glass-panel {
+    border: 1px solid color-mix(in srgb, var(--color-brand-dark) 10%, transparent);
+    background: color-mix(in srgb, #FFFFFF 72%, transparent);
+    color: var(--base-content);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .dark .glass-panel {
+    border-color: color-mix(in srgb, #FFFFFF 12%, transparent);
+    background: color-mix(in srgb, var(--color-brand-surface) 72%, transparent);
+    color: #FFFFFF;
+  }
+
+  .glass-card {
+    border: 1px solid color-mix(in srgb, var(--color-brand-dark) 8%, transparent);
+    background: color-mix(in srgb, #FFFFFF 82%, transparent);
+    color: var(--base-content);
+    box-shadow: 0 4px 30px color-mix(in srgb, #000000 5%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  }
+
+  .dark .glass-card {
+    border-color: color-mix(in srgb, #FFFFFF 10%, transparent);
+    background: color-mix(in srgb, var(--color-brand-surface) 78%, transparent);
+    color: #FFFFFF;
+    box-shadow: 0 4px 30px color-mix(in srgb, #000000 18%, transparent);
+  }
+
+  .glass-card:hover {
+    border-color: color-mix(in srgb, var(--color-brand-primary) 55%, transparent);
+    box-shadow: 0 10px 40px color-mix(in srgb, #000000 18%, transparent);
+    transform: translateY(-5px);
+  }
+
+  /* Gradientes de marca — fusionados al bloque principal */
+  .text-gradient {
+    background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-primary-hover));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .text-gradient-blue {
+    background: linear-gradient(135deg, var(--color-brand-info), var(--color-brand-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .text-gradient-premium {
+    background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-secondary), var(--color-brand-primary-hover));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: bgPan 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgPan {
+    from {
+      background-position: 0% 50%;
+    }
+
+    to {
+      background-position: 100% 50%;
+    }
   }
 }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-  will-change: transform;
-}
+/* ==========================================================================
+   06. ANIMACIONES Y UTILIDADES (@layer utilidades)
+   Nota: .delay-* → .animation-delay-* para no colisionar con transition-delay
+   de Tailwind v4. will-change NO se declara en la regla base — solo dentro
+   de @media (prefers-reduced-motion: reduce) para que el browser haga
+   su optimización nativa.
+   ========================================================================== */
 
-@keyframes pulseSlow {
+@layer utilidades {
+  @keyframes float {
 
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scale(1);
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
   }
 
-  50% {
-    opacity: 0.6;
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes pulseSlow {
+
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.6;
+      transform: scale(1.05);
+    }
+  }
+
+  .animate-pulse-slow {
+    animation: pulseSlow 8s ease-in-out infinite;
+  }
+
+  /* Animación blob — usada en Hero de repuestos. */
+  @keyframes blob {
+
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+
+    33% {
+      transform: translate(30px, -50px) scale(1.1);
+    }
+
+    66% {
+      transform: translate(-20px, 20px) scale(0.9);
+    }
+  }
+
+  .animate-blob {
+    animation: blob 7s ease-in-out infinite;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in-down {
+    animation: fadeInDown 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 200ms ease-out forwards;
+  }
+
+  @keyframes slideInLeft {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .animate-slide-in-left {
+    animation: slideInLeft 300ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  @keyframes accordionOpen {
+    from {
+      opacity: 0;
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+
+    to {
+      opacity: 1;
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+  }
+
+  .animate-accordion-open {
+    overflow: hidden;
+    animation: accordionOpen 250ms ease-out forwards;
+  }
+
+  /* Delays de animación — namespace propio. */
+  .animation-delay-100 {
+    animation-delay: 100ms;
+  }
+
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+
+  .animation-delay-4000 {
+    animation-delay: 4s;
+  }
+
+  .hover-scale {
+    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .hover-scale:hover {
     transform: scale(1.05);
   }
-}
 
-.animate-pulse-slow {
-  animation: pulseSlow 8s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
-/* NUEVO v2: usado en hero de repuestos/otras páginas. */
-@keyframes blob {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
+  .hover-lift {
+    transition: transform 300ms ease, box-shadow 300ms ease;
   }
 
-  33% {
-    transform: translate(30px, -50px) scale(1.1);
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px -5px color-mix(in srgb, #000000 10%, transparent),
+      0 8px 10px -6px color-mix(in srgb, #000000 10%, transparent);
   }
 
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
-}
+  /* will-change acotado a modo reduced-motion — fuera de aquí, el navegador
+     optimiza automáticamente las animaciones CSS sin will-change permanente. */
+  @media (prefers-reduced-motion: reduce) {
 
-.animate-blob {
-  animation: blob 7s ease-in-out infinite;
-  will-change: transform;
-}
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
+    .animate-float,
+    .animate-pulse-slow,
+    .animate-blob {
+      animation: none !important;
+      will-change: auto !important;
+    }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+    .animate-fade-in-up,
+    .animate-fade-in-down,
+    .animate-fade-in,
+    .animate-slide-in-left,
+    .animate-accordion-open,
+    .text-gradient-premium {
+      animation: none !important;
+    }
 
-.animate-fade-in-up {
-  animation: fadeInUp 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-down {
-  animation: fadeInDown 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 200ms ease-out forwards;
-}
-
-@keyframes slideInLeft {
-  from {
-    transform: translateX(-100%);
-  }
-
-  to {
-    transform: translateX(0);
-  }
-}
-
-.animate-slide-in-left {
-  animation: slideInLeft 300ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-@keyframes accordionOpen {
-  from {
-    opacity: 0;
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-
-  to {
-    opacity: 1;
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-}
-
-.animate-accordion-open {
-  overflow: hidden;
-  animation: accordionOpen 250ms ease-out forwards;
-}
-
-/* Delays de animación — namespace propio (v2). */
-.animation-delay-100 {
-  animation-delay: 100ms;
-}
-
-.animation-delay-200 {
-  animation-delay: 200ms;
-}
-
-.animation-delay-300 {
-  animation-delay: 300ms;
-}
-
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-
-.animation-delay-4000 {
-  animation-delay: 4s;
-}
-
-.hover-scale {
-  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.hover-scale:hover {
-  transform: scale(1.05);
-}
-
-.hover-lift {
-  transition: transform 300ms ease, box-shadow 300ms ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px -5px color-mix(in srgb, #000000 10%, transparent),
-    0 8px 10px -6px color-mix(in srgb, #000000 10%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .animate-float,
-  .animate-pulse-slow,
-  .animate-blob,
-  .animate-fade-in-up,
-  .animate-fade-in-down,
-  .animate-fade-in,
-  .animate-slide-in-left,
-  .animate-accordion-open,
-  .text-gradient-premium {
-    animation: none !important;
-  }
-
-  .glass-card:hover,
-  .card-modern:hover,
-  .hover-scale:hover,
-  .hover-lift:hover,
-  .btn-premium:hover {
-    transform: none;
+    .glass-card:hover,
+    .card-modern:hover,
+    .hover-scale:hover,
+    .hover-lift:hover,
+    .btn-premium:hover {
+      transform: none;
+    }
   }
 }
 
 /* ==========================================================================
-   09. MODO DE ALTO CONTRASTE
+   07. ALTO CONTRASTE (@layer high-contrast)
    Activar colocando .high-contrast en html o body.
    Cubre paleta nueva, sintaxis v4 (bg-linear-to-*) y daisyUI.
    ========================================================================== */
 
-.high-contrast,
-html.high-contrast,
-body.high-contrast {
-  background-color: var(--color-hc-bg) !important;
-  color: var(--color-hc-text) !important;
-}
+@layer high-contrast {
 
-.high-contrast :where(body, main, section, article, aside, header, footer) {
-  color: var(--color-hc-text);
-}
+  .high-contrast,
+  html.high-contrast,
+  body.high-contrast {
+    background-color: var(--color-hc-bg) !important;
+    color: var(--color-hc-text) !important;
+  }
 
-/* --- Texto: cualquier texto de marca/neutro → blanco HC --- */
-.high-contrast :where(.text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600,
-  .text-gray-500, .text-gray-400, .text-gray-300, .text-gray-200,
-  .text-gray-100, .text-white, .text-black, .text-slate-900,
-  .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500,
-  .text-slate-400,
-  .text-brand-primary, .text-brand-secondary, .text-brand-accent,
-  .text-brand-dark, .text-brand-surface, .text-brand-info, .text-brand-error,
-  .text-brand-warning, .text-brand-muted, .text-brand-border,
-  .text-primary, .text-secondary, .text-accent, .text-info,
-  .text-success, .text-warning, .text-error, .text-neutral,
-  .text-base-content,
-  .text-brand-green, .text-brand-blue, .text-brand-dark-blue,
-  .text-brand-light-gray, .text-brand-gray-purple) {
-  color: var(--color-hc-text) !important;
-}
+  .high-contrast :where(body, main, section, article, aside, header, footer) {
+    color: var(--color-hc-text);
+  }
 
-/* --- Acento: destacar en verde lima --- */
-.high-contrast :where(.text-indigo-600, .text-indigo-500, .text-indigo-400, .text-indigo-300,
-  .text-blue-600, .text-purple-600, .text-blue-400, .text-cyan-300,
-  .text-brand-primary-hover, .text-brand-green-alt) {
-  color: var(--color-hc-accent) !important;
-}
+  /* --- Texto: cualquier texto de marca/neutro → blanco HC --- */
+  .high-contrast :where(.text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600,
+    .text-gray-500, .text-gray-400, .text-gray-300, .text-gray-200,
+    .text-gray-100, .text-white, .text-black, .text-slate-900,
+    .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500,
+    .text-slate-400,
+    .text-brand-primary, .text-brand-secondary, .text-brand-accent,
+    .text-brand-dark, .text-brand-surface, .text-brand-info, .text-brand-error,
+    .text-brand-warning, .text-brand-muted, .text-brand-border,
+    .text-primary, .text-secondary, .text-accent, .text-info,
+    .text-success, .text-warning, .text-error, .text-neutral,
+    .text-base-content) {
+    color: var(--color-hc-text) !important;
+  }
 
-/* --- Fondos: cualquier fondo de marca/neutral → negro + borde blanco --- */
-.high-contrast :where(.bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-800, .bg-gray-900,
-  .bg-slate-900, .bg-slate-800, .bg-black,
-  .bg-brand-primary, .bg-brand-secondary, .bg-brand-accent,
-  .bg-brand-dark, .bg-brand-surface, .bg-surface-dark, .bg-card-dark,
-  .bg-brand-50, .bg-brand-100, .bg-brand-200, .bg-brand-300,
-  .bg-brand-400, .bg-brand-500, .bg-brand-600, .bg-brand-700,
-  .bg-brand-800, .bg-brand-900,
-  .bg-primary, .bg-secondary, .bg-accent, .bg-neutral,
-  .bg-base-100, .bg-base-200, .bg-base-300,
-  .bg-brand-green, .bg-brand-blue, .bg-brand-dark-blue) {
-  background-color: #000000 !important;
-  border: 1px solid #FFFFFF !important;
-}
+  /* --- Acento: destacar en verde lima --- */
+  .high-contrast :where(.text-indigo-600, .text-indigo-500, .text-indigo-400, .text-indigo-300,
+    .text-blue-600, .text-purple-600, .text-blue-400, .text-cyan-300,
+    .text-brand-primary-hover, .text-brand-green-alt) {
+    color: var(--color-hc-accent) !important;
+  }
 
-/* --- Gradientes (v3 y v4): matar --- */
-.high-contrast :where([class*="bg-linear-to"], [class*="bg-radial"], [class*="bg-conic"],
-  [class*="bg-gradient-to"],
-  .blur-3xl, .blur-2xl) {
-  background: none !important;
-}
+  /* --- Fondos: cualquier fondo de marca/neutral → negro + borde blanco --- */
+  .high-contrast :where(.bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-800, .bg-gray-900,
+    .bg-slate-900, .bg-slate-800, .bg-black,
+    .bg-brand-primary, .bg-brand-secondary, .bg-brand-accent,
+    .bg-brand-dark, .bg-brand-surface, .bg-surface-dark, .bg-card-dark,
+    .bg-brand-50, .bg-brand-100, .bg-brand-200, .bg-brand-300,
+    .bg-brand-400, .bg-brand-500, .bg-brand-600, .bg-brand-700,
+    .bg-brand-800, .bg-brand-900,
+    .bg-primary, .bg-secondary, .bg-accent, .bg-neutral,
+    .bg-base-100, .bg-base-200, .bg-base-300,
+    .bg-brand-green, .bg-brand-blue) {
+    background-color: #000000 !important;
+    border: 1px solid #FFFFFF !important;
+  }
 
-/* --- Texto con gradiente: restaurar color visible --- */
-.high-contrast :where(.text-gradient, .text-gradient-blue, .text-gradient-premium, .bg-clip-text) {
-  background: none !important;
-  -webkit-text-fill-color: var(--color-hc-accent) !important;
-  color: var(--color-hc-accent) !important;
-}
+  /* --- Gradientes (v3 y v4): matar --- */
+  .high-contrast :where([class*="bg-linear-to"], [class*="bg-radial"], [class*="bg-conic"],
+    [class*="bg-gradient-to"],
+    .blur-3xl, .blur-2xl) {
+    background: none !important;
+  }
 
-/* --- Botones --- */
-.high-contrast :where(button, a.btn, .btn, .btn-premium) {
-  border: 2px solid var(--color-hc-accent) !important;
-  background: #000000 !important;
-  color: var(--color-hc-accent) !important;
-  font-weight: 700 !important;
-  box-shadow: none !important;
-}
+  /* --- Texto con gradiente: restaurar color visible --- */
+  .high-contrast :where(.text-gradient, .text-gradient-blue, .text-gradient-premium, .bg-clip-text) {
+    background: none !important;
+    -webkit-text-fill-color: var(--color-hc-accent) !important;
+    color: var(--color-hc-accent) !important;
+  }
 
-.high-contrast :where(button:hover, a.btn:hover, .btn:hover, .btn-premium:hover) {
-  background: var(--color-hc-accent) !important;
-  color: #000000 !important;
-}
+  /* --- Botones --- */
+  .high-contrast :where(button, a.btn, .btn, .btn-premium) {
+    border: 2px solid var(--color-hc-accent) !important;
+    background: #000000 !important;
+    color: var(--color-hc-accent) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+  }
 
-/* --- Paneles glass: sin blur, fondo sólido --- */
-.high-contrast :where(.glass-panel, .glass-card, .card-modern) {
-  background: #000000 !important;
-  color: var(--color-hc-text) !important;
-  border: 2px solid var(--color-hc-border) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
+  .high-contrast :where(button:hover, a.btn:hover, .btn:hover, .btn-premium:hover) {
+    background: var(--color-hc-accent) !important;
+    color: #000000 !important;
+  }
 
-.high-contrast .footer-link {
-  color: var(--color-hc-text) !important;
-}
+  /* --- Paneles glass: sin blur, fondo sólido --- */
+  .high-contrast :where(.glass-panel, .glass-card, .card-modern) {
+    background: #000000 !important;
+    color: var(--color-hc-text) !important;
+    border: 2px solid var(--color-hc-border) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
 
-.high-contrast .footer-link:hover,
-.high-contrast .footer-link:focus-visible {
-  color: var(--color-hc-accent) !important;
-}
+  .high-contrast .footer-link {
+    color: var(--color-hc-text) !important;
+  }
 
-/* --- Imágenes --- */
-.high-contrast img,
-.high-contrast [style*="background-image"] {
-  filter: grayscale(100%) contrast(120%);
-  opacity: 1 !important;
-}
+  .high-contrast .footer-link:hover,
+  .high-contrast .footer-link:focus-visible {
+    color: var(--color-hc-accent) !important;
+  }
 
-/* --- Formularios --- */
-.high-contrast :where(input, textarea, select) {
-  border: 1px solid #FFFFFF !important;
-  background: #000000 !important;
-  color: #FFFFFF !important;
-}
+  /* --- Imágenes --- */
+  .high-contrast img,
+  .high-contrast [style*="background-image"] {
+    filter: grayscale(100%) contrast(120%);
+    opacity: 1 !important;
+  }
 
-/* --- Foco visible --- */
-.high-contrast :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--color-hc-accent) !important;
-  outline-offset: 3px !important;
+  /* --- Formularios --- */
+  .high-contrast :where(input, textarea, select) {
+    border: 1px solid #FFFFFF !important;
+    background: #000000 !important;
+    color: #FFFFFF !important;
+  }
+
+  /* --- Foco visible --- */
+  .high-contrast :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-hc-accent) !important;
+    outline-offset: 3px !important;
+  }
 }
 
 /* ==========================================================================
-   10. RESPONSIVE Y COMPATIBILIDAD
+   08. IMPRESIÓN (@layer impresion — sin tilde en el nombre de capa)
    ========================================================================== */
 
-@media screen and (max-width: 768px) {
+@layer impresion {
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
 
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
-    /* evita zoom iOS */
-  }
-}
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+    }
 
-.overflow-x-auto,
-[class*="overflow-x"],
-.carousel,
-.scrollable-container {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  overscroll-behavior-y: auto;
-}
+    body {
+      visibility: hidden;
+    }
 
-.overflow-x-auto .overflow-x-auto {
-  overscroll-behavior-x: none;
-}
+    app-sidebar,
+    app-header,
+    nav,
+    header,
+    footer,
+    .drawer-side,
+    .navbar,
+    .toast,
+    button:not(.print-container button),
+    .btn:not(.print-container .btn),
+    .no-print {
+      display: none !important;
+    }
 
-@supports (touch-action: manipulation) {
+    .print-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block !important;
+      width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      padding: 5mm;
+      visibility: visible !important;
+      background: #FFFFFF !important;
+      z-index: 9999;
+    }
 
-  .overflow-x-auto,
-  [class*="overflow-x"] {
-    touch-action: pan-x pan-y pinch-zoom;
-  }
-}
+    .print-container * {
+      visibility: visible !important;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
 
-@supports (-webkit-touch-callout: none) {
+    .print-container .border {
+      border-color: #000000 !important;
+      border-width: 1px !important;
+    }
 
-  .overflow-x-auto,
-  [class*="overflow-x"],
-  .carousel {
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-
-  .overflow-x-auto * {
-    -webkit-tap-highlight-color: transparent;
+    .print-container .bg-gray-100,
+    .print-container .bg-gray-50,
+    .print-container .bg-base-200 {
+      background-color: #F3F4F6 !important;
+    }
   }
 }
 
 /* ==========================================================================
-   11. INTEGRACIONES Y COMPONENTES EXTERNOS
+   09. INTEGRACIONES Y COMPONENTES EXTERNOS (unlayered — mayor prioridad)
    ========================================================================== */
 
 react-mfe-app {
@@ -947,7 +1004,10 @@ body.hide-floating-widgets :is(react-mfe-app,
   app-accessibility-sidebar > button,
   .floating-whatsapp,
   app-whatsapp-button,
-  app-ai-chatbot) {
+  app-ai-chatbot,
+  #waw-widget,
+  .waw-panel,
+  .waw) {
   display: none !important;
 }
 
@@ -958,13 +1018,15 @@ i[class*="fa-"] {
   --fa-display: swap;
 }
 
-.btn,
-.w-12.h-12.flex {
+.btn {
   position: relative;
   z-index: 1;
 }
 
-/* Angular CDK Virtual Scroll */
+/* Angular CDK Virtual Scroll.
+   Excepción a la regla de will-change: CDK requiere will-change permanente
+   por performance de scroll virtual (no es una animación CSS). El resto de
+   will-change vive solo dentro de @media (prefers-reduced-motion: reduce). */
 cdk-virtual-scroll-viewport,
 .cdk-virtual-scroll-viewport {
   position: relative;
@@ -1001,17 +1063,17 @@ cdk-virtual-scroll-viewport,
   pointer-events: none;
 }
 
-/* WAW accesibilidad */
-#waw-widget,
-.waw-panel,
-.waw {
+/* --------------------------------------------------------------------------
+   WAW accesibilidad — bloque corregido
+   -------------------------------------------------------------------------- */
+
+/* Solo el nodo raíz lleva el z-index máximo. .waw-panel y .waw heredan
+   el stacking context del ancestor y no necesitan z-index propio. */
+#waw-widget {
   z-index: var(--z-widget) !important;
 }
 
-#waw-widget[inert] {
-  opacity: 1 !important;
-}
-
+/* Ocultar triggers adyacentes cuando el panel WAW está abierto. */
 body.waw-panel-open app-accessibility-sidebar>button,
 body.accessibility-sidebar-open app-accessibility-sidebar>button,
 body.waw-panel-open app-ai-chatbot,
@@ -1022,6 +1084,7 @@ body.accessibility-sidebar-open app-ai-chatbot {
   pointer-events: none !important;
 }
 
+/* Máscaras de lectura: ocultar solo con .hidden */
 #waw-reading-mask.hidden,
 .waw-reading-mask.hidden,
 #waw-reading-line.hidden,
@@ -1029,25 +1092,27 @@ body.accessibility-sidebar-open app-ai-chatbot {
   display: none !important;
 }
 
-#waw-widget svg,
-#waw-widget .waw-check-icon,
-#waw-widget [class*="check"] {
+/* Solo .waw-check-icon. NO usar `#waw-widget svg` (matchea todos los SVG
+   del árbol, incluyendo sprites y cursores) ni wildcards [class*="check"]
+   (matchea .checkbox, .recheck-btn, etc.). Tampoco width/height auto
+   forzados: anulan el sizing intrínseco. Solo max-* acota. */
+#waw-widget .waw-check-icon {
   display: inline-block !important;
-  width: auto !important;
-  height: auto !important;
   max-width: 24px !important;
   max-height: 24px !important;
 }
 
+/* Checkmarks de opciones: solo max-* (no width/height forzados).
+   WCAG 2.5.8: si el target táctil es el botón/label padre, 12px es seguro.
+   Si el <svg> es clickeable directo, subir a 16–24px. */
 #waw-widget .opcion__status svg,
 .waw .opcion__status svg {
   display: block !important;
-  width: 10px !important;
-  height: 10px !important;
-  max-width: 10px !important;
-  max-height: 10px !important;
+  max-width: 12px !important;
+  max-height: 12px !important;
 }
 
+/* Backdrops ocultos cuando NO hay panel abierto */
 body:not(.waw-panel-open) #waw-backdrop-overlay,
 body:not(.waw-panel-open) .waw-overlay,
 body:not(.waw-panel-open) .waw-custom-backdrop {
@@ -1057,78 +1122,7 @@ body:not(.waw-panel-open) .waw-custom-backdrop {
 }
 
 /* ==========================================================================
-   12. IMPRESIÓN
-   ========================================================================== */
-
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    background: #FFFFFF !important;
-  }
-
-  body {
-    visibility: hidden;
-  }
-
-  app-sidebar,
-  app-header,
-  nav,
-  header,
-  footer,
-  .drawer-side,
-  .navbar,
-  .toast,
-  button:not(.print-container button),
-  .btn:not(.print-container .btn),
-  .no-print {
-    display: none !important;
-  }
-
-  .print-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: block !important;
-    width: 100%;
-    min-height: 100vh;
-    margin: 0;
-    padding: 5mm;
-    visibility: visible !important;
-    background: #FFFFFF !important;
-    z-index: 9999;
-  }
-
-  .print-container * {
-    visibility: visible !important;
-    color: #000000 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  .print-container .border {
-    border-color: #000000 !important;
-    border-width: 1px !important;
-  }
-
-  .print-container .bg-gray-100,
-  .print-container .bg-gray-50,
-  .print-container .bg-base-200 {
-    background-color: #F3F4F6 !important;
-  }
-}
-
-/* ==========================================================================
-   13. ELEMENTOS NATIVOS Y SERVICIOS
+   10. ELEMENTOS NATIVOS Y SERVICIOS
    ========================================================================== */
 
 /* Si se oculta el badge de reCAPTCHA, el sitio DEBE mostrar aviso legal
@@ -1159,23 +1153,20 @@ details>summary::marker {
   content: '';
 }
 
-/* =========================================================
-   Circular Reveal Theme Transition
-   ========================================================= */
+/* ==========================================================================
+   11. CIRCULAR REVEAL THEME TRANSITION
+   ========================================================================== */
 
-/* Anulamos la animación por defecto y el blend raro de Chrome */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-/* El snapshot antiguo queda fijo debajo */
 ::view-transition-old(root) {
   z-index: 1;
 }
 
-/* El snapshot nuevo (el tema destino) se revela con clip-path circular */
 ::view-transition-new(root) {
   z-index: 2;
   clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 50%));
@@ -1192,7 +1183,6 @@ details>summary::marker {
   }
 }
 
-/* Si el usuario pide movimiento reducido: sin animación */
 @media (prefers-reduced-motion: reduce) {
 
   ::view-transition-old(root),
@@ -1203,7 +1193,7 @@ details>summary::marker {
 }
 
 /* ==========================================================================
-   14. DESIGN SYSTEM v2.1 — TOKENS DE ELEVACIÓN, TIPOGRAFÍA Y CONTROLES
+   12. DESIGN SYSTEM v2.1 — TOKENS DE ELEVACIÓN, TIPOGRAFÍA Y CONTROLES
    ========================================================================== */
 
 :root {
@@ -1213,23 +1203,23 @@ details>summary::marker {
   --ds-radius-card: 1rem;
   --ds-radius-lg: 1.25rem;
 
-  /* Sistema de elevación (Niveles 0–3) basado en #183616 */
+  /* Sistema de elevación (Niveles 0–3) basado en #222149 (negro de marca) */
   --ds-elevation-0: none;
-  --ds-elevation-1: 0 1px 3px color-mix(in srgb, #183616 8%, transparent),
-    0 1px 2px color-mix(in srgb, #183616 4%, transparent);
-  --ds-elevation-2: 0 6px 18px -4px color-mix(in srgb, #183616 12%, transparent),
-    0 2px 6px -1px color-mix(in srgb, #183616 6%, transparent);
-  --ds-elevation-3: 0 16px 36px -8px color-mix(in srgb, #183616 20%, transparent),
-    0 6px 14px -4px color-mix(in srgb, #183616 10%, transparent);
+  --ds-elevation-1: 0 1px 3px color-mix(in srgb, #222149 8%, transparent),
+    0 1px 2px color-mix(in srgb, #222149 4%, transparent);
+  --ds-elevation-2: 0 6px 18px -4px color-mix(in srgb, #222149 12%, transparent),
+    0 2px 6px -1px color-mix(in srgb, #222149 6%, transparent);
+  --ds-elevation-3: 0 16px 36px -8px color-mix(in srgb, #222149 20%, transparent),
+    0 6px 14px -4px color-mix(in srgb, #222149 10%, transparent);
 
   /* Superficies semánticas del módulo Admin / Academia */
-  --ds-surface-canvas: #F5F7F5;
+  --ds-surface-canvas: #F5F5F7;
   --ds-surface-card: #FFFFFF;
-  --ds-surface-subtle: #EEF2EE;
-  --ds-surface-sidebar: #183616;
-  --ds-border-subtle: color-mix(in srgb, #BDC0C1 65%, transparent);
-  --ds-border-strong: #BDC0C1;
-  --ds-text-primary: #183616;
+  --ds-surface-subtle: #EEEEF2;
+  --ds-surface-sidebar: #222149;
+  --ds-border-subtle: color-mix(in srgb, #C9C9C9 65%, transparent);
+  --ds-border-strong: #C9C9C9;
+  --ds-text-primary: #222149;
   --ds-text-secondary: #444354;
   --ds-text-muted: #64746B;
 }
@@ -1237,19 +1227,19 @@ details>summary::marker {
 .dark,
 :root.dark,
 html.dark {
-  --ds-elevation-1: 0 2px 6px color-mix(in srgb, #000000 28%, transparent);
-  --ds-elevation-2: 0 8px 24px -4px color-mix(in srgb, #000000 42%, transparent);
-  --ds-elevation-3: 0 18px 40px -8px color-mix(in srgb, #000000 58%, transparent);
+  --ds-elevation-1: 0 2px 6px color-mix(in srgb, #000000 35%, transparent);
+  --ds-elevation-2: 0 8px 22px -4px color-mix(in srgb, #000000 45%, transparent);
+  --ds-elevation-3: 0 18px 40px -8px color-mix(in srgb, #000000 55%, transparent);
 
-  --ds-surface-canvas: #0F220E;
-  --ds-surface-card: #183616;
-  --ds-surface-subtle: #1F441C;
-  --ds-surface-sidebar: #132B11;
-  --ds-border-subtle: color-mix(in srgb, #BDC0C1 18%, transparent);
-  --ds-border-strong: color-mix(in srgb, #BDC0C1 32%, transparent);
-  --ds-text-primary: #F3F6F3;
-  --ds-text-secondary: #BDC0C1;
-  --ds-text-muted: #98A598;
+  --ds-surface-canvas: #191836;
+  --ds-surface-card: #222149;
+  --ds-surface-subtle: #262652;
+  --ds-surface-sidebar: #1A1A3D;
+  --ds-border-subtle: color-mix(in srgb, #C9C9C9 22%, transparent);
+  --ds-border-strong: color-mix(in srgb, #C9C9C9 40%, transparent);
+  --ds-text-primary: #FFFFFF;
+  --ds-text-secondary: #C9C9C9;
+  --ds-text-muted: #9A9BB0;
 }
 
 /* Clases utilitarias de elevación */

@@ -29,7 +29,7 @@
     </div>
   </div>
 
-  <form class="flex flex-col sm:flex-row gap-2" (ngSubmit)="addImageFromUrl()">
+  <div class="flex flex-col sm:flex-row gap-2">
     <label class="sr-only" for="product-image-url">URL de imagen</label>
     <input
       id="product-image-url"
@@ -38,11 +38,12 @@
       placeholder="https://... URL de imagen"
       class="input input-bordered w-full"
       [ngModel]="imageUrlInput()"
-      (ngModelChange)="imageUrlInput.set($event)" />
-    <button type="submit" class="btn btn-outline btn-primary shrink-0">
+      (ngModelChange)="imageUrlInput.set($event)"
+      (keydown.enter)="addImageFromUrl()" />
+    <button type="button" (click)="addImageFromUrl()" class="btn btn-outline btn-primary shrink-0">
       <i class="fas fa-link mr-2"></i> Agregar URL
     </button>
-  </form>
+  </div>
 
   @if (bucketBrowserOpen()) {
     <section class="rounded-xl border border-base-300 bg-base-100 p-4 space-y-3" aria-label="Imágenes guardadas del tenant">
@@ -98,7 +99,7 @@
       class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 image-list" 
       (cdkDropListDropped)="drop($event)">
       
-      @for (img of images(); track img; let i = $index) {
+      @for (img of images(); track img.url || $index; let i = $index) {
         <div class="card bg-base-100 shadow-sm border border-base-200 group image-item relative cursor-move hover:shadow-md transition-shadow" cdkDrag>
           
           <!-- Drag Handle / Image -->
