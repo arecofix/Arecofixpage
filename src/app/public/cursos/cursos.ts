@@ -34,6 +34,7 @@ import { CategoryService } from '@app/public/categories/services';
 import { ProductService } from '@app/public/products/services';
 import { TenantService } from '@app/core/services/tenant.service';
 import { AuthService } from '@app/core/services/auth.service';
+import { FragmentScrollDirective } from '@app/shared/directives/fragment-scroll.directive';
 
 import { AcademyCatalogViewModel } from './catalog/academy-catalog.viewmodel';
 import {
@@ -70,6 +71,7 @@ interface RouteSeoData {
     CourseLoadMoreComponent,
     MaterialsSectionComponent,
     MobileFloatingActionsComponent,
+    FragmentScrollDirective,
   ],
   providers: [AcademyCatalogViewModel],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -244,8 +246,6 @@ export class CursosComponent implements OnInit, OnDestroy {
         } else {
           this.vm.configurePagination(12, 12);
         }
-
-
       });
   }
 
@@ -253,8 +253,8 @@ export class CursosComponent implements OnInit, OnDestroy {
      Filtros, orden y sheet mobile
      ------------------------------------------------------------------------ */
 
-  onFiltersChange(filters: CatalogFilters): void {
-    this.vm.updateFilters(filters);
+  onFiltersChange(patch: Partial<CatalogFilters>): void {
+    this.vm.updateFilters(patch);
   }
 
   onSortChange(sort: CatalogSortId): void {

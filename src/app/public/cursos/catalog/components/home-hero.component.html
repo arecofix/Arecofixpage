@@ -1,8 +1,8 @@
-@let media = this.media();
-@let primary = this.primaryCta();
-@let secondary = this.secondaryCta();
-@let bullets = this.quickBullets();
-@let items = this.benefitItems();
+@let heroMedia = media();
+@let ctaPrimary = primaryCta();
+@let ctaSecondary = secondaryCta();
+@let heroBullets = quickBullets();
+@let benefitList = benefitItems();
 
 <section class="relative isolate overflow-x-clip bg-brand-900 text-white" aria-labelledby="academy-hero-title">
   <!-- Capa decorativa -->
@@ -15,20 +15,16 @@
       class="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(to_right,rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:48px_48px]">
     </div>
 
-    <!-- Glow solo en sm+ para no gastar GPU en mobile -->
     <div class="absolute -right-24 -top-24 hidden h-80 w-80 rounded-full bg-brand-500/15 blur-[120px] sm:block">
     </div>
   </div>
 
   <!-- Contenido principal -->
   <div class="relative z-10 mx-auto max-w-[90rem] px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12 lg:pb-16 lg:pt-16">
-    <!-- Grid:
-         Mobile:  Header -> Foto -> Bullets + CTAs  (foto visible above the fold)
-         Desktop: Col 1 = Header + Bullets/CTAs | Col 2 = Foto centrada -->
     <div
       class="grid grid-cols-1 gap-5 sm:gap-7 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:gap-10">
 
-      <!-- 1. Header / Promesa -->
+      <!-- Header / Promesa -->
       <header class="min-w-0 text-center lg:col-start-1 lg:row-start-1 lg:text-left">
         <p
           class="inline-flex max-w-full items-center justify-center rounded-full border border-brand-300/25 bg-brand-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300 sm:text-[11px]">
@@ -47,48 +43,46 @@
         </p>
       </header>
 
-      <!-- 2. Foto real (above the fold en mobile, columna derecha en desktop) -->
+      <!-- Foto real (above the fold en mobile, columna derecha en desktop) -->
       <figure
         class="mx-auto w-full max-w-md sm:max-w-lg lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:max-w-none lg:self-center">
         <div
           class="relative overflow-hidden rounded-2xl border border-white/15 bg-brand-surface shadow-2xl shadow-black/35 sm:rounded-3xl">
-          <div class="relative w-full {{ media.aspectClass }}">
-            <img [src]="media.src" [alt]="media.alt" [width]="media.width" [height]="media.height" loading="eager"
-              fetchpriority="high" decoding="async" sizes="(min-width: 1024px) 520px, (min-width: 640px) 640px, 100vw"
+          <div class="relative w-full {{ heroMedia.aspectClass }}">
+            <img [src]="heroMedia.src" [alt]="heroMedia.alt" [width]="heroMedia.width" [height]="heroMedia.height"
+              loading="eager" fetchpriority="high" decoding="async"
+              sizes="(min-width: 1024px) 520px, (min-width: 640px) 640px, 100vw"
               class="block h-full w-full object-cover object-center" />
 
-            <!-- Overlay sutil para legibilidad de la caption -->
             <div
               class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-brand-900/95 via-brand-900/45 to-transparent"
               aria-hidden="true"></div>
 
             <figcaption
               class="absolute inset-x-0 bottom-0 p-3.5 text-xs font-semibold leading-snug text-white sm:p-4 sm:text-sm">
-              {{ media.caption }}
+              {{ heroMedia.caption }}
             </figcaption>
           </div>
         </div>
       </figure>
 
-      <!-- 3. Bullets escaneables + CTAs -->
+      <!-- Bullets escaneables + CTAs -->
       <div class="min-w-0 text-center lg:col-start-1 lg:row-start-2 lg:self-start lg:text-left">
-        @if (bullets.length > 0) {
+        @if (heroBullets.length > 0) {
         <ul class="flex flex-wrap items-center justify-center gap-2 lg:justify-start"
           aria-label="Datos clave de la formación">
-          @for (bullet of bullets; track bullet.id) {
+          @for (bullet of heroBullets; track bullet.id) {
           <li>
             @if (bullet.href) {
-            <a [href]="bullet.href"
+            <a [href]="bullet.href" appFragmentScroll
               class="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-brand-300/50 hover:bg-white/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-300">
-              <i class="fas text-[11px] text-brand-300" [class]="'fas ' + bullet.icon + ' text-[11px] text-brand-300'"
-                aria-hidden="true"></i>
+              <i [class]="'fas ' + bullet.icon + ' text-[11px] text-brand-300'" aria-hidden="true"></i>
               <span>{{ bullet.label }}</span>
             </a>
             } @else {
             <span
               class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
-              <i class="fas text-[11px] text-brand-300" [class]="'fas ' + bullet.icon + ' text-[11px] text-brand-300'"
-                aria-hidden="true"></i>
+              <i [class]="'fas ' + bullet.icon + ' text-[11px] text-brand-300'" aria-hidden="true"></i>
               <span>{{ bullet.label }}</span>
             </span>
             }
@@ -97,19 +91,18 @@
         </ul>
         }
 
-        <!-- CTAs: apiladas full-width en mobile, fila en sm+ -->
         <div
           class="mt-5 flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center lg:mt-6 lg:justify-start">
-          <a [href]="primary.href"
+          <a [href]="ctaPrimary.href" appFragmentScroll
             class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 text-base font-extrabold text-brand-900 shadow-lg shadow-brand-500/25 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900 sm:w-auto">
-            <span>{{ primary.label }}</span>
-            <i class="fas text-sm" [class]="'fas ' + primary.icon + ' text-sm'" aria-hidden="true"></i>
+            <span>{{ ctaPrimary.label }}</span>
+            <i [class]="'fas ' + ctaPrimary.icon + ' text-sm'" aria-hidden="true"></i>
           </a>
 
-          <a [href]="secondary.href" target="_blank" rel="noopener noreferrer"
+          <a [href]="ctaSecondary.href" target="_blank" rel="noopener noreferrer"
             class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 text-base font-bold text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900 sm:w-auto">
             <i class="fa-brands fa-whatsapp text-lg text-brand-300" aria-hidden="true"></i>
-            <span>{{ secondary.label }}</span>
+            <span>{{ ctaSecondary.label }}</span>
           </a>
         </div>
       </div>
@@ -120,12 +113,12 @@
   <div class="relative z-10 border-t border-white/10 bg-brand-surface/95">
     <ul
       class="mx-auto grid max-w-[90rem] grid-cols-1 gap-x-6 gap-y-3.5 px-4 py-5 sm:grid-cols-2 sm:px-6 sm:py-6 lg:grid-cols-4">
-      @for (benefit of items; track benefit.title) {
+      @for (benefit of benefitList; track benefit.title) {
       <li class="flex items-start gap-3">
         <span
           class="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-300 sm:h-10 sm:w-10"
           aria-hidden="true">
-          <i class="fas text-base" [class]="'fas ' + benefit.icon + ' text-base'"></i>
+          <i [class]="'fas ' + benefit.icon + ' text-base'" aria-hidden="true"></i>
         </span>
         <div class="min-w-0">
           <p class="text-sm font-bold text-white">{{ benefit.title }}</p>

@@ -1,4 +1,4 @@
-<div class="academy-page-shell">
+<div class="academy-page-shell overflow-x-clip pb-24 sm:pb-10">
 
   <!-- 1. Hero: promesa concreta + CTA + retrato real del docente -->
   <app-home-hero [hero]="vm.hero" [benefits]="vm.benefits" />
@@ -288,9 +288,9 @@
             {{ vm.closing.text }}
           </p>
           <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a [href]="vm.closing.primaryCta.href"
+            <a [href]="vm.closing.primaryCta.href" appFragmentScroll
               class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-base font-bold text-brand-900 shadow-lg shadow-brand-500/20 transition-colors hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
-              <i class="fas fa-arrow-up text-xs" aria-hidden="true"></i>
+              <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
               {{ vm.closing.primaryCta.label }}
             </a>
             <a [href]="vm.closing.secondaryCta.href" target="_blank" rel="noopener noreferrer"

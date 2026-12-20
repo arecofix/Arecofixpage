@@ -1,7 +1,0 @@
-{
-  "name": "arecofix",
-  "integrations": {
-    "capacitor": {}
-  },
-  "type": "angular"
-}

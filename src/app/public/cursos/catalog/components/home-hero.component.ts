@@ -4,6 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
+import { FragmentScrollDirective } from '@app/shared/directives/fragment-scroll.directive';
 import type {
   BenefitViewModel,
   HeroViewModel,
@@ -188,7 +189,7 @@ function resolveMedia(hero: HeroViewModel): HeroMedia {
 @Component({
   selector: 'app-home-hero',
   standalone: true,
-  imports: [],
+  imports: [FragmentScrollDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-hero.component.html',
 })
@@ -227,7 +228,7 @@ export class HomeHeroComponent {
   readonly secondaryCta = computed<HeroCtaView>(() =>
     mapCta(this.hero().secondaryCta, {
       label: 'Consultar por WhatsApp',
-      href: '#',
+      href: 'https://wa.me/5491125960900',
       icon: 'fa-whatsapp',
       external: true,
     }),
