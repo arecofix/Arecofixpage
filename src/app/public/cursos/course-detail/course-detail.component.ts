@@ -1,35 +1,51 @@
 import {
-  Component,
-  OnInit,
-  ChangeDetectorRef,
-  inject,
-  ViewEncapsulation,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  ViewChild,
+  inject,
 } from '@angular/core';
-import { PendingTasks } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { SeoService } from '@app/core/services/seo.service';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import {
-  CoursesService,
-  Course,
-  Module,
-  CourseModuleContent,
-} from '@app/core/services/courses.service';
-import { AuthService } from '@app/core/services/auth.service';
-import { switchMap } from 'rxjs/operators';
-import {
-  IsLoadingComponent,
-  IsErrorComponent,
-} from '@app/shared/components/resource-status';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { PendingTasks } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, switchMap } from 'rxjs';
+import { CoursesService } from '@app/core/services/courses.service';
+import {
+  Course,
+  CourseModule,
+  CourseModuleContent,
+} from '@app/features/courses/domain/entities/course.entity';
+import { AuthService } from '@app/core/services/auth.service';
+import { SeoService } from '@app/core/services/seo.service';
+import {
+  IsErrorComponent,
+  IsLoadingComponent,
+} from '@app/shared/components/resource-status';
 import { environment } from '../../../../environments/environment';
-import { firstValueFrom } from 'rxjs';
+import {
+  buildCourseDetailViewModel,
+  buildWhatsAppUrl,
+  CourseDetailViewModel,
+  CourseReview,
+  getInitialCourseReviews,
+  getInitials,
+  ReviewSubmission,
+} from './course-detail.viewmodel';
+import { CourseHeroOfferComponent } from './sections/course-hero-offer.component';
+import { CourseSpecsSummaryComponent } from './sections/course-specs-summary.component';
+import { CourseFitAndSyllabusComponent } from './sections/course-fit-and-syllabus.component';
+import { ProofSectionComponent } from './sections/proof-section.component';
+import { MobileStickyCheckoutComponent } from './sections/mobile-sticky-checkout.component';
 
-export interface ModuleWithContents extends Module {
-  contents: CourseModuleContent[];
-  expanded: boolean;
-}
+type ObserverTarget = 'hero' | 'closing';
 
 @Component({
   selector: 'app-course-detail',
@@ -37,343 +53,421 @@ export interface ModuleWithContents extends Module {
   imports: [
     CommonModule,
     RouterModule,
+    FormsModule,
     IsLoadingComponent,
     IsErrorComponent,
-    FormsModule,
+    CourseHeroOfferComponent,
+    CourseSpecsSummaryComponent,
+    CourseFitAndSyllabusComponent,
+    ProofSectionComponent,
+    MobileStickyCheckoutComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './course-detail.component.html',
+  styleUrl: './course-detail.component.css',
 })
-export class CourseDetailComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private coursesService = inject(CoursesService);
-  private cd = inject(ChangeDetectorRef);
-  private seoService = inject(SeoService);
-  public authService = inject(AuthService);
-  private pendingTasks = inject(PendingTasks, { optional: true });
+export class CourseDetailComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly coursesService = inject(CoursesService);
+  private readonly authService = inject(AuthService);
+  private readonly seoService = inject(SeoService);
+  private readonly cd = inject(ChangeDetectorRef);
+  private readonly pendingTasks = inject(PendingTasks, { optional: true });
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
-  course: Course | null = null;
+  private readonly bodyClasses = [
+    'course-detail-page',
+    'cd-offer-in-view',
+    'cd-sticky-visible',
+    'cd-modal-open',
+  ] as const;
+
+  readonly whatsappNumber = environment.contact.whatsappNumber;
+
+  vm: CourseDetailViewModel | null = null;
   loading = true;
   error: string | null = null;
-  public router = inject(Router);
+  isAuthor = false;
 
-  // Registration
-  whatsappNumber = environment.contact.whatsappNumber;
+  /** Sticky compacta mobile: solo entre la salida de la oferta principal y la llegada del cierre. */
+  showStickyCta = false;
+
+  /** Modal de pre-inscripción. */
   showRegistrationModal = false;
   registrationForm = { full_name: '', email: '', phone: '' };
   registering = false;
   registrationSuccess = false;
   registrationError: string | null = null;
 
-  // Tabs
-  activeTab = 'info';
+  private lastCourse: Course | null = null;
+  private lastModules: CourseModule[] = [];
+  private lastContentsByModule: Record<string, CourseModuleContent[]> = {};
+  private reviews: CourseReview[] = getInitialCourseReviews();
 
-  // Modules with contents from DB
-  modules: ModuleWithContents[] = [];
-  loadingModules = false;
+  private heroOfferRef?: ElementRef<HTMLElement>;
+  private closingCtaRef?: ElementRef<HTMLElement>;
+  private scrollObserver: IntersectionObserver | null = null;
+  private offerInView = false;
+  private offerPassed = false;
+  private closingVisible = false;
 
-  // Static gallery images (facility photos - always shown)
-  galleryImages = [
-    'assets/img/cursos/academy/aprender.jpeg',
-    'assets/img/cursos/academy/capacitaciones.jpeg',
-    'assets/img/cursos/academy/cic.jpeg',
-    'assets/img/cursos/academy/profe_de_reparacion-de-celulares.jpeg',
-    'assets/img/cursos/academy/eddis_educativa.jpeg',
-    'assets/img/cursos/academy/salida_laboral_propia.jpeg',
-    'assets/img/cursos/academy/diploma.jpeg',
-    'assets/img/cursos/academy/cursos.jpeg',
-  ];
-
-  pressLinks = [
-    {
-      title: 'Jovenes del programa Envion finalizaron el curso',
-      source: 'Municipio de Marcos Paz',
-      url: 'https://www.marcospaz-gob-ar.marcospaz.net/noticias/item/8551-j%C3%B3venes-del-programa-envi%C3%B3n-finalizaron-el-curso-de-reparaci%C3%B3n-de-celulares.html',
-      image: 'assets/img/cursos/municipio.jpg',
-      date: 'Reciente',
-    },
-    {
-      title: 'Alumnos de Envion se capacitan en reparacion',
-      source: 'A1 Noticias',
-      url: 'https://a1noticias.com.ar/nota/9798/marcos-paz-jovenes-del-programa-envion-finalizaron-el-curso-de-reparacion-de-celulares',
-      image: 'assets/img/cursos/academy/diploma.jpeg',
-      date: 'Reciente',
-    },
-  ];
-
-  // Derived from real course data
-  rating = 5.0;
-  reviewsCount = 120;
-  publishDate = '';
-  classesCount = 0;
-  hoursContent = 0;
-  hoursPractice = 0;
-  hoursPerWeek = 'A tu ritmo';
-  audienceList: string[] = [];
-
-  // Instructor profile (from DB)
-  instructorProfile = {
-    name: '',
-    role: '',
-    bio: '',
-    avatar: '',
-  };
-
-  isAuthor = false;
-
-  // Static reviews (no reviews table yet)
-  courseReviews = [
-    {
-      name: 'Juan Carlos',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=JuanCarlos',
-      rating: 5,
-      date: 'Hace 2 semanas',
-      comment:
-        'Excelente contenido y explicacion del docente. El profesor es muy claro, se siente como si lo llevara de la mano.',
-    },
-    {
-      name: 'Maria Gomez',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=MariaGomez',
-      rating: 5,
-      date: 'Hace 1 mes',
-      comment:
-        'Lo mejor fue lo claro y preciso en los conceptos. 100% recomendado para entrar al mercado laboral.',
-    },
-    {
-      name: 'Carlos Ruiz',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=CarlosRuiz',
-      rating: 4,
-      date: 'Hace 2 meses',
-      comment:
-        'Muy buen nivel tecnico. Pude aplicar los conocimientos de inmediato. Excelente calidad.',
-    },
-  ];
-
-  newCommentText = '';
-  newCommentRating = 5;
-
-  isInstructor(): boolean {
-    const profile = this.authService.getCurrentProfile();
-    if (!profile) return false;
-    return ['admin', 'super_admin', 'instructor'].includes(profile.role || '');
+  @ViewChild('heroOfferHost')
+  set heroOfferHost(ref: ElementRef<HTMLElement> | undefined) {
+    this.heroOfferRef = ref;
+    if (this.heroOfferRef && this.closingCtaRef) {
+      this.setupScrollObservers();
+    } else if (!this.heroOfferRef) {
+      this.detachScrollObservers();
+    }
   }
 
-  ngOnInit() {
+  @ViewChild('closingCta')
+  set closingCta(ref: ElementRef<HTMLElement> | undefined) {
+    this.closingCtaRef = ref;
+    if (this.heroOfferRef && this.closingCtaRef) {
+      this.setupScrollObservers();
+    } else if (!this.closingCtaRef) {
+      this.detachScrollObservers();
+    }
+  }
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.clearBodyClasses();
+      document.body.classList.add('course-detail-page');
+    }
+
     let releaseTask: (() => void) | null = null;
     if (this.pendingTasks) releaseTask = this.pendingTasks.add();
 
     this.route.paramMap
       .pipe(
+        takeUntilDestroyed(this.destroyRef),
         switchMap((params) => {
           const slug = params.get('slug');
           if (!slug) throw new Error('Curso no encontrado');
-          this.loading = true;
-          this.error = null;
-          this.modules = [];
+          this.resetView();
           return this.coursesService.getCourseBySlug(slug);
         }),
       )
       .subscribe({
-        next: async (response: { data: Course | null; error: unknown }) => {
-          if (response.error || !response.data) {
-            this.error = 'Curso no encontrado';
-            this.loading = false;
-            this.cd.detectChanges();
-          } else {
-            await this.processCourse(response.data);
-          }
-          if (releaseTask) releaseTask();
+        next: (response: { data: Course | null; error: unknown }) => {
+          void this.handleCourseResponse(response, releaseTask);
+          releaseTask = null;
         },
-        error: (err: unknown) => {
+        error: () => {
           this.error = 'Error al cargar el curso.';
           this.loading = false;
           this.cd.detectChanges();
-          if (releaseTask) releaseTask();
+          releaseTask?.();
+          releaseTask = null;
         },
       });
   }
 
-  async processCourse(courseData: Course) {
-    this.course = courseData;
-    const profile = this.authService.getCurrentProfile();
-    this.isAuthor = !!profile && profile.id === this.course.author_id;
-
-    // Stats from real DB fields
-    this.rating = this.course.rating ?? 5.0;
-    this.reviewsCount = this.course.reviews_count ?? 120;
-    this.classesCount = this.course.classes_count ?? 0;
-    this.hoursContent = this.course.hours_content ?? 0;
-    this.hoursPractice = this.course.hours_practice ?? 0;
-    this.hoursPerWeek = this.course.hours_per_week ?? 'A tu ritmo';
-    this.publishDate = this.course.created_at
-      ? new Date(this.course.created_at).toLocaleDateString('es-AR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-      : 'Recientemente actualizado';
-
-    // Instructor profile — all from DB, no fallback images from keyword
-    this.instructorProfile = {
-      name: this.course.instructor_name || 'Instructor',
-      role: this.course.instructor_role || 'Especialista',
-      bio:
-        this.course.instructor_bio ||
-        'Profesional con amplia experiencia en la materia.',
-      avatar:
-        this.course.instructor_avatar ||
-        'assets/img/cursos/academy/profe_de_reparacion-de-celulares.jpeg',
-    };
-
-    // Audience from DB
-    this.audienceList =
-      Array.isArray(this.course.audience_list) &&
-        this.course.audience_list.length > 0
-        ? this.course.audience_list
-        : [
-          'Queres aprender una nueva habilidad desde cero.',
-          'Buscas una salida laboral rapida y rentable.',
-          'Deseas emprender tu propio negocio.',
-        ];
-
-    if (this.course) this.setSEO(this.course);
-    await this.loadModulesWithContents(this.course!.id);
-    this.loading = false;
-    this.cd.detectChanges();
-  }
-
-  async loadModulesWithContents(courseId: string) {
-    this.loadingModules = true;
-    try {
-      const modulesRes = await firstValueFrom(
-        this.coursesService.getModulesByCourseId(courseId),
-      );
-      const rawModules = modulesRes.data || [];
-
-      const withContents: ModuleWithContents[] = await Promise.all(
-        rawModules.map(async (mod: Module) => {
-          const contentsRes = await firstValueFrom(
-            this.coursesService.getModuleContents(mod.id),
-          );
-          return {
-            ...mod,
-            contents: contentsRes.data || [],
-            expanded: true,
-          } as ModuleWithContents;
-        }),
-      );
-      this.modules = withContents;
-    } catch (e) {
-      this.modules = [];
-    } finally {
-      this.loadingModules = false;
-      this.cd.detectChanges();
+  ngOnDestroy(): void {
+    this.scrollObserver?.disconnect();
+    this.scrollObserver = null;
+    if (isPlatformBrowser(this.platformId)) {
+      this.clearBodyClasses();
     }
   }
 
-  toggleModule(mod: ModuleWithContents) {
-    mod.expanded = !mod.expanded;
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.showRegistrationModal) {
+      this.closeRegistration();
+    }
   }
 
-  getContentIcon(type: string): string {
-    const icons: Record<string, string> = {
-      video: 'fa-play-circle text-blue-500',
-      image: 'fa-image text-green-500',
-      document: 'fa-file-pdf text-red-500',
-      link: 'fa-link text-purple-500',
-      exam: 'fa-clipboard-check text-orange-500',
-      text: 'fa-align-left text-gray-400',
-    };
-    return icons[type] || 'fa-file text-gray-400';
+  get enrollmentReceiptUrl(): string {
+    const title = this.vm?.title ?? 'el curso';
+    return buildWhatsAppUrl(
+      this.whatsappNumber,
+      `Hola, quiero enviar el comprobante de pre-inscripción para "${title}".`,
+    );
   }
 
-  getContentLabel(type: string): string {
-    const labels: Record<string, string> = {
-      video: 'Video',
-      image: 'Imagen',
-      document: 'PDF',
-      link: 'Enlace',
-      exam: 'Examen',
-      text: 'Texto',
-    };
-    return labels[type] || 'Recurso';
+  /* ------------------------------------------------------------------------
+     Carga y armado del ViewModel
+     ------------------------------------------------------------------------ */
+
+  private resetView(): void {
+    this.loading = true;
+    this.error = null;
+    this.vm = null;
+    this.lastCourse = null;
+    this.lastModules = [];
+    this.lastContentsByModule = {};
+    this.reviews = getInitialCourseReviews();
+    this.isAuthor = false;
+    this.showRegistrationModal = false;
+    this.showStickyCta = false;
+    this.registrationSuccess = false;
+    this.registrationError = null;
+    this.registrationForm = { full_name: '', email: '', phone: '' };
+
+    this.detachScrollObservers();
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.remove('cd-offer-in-view', 'cd-sticky-visible', 'cd-modal-open');
+    }
   }
 
-  submitComment() {
-    if (!this.newCommentText.trim()) return;
+  private async handleCourseResponse(
+    response: { data: Course | null; error: unknown },
+    releaseTask: (() => void) | null,
+  ): Promise<void> {
+    try {
+      if (response.error || !response.data) {
+        this.error = 'Curso no encontrado';
+        this.loading = false;
+        this.cd.detectChanges();
+        return;
+      }
+      await this.loadCourseData(response.data);
+    } catch {
+      this.error = 'Error al cargar el curso.';
+      this.loading = false;
+      this.cd.detectChanges();
+    } finally {
+      releaseTask?.();
+    }
+  }
+
+  private async loadCourseData(course: Course): Promise<void> {
+    this.lastCourse = course;
+    this.reviews = getInitialCourseReviews();
+
     const profile = this.authService.getCurrentProfile();
-    const name =
-      profile?.full_name ||
-      profile?.display_name ||
-      profile?.first_name ||
-      profile?.email ||
-      'Estudiante';
-    const avatar =
-      profile?.avatar_url ||
-      `https://api.dicebear.com/7.x/avataaars/svg?seed=${name.replace(/\s+/g, '')}`;
-    this.courseReviews.unshift({
-      name,
-      avatar,
-      rating: this.newCommentRating,
-      date: 'Hace un momento',
-      comment: this.newCommentText,
-    });
-    this.newCommentText = '';
-    this.newCommentRating = 5;
+    this.isAuthor = !!profile && profile.id === course.author_id;
+
+    let modules: CourseModule[] = [];
+    const contentsByModule: Record<string, CourseModuleContent[]> = {};
+
+    try {
+      const modulesResponse = await firstValueFrom(
+        this.coursesService.getModulesByCourseId(course.id),
+      );
+      modules = modulesResponse.data ?? [];
+
+      const entries = await Promise.all(
+        modules.map(async (module) => {
+          const contentsResponse = await firstValueFrom(
+            this.coursesService.getModuleContents(module.id),
+          );
+          return [module.id, contentsResponse.data ?? []] as const;
+        }),
+      );
+      for (const [moduleId, contents] of entries) {
+        contentsByModule[moduleId] = contents;
+      }
+    } catch {
+      modules = [];
+    }
+
+    this.lastModules = modules;
+    this.lastContentsByModule = contentsByModule;
+    this.rebuildViewModel();
+    if (this.vm) this.setSEO(course, this.vm);
+
+    this.loading = false;
+    this.offerInView = true;
+    this.offerPassed = false;
+    this.closingVisible = false;
+    this.applyFloatingState();
     this.cd.detectChanges();
   }
 
-  openRegistration() {
+  private rebuildViewModel(): void {
+    if (!this.lastCourse) return;
+    this.vm = buildCourseDetailViewModel({
+      course: this.lastCourse,
+      modules: this.lastModules,
+      contentsByModule: this.lastContentsByModule,
+      reviews: this.reviews,
+      whatsappNumber: this.whatsappNumber,
+    });
+  }
+
+  private setSEO(course: Course, vm: CourseDetailViewModel): void {
+    this.seoService.setPageData({
+      title: `${vm.title} | Arecofix Academy`,
+      description: vm.hero.promise,
+      imageUrl: course.image_url || 'assets/img/branding/og-academy.jpg',
+      type: 'article',
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Reseñas: el listado es la única fuente del contador y del promedio
+     ------------------------------------------------------------------------ */
+
+  onReviewSubmitted(submission: ReviewSubmission): void {
+    if (!this.lastCourse || !submission.text.trim()) return;
+
+    const name = this.resolveReviewerName();
+    const rating = Math.min(5, Math.max(1, Math.round(Number(submission.rating) || 5)));
+    const review: CourseReview = {
+      id: `local-${Date.now()}`,
+      name,
+      initials: getInitials(name),
+      rating,
+      date: 'Hace un momento',
+      comment: submission.text.trim(),
+    };
+
+    this.reviews = [review, ...this.reviews];
+    this.rebuildViewModel();
+    this.cd.markForCheck();
+  }
+
+  private resolveReviewerName(): string {
+    const profile = this.authService.getCurrentProfile();
+    const fullName = profile?.full_name?.trim();
+    if (fullName) return fullName;
+    const displayName = profile?.display_name?.trim();
+    if (displayName) return displayName;
+    const composed = [profile?.first_name, profile?.last_name]
+      .map((part) => part?.trim())
+      .filter((part): part is string => !!part);
+    if (composed.length > 0) return composed.join(' ');
+    return 'Estudiante';
+  }
+
+  /* ------------------------------------------------------------------------
+     Observers: oferta principal fuera del viewport + cierre aún no visible
+     ------------------------------------------------------------------------ */
+
+  private setupScrollObservers(): void {
+    if (
+      !isPlatformBrowser(this.platformId) ||
+      typeof IntersectionObserver === 'undefined' ||
+      !this.heroOfferRef ||
+      !this.closingCtaRef
+    ) {
+      return;
+    }
+
+    this.scrollObserver?.disconnect();
+    this.scrollObserver = new IntersectionObserver(
+      (entries) => this.handleIntersections(entries),
+      { threshold: 0 },
+    );
+    this.scrollObserver.observe(this.heroOfferRef.nativeElement);
+    this.scrollObserver.observe(this.closingCtaRef.nativeElement);
+  }
+
+  private handleIntersections(entries: IntersectionObserverEntry[]): void {
+    for (const entry of entries) {
+      const target = this.resolveObserverTarget(entry.target);
+      if (target === 'hero') {
+        this.offerInView = entry.isIntersecting;
+        this.offerPassed = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+      } else if (target === 'closing') {
+        this.closingVisible = entry.isIntersecting;
+      }
+    }
+    this.applyFloatingState();
+  }
+
+  private resolveObserverTarget(target: Element): ObserverTarget | null {
+    if (target === this.heroOfferRef?.nativeElement) return 'hero';
+    if (target === this.closingCtaRef?.nativeElement) return 'closing';
+    return null;
+  }
+
+  private detachScrollObservers(): void {
+    this.scrollObserver?.disconnect();
+    this.scrollObserver = null;
+    this.offerInView = false;
+    this.offerPassed = false;
+    this.closingVisible = false;
+    this.showStickyCta = false;
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.remove('cd-offer-in-view', 'cd-sticky-visible');
+    }
+  }
+
+  private applyFloatingState(): void {
+    const offerIsInView = this.offerInView;
+    const shouldShowSticky =
+      this.offerPassed && !this.closingVisible && !this.showRegistrationModal;
+
+    this.showStickyCta = shouldShowSticky;
+
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.toggle('cd-offer-in-view', offerIsInView);
+      document.body.classList.toggle('cd-sticky-visible', shouldShowSticky);
+    }
+    this.cd.markForCheck();
+  }
+
+  /* ------------------------------------------------------------------------
+     Modal de pre-inscripción
+     ------------------------------------------------------------------------ */
+
+  openRegistration(): void {
+    if (!this.vm) return;
     this.showRegistrationModal = true;
     this.registrationSuccess = false;
     this.registrationError = null;
     this.registrationForm = { full_name: '', email: '', phone: '' };
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.add('cd-modal-open');
+    }
+    this.applyFloatingState();
+    this.cd.markForCheck();
   }
 
-  closeRegistration() {
+  closeRegistration(): void {
     this.showRegistrationModal = false;
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.remove('cd-modal-open');
+    }
+    this.applyFloatingState();
+    this.cd.markForCheck();
   }
 
-  async submitRegistration() {
+  async submitRegistration(): Promise<void> {
+    const course = this.lastCourse;
     if (
-      !this.course ||
-      !this.registrationForm.full_name ||
-      !this.registrationForm.email ||
-      !this.registrationForm.phone
+      !course ||
+      !this.registrationForm.full_name.trim() ||
+      !this.registrationForm.email.trim() ||
+      !this.registrationForm.phone.trim()
     ) {
-      this.registrationError = 'Por favor completa todos los campos.';
+      this.registrationError = 'Completá todos los campos para continuar.';
       return;
     }
+
     this.registering = true;
     this.registrationError = null;
-    this.cd.detectChanges();
+    this.cd.markForCheck();
+
     try {
       const response = await this.coursesService.registerStudent({
-        course_id: this.course.id,
-        course_title: this.course.title,
+        course_id: course.id,
+        course_title: course.title,
         ...this.registrationForm,
       });
       if (response.error) {
-        this.registrationError = 'Error al registrarse. Intenta nuevamente.';
+        this.registrationError =
+          'No pudimos completar la pre-inscripción. Intentá nuevamente.';
       } else {
         this.registrationSuccess = true;
       }
-    } catch (err) {
-      this.registrationError = 'Error de conexion inesperado.';
+    } catch {
+      this.registrationError = 'Hubo un error de conexión. Intentá nuevamente.';
     } finally {
       this.registering = false;
-      this.cd.detectChanges();
+      this.cd.markForCheck();
     }
   }
 
-  private setSEO(course: Course) {
-    this.seoService.setPageData({
-      title: `${course.title} | Arecofix Academy`,
-      description:
-        course.description ||
-        `Convertite en profesional con nuestro curso de ${course.title} en Arecofix Academy.`,
-      imageUrl: course.image_url || 'assets/img/branding/og-academy.jpg',
-      type: 'article',
-    });
+  private clearBodyClasses(): void {
+    for (const className of this.bodyClasses) {
+      document.body.classList.remove(className);
+    }
   }
 }
