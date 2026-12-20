@@ -1,0 +1,23 @@
+/* Barra compacta de inscripción mobile.
+   Se muestra solo cuando el bloque principal de oferta salió del viewport y
+   el cierre todavía no es visible. Queda por encima de los widgets flotantes
+   (accesibilidad abajo izquierda y asistente abajo derecha) y respeta las
+   safe-areas del dispositivo. */
+
+:host {
+  display: block;
+}
+
+.cd-sticky-cta {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  .cd-sticky-cta {
+    display: none;
+  }
+}

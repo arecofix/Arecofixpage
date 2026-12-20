@@ -1,0 +1,80 @@
+@let data = vm();
+
+<section id="ficha" class="border-b border-brand-border/40 bg-white dark:border-white/10 dark:bg-brand-surface">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+    <!-- Puntos de valor: cuatro claims distintos entre sí -->
+    <ul class="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4"
+      aria-label="Puntos clave de la formación">
+      @for (point of data.specs.valuePoints; track point.title) {
+      <li class="flex items-start gap-3">
+        <span
+          class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/12 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+          aria-hidden="true">
+          <i class="fas text-sm" [ngClass]="point.icon"></i>
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-brand-900 dark:text-white">{{ point.title }}</p>
+          <p class="mt-1 text-sm leading-relaxed text-brand-muted dark:text-brand-border/85">
+            {{ point.description }}
+          </p>
+        </div>
+      </li>
+      }
+    </ul>
+
+    <!-- Ficha técnica: única fuente de verdad para los 5 datos estructurales -->
+    <div class="mt-10 border-t border-brand-border/40 pt-8 dark:border-white/10">
+      <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
+        {{ data.specs.heading }}
+      </h2>
+
+      <dl
+        class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-brand-border/50 bg-brand-border/50 dark:border-white/10 dark:bg-white/10 sm:grid-cols-3 lg:grid-cols-5">
+        @for (spec of data.specs.specs; track spec.key) {
+        <div class="bg-white px-4 py-4 dark:bg-brand-surface sm:px-5"
+          [ngClass]="spec.key === 'workload' ? 'col-span-2 sm:col-span-1' : ''">
+          <dt
+            class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-muted dark:text-brand-border/80">
+            <i class="fas text-brand-700 dark:text-brand-300" [ngClass]="spec.icon" aria-hidden="true"></i>
+            {{ spec.label }}
+          </dt>
+          <dd class="mt-2 text-sm font-bold leading-snug text-brand-900 dark:text-white sm:text-base">
+            {{ spec.value }}
+          </dd>
+        </div>
+        }
+      </dl>
+
+      <!-- En resumen: solo datos complementarios, sin repetir la ficha -->
+      <div class="mt-6 rounded-2xl bg-brand-50/70 p-5 dark:bg-white/5">
+        <h3 class="text-sm font-bold text-brand-900 dark:text-white">{{ data.specs.summaryHeading }}</h3>
+        <dl class="mt-4 grid gap-4 sm:grid-cols-3 sm:gap-6">
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-muted dark:text-brand-border/75">
+              Días y horarios
+            </dt>
+            <dd class="mt-1 text-sm font-medium leading-relaxed text-brand-900 dark:text-brand-border">
+              {{ data.specs.complementary.schedule }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-muted dark:text-brand-border/75">
+              Sede
+            </dt>
+            <dd class="mt-1 text-sm font-medium leading-relaxed text-brand-900 dark:text-brand-border">
+              {{ data.specs.complementary.venue }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-muted dark:text-brand-border/75">
+              Requisitos de ingreso
+            </dt>
+            <dd class="mt-1 text-sm font-medium leading-relaxed text-brand-900 dark:text-brand-border">
+              {{ data.specs.complementary.requirements }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>

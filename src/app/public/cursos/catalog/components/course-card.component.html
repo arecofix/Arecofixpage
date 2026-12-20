@@ -1,0 +1,152 @@
+@let item = course();
+@let proof = item.socialProof;
+
+<article
+  class="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-brand-border/70 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand-500/50 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none dark:border-white/10 dark:bg-brand-surface">
+
+  <!-- Portada + badges unificados -->
+  <a [routerLink]="['/academy', item.detailSlug]" tabindex="-1" aria-hidden="true"
+    class="relative block aspect-[16/10] overflow-hidden bg-brand-surface focus-visible:outline-none">
+    <img [src]="imageSrc()" [alt]="item.imageAlt" width="640" height="400"
+      [attr.loading]="priority() ? 'eager' : 'lazy'" [attr.fetchpriority]="priority() ? 'high' : null"
+      decoding="async" (error)="onImageError()"
+      class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none" />
+
+    <span class="pointer-events-none absolute inset-x-0 top-0 block h-24 bg-linear-to-b from-brand-900/75 via-brand-900/25 to-transparent"
+      aria-hidden="true"></span>
+
+    <span class="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5">
+      @for (badge of item.badges; track badge.kind) {
+      @switch (badge.kind) {
+      @case ('level') {
+      <span
+        class="inline-flex items-center rounded-full border border-white/20 bg-brand-900/90 px-2.5 py-1 text-[11px] font-bold leading-none text-white shadow-sm backdrop-blur-sm">
+        {{ badge.label }}
+      </span>
+      }
+      @case ('bestseller') {
+      <span
+        class="inline-flex items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-[11px] font-black leading-none text-brand-900 shadow-sm">
+        <i class="fas fa-star text-[10px]" aria-hidden="true"></i>
+        {{ badge.label }}
+      </span>
+      }
+      @case ('featured') {
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-brand-300/40 bg-brand-900/90 px-2.5 py-1 text-[11px] font-bold leading-none text-brand-100 shadow-sm backdrop-blur-sm">
+        <i class="fas fa-fire text-[10px]" aria-hidden="true"></i>
+        {{ badge.label }}
+      </span>
+      }
+      @case ('new') {
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-white/30 bg-white/95 px-2.5 py-1 text-[11px] font-bold leading-none text-brand-900 shadow-sm">
+        <i class="fas fa-bolt text-[10px]" aria-hidden="true"></i>
+        {{ badge.label }}
+      </span>
+      }
+      }
+      }
+    </span>
+  </a>
+
+  <div class="flex grow flex-col p-5">
+    <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700 dark:text-brand-300">
+      {{ item.categoryLabel }}
+    </p>
+
+    <h3 class="mt-1.5 text-lg font-bold leading-snug tracking-tight text-brand-900 dark:text-white">
+      <a [routerLink]="['/academy', item.detailSlug]"
+        class="rounded-sm underline-offset-4 transition-colors hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:text-brand-300"
+        [attr.aria-label]="'Ver programa de ' + item.title">
+        {{ item.title }}
+      </a>
+    </h3>
+
+    <p class="mt-2 text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+      {{ item.summary }}
+    </p>
+
+    <!-- Información mínima obligatoria y consistente -->
+    <dl class="mt-4 space-y-2 border-t border-brand-border/50 pt-4 text-sm dark:border-white/10">
+      <div class="flex items-start gap-2.5">
+        <dt class="sr-only">Duración</dt>
+        <i class="fas fa-clock mt-0.5 w-4 shrink-0 text-center text-xs text-brand-700 dark:text-brand-300"
+          aria-hidden="true"></i>
+        <dd class="min-w-0 text-brand-900 dark:text-white">{{ item.durationLabel }}</dd>
+      </div>
+
+      <div class="flex items-start gap-2.5">
+        <dt class="sr-only">Modalidad</dt>
+        <i class="fas mt-0.5 w-4 shrink-0 text-center text-xs text-brand-700 dark:text-brand-300"
+          [ngClass]="modalityIcon()" aria-hidden="true"></i>
+        <dd class="min-w-0 text-brand-900 dark:text-white">{{ item.modalityLabel }}</dd>
+      </div>
+
+      <div class="flex items-start gap-2.5">
+        <dt class="sr-only">Horario</dt>
+        <i class="fas fa-calendar-days mt-0.5 w-4 shrink-0 text-center text-xs text-brand-700 dark:text-brand-300"
+          aria-hidden="true"></i>
+        <dd class="min-w-0 text-brand-900 dark:text-white">{{ item.scheduleLabel }}</dd>
+      </div>
+
+      @if (item.nextStartLabel) {
+      <div class="flex items-start gap-2.5">
+        <dt class="sr-only">Próximo inicio</dt>
+        <i class="fas fa-calendar-check mt-0.5 w-4 shrink-0 text-center text-xs text-brand-700 dark:text-brand-300"
+          aria-hidden="true"></i>
+        <dd class="min-w-0 text-brand-900 dark:text-white">{{ item.nextStartLabel }}</dd>
+      </div>
+      }
+    </dl>
+
+    <!-- Prueba social real: solo se muestra cuando existe una fuente verificable -->
+    @if (proof) {
+    <div
+      class="mt-4 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2.5 text-xs text-brand-900 dark:bg-white/5 dark:text-brand-border"
+      [attr.aria-label]="proof.ariaLabel">
+      <i class="fas fa-star text-amber-500" aria-hidden="true"></i>
+      <span class="font-bold">{{ proof.ratingLabel }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ proof.reviewsLabel }}</span>
+      <span class="ml-auto hidden truncate text-[11px] font-medium text-brand-muted sm:inline dark:text-brand-border/70">
+        {{ proof.caption }}
+      </span>
+    </div>
+    }
+
+    <!-- Precio y CTA uniformes -->
+    <div class="mt-auto pt-5">
+      <div class="flex items-end justify-between gap-3 border-t border-brand-border/50 pt-4 dark:border-white/10">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-muted dark:text-brand-border/70">
+            Inversión
+          </p>
+          <div class="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span class="text-xl font-black tracking-tight text-brand-900 dark:text-white"
+              [attr.aria-label]="item.priceAriaLabel">{{ item.priceLabel }}</span>
+            @if (item.previousPriceLabel) {
+            <span class="text-xs font-medium text-brand-muted line-through dark:text-brand-border/70"
+              aria-hidden="true">{{ item.previousPriceLabel }}</span>
+            }
+          </div>
+        </div>
+
+        @if (item.discountLabel) {
+        <span
+          class="inline-flex shrink-0 items-center rounded-full bg-brand-500 px-2.5 py-1 text-[11px] font-black leading-none text-brand-900"
+          [attr.aria-label]="item.discountLabel + ' de descuento'">
+          {{ item.discountLabel }}
+        </span>
+        }
+      </div>
+
+      <a [routerLink]="['/academy', item.detailSlug]"
+        class="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300"
+        [attr.aria-label]="'Ver programa de ' + item.title">
+        Ver programa
+        <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</article>

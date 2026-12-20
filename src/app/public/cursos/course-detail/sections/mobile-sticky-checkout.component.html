@@ -1,0 +1,27 @@
+@let data = vm();
+
+@if (visible()) {
+<div class="cd-sticky-cta lg:hidden" role="region" aria-label="Inscripción rápida">
+  <div
+    class="flex items-center gap-3 rounded-2xl border border-white/15 bg-brand-900/95 p-2.5 pl-4 text-white shadow-2xl shadow-black/30 backdrop-blur-md">
+    <div class="min-w-0 flex-1">
+      <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-300">Inversión</p>
+      <p class="flex flex-wrap items-baseline gap-x-2 leading-tight">
+        <span class="text-base font-black text-white">{{ data.offer.currentPriceLabel }}</span>
+        @if (data.offer.previousPriceLabel) {
+        <span class="text-xs font-medium text-brand-border line-through decoration-brand-border decoration-2">
+          <span class="sr-only">Precio anterior: </span>
+          {{ data.offer.previousPriceLabel }}
+        </span>
+        }
+      </p>
+    </div>
+
+    <button type="button" (click)="enroll.emit()"
+      class="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-300">
+      Inscribirme
+      <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
+}

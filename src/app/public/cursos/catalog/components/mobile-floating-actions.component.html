@@ -1,0 +1,14 @@
+@if (!hidden()) {
+<div class="mfa-stack" role="group" aria-label="Accesos rápidos de accesibilidad y ubicación">
+  <button type="button" class="mfa-btn" (click)="openAccessibility()"
+    aria-label="Abrir opciones de accesibilidad" title="Accesibilidad">
+    <i class="fas fa-universal-access" aria-hidden="true"></i>
+  </button>
+
+  <a class="mfa-btn mfa-btn--location" [href]="mapUrl()" target="_blank" rel="noopener noreferrer"
+    [attr.aria-label]="'Cómo llegar a ' + venue() + ' (abre Google Maps en una pestaña nueva)'"
+    [attr.title]="'Cómo llegar · ' + venue()">
+    <i class="fas fa-location-dot" aria-hidden="true"></i>
+  </a>
+</div>
+}

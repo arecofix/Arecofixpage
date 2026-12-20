@@ -1,0 +1,173 @@
+@let data = vm();
+
+<section id="prueba" class="border-b border-brand-border/40 bg-brand-50/50 dark:border-white/10 dark:bg-brand-surface">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
+      {{ data.proof.eyebrow }}
+    </p>
+    <h2 class="mt-2 text-2xl font-black tracking-tight text-brand-900 dark:text-white sm:text-3xl">
+      {{ data.proof.heading }}
+    </h2>
+
+    <!-- Galería curada: cada imagen muestra una prueba distinta -->
+    <div class="mt-7">
+      <h3 class="text-lg font-bold text-brand-900 dark:text-white">{{ data.proof.galleryTitle }}</h3>
+      <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        @for (image of data.proof.gallery; track image.src; let first = $first) {
+        <li class="group overflow-hidden rounded-2xl bg-brand-900">
+          <figure class="flex h-full flex-col">
+            <img [src]="image.src" [alt]="image.alt" [attr.loading]="first ? 'eager' : 'lazy'" decoding="async"
+              class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none" />
+            <figcaption class="flex-1 bg-brand-900 px-3 py-2.5 text-xs font-medium text-brand-border">
+              {{ image.caption }}
+            </figcaption>
+          </figure>
+        </li>
+        }
+      </ul>
+    </div>
+
+    <!-- Docente + menciones en medios -->
+    <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
+      <article
+        class="grid gap-5 rounded-3xl border border-brand-border/50 bg-white p-5 dark:border-white/10 dark:bg-brand-900/45 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center sm:p-6"
+        aria-labelledby="instructor-name">
+        <div class="mx-auto w-36 sm:mx-0 sm:w-full">
+          @if (data.proof.instructor.avatar) {
+          <img [src]="data.proof.instructor.avatar" [alt]="'Retrato profesional de ' + data.proof.instructor.name"
+            width="360" height="450" loading="lazy" decoding="async"
+            class="aspect-[4/5] w-full rounded-2xl object-cover object-top" />
+          } @else {
+          <div
+            class="flex aspect-[4/5] w-full items-center justify-center rounded-2xl bg-brand-900 text-3xl font-black text-brand-300"
+            aria-hidden="true">
+            {{ data.proof.instructor.initials }}
+          </div>
+          }
+        </div>
+
+        <div class="min-w-0 text-center sm:text-left">
+          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
+            {{ data.proof.instructorEyebrow }}
+          </p>
+          <h3 id="instructor-name" class="mt-1.5 text-xl font-black tracking-tight text-brand-900 dark:text-white">
+            {{ data.proof.instructor.name }}
+          </h3>
+          <p class="mt-1 text-sm font-semibold text-brand-700 dark:text-brand-300">
+            {{ data.proof.instructor.role }}
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-brand-muted dark:text-brand-border/85">
+            {{ data.proof.instructor.bio }}
+          </p>
+        </div>
+      </article>
+
+      <div class="rounded-3xl bg-brand-900 p-5 text-white sm:p-6">
+        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300">
+          {{ data.proof.press.eyebrow }}
+        </p>
+        <ul class="mt-4 space-y-4">
+          @for (mention of data.proof.press.items; track mention.url) {
+          <li class="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
+            <a [href]="mention.url" target="_blank" rel="noopener noreferrer"
+              class="group block rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-300">
+              <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-300">
+                {{ mention.source }}
+              </span>
+              <span
+                class="mt-1 block text-sm font-semibold leading-snug text-white underline-offset-4 group-hover:underline">
+                {{ mention.title }}
+                <i class="fas fa-arrow-up-right-from-square ml-1 text-[10px] text-brand-border/70"
+                  aria-hidden="true"></i>
+              </span>
+            </a>
+          </li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Reseñas: contador y promedio derivados del listado real -->
+    <div class="mt-12">
+      <h3 class="text-lg font-bold text-brand-900 dark:text-white sm:text-xl">{{ data.proof.reviewsTitle }}</h3>
+
+      @if (data.proof.hasReviews) {
+      <p class="mt-1 text-sm font-semibold text-brand-muted dark:text-brand-border/80">
+        {{ data.proof.reviewSummaryLabel }}
+      </p>
+
+      <ul class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        @for (review of data.proof.reviews; track review.id) {
+        <li class="flex h-full flex-col rounded-2xl bg-white p-5 dark:bg-brand-900/45">
+          <div class="flex items-center gap-3">
+            <span
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-900 text-xs font-bold text-brand-300"
+              aria-hidden="true">
+              {{ review.initials }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-bold text-brand-900 dark:text-white">{{ review.name }}</p>
+              <p class="text-xs text-brand-muted dark:text-brand-border/70">{{ review.date }}</p>
+            </div>
+            <span class="flex shrink-0 items-center gap-0.5 text-amber-400"
+              [attr.aria-label]="review.rating + ' de 5 estrellas'">
+              @for (star of stars; track star) {
+              <i class="fas fa-star text-[11px]" [class.opacity-30]="star > review.rating" aria-hidden="true"></i>
+              }
+            </span>
+          </div>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-brand-muted dark:text-brand-border/85">
+            “{{ review.comment }}”
+          </p>
+        </li>
+        }
+      </ul>
+      } @else {
+      <p class="mt-3 text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+        Todavía no hay reseñas publicadas. Podés compartir la primera experiencia con este curso.
+      </p>
+      }
+
+      <!-- Formulario de reseña: estado local, el padre actualiza listado y contador -->
+      <form class="mt-6 rounded-2xl border border-brand-border/50 bg-white p-5 dark:border-white/10 dark:bg-brand-900/45"
+        (ngSubmit)="submitReview()" novalidate>
+        <h4 class="text-sm font-bold text-brand-900 dark:text-white">Contá tu experiencia</h4>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_190px]">
+          <div>
+            <label for="review-comment"
+              class="mb-1 block text-xs font-semibold text-brand-900 dark:text-brand-border">
+              Tu opinión
+            </label>
+            <textarea id="review-comment" name="reviewComment" [(ngModel)]="newCommentText"
+              (input)="submitted = false" rows="3" maxlength="400" required placeholder="¿Qué te aportó el curso?"
+              class="w-full rounded-xl border border-brand-border/70 bg-white px-3 py-2.5 text-sm text-brand-900 placeholder:text-brand-muted/60 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 dark:border-white/15 dark:bg-brand-surface dark:text-white dark:placeholder:text-brand-border/50"></textarea>
+          </div>
+
+          <div class="flex flex-col">
+            <label for="review-rating" class="mb-1 block text-xs font-semibold text-brand-900 dark:text-brand-border">
+              Puntaje
+            </label>
+            <select id="review-rating" name="reviewRating" [(ngModel)]="newCommentRating"
+              class="min-h-11 w-full rounded-xl border border-brand-border/70 bg-white px-3 py-2.5 text-sm text-brand-900 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 dark:border-white/15 dark:bg-brand-surface dark:text-white">
+              @for (option of ratingOptions; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+              }
+            </select>
+
+            <button type="submit" [disabled]="!newCommentText.trim()"
+              class="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-500 px-4 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50">
+              Publicar opinión
+            </button>
+          </div>
+        </div>
+
+        @if (submitted) {
+        <p class="mt-3 text-xs font-semibold text-brand-700 dark:text-brand-300" role="status">
+          ¡Gracias! Tu opinión ya aparece en el listado.
+        </p>
+        }
+      </form>
+    </div>
+  </div>
+</section>

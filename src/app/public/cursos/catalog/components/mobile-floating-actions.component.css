@@ -1,0 +1,67 @@
+/* ==========================================================================
+   Catálogo /academy — Acciones flotantes coordinadas
+   - Abajo a la izquierda, en capa 30 (debajo de header, sheet y paneles).
+   - Respeta safe-area en iOS/Android.
+   - El asistente ocupa abajo a la derecha en la misma capa (ver styles.css).
+   ========================================================================== */
+
+:host {
+  display: block;
+  position: fixed;
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  z-index: 30;
+}
+
+.mfa-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mfa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: var(--color-brand-900, #222149);
+  color: #ffffff;
+  box-shadow: 0 10px 25px -8px rgba(34, 33, 73, 0.55);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mfa-btn:hover {
+  background-color: var(--color-brand-700, #2e6e2b);
+}
+
+.mfa-btn:focus-visible {
+  outline: 3px solid var(--color-brand-300, #8ddc88);
+  outline-offset: 2px;
+}
+
+.mfa-btn--location {
+  border-color: rgba(34, 33, 73, 0.2);
+  background-color: var(--color-brand-500, #4ea334);
+  color: var(--color-brand-900, #222149);
+}
+
+.mfa-btn--location:hover {
+  background-color: var(--color-brand-400, #61d95b);
+}
+
+.mfa-btn i {
+  font-size: 1rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mfa-btn {
+    transition: none;
+  }
+}
