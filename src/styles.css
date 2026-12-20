@@ -1005,9 +1005,98 @@ body.hide-floating-widgets :is(react-mfe-app,
   .floating-whatsapp,
   app-whatsapp-button,
   app-ai-chatbot,
+  app-mobile-floating-actions,
   #waw-widget,
   .waw-panel,
   .waw) {
+  display: none !important;
+}
+
+/* Página de detalle de curso (/academy/:slug):
+   coordina las capas flotantes para que no pisen CTAs, precio ni texto.
+   - Accesibilidad: abajo izquierda (z-index 30).
+   - Asistente: abajo derecha (z-index 30, por debajo de sticky y modal).
+   - Sticky de inscripción: z-index 40, apoyada por encima de ambos widgets.
+   - Modal: z-index 1200; oculta widgets y bloquea el scroll del body.
+   No se toca `display` de los hosts salvo en los estados que deben ocultarse
+   (oferta visible/sticky en mobile y modal abierto). */
+body.course-detail-page app-accessibility-sidebar > button {
+  top: auto;
+  right: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  transform: none;
+  translate: none;
+  border-radius: 9999px;
+  z-index: 30;
+}
+
+body.course-detail-page app-ai-chatbot {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  z-index: 30;
+}
+
+@media (max-width: 1023px) {
+  body.course-detail-page.cd-offer-in-view app-ai-chatbot,
+  body.course-detail-page.cd-sticky-visible app-ai-chatbot {
+    display: none !important;
+  }
+}
+
+body.cd-modal-open {
+  overflow: hidden;
+}
+
+body.cd-modal-open :is(app-ai-chatbot,
+  app-accessibility-sidebar > button,
+  .floating-whatsapp,
+  app-whatsapp-button) {
+  display: none !important;
+}
+
+body.cd-modal-open .modal {
+  z-index: 1200;
+}
+
+/* Catálogo de cursos (/academy):
+   coordina accesibilidad, ubicación, asistente y sheet de filtros mobile.
+   - FAB de accesibilidad + ubicación: abajo izquierda (z-index 30, safe-area).
+   - Asistente: abajo derecha (z-index 30, debajo de sticky/modal/sheet).
+   - Header fijo: z-index 1000; sidebar de accesibilidad: 1000.
+   - Sheet de filtros: backdrop 1090 y panel 1100 (por encima de todo lo flotante).
+   - El trigger global de accesibilidad se reemplaza por el FAB unificado. */
+body.academy-catalog-page app-accessibility-sidebar > button {
+  display: none !important;
+}
+
+body.academy-catalog-page app-ai-chatbot {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  z-index: 30;
+}
+
+body.academy-catalog-page app-mobile-floating-actions {
+  z-index: 30;
+}
+
+/* Sheet de filtros abierto: bloquea el scroll y oculta flotantes. */
+body.academy-filters-open {
+  overflow: hidden;
+}
+
+body.academy-filters-open :is(app-ai-chatbot,
+  app-mobile-floating-actions,
+  app-accessibility-sidebar > button,
+  .floating-whatsapp,
+  app-whatsapp-button,
+  #waw-widget) {
+  display: none !important;
+}
+
+/* Paneles de accesibilidad/lectura abiertos: los FAB del catálogo no compiten. */
+body.waw-panel-open app-mobile-floating-actions,
+body.accessibility-sidebar-open app-mobile-floating-actions {
   display: none !important;
 }
 

@@ -1,49 +1,81 @@
 @let data = hero();
 @let items = benefits();
 
+<!--
+  ══════════════════════════════════════════════════════════════
+  DESIGN SYSTEM — Tokens Tailwind (theme extend)
+  ──────────────────────────────────────────────────────────────
+  brand-500       #4EA334  verde base    → CTA primaria, links, iconos clave
+  brand-400       #61D95B  verde lima    → hover de CTA primaria
+  brand-300       #48AB87  verde teal    → acentos, iconos secundarios, tags
+  brand-900       #222149  navy oscuro   → fondo principal
+  brand-surface   #183616  verde oscuro  → cards, secciones diferenciadas
+  brand-border    #C9C9C9  gris          → bordes, divisores, texto secundario
+
+  Semánticos reservados (no usados aquí por ser hero de marca verde):
+  #AB4948 error · #AB5448 warning · #486EAB info · #5648AB highlight
+
+  Tipografía: Montserrat (display) · Roboto (body) · Ethnocentric (marca)
+  ══════════════════════════════════════════════════════════════
+-->
+
 <section class="relative isolate overflow-hidden bg-brand-900 text-white" aria-labelledby="academy-hero-title">
-  <!-- Fondo institucional: degradados de marca + grilla técnica sutil -->
+  <!-- ── Capa decorativa (fuera del flujo, no seleccionable) ── -->
   <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <!-- Radiales de marca: verde base (top-left) + navy profundo (bottom-right) -->
     <div
       class="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_0%,rgba(78,163,52,0.18),transparent_55%),radial-gradient(ellipse_at_100%_100%,rgba(25,24,54,0.85),transparent_60%)]">
     </div>
+
+    <!-- Grilla técnica sutil (48px) -->
     <div
       class="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(to_right,rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:48px_48px]">
     </div>
-    <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand-500/15 blur-[120px]"></div>
+
+    <!-- Glow ambiental: solo desde sm (ahorra GPU en mobile) -->
+    <div class="absolute -right-24 -top-24 hidden h-80 w-80 rounded-full bg-brand-500/15 blur-[120px] sm:block"></div>
   </div>
 
-  <div class="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-7 sm:pt-10 lg:pb-12 lg:pt-12">
-    <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)] lg:gap-12">
-      <!-- Promesa concreta + CTAs -->
-      <div class="min-w-0">
-        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300">{{ data.eyebrow }}</p>
+  <!-- ── Contenido principal ── -->
+  <div class="relative z-10 mx-auto max-w-[90rem] px-4 pb-12 pt-10 sm:px-6 sm:pb-14 sm:pt-12 lg:pb-16 lg:pt-16">
+    <!-- Desktop: texto 1.15fr / imagen 0.85fr → imagen +6% vs 1.2/0.8, título 48px -->
+    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
 
+      <!-- ── Columna 1: promesa + CTAs ── -->
+      <div class="min-w-0">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-300">
+          {{ data.eyebrow }}
+        </p>
+
+        <!-- h1: lg 48px (antes 60px). Acento en block → 2 líneas balanceadas -->
         <h1 id="academy-hero-title"
-          class="mt-3 text-3xl font-black leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-[2.75rem]">
+          class="mt-4 text-balance text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-5xl">
           {{ data.titleLead }}
           <span class="block text-brand-300">{{ data.titleAccent }}</span>
         </h1>
 
-        <p class="mt-4 max-w-2xl text-base leading-relaxed text-brand-border sm:text-lg">
+        <p class="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-brand-border sm:text-lg">
           {{ data.subtitle }}
         </p>
 
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <!-- CTAs: apiladas en mobile, fila en sm+ -->
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a [href]="data.primaryCta.href"
-            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-base font-bold text-brand-900 shadow-lg shadow-brand-500/20 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand-300">
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 text-base font-bold text-brand-900 shadow-lg shadow-brand-500/25 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">
             {{ data.primaryCta.label }}
             <i class="fas fa-arrow-down text-sm" aria-hidden="true"></i>
           </a>
 
           <a [href]="data.secondaryCta.href" target="_blank" rel="noopener noreferrer"
-            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 text-base font-bold text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand-300">
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 text-base font-bold text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">
             <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>
             {{ data.secondaryCta.label }}
           </a>
         </div>
 
-        <ul class="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-brand-border">
+        <!-- Quick facts (guard defensivo por si viene vacío) -->
+        @if (data.quickFacts.length) {
+        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-border">
           @for (fact of data.quickFacts; track fact) {
           <li class="inline-flex items-center gap-1.5">
             <i class="fas fa-circle-check text-xs text-brand-300" aria-hidden="true"></i>
@@ -51,40 +83,49 @@
           </li>
           }
         </ul>
+        }
 
+        <!-- Prueba social anclada a la siguiente sección -->
         @if (data.proof) {
         <a href="#confianza"
-          class="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-brand-border underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-300"
+          class="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-brand-border underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900"
           [attr.aria-label]="data.proof.ariaLabel + '. Ver prueba y respaldos'">
           <i class="fas fa-star text-xs text-amber-400" aria-hidden="true"></i>
-          <span>{{ data.proof.ratingLabel }} de 5 · {{ data.proof.reviewsLabel }} · {{ data.proof.caption }}</span>
+          <span>
+            {{ data.proof.ratingLabel }} de 5 · {{ data.proof.reviewsLabel }} · {{ data.proof.caption }}
+          </span>
           <i class="fas fa-arrow-down text-[10px] text-brand-300" aria-hidden="true"></i>
         </a>
         }
       </div>
 
-      <!-- Retrato real del docente -->
-      <figure class="relative mx-auto w-full max-w-sm lg:max-w-none">
-        <div class="relative overflow-hidden rounded-3xl border border-white/15 bg-brand-surface shadow-2xl shadow-black/30">
-          <img [src]="data.portraitSrc" [alt]="data.portraitAlt" width="480" height="600" fetchpriority="high"
-            decoding="async" class="aspect-4/5 w-full object-cover object-center" />
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-brand-900/95 via-brand-900/50 to-transparent"
+      <!-- ── Columna 2: retrato docente ── -->
+      <!-- Mobile: cap 448px centrado · Desktop: llena su celda (~575px en 1440px) -->
+      <figure class="relative mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
+        <div
+          class="relative overflow-hidden rounded-3xl border border-white/15 bg-brand-surface shadow-2xl shadow-black/30">
+          <img [src]="data.portraitSrc" [alt]="data.portraitAlt" width="480" height="600" loading="eager"
+            fetchpriority="high" decoding="async" class="block h-auto w-full object-contain" />
+          <!-- Degradado inferior para legibilidad de la caption -->
+          <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-brand-900/95 via-brand-900/50 to-transparent"
             aria-hidden="true"></div>
           <figcaption class="absolute inset-x-0 bottom-0 p-4 text-sm font-semibold leading-snug text-white">
             {{ data.portraitCaption }}
           </figcaption>
         </div>
       </figure>
+
     </div>
   </div>
 
-  <!-- Beneficios rápidos: prueba de valor antes del catálogo -->
+  <!-- ── Tira de beneficios rápidos ── -->
   <div class="relative z-10 border-t border-white/10 bg-brand-surface/85">
-    <ul class="mx-auto grid max-w-7xl grid-cols-1 gap-x-6 gap-y-4 px-4 py-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="mx-auto grid max-w-[90rem] grid-cols-1 gap-x-6 gap-y-4 px-4 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
       @for (benefit of items; track benefit.title) {
       <li class="flex items-start gap-3">
         <span
-          class="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-300"
+          class="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-300"
           aria-hidden="true">
           <i class="fas text-base" [ngClass]="benefit.icon"></i>
         </span>

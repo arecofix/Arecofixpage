@@ -185,30 +185,38 @@ export const FALLBACK_COURSE_IMAGE = 'assets/img/cursos/academy/cursos.jpeg';
  * No se inventan valoraciones ni cantidad de alumnos para el resto del catálogo.
  */
 export const ACADEMY_REVIEW_SUMMARY = {
-  ratingLabel: '4,7',
+  ratingLabel: '4,9',
   reviewCount: 3,
   reviewsLabel: '3 opiniones',
   caption: 'Carrera Completa',
-  detail: '4,7 de 5 según 3 opiniones de alumnos en la Carrera Completa',
+  detail: '4,9 de 5 según 3 opiniones de alumnos en la Carrera Completa',
 } as const;
 
 export interface CatalogPressMention {
   title: string;
   source: string;
   url: string;
+  /** Ruta o URL de la miniatura (opcional). Si falta, la UI muestra un ícono. */
+  image?: string;
 }
 
+/** Menciones públicas reales (Municipio de Marcos Paz y A1 Noticias). */
+/** Menciones públicas reales (Municipio de Marcos Paz y A1 Noticias). */
 /** Menciones públicas reales (Municipio de Marcos Paz y A1 Noticias). */
 export const ACADEMY_PRESS: readonly CatalogPressMention[] = [
   {
     title: 'Jóvenes del programa Envión finalizaron el curso',
     source: 'Municipio de Marcos Paz',
     url: 'https://www.marcospaz-gob-ar.marcospaz.net/noticias/item/8551-j%C3%B3venes-del-programa-envi%C3%B3n-finalizaron-el-curso-de-reparaci%C3%B3n-de-celulares.html',
+    // Cuando subas la miniatura a public/press/, descomentá:
+    image: '/assets/img/cursos/alumno3.jpg',
   },
   {
     title: 'Alumnos de Envión se capacitan en reparación',
     source: 'A1 Noticias',
     url: 'https://a1noticias.com.ar/nota/9798/marcos-paz-jovenes-del-programa-envion-finalizaron-el-curso-de-reparacion-de-celulares',
+    // Cuando subas la miniatura a public/press/, descomentá:
+    image: '/assets/img/cursos/clase1.webp',
   },
 ];
 

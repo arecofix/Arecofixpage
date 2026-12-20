@@ -267,11 +267,11 @@ export class AcademyCatalogViewModel {
     };
 
     this.hero = {
-      eyebrow: 'Arecofix Academy · Formación técnica en Marcos Paz y campus online',
-      titleLead: 'Aprendé un oficio técnico con salida laboral real',
-      titleAccent: 'y formate practicando en el taller',
+      eyebrow: 'Formación técnica virtual',
+      titleLead: 'Aprendé un oficio técnico',
+      titleAccent: 'con salida laboral real',
       subtitle:
-        'Cursos de reparación de celulares, electricidad, programación y oficios digitales. Trabajás con equipos reales, grupos reducidos y acompañamiento docente. Al terminar recibís un certificado verificable para desempeñarte en un servicio técnico o abrir tu propio taller.',
+        'Cursos de reparación de celulares, electricidad, programación y oficios digitales. Trabajás con equipos reales, grupos reducidos y acompañamiento docente. Al terminar recibís un certificado verificable para desempeñarte en un area en constante crecimiento.',
       portraitSrc: ACADEMY_PORTRAIT_SRC,
       portraitAlt:
         'Ezequiel Enrico Areco, técnico en microsoldadura y docente de Arecofix Academy, en su taller',
@@ -279,7 +279,7 @@ export class AcademyCatalogViewModel {
       primaryCta: { label: 'Ver cursos disponibles', href: '#catalogo' },
       secondaryCta: { label: 'Consultar por WhatsApp', href: advisoryWhatsApp },
       quickFacts: [
-        'Sede en Jorge Newbery 69, Marcos Paz',
+        'Formación presencial en Marcos Paz',
         'Campus online',
         'Atención: 11 2596 0900',
       ],

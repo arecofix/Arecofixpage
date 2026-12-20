@@ -854,9 +854,9 @@ function buildGallery(course: Course): GalleryItem[] {
         caption: 'Clases en grupo reducido',
       },
       {
-        src: 'assets/img/cursos/laboratorio.webp',
-        alt: 'Laboratorio de Arecofix Academy equipado con herramientas de microsoldadura',
-        caption: 'Taller equipado',
+        src: 'assets/img/cursos/curso-reparacion-de-celulares.webp',
+        alt: 'egresados del curso de reparación de celulares en el taller de Marcos Paz',
+        caption: 'Del taller al primer trabajo',
       },
     ];
   }

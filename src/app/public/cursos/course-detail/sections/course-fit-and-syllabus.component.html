@@ -1,7 +1,8 @@
 @let data = vm();
 
 <!-- Fit y objeciones -->
-<section id="para-quien" class="border-b border-brand-border/40 bg-brand-50/50 dark:border-white/10 dark:bg-brand-surface">
+<section id="para-quien"
+  class="border-b border-brand-border/40 bg-brand-50/50 dark:border-white/10 dark:bg-brand-surface">
   <div class="mx-auto max-w-6xl px-4 py-12 sm:py-16">
     <div class="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12">
       <div class="min-w-0">
@@ -74,9 +75,10 @@
       </p>
     </div>
 
-    <div class="mt-7 divide-y divide-brand-border/40 border-y border-brand-border/50 dark:divide-white/10 dark:border-white/10">
-      @for (module of data.syllabus.modules; track module.id) {
-      <details class="group py-1" [attr.open]="$first ? '' : null">
+    <div
+      class="mt-7 divide-y divide-brand-border/40 border-y border-brand-border/50 dark:divide-white/10 dark:border-white/10">
+      @for (module of data.syllabus.modules; track module.id; let index = $index) {
+      @if (index < initialModules || showAllModules()) { <details name="syllabus-modules" class="group py-1">
         <summary
           class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-1 py-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 sm:gap-4 [&::-webkit-details-marker]:hidden">
           <span class="w-7 shrink-0 font-mono text-xs font-bold text-brand-700 dark:text-brand-300">
@@ -86,17 +88,18 @@
             <span class="block text-base font-bold leading-snug text-brand-900 dark:text-white">
               {{ module.title }}
             </span>
-            @if (module.description) {
-            <span class="mt-1 block text-sm font-normal leading-relaxed text-brand-muted dark:text-brand-border/80">
-              {{ module.description }}
-            </span>
-            }
           </span>
           <i class="fas fa-chevron-down shrink-0 text-xs text-brand-muted transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-brand-border/70"
             aria-hidden="true"></i>
         </summary>
 
         <div class="pb-5 pr-1 sm:pl-11">
+          @if (module.description) {
+          <p class="mb-4 text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+            {{ module.description }}
+          </p>
+          }
+
           @if (module.topics.length > 0) {
           <ul class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
             @for (topic of module.topics; track $index) {
@@ -107,6 +110,7 @@
             }
           </ul>
           }
+
           @if (module.practicalOutcome) {
           <p class="mt-4 flex items-start gap-2 text-sm font-semibold text-brand-800 dark:text-brand-300">
             <i class="fas fa-hammer mt-1 shrink-0 text-xs" aria-hidden="true"></i>
@@ -114,9 +118,21 @@
           </p>
           }
         </div>
-      </details>
-      }
+        </details>
+        }
+        }
     </div>
+
+    @if (data.syllabus.modules.length > initialModules) {
+    <div class="mt-4 flex justify-center">
+      <button type="button" (click)="toggleShowAll()"
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-border/60 bg-white px-5 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 dark:border-white/10 dark:bg-brand-900/40 dark:text-white dark:hover:bg-white/10">
+        <i class="fas" [ngClass]="showAllModules() ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
+        {{ showAllModules() ? 'Mostrar menos módulos' : 'Ver todos los módulos (' + data.syllabus.modules.length + ')'
+        }}
+      </button>
+    </div>
+    }
 
     <!-- Salida laboral -->
     <div class="mt-10 rounded-3xl bg-brand-900 px-5 py-7 text-white sm:px-8 sm:py-8">

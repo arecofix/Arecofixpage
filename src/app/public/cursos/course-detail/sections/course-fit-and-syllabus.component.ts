@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CourseDetailViewModel } from '../course-detail.viewmodel';
 
@@ -11,4 +11,14 @@ import { CourseDetailViewModel } from '../course-detail.viewmodel';
 })
 export class CourseFitAndSyllabusComponent {
   readonly vm = input.required<CourseDetailViewModel>();
+
+  /** Cantidad de módulos visibles antes de mostrar el botón “Ver todos”. */
+  readonly initialModules = 4;
+
+  /** Controla si se muestran todos los módulos o solo los primeros. */
+  readonly showAllModules = signal(false);
+
+  toggleShowAll(): void {
+    this.showAllModules.update((value) => !value);
+  }
 }

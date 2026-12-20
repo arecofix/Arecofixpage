@@ -1,424 +1,318 @@
-import { Component, OnInit, computed, signal, inject, ChangeDetectionStrategy, DestroyRef, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  PendingTasks,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute, RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { rxResource, toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { switchMap, timeout, catchError, of, take, filter } from 'rxjs';
+import { RouterModule } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import {
+  Observable,
+  catchError,
+  filter,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+  take,
+  timeout,
+} from 'rxjs';
 
 import { SeoService } from '@app/core/services/seo.service';
 import { CoursesService, Course } from '@app/core/services/courses.service';
 import { CategoryService } from '@app/public/categories/services';
 import { ProductService } from '@app/public/products/services';
-import { PaginationService, iPagination } from '@app/shared/components/pagination';
-import { environment } from '../../../environments/environment';
 import { TenantService } from '@app/core/services/tenant.service';
 import { AuthService } from '@app/core/services/auth.service';
 
-// Components
-import { ProductCard } from '@app/public/products/components';
-import { Pagination } from '@app/shared/components/pagination';
-import { IsErrorComponent } from '@app/shared/components/resource-status';
-
+import { AcademyCatalogViewModel } from './catalog/academy-catalog.viewmodel';
+import {
+  CatalogFilters,
+  CatalogMaterial,
+  CatalogSortId,
+  mapCatalogMaterials,
+} from './catalog/academy-catalog.mappers';
+import { HomeHeroComponent } from './catalog/components/home-hero.component';
+import { CourseFiltersComponent } from './catalog/components/course-filters.component';
+import { CourseCatalogHeaderComponent } from './catalog/components/course-catalog-header.component';
+import { CourseCardComponent } from './catalog/components/course-card.component';
+import { CourseLoadMoreComponent } from './catalog/components/course-load-more.component';
+import { MaterialsSectionComponent } from './catalog/components/materials-section.component';
+import { MobileFloatingActionsComponent } from './catalog/components/mobile-floating-actions.component';
 
 interface RouteSeoData {
-    title?: string;
-    description?: string;
-    keywords?: string;
-    imageUrl?: string;
-    type?: string;
+  title?: string;
+  description?: string;
+  keywords?: string;
+  imageUrl?: string;
 }
 
 @Component({
-    selector: 'app-cursos',
-    standalone: true,
-    imports: [
-        CommonModule,
-        RouterModule,
-        FormsModule,
-        ProductCard,
-        Pagination,
-        IsErrorComponent
-    ],
-    templateUrl: './cursos.html',
-    styles: [],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'app-cursos',
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    HomeHeroComponent,
+    CourseFiltersComponent,
+    CourseCatalogHeaderComponent,
+    CourseCardComponent,
+    CourseLoadMoreComponent,
+    MaterialsSectionComponent,
+    MobileFloatingActionsComponent,
+  ],
+  providers: [AcademyCatalogViewModel],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './cursos.html',
+  styleUrl: './cursos.scss',
 })
-export class CursosComponent implements OnInit {
-    private route = inject(ActivatedRoute);
-    private seoService = inject(SeoService);
-    private coursesService = inject(CoursesService);
-    private categoryService = inject(CategoryService);
-    private productService = inject(ProductService);
-    private tenantService = inject(TenantService);
-    private destroyRef = inject(DestroyRef);
-    public paginationService = inject(PaginationService);
-    public authService = inject(AuthService);
-    private platformId = inject(PLATFORM_ID);
-    private tenant$ = toObservable(this.tenantService.currentTenant);
+export class CursosComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly seoService = inject(SeoService);
+  private readonly coursesService = inject(CoursesService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly productService = inject(ProductService);
+  private readonly tenantService = inject(TenantService);
+  private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly pendingTasks = inject(PendingTasks, { optional: true });
+  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly tenant$ = toObservable(this.tenantService.currentTenant);
 
-    whatsappNumber = environment.contact.whatsappNumber;
+  readonly vm = inject(AcademyCatalogViewModel);
 
-    // Signals for State
-    courses = signal<Course[]>([]);
-    isLoadingCourses = signal(true);
-    coursesError = signal<string | null>(null);
+  readonly filtersSheetOpen = signal(false);
+  readonly canProposeCourse = computed(() => !!this.authService.getCurrentProfile());
+  readonly loadingPlaceholders = [0, 1, 2, 3, 4, 5] as const;
+  readonly stars = [1, 2, 3, 4, 5] as const;
 
-    // Filter Signals
-    searchQuery = signal('');
-    selectedLevel = signal<string>('');
-    maxPrice = signal<number | null>(null);
+  private readonly bodyClasses = ['academy-catalog-page', 'academy-filters-open'] as const;
+  private releasePending: (() => void) | null = null;
 
-    // Sidebar Filters
-    showFilters = signal(true);
+  ngOnInit(): void {
+    this.setSEO();
 
-    sort = signal('created_at');
-    order = signal<'asc' | 'desc'>('desc');
-
-    // Registration Modal
-    isRegistrationOpen = signal(false);
-    selectedCourse = signal<Course | null>(null);
-    registrationForm = { full_name: '', email: '', phone: '' };
-    isRegistering = signal(false);
-    registrationSuccess = signal(false);
-    registrationError = signal<string | null>(null);
-
-    // Hero Slider State
-    currentSlide = signal(0);
-    featuredSlides = computed(() => {
-        const courses = this.courses();
-        if (courses.length === 0) {
-            return [{
-                title: 'Arecofix Academy',
-                subtitle: 'Capacitación Profesional',
-                description: 'Próximamente nuevos cursos disponibles.',
-                highlight: false,
-                isInstitutional: true,
-                link: '#cursos-list',
-                theme: 'from-slate-900 via-slate-800 to-[#0f172a]'
-            }];
-        }
-
-        // Prioritize featured courses for the slider
-        const featured = courses.filter(c => c.is_featured);
-        const others = courses.filter(c => !c.is_featured);
-        const sliderCourses = [...featured, ...others].slice(0, 3);
-
-        return sliderCourses.map((c, i) => ({
-            title: c.title,
-            subtitle: c.level === 'basic' ? 'Nivel Inicial' : (c.level === 'advanced' ? 'Especialización Avanzada' : 'Formación Profesional'),
-            description: c.short_description || (c.description ? c.description.substring(0, 150) + '...' : ''),
-            highlight: c.is_featured || i === 0,
-            isInstitutional: false,
-            link: `/academy/${c.slug}`,
-            theme: i === 0 ? 'from-blue-900 via-slate-900 to-[#0f172a]' : (i === 1 ? 'from-emerald-900 via-slate-900 to-[#0f172a]' : 'from-purple-900 via-slate-900 to-[#0f172a]')
-        }));
-    });
-
-    // Static Content
-    benefits = signal([
-        {
-            icon: 'fas fa-certificate',
-            title: 'Certificación Oficial',
-            description: 'Recibí un diploma avalado para validar tus conocimientos.',
-            color: 'text-blue-500 bg-blue-50 dark:bg-blue-900/20'
-        },
-        {
-            icon: 'fas fa-tools',
-            title: '100% Práctico',
-            description: 'Aprendé practicando desde el primer día con enfoque real de taller.',
-            color: 'text-green-500 bg-green-50 dark:bg-green-900/20'
-        },
-        {
-            icon: 'fas fa-users',
-            title: 'Grupos Reducidos',
-            description: 'Atención personalizada con cupos limitados por comisión.',
-            color: 'text-purple-500 bg-purple-50 dark:bg-purple-900/20'
-        },
-        {
-            icon: 'fas fa-briefcase',
-            title: 'Salida Laboral',
-            description: 'Orientación práctica y herramientas para trabajar o emprender.',
-            color: 'text-orange-500 bg-orange-50 dark:bg-orange-900/20'
-        }
-    ]);
-
-    // Resource for Related Products (Tools/Kits)
-    productsRs = rxResource({
-        stream: () => {
-            const tenant = this.tenantService.currentTenant();
-            const page = this.paginationService.currentPage() || 1;
-            const sort = this.sort();
-            const order = this.order();
-
-            if (!tenant) return of({ data: [], meta: { total: 0 } });
-
-            return this.categoryService.getDataBySlug('repuestos/tools').pipe(
-                take(1),
-                switchMap(category => {
-                    if (!category || !('data' in category) || !category.data?.[0]?.id) {
-                        return of({ data: [], meta: { total: 0 } });
-                    }
-
-                    return this.productService.getData({
-                        category_id: category.data[0].id,
-                        _page: page,
-                        _sort: sort,
-                        _order: order
-                    }).pipe(take(1));
-                }),
-                catchError(() => of({ data: [], meta: { total: 0 } }))
-            );
-        }
-    });
-
-    scrollToSection(event: MouseEvent, sectionId: string): void {
-        event.preventDefault();
-
-        document.getElementById(sectionId)?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-        });
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.add('academy-catalog-page');
     }
 
-    paginationData = computed<iPagination | null>(() => {
-        const data = this.productsRs.value();
-        if (!data || typeof data !== 'object' || !('data' in data)) return null;
+    this.observeBreakpoints();
+    this.releasePending = this.pendingTasks?.add() ?? null;
+    this.resolveTenantAndLoad();
+  }
 
-        // Helper to safely extract pagination info
-        const { data: items, ...meta } = data as { data: unknown[], [key: string]: unknown };
-        return meta as unknown as iPagination;
-    });
+  ngOnDestroy(): void {
+    this.releasePendingTask();
+    if (isPlatformBrowser(this.platformId)) {
+      for (const className of this.bodyClasses) {
+        document.body.classList.remove(className);
+      }
+    }
+  }
 
-    ngOnInit() {
-        this.setSEO();
-        const tenant = this.tenantService.currentTenant();
-        if (tenant) {
-            this.loadCourses();
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.filtersSheetOpen()) {
+      this.closeFiltersSheet();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Carga del catálogo (cursos + materiales reales)
+     ------------------------------------------------------------------------ */
+
+  private resolveTenantAndLoad(): void {
+    if (this.tenantService.currentTenant()) {
+      this.loadCatalog();
+      return;
+    }
+
+    this.tenant$
+      .pipe(
+        filter((tenant): tenant is NonNullable<typeof tenant> => !!tenant),
+        take(1),
+        timeout(1500),
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((tenant) => {
+        if (!tenant) {
+          this.vm.setError(
+            'No pudimos identificar la sede del catálogo. Recargá la página o escribinos por WhatsApp.',
+          );
+          this.releasePendingTask();
+          return;
+        }
+        this.loadCatalog();
+      });
+  }
+
+  private loadCatalog(): void {
+    this.vm.setLoading(true);
+
+    const courses$ = this.coursesService.getCourses().pipe(
+      take(1),
+      timeout(3500),
+      catchError(() => of({ data: [] as Course[], error: 'timeout' as unknown })),
+    );
+
+    const materials$ = this.loadMaterials().pipe(
+      take(1),
+      timeout(3500),
+      catchError(() => of([] as readonly CatalogMaterial[])),
+    );
+
+    forkJoin({ courses: courses$, materials: materials$ })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ courses, materials }) => {
+          if (courses.error) {
+            this.vm.setError(
+              'No pudimos cargar las capacitaciones. Revisá tu conexión o intentá nuevamente.',
+            );
+            this.vm.setMaterials([]);
+          } else {
+            this.vm.setCourses(courses.data ?? []);
+            this.vm.setMaterials(materials);
+          }
+          this.releasePendingTask();
+        },
+        error: () => {
+          this.vm.setError(
+            'No pudimos cargar las capacitaciones. Revisá tu conexión o intentá nuevamente.',
+          );
+          this.releasePendingTask();
+        },
+      });
+  }
+
+  private loadMaterials(): Observable<readonly CatalogMaterial[]> {
+    return this.categoryService.getDataBySlug('repuestos/tools').pipe(
+      take(1),
+      switchMap((category) => {
+        const categoryId = category.data?.[0]?.id;
+        if (!categoryId) return of<readonly CatalogMaterial[]>([]);
+        return this.productService.getData({ category_id: categoryId, _page: 1 }).pipe(
+          take(1),
+          map((response) => mapCatalogMaterials(response.data)),
+        );
+      }),
+      catchError(() => of<readonly CatalogMaterial[]>([])),
+    );
+  }
+
+  reloadCatalog(): void {
+    this.loadCatalog();
+  }
+
+  private releasePendingTask(): void {
+    const release = this.releasePending;
+    this.releasePending = null;
+    release?.();
+  }
+
+  /* ------------------------------------------------------------------------
+     Paginación progresiva según viewport
+     ------------------------------------------------------------------------ */
+
+  private observeBreakpoints(): void {
+    this.breakpointObserver
+      .observe(['(max-width: 767px)', '(max-width: 1023px)', '(max-width: 1535px)'])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const isMobile = this.breakpointObserver.isMatched('(max-width: 767px)');
+        const isTablet = this.breakpointObserver.isMatched('(max-width: 1023px)');
+        const isSmallDesktop = this.breakpointObserver.isMatched('(max-width: 1535px)');
+
+        if (isMobile) {
+          this.vm.configurePagination(8, 4);
+        } else if (isTablet) {
+          this.vm.configurePagination(8, 8);
+        } else if (isSmallDesktop) {
+          this.vm.configurePagination(10, 8);
         } else {
-            this.tenant$
-                .pipe(
-                    filter((t): t is NonNullable<typeof t> => !!t),
-                    take(1),
-                    timeout(1500),
-                    catchError(() => of(null)),
-                    takeUntilDestroyed(this.destroyRef)
-                )
-                .subscribe(() => {
-                    this.loadCourses();
-                });
+          this.vm.configurePagination(12, 12);
         }
 
-        // Auto-play slider
-        if (isPlatformBrowser(this.platformId)) {
-            const intervalId = setInterval(() => {
-                this.nextSlide();
-            }, 5000);
 
-            this.destroyRef.onDestroy(() => {
-                clearInterval(intervalId);
-            });
-        }
+      });
+  }
+
+  /* ------------------------------------------------------------------------
+     Filtros, orden y sheet mobile
+     ------------------------------------------------------------------------ */
+
+  onFiltersChange(filters: CatalogFilters): void {
+    this.vm.updateFilters(filters);
+  }
+
+  onSortChange(sort: CatalogSortId): void {
+    this.vm.setSort(sort);
+  }
+
+  onClearFilters(): void {
+    this.vm.clearFilters();
+  }
+
+  onLoadMore(): void {
+    this.vm.loadMore();
+  }
+
+  openFiltersSheet(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.filtersSheetOpen.set(true);
+    document.body.classList.add('academy-filters-open');
+    window.setTimeout(() => {
+      document.getElementById('catalog-filters-sheet')?.focus({ preventScroll: true });
+    });
+  }
+
+  closeFiltersSheet(restoreFocus = true): void {
+    const wasOpen = this.filtersSheetOpen();
+    this.filtersSheetOpen.set(false);
+    if (!isPlatformBrowser(this.platformId)) return;
+    document.body.classList.remove('academy-filters-open');
+    if (wasOpen && restoreFocus) {
+      document.getElementById('catalog-filters-trigger')?.focus({ preventScroll: true });
     }
+  }
 
-    // Combined Filtered List
-    filteredCoursesList = computed(() => {
-        let list = this.courses();
-        const search = this.searchQuery().toLowerCase();
-        const level = this.selectedLevel();
-        const price = this.maxPrice();
+  /* ------------------------------------------------------------------------
+     SEO
+     ------------------------------------------------------------------------ */
 
-        if (search) {
-            list = list.filter(c =>
-                c.title?.toLowerCase().includes(search) ||
-                c.description?.toLowerCase().includes(search) ||
-                c.duration?.toLowerCase().includes(search) ||
-                c.schedule?.toLowerCase().includes(search)
-            );
-        }
+  private setSEO(): void {
+    const routeSeo = (this.route.snapshot.data?.['seo'] as RouteSeoData | undefined) ?? {};
 
-        if (level) {
-            list = list.filter(c => c.level === level);
-        }
+    const title =
+      routeSeo.title || 'Cursos de Reparación de Celulares y Oficios | Arecofix Academy';
+    const description =
+      routeSeo.description ||
+      'Formación técnica con práctica real en taller, grupos reducidos y certificación verificable. Cursos de reparación de celulares, electricidad, programación y oficios digitales en Marcos Paz y campus online.';
+    const keywords =
+      routeSeo.keywords ||
+      'cursos reparación de celulares, electricidad domiciliaria, programación, Excel, inglés, Arecofix Academy, Marcos Paz';
+    const imageUrl =
+      routeSeo.imageUrl || 'https://arecofix.com.ar/assets/img/cursos/academy/academy.jpg';
 
-        if (price !== null) {
-            list = list.filter(c => (c.price || 0) <= price);
-        }
-
-        return list;
-    }); toggleFilters(): void {
-        this.showFilters.update(visible => !visible);
-    }
-
-
-
-    setSEO() {
-        const routeSeo = (this.route.snapshot.data?.['seo'] as RouteSeoData | undefined) ?? {};
-
-        const title = routeSeo.title || 'Cursos de Reparación de Celulares y Oficios | Arecofix Academy';
-        const description =
-            routeSeo.description ||
-            'Convertite en técnico profesional. Cursos de reparación de celulares, soldadura y electrónica aplicada en Marcos Paz. Certificación y salida laboral.';
-        const keywords =
-            routeSeo.keywords ||
-            'cursos reparacion de celulares, curso soldadura celulares, capacitacion tecnica marcos paz, arecofix academy';
-        const imageUrl = routeSeo.imageUrl || 'https://arecofix.com.ar/assets/img/cursos/academy/academy.jpg';
-
-        const seoApi = this.seoService as unknown as {
-            updateSeo?: (cfg: Record<string, unknown>) => void;
-            setSeo?: (cfg: Record<string, unknown>) => void;
-            setMeta?: (cfg: Record<string, unknown>) => void;
-        };
-
-        const payload = {
-            title,
-            description,
-            keywords,
-            imageUrl,
-            url: 'https://arecofix.com.ar/academy',
-            type: routeSeo.type || 'website'
-        };
-
-        if (typeof seoApi.updateSeo === 'function') {
-            seoApi.updateSeo(payload);
-        } else if (typeof seoApi.setSeo === 'function') {
-            seoApi.setSeo(payload);
-        } else if (typeof seoApi.setMeta === 'function') {
-            seoApi.setMeta(payload);
-        }
-    }
-
-    loadCourses() {
-        this.isLoadingCourses.set(true);
-        this.coursesService.getCourses().pipe(
-            take(1),
-            timeout(2000),
-            catchError(err => {
-                console.error('API Error:', err);
-                return of({ data: null, error: err });
-            })
-        ).subscribe({
-            next: (res: { data: Course[] | null, error: unknown }) => {
-                const coursesData = res.data || [];
-
-                // Enhance data if needed and filter out pending/inactive
-                const processedCourses = coursesData
-                    .filter((c: Course) => {
-                        const titleLower = (c.title || '').toLowerCase();
-                        // Hide drones course completely as requested
-                        if (titleLower.includes('drone')) return false;
-                        return c.is_active || c.status === 'PUBLISHED';
-                    })
-                    .map((c: Course) => {
-                        const titleLower = (c.title || '').toLowerCase();
-
-                        // User preferences for featured content
-                        const isRepairCourse = titleLower.includes('reparaci') || titleLower.includes('celular');
-                        const isPythonCourse = titleLower.includes('python');
-                        const isEnglishCourse = titleLower.includes('ingle') || titleLower.includes('inglé');
-
-                        let shouldBeFeatured = c.is_featured;
-
-                        // Force promote
-                        if (isRepairCourse || isPythonCourse || isEnglishCourse) {
-                            shouldBeFeatured = true;
-                        }
-
-                        return {
-                            ...c,
-                            rating: c.rating || 4.9,
-                            students: c.students || 150,
-                            duration: c.duration || 'Consultar',
-                            schedule: c.schedule || 'A confirmar',
-                            is_featured: shouldBeFeatured,
-                            // Fix outdated image paths if any
-                            image_url: this.fixImageUrl(c.image_url)
-                        };
-                    })
-                    .sort((a, b) => {
-                        // Force Cell Phone Repair course to be strictly first
-                        const aIsRepair = (a.title || '').toLowerCase().includes('reparaci') || (a.title || '').toLowerCase().includes('celular');
-                        const bIsRepair = (b.title || '').toLowerCase().includes('reparaci') || (b.title || '').toLowerCase().includes('celular');
-                        if (aIsRepair && !bIsRepair) return -1;
-                        if (!aIsRepair && bIsRepair) return 1;
-                        return 0; // keep original order for others
-                    });
-
-                this.courses.set(processedCourses);
-                this.isLoadingCourses.set(false);
-            },
-            error: () => {
-                this.courses.set([]);
-                this.isLoadingCourses.set(false);
-            }
-        });
-    }
-
-    private fixImageUrl(url?: string): string {
-        if (!url) return 'assets/img/placeholder-course.jpg';
-        if (url.includes('curso-reparacion-de-celulares.jpg')) return 'assets/img/cursos/academy/curso-reparacion-de-celulares.jpg';
-        return url;
-    }
-
-    // Modal Logic
-    openRegistration(course: Course) {
-        this.selectedCourse.set(course);
-        this.registrationForm = { full_name: '', email: '', phone: '' };
-        this.registrationSuccess.set(false);
-        this.registrationError.set(null);
-        this.isRegistrationOpen.set(true);
-    }
-
-    // Slider Logic
-    nextSlide() {
-        this.currentSlide.update(i => (i + 1) % this.featuredSlides().length);
-    }
-
-    prevSlide() {
-        this.currentSlide.update(i => (i - 1 + this.featuredSlides().length) % this.featuredSlides().length);
-    }
-
-    setSlide(index: number) {
-        this.currentSlide.set(index);
-    }
-
-    closeRegistration() {
-        this.isRegistrationOpen.set(false);
-        this.selectedCourse.set(null);
-    }
-
-
-
-    async submitRegistration() {
-        const form = this.registrationForm;
-        if (!form.full_name || !form.email || !form.phone) {
-            this.registrationError.set('Por favor completá todos los campos.');
-            return;
-        }
-
-        this.isRegistering.set(true);
-        this.registrationError.set(null);
-
-        try {
-            const response = await this.coursesService.registerStudent({
-                course_id: this.selectedCourse()!.id,
-                course_title: this.selectedCourse()!.title,
-                ...form
-            });
-
-            if (response.error) {
-                throw new Error(
-                    typeof response.error === 'string'
-                        ? response.error
-                        : (response.error as { message?: string })?.message || 'Error de registro'
-                );
-            }
-
-            this.registrationSuccess.set(true);
-        } catch (err) {
-            console.error(err);
-            this.registrationError.set('Hubo un error al procesar tu inscripción. Intenta nuevamente.');
-        } finally {
-            this.isRegistering.set(false);
-        }
-    }
+    this.seoService.setPageData({
+      title,
+      description,
+      keywords,
+      imageUrl,
+      url: 'https://arecofix.com.ar/academy',
+      type: 'website',
+    });
+  }
 }

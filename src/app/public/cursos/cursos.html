@@ -1,619 +1,392 @@
-<!-- Academy Hero -->
-<section class="relative isolate overflow-hidden border-b border-white/10 bg-brand-900 pb-24 text-white md:pb-20"
-    aria-labelledby="academy-hero-title">
+<div class="academy-page-shell">
 
-    <!-- Fondo con profundidad sutil + grilla técnica de baja opacidad -->
-    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <!-- Degradado radial institucional -->
+  <!-- 1. Hero: promesa concreta + CTA + retrato real del docente -->
+  <app-home-hero [hero]="vm.hero" [benefits]="vm.benefits" />
+
+  <!-- 2. Catálogo: listado full-width + filtros en drawer/bottom-sheet -->
+  <section id="catalogo"
+    class="border-b border-brand-border/50 bg-brand-50 py-10 sm:py-12 lg:py-16 dark:border-white/10 dark:bg-brand-900/40"
+    aria-labelledby="catalogo-title">
+    <div class="mx-auto max-w-7xl px-4">
+
+      <!-- Título de sección centrado (reemplaza al bloque de marketing) -->
+      <div
+        class="mb-8 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:text-left">
+        <h2 id="catalogo-title" class="text-3xl font-black tracking-tight text-brand-900 dark:text-white sm:text-4xl">
+          Catálogo de capacitaciones
+        </h2>
+
+        @if (canProposeCourse()) {
+        <a routerLink="/academy/create" ...>Proponer un curso</a>
+        }
+      </div>
+      <!-- Cargando -->
+      @if (vm.loading()) {
+      <div class="min-w-0" aria-busy="true">
         <div
-            class="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(76,170,71,0.14),transparent_55%),radial-gradient(ellipse_at_100%_100%,rgba(15,23,42,0.55),transparent_60%)]">
+          class="h-[5.25rem] animate-pulse rounded-2xl border border-brand-border/60 bg-white motion-reduce:animate-none dark:border-white/10 dark:bg-brand-surface">
         </div>
 
-        <!-- Grilla técnica minimalista -->
+        <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          @for (placeholder of loadingPlaceholders; track placeholder) {
+          <div
+            class="animate-pulse overflow-hidden rounded-2xl border border-brand-border/60 bg-white shadow-sm motion-reduce:animate-none dark:border-white/10 dark:bg-brand-surface"
+            aria-hidden="true">
+            <div class="aspect-[16/10] w-full bg-brand-border/40 dark:bg-white/10"></div>
+            <div class="space-y-3 p-5">
+              <div class="h-3 w-1/3 rounded bg-brand-border/50"></div>
+              <div class="h-5 w-11/12 rounded bg-brand-border/60"></div>
+              <div class="h-4 w-full rounded bg-brand-border/40"></div>
+              <div class="h-4 w-4/5 rounded bg-brand-border/40"></div>
+              <div class="mt-5 h-11 w-full rounded-xl bg-brand-border/50"></div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <p class="sr-only" role="status">Cargando catálogo de capacitaciones...</p>
+      </div>
+
+      <!-- Error de carga -->
+      } @else if (vm.error()) {
+      <div
+        class="mx-auto flex max-w-2xl flex-col items-center rounded-3xl border border-brand-error/30 bg-white px-5 py-10 text-center shadow-sm dark:border-white/10 dark:bg-brand-surface"
+        role="alert">
+        <span
+          class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-error/10 text-lg text-brand-error"
+          aria-hidden="true">
+          <i class="fas fa-triangle-exclamation"></i>
+        </span>
+        <h3 class="mt-4 text-xl font-black tracking-tight text-brand-900 dark:text-white">
+          No pudimos cargar el catálogo
+        </h3>
+        <p class="mt-2 max-w-md text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+          {{ vm.error() }}
+        </p>
+        <div class="mt-5 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <button type="button" (click)="reloadCatalog()"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
+            <i class="fas fa-rotate-right text-xs" aria-hidden="true"></i>
+            Reintentar
+          </button>
+          <a [href]="vm.contact.whatsappUrl" target="_blank" rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-border bg-white px-5 text-sm font-bold text-brand-900 transition-colors hover:border-brand-500 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 dark:border-white/15 dark:bg-brand-surface dark:text-white">
+            <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+            Consultar por WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- Contenido: sin sidebar, listado full-width -->
+      } @else {
+      <div class="min-w-0">
+        <!-- Cabecera del listado: contador + orden + botón Filtros -->
+        <app-course-catalog-header [resultsLabel]="vm.resultsLabel()" [rangeLabel]="vm.rangeLabel()"
+          [activeFilterCount]="vm.activeFilterCount()" [sort]="vm.filters().sort" [sortOptions]="vm.sortOptions"
+          [filtersOpen]="filtersSheetOpen()" (sortChange)="onSortChange($event)" (openFilters)="openFiltersSheet()" />
+
+        @if (vm.totalResults() === 0) {
+        <!-- Sin resultados -->
         <div
-            class="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:48px_48px]">
-        </div>
+          class="mt-5 flex flex-col items-center rounded-3xl border border-dashed border-brand-border bg-white px-5 py-10 text-center dark:border-white/15 dark:bg-brand-surface">
+          <span
+            class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-lg text-brand-700 dark:bg-white/5 dark:text-brand-300"
+            aria-hidden="true">
+            <i class="fas fa-magnifying-glass"></i>
+          </span>
 
-        <!-- Glow verde muy tenue, sin halos fuertes -->
-        <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/10 blur-[120px]"></div>
-    </div>
-
-    <div class="container mx-auto px-4 py-10 md:py-14 lg:py-20">
-
-        <!-- Contenido principal -->
-        <div class="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
-
-            <!-- Texto -->
-            <div class="max-w-2xl">
-
-                <span
-                    class="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300 sm:mb-5 sm:px-4 sm:py-2 sm:text-xs">
-                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
-                    Arecofix Academy
-                </span>
-
-                <h1 id="academy-hero-title"
-                    class="mb-4 font-heading text-[2rem] font-black leading-[1.1] tracking-tight text-white sm:mb-5 sm:text-4xl lg:text-5xl xl:text-6xl">
-                    Formación técnica para un
-                    <span class="text-white">futuro profesional.</span>
-                </h1>
-
-                <!-- Subtítulo unificado: sin redundancia de modalidad -->
-                <p class="mb-6 max-w-xl text-[15px] leading-relaxed text-gray-200 sm:mb-7 sm:text-base md:text-lg">
-                    Formate en reparación de celulares, electrónica aplicada y tecnología
-                    con clases prácticas y acompañamiento real.
-                </p>
-
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <a href="#cursos-list" (click)="scrollToSection($event, 'cursos-list')"
-                        class="btn min-h-12 rounded-xl border-none bg-brand-500 px-6 text-sm font-bold text-white shadow-lg shadow-brand-500/20 transition-all hover:-translate-y-0.5 hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">
-                        Explorar capacitaciones
-                        <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
-                    </a>
-                </div>
-
-                <!-- Ubicación / modalidad concisa debajo del CTA -->
-                <p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-gray-300 sm:mt-5 sm:items-center">
-                    <i class="fas fa-map-marker-alt mt-0.5 shrink-0 text-brand-400 sm:mt-0" aria-hidden="true"></i>
-                    <span>Formación presencial en Marcos Paz y modalidad online.</span>
-                </p>
-            </div>
-
-            <!-- Tarjeta de imagen: sin halo verde, borde sutil y overlay suave -->
-            <div class="relative mx-auto w-full max-w-xl lg:max-w-none">
-                <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-brand-800">
-                    <img src="/assets/img/cursos/profesor.png" alt="Instructor de Arecofix Academy" width="800"
-                        height="800" fetchpriority="high" class="aspect-[16/10] w-full object-cover object-center" />
-
-                    <!-- Overlay solo desde abajo para contraste del texto -->
-                    <div
-                        class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-900/90 via-brand-900/40 to-transparent p-5 pt-24 sm:p-6 sm:pt-28">
-                        <p class="text-lg font-bold text-white sm:text-xl">
-                            Aprendé haciendo.
-                        </p>
-                        <p class="mt-1 text-sm text-gray-100/90">
-                            Formación técnica con enfoque práctico.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Insignias inferiores: grid equilibrado + respiro inferior -->
-        <div
-            class="mt-10 grid grid-cols-2 gap-2.5 border-t border-white/10 pb-4 pr-16 pt-6 sm:gap-3 sm:pr-0 md:mt-14 md:pt-8 lg:grid-cols-4 lg:gap-5">
-            @for (benefit of benefits(); track benefit.title) {
-            <article
-                class="flex min-h-[4.5rem] items-start gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] p-2.5 transition-colors hover:bg-white/5 sm:gap-3 sm:p-3 md:p-4">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10 text-brand-400 sm:h-10 sm:w-10"
-                    aria-hidden="true">
-                    <i [class]="benefit.icon" class="text-sm sm:text-base"></i>
-                </div>
-
-                <div class="min-w-0">
-                    <h2 class="text-[11px] font-bold leading-tight text-white sm:text-xs md:text-sm">
-                        {{ benefit.title }}
-                    </h2>
-                    <p class="mt-1 hidden text-xs leading-relaxed text-gray-300 sm:block">
-                        {{ benefit.description }}
-                    </p>
-                </div>
-            </article>
-            }
-        </div>
-    </div>
-</section>
-
-
-<!-- Featured Courses Section -->
-<section id="cursos-list"
-    class="min-h-[420px] bg-brand-50 py-12 transition-colors duration-300 dark:bg-brand-900 md:pb-16">
-
-    <div class="container mx-auto px-4">
-
-        <!-- Section Header -->
-        <div class="relative mb-8 flex flex-col items-center text-center">
-
-            <h2 class="mb-3 font-display text-2xl font-black text-brand-900 dark:text-white md:text-3xl">
-                Capacitaciones Disponibles
-            </h2>
-
-            <div class="mb-4 h-1.5 w-12 rounded-full bg-brand-500" aria-hidden="true"></div>
-
-            <p class="max-w-2xl text-sm text-brand-700 dark:text-gray-200 md:text-base">
-                Elegí la formación que mejor se adapte a tu objetivo.
-                Grupos reducidos y enfoque práctico desde el primer día.
-            </p>
-
-            @if (authService.getCurrentUser()) {
-            <div class="mt-4">
-                <a routerLink="/academy/create"
-                    class="btn btn-sm rounded-full border-none bg-brand-500 text-white shadow-md hover:bg-brand-400">
-                    <i class="fas fa-plus mr-2" aria-hidden="true"></i>
-                    Proponer Curso
-                </a>
-
-                <p class="mt-2 text-[10px] text-brand-700/80 dark:text-gray-300">
-                    * Requiere aprobación del administrador
-                </p>
-            </div>
-            }
-        </div>
-
-        <!-- Loading State -->
-        @if (isLoadingCourses()) {
-        <div class="flex flex-col items-center justify-center space-y-4 py-24" aria-live="polite">
-            <span class="loading loading-spinner loading-lg text-brand-500" aria-hidden="true"></span>
-            <p class="font-medium text-brand-700 dark:text-gray-200">
-                Cargando academia...
-            </p>
+          @if (vm.totalCourses() === 0) {
+          <h3 class="mt-4 text-xl font-black tracking-tight text-brand-900 dark:text-white">
+            Por el momento no hay capacitaciones publicadas
+          </h3>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+            Escribinos y te contamos cuándo abren los próximos grupos y qué curso conviene según tu
+            objetivo.
+          </p>
+          <a [href]="vm.contact.whatsappUrl" target="_blank" rel="noopener noreferrer"
+            class="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
+            <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+            Consultar próximos grupos
+          </a>
+          } @else {
+          <h3 class="mt-4 text-xl font-black tracking-tight text-brand-900 dark:text-white">
+            No encontramos capacitaciones con esos filtros
+          </h3>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+            Probá con otra búsqueda o limpiá los filtros para volver a ver
+            {{ vm.totalCourses() === 1 ? 'la única capacitación disponible' : 'las ' + vm.totalCourses() + '
+            capacitaciones disponibles' }}.
+          </p>
+          @if (vm.hasActiveFilters()) {
+          <button type="button" (click)="onClearFilters()"
+            class="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
+            <i class="fas fa-filter-circle-xmark text-xs" aria-hidden="true"></i>
+            Limpiar filtros
+          </button>
+          }
+          }
         </div>
         } @else {
+        <!-- Grilla de cursos: 4 cols en xl mantiene densidad ~300px por card -->
+        <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          @for (course of vm.visibleCourses(); track course.id; let index = $index) {
+          <app-course-card [course]="course" [priority]="index < 2" />
+          }
+        </div>
 
-        <!-- Courses Toolbar -->
-        <div
-            class="mb-6 flex flex-col gap-4 rounded-2xl border border-brand-gray/40 bg-white p-4 shadow-sm dark:border-brand-700 dark:bg-brand-800 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Paginación progresiva / cargar más -->
+        <app-course-load-more [visible]="vm.visibleCount()" [total]="vm.totalResults()" [hasMore]="vm.hasMore()"
+          [remaining]="vm.remainingCount()" (loadMore)="onLoadMore()" />
+        }
+      </div>
+      }
+    </div>
+  </section>
 
-            <!-- Results information -->
+  <!-- 3. Materiales y herramientas -->
+  <app-materials-section [materials]="vm.materials()" />
+
+  <!-- 4. Prueba social y confianza real -->
+  <section id="confianza"
+    class="border-b border-brand-border/50 bg-white py-10 sm:py-12 lg:py-16 dark:border-white/10 dark:bg-brand-surface"
+    aria-labelledby="confianza-title">
+    <div class="mx-auto max-w-7xl px-4">
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-10">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
+            {{ vm.trust.eyebrow }}
+          </p>
+          <h2 id="confianza-title"
+            class="mt-2 text-2xl font-black tracking-tight text-brand-900 dark:text-white sm:text-3xl">
+            {{ vm.trust.heading }}
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-brand-muted dark:text-brand-border/80 sm:text-base">
+            {{ vm.trust.intro }}
+          </p>
+
+          <div
+            class="mt-6 inline-flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-brand-border/60 bg-brand-50 px-4 py-3 dark:border-white/10 dark:bg-brand-900/50"
+            [attr.aria-label]="vm.trust.review.ariaLabel">
+            <span class="inline-flex items-center gap-0.5 text-brand-700 dark:text-brand-300" aria-hidden="true">
+              @for (star of stars; track star) {
+              <i class="fas fa-star text-xs"></i>
+              }
+            </span>
+            <span class="text-sm font-black text-brand-900 dark:text-white">
+              {{ vm.trust.review.ratingLabel }} de 5
+            </span>
+            <span class="text-xs text-brand-muted dark:text-brand-border/75">
+              · {{ vm.trust.review.reviewsLabel }} · {{ vm.trust.review.caption }}
+            </span>
+          </div>
+        </div>
+
+        <ul class="grid gap-3">
+          @for (fact of vm.trust.facts; track fact.title) {
+          <li
+            class="flex items-start gap-3 rounded-2xl border border-brand-border/60 bg-brand-50 p-4 dark:border-white/10 dark:bg-brand-900/50">
+            <span
+              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-900 text-brand-300"
+              aria-hidden="true">
+              <i class="fas" [ngClass]="fact.icon"></i>
+            </span>
             <div class="min-w-0">
-                <p class="text-sm font-bold text-brand-900 dark:text-white">
-                    {{ filteredCoursesList().length }}
-                    {{ filteredCoursesList().length === 1 ? 'capacitación encontrada' : 'capacitaciones encontradas' }}
-                </p>
-
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">
-                    Explorá las capacitaciones disponibles y encontrá la indicada para vos.
-                </p>
+              <h3 class="text-sm font-bold text-brand-900 dark:text-white">{{ fact.title }}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+                {{ fact.description }}
+              </p>
             </div>
+          </li>
+          }
+        </ul>
+      </div>
 
-            <!-- Toolbar actions -->
-            <div class="flex flex-wrap items-center gap-2">
-
-                <button type="button" (click)="toggleFilters()" [attr.aria-expanded]="showFilters()"
-                    aria-controls="courses-filters"
-                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-800 shadow-sm transition-all hover:bg-brand-100 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:bg-brand-900 dark:text-white dark:hover:bg-brand-700">
-
-                    <i class="fas" [class.fa-eye-slash]="showFilters()" [class.fa-filter]="!showFilters()"
-                        aria-hidden="true">
-                    </i>
-
-                    {{ showFilters() ? 'Ocultar filtros' : 'Mostrar filtros' }}
-                </button>
-
-            </div>
-        </div>
-
-        <!-- Courses Layout -->
-        <div class="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
-
-            <!-- Filters Sidebar -->
-            @if (showFilters()) {
-            <aside id="courses-filters" class="w-full shrink-0 lg:sticky lg:top-24 lg:w-72"
-                aria-label="Filtros de cursos">
-
-                <div
-                    class="rounded-2xl border border-brand-gray/50 bg-white p-6 shadow-sm dark:border-brand-700 dark:bg-brand-800">
-
-                    <h3
-                        class="mb-6 flex items-center gap-2 font-display text-lg font-bold text-brand-900 dark:text-white">
-                        <i class="fas fa-filter text-brand-500" aria-hidden="true"></i>
-                        Filtros
-                    </h3>
-
-                    <!-- Keyword Search -->
-                    <div class="mb-6">
-                        <label for="curso-search-input"
-                            class="mb-2 block text-xs font-bold uppercase tracking-widest text-brand-700 dark:text-gray-200">
-                            Buscar (Categoría / Tipo)
-                        </label>
-
-                        <div
-                            class="input input-bordered flex items-center gap-2 rounded-xl border-brand-gray/50 bg-brand-50 dark:border-brand-700 dark:bg-brand-900/60">
-                            <i class="fas fa-search text-gray-500 dark:text-gray-300" aria-hidden="true"></i>
-
-                            <input id="curso-search-input" type="search"
-                                class="grow bg-transparent text-sm text-brand-900 dark:text-white"
-                                placeholder="Ej: Reparación, Avanzado..." [ngModel]="searchQuery()"
-                                (ngModelChange)="searchQuery.set($event)" />
-                        </div>
-                    </div>
-
-                    <!-- Difficulty Filter -->
-                    <div class="mb-6">
-                        <label for="curso-level-select"
-                            class="mb-2 block text-xs font-bold uppercase tracking-widest text-brand-700 dark:text-gray-200">
-                            Nivel de Dificultad
-                        </label>
-
-                        <select id="curso-level-select"
-                            class="select select-bordered w-full rounded-xl border-brand-gray/50 bg-brand-50 text-sm text-brand-900 dark:border-brand-700 dark:bg-brand-900/60 dark:text-white"
-                            [ngModel]="selectedLevel()" (ngModelChange)="selectedLevel.set($event)">
-
-                            <option value="">Todos los niveles</option>
-                            <option value="basic">Básico / Inicial</option>
-                            <option value="intermediate">Intermedio</option>
-                            <option value="advanced">Avanzado / Especialización</option>
-                        </select>
-                    </div>
-
-                    <!-- Max Price Filter -->
-                    <div class="mb-6">
-                        <label for="curso-max-price"
-                            class="mb-2 block text-xs font-bold uppercase tracking-widest text-brand-700 dark:text-gray-200">
-                            Precio Máximo
-                        </label>
-
-                        <input id="curso-max-price" type="range" min="10000" max="500000" step="5000"
-                            [ngModel]="maxPrice() || 500000" (ngModelChange)="maxPrice.set($event)"
-                            class="range range-xs range-info w-full" />
-
-                        <div class="mt-2 text-right text-sm font-bold text-brand-500 dark:text-brand-400">
-                            {{ (maxPrice() || 500000) | currency:'ARS':'symbol':'1.0-0' }}
-                        </div>
-                    </div>
-
-                    <!-- Clear Filters -->
-                    <button type="button" (click)="searchQuery.set(''); selectedLevel.set(''); maxPrice.set(null)"
-                        class="btn btn-outline w-full rounded-xl border-brand-gray text-brand-700 hover:border-brand-500 hover:bg-brand-500 hover:text-white dark:border-gray-600 dark:text-gray-200">
-
-                        <i class="fas fa-eraser mr-2" aria-hidden="true"></i>
-                        Limpiar Filtros
-                    </button>
-
-                </div>
-            </aside>
-            }
-
-            <!-- Courses Grid -->
-            <div class="min-w-0 flex-1" aria-live="polite">
-
-                @if (filteredCoursesList().length === 0) {
-                <div
-                    class="rounded-2xl border border-brand-gray/50 bg-white p-12 text-center shadow-sm dark:border-brand-700 dark:bg-brand-800">
-
-                    <i class="fas fa-search mb-4 text-5xl text-gray-400 dark:text-gray-300" aria-hidden="true"></i>
-
-                    <h3 class="mb-2 text-xl font-bold text-brand-900 dark:text-white">
-                        No se encontraron cursos
-                    </h3>
-
-                    <p class="mb-4 text-brand-700 dark:text-gray-200">
-                        Probá ajustando los filtros de búsqueda para ver más capacitaciones.
-                    </p>
-
-                    <button type="button" (click)="searchQuery.set(''); selectedLevel.set(''); maxPrice.set(null)"
-                        class="btn btn-sm btn-link text-brand-500">
-                        Ver todos los cursos
-                    </button>
-                </div>
-
-                } @else {
-
-                <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-
-                    @for (course of filteredCoursesList(); track course.id) {
-                    <ng-container *ngTemplateOutlet="courseCard; context: { $implicit: course }">
-                    </ng-container>
-                    }
-
-                </div>
-                }
-
-            </div>
-        </div>
-        }
-    </div>
-</section>
-
-
-<!-- Course Card Template -->
-<ng-template #courseCard let-course>
-
-    <article
-        class="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/60 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-brand-800">
-
-        <!-- Course Image -->
-        <div class="relative h-44 overflow-hidden bg-brand-100 dark:bg-brand-900">
-            <img [src]="course.image_url" [alt]="course.title" loading="lazy"
-                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-
-            <div class="absolute left-3 top-3 z-10 flex gap-2">
-
-                <span
-                    class="rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-900 shadow-xs dark:bg-brand-900/95 dark:text-white">
-                    {{ course.level }}
-                </span>
-
-                @if (course.is_featured) {
-                <span
-                    class="rounded-md bg-brand-amber px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-900 shadow-xs">
-                    <i class="fas fa-star mr-1" aria-hidden="true"></i>
-                    Destacado
-                </span>
-                }
-            </div>
-        </div>
-
-        <!-- Course Information -->
-        <div class="flex grow flex-col p-5">
-
-            <h3
-                class="mb-2 line-clamp-2 text-lg font-bold leading-snug text-brand-900 transition-colors group-hover:text-brand-500 dark:text-white dark:group-hover:text-brand-400">
-                {{ course.title }}
-            </h3>
-
-            <p class="mb-4 line-clamp-3 text-sm leading-relaxed text-brand-700 dark:text-gray-200">
-                {{ course.description }}
+      <!-- Menciones públicas reales -->
+      <div class="mt-8 rounded-2xl border border-white/10 bg-brand-900 p-5 text-white sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-300">
+              En los medios
             </p>
-
-            <!-- Course Details -->
-            <div class="mb-4 grid grid-cols-2 gap-2 border-y border-brand-gray/30 py-3 dark:border-brand-700">
-
-                <div class="flex min-w-0 items-center gap-2">
-                    <i class="fas fa-clock shrink-0 text-xs text-brand-500" aria-hidden="true"></i>
-                    <span class="truncate text-xs font-medium text-brand-700 dark:text-gray-300"
-                        [title]="course.duration">
-                        {{ course.duration }}
-                    </span>
-                </div>
-
-                <div class="flex min-w-0 items-center gap-2">
-                    <i class="fas fa-calendar shrink-0 text-xs text-brand-teal" aria-hidden="true"></i>
-                    <span class="truncate text-xs font-medium text-brand-700 dark:text-gray-300"
-                        [title]="course.schedule">
-                        {{ course.schedule }}
-                    </span>
-                </div>
-
-            </div>
-
-            <!-- Price and Action -->
-            <div class="mt-auto flex items-center justify-between pt-1">
-
-                <div class="flex flex-col">
-                    <span
-                        class="text-[10px] font-semibold uppercase tracking-wider text-brand-700/80 dark:text-gray-300">
-                        Inversión
-                    </span>
-
-                    <span class="mt-1 text-lg font-black leading-none text-brand-900 dark:text-white">
-                        {{ course.price | currency:'ARS':'symbol':'1.0-0' }}
-                    </span>
-                </div>
-
-                <a [routerLink]="['/academy', course.slug]"
-                    class="btn btn-sm rounded-lg border-none bg-brand-500 px-4 text-white hover:bg-brand-400">
-                    Ver más
-                </a>
-
-            </div>
-        </div>
-    </article>
-
-</ng-template>
-
-
-<!-- Tools & Supplies Section -->
-<section class="border-t border-brand-gray/30 bg-white py-20 dark:border-brand-800 dark:bg-brand-900">
-
-    <div class="container mx-auto px-4">
-
-        <!-- Section Header -->
-        <div class="mb-12 flex flex-col items-center justify-between gap-6 md:flex-row md:items-end">
-
-            <div class="w-full text-center md:w-auto md:max-w-none md:text-left">
-
-                <h2 class="mb-3 font-display text-3xl font-black text-brand-900 dark:text-white md:text-4xl">
-                    Materiales y Herramientas
-                </h2>
-
-                <div class="mx-auto mb-4 h-1.5 w-16 rounded-full bg-brand-teal md:mx-0" aria-hidden="true"></div>
-
-                <p
-                    class="whitespace-normal text-sm text-brand-700 dark:text-gray-200 md:whitespace-nowrap md:text-base">
-                    Equipamiento e insumos seleccionados para armar tu espacio de trabajo o taller técnico.
-                </p>
-
-            </div>
-
-            <!-- Product Sorting -->
-            <div
-                class="flex items-center gap-2 rounded-2xl border border-brand-gray/40 bg-brand-50 p-2 dark:border-brand-700 dark:bg-brand-800">
-
-                <select aria-label="Ordenar herramientas por" [ngModel]="sort()" (ngModelChange)="sort.set($event)"
-                    class="select select-ghost select-sm w-36 text-xs font-bold uppercase tracking-wider text-brand-900 dark:text-white">
-
-                    <option value="created_at">Más Recientes</option>
-                    <option value="price">Por Precio</option>
-                </select>
-
-                <div class="h-6 w-px bg-brand-gray/50 dark:bg-brand-700" aria-hidden="true"></div>
-
-                <select aria-label="Dirección de orden de herramientas" [ngModel]="order()"
-                    (ngModelChange)="order.set($event)"
-                    class="select select-ghost select-sm w-36 text-xs font-bold uppercase tracking-wider text-brand-900 dark:text-white">
-
-                    <option value="asc">Menor a Mayor</option>
-                    <option value="desc">Mayor a Menor</option>
-                </select>
-
-            </div>
-        </div>
-
-        <!-- Products Loading -->
-        @if (productsRs.isLoading()) {
-        <div class="flex justify-center py-16" aria-live="polite">
-            <span class="loading loading-spinner loading-lg text-brand-teal" aria-hidden="true"></span>
-        </div>
-
-        } @else if (productsRs.error()) {
-        <is-error />
-
-        } @else if (productsRs.hasValue()) {
-
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            @for (product of productsRs.value().data; track product.id) {
-            <product-card [product]="product" />
-            }
-        </div>
-
-        @if (paginationData(); as pager) {
-        <div class="mt-12 flex justify-center">
-            <pagination [pages]="pager.pages" [currentPage]="paginationService.currentPage()" />
-        </div>
-        }
-        }
-
-    </div>
-</section>
-
-
-<!-- Registration Modal -->
-@if (isRegistrationOpen()) {
-
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-brand-900/80 p-4 backdrop-blur-md" role="dialog"
-    aria-modal="true" aria-labelledby="registration-modal-title" (click)="closeRegistration()">
-
-    <div class="relative w-full max-w-xl overflow-hidden rounded-3xl border border-brand-gray/30 bg-white shadow-2xl dark:border-brand-700 dark:bg-brand-800"
-        (click)="$event.stopPropagation()">
-
-        <!-- Close Button -->
-        <button type="button" (click)="closeRegistration()" aria-label="Cerrar solicitud de cupo"
-            class="btn btn-circle btn-ghost absolute right-5 top-5 z-20 bg-white/80 text-brand-900 dark:bg-brand-900/70 dark:text-white">
-
-            <i class="fas fa-times" aria-hidden="true"></i>
-        </button>
-
-        <!-- Modal Header -->
-        <div class="flex h-28 items-end border-b border-white/10 bg-brand-900 px-8 py-6">
-            <h3 id="registration-modal-title" class="font-display text-2xl font-black text-white">
-                Solicitud de Cupo
+            <h3 class="mt-1 text-lg font-bold tracking-tight text-white">
+              Formación técnica que trasciende el aula
             </h3>
+          </div>
+          <p class="max-w-md text-xs leading-relaxed text-brand-border/80">
+            Menciones públicas al trabajo de formación y reparación de celulares en Marcos Paz.
+          </p>
         </div>
 
-        <div class="p-6 sm:p-8">
+        <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+          @for (mention of vm.trust.press; track mention.url) {
+          <li class="flex">
+            <a [href]="mention.url" target="_blank" rel="noopener noreferrer"
+              class="group flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 transition-colors hover:border-brand-300/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
 
-            @if (selectedCourse(); as course) {
-            <div
-                class="mb-6 flex items-start gap-4 rounded-2xl border border-brand-500/20 bg-brand-50 p-4 dark:bg-brand-900/60">
-
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white"
-                    aria-hidden="true">
-                    <i class="fas fa-graduation-cap text-lg"></i>
-                </div>
-
-                <div class="min-w-0">
-                    <p
-                        class="mb-0.5 text-[10px] font-black uppercase tracking-widest text-brand-500 dark:text-brand-400">
-                        Capacitación Seleccionada
-                    </p>
-
-                    <h4 class="text-base font-bold leading-snug text-brand-900 dark:text-white">
-                        {{ course.title }}
-                    </h4>
-                </div>
-            </div>
-            }
-
-            @if (registrationSuccess()) {
-
-            <!-- Success State -->
-            <div class="space-y-5 py-8 text-center" aria-live="polite">
-
-                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-teal text-3xl text-white shadow-lg"
-                    aria-hidden="true">
-                    <i class="fas fa-check"></i>
-                </div>
-
-                <h4 class="text-2xl font-black text-brand-900 dark:text-white">
-                    ¡Reserva Enviada!
-                </h4>
-
-                <p class="text-sm leading-relaxed text-brand-700 dark:text-gray-200">
-                    Recibimos tu consulta correctamente. Te vamos a escribir por WhatsApp
-                    para confirmar disponibilidad y detalles del curso.
-                </p>
-
-                <button type="button" (click)="closeRegistration()"
-                    class="btn h-12 w-full rounded-xl border-none bg-brand-teal font-bold text-white hover:opacity-90">
-                    Cerrar
-                </button>
-            </div>
-
-            } @else {
-
-            <!-- Registration Form -->
-            <form (ngSubmit)="submitRegistration()" class="space-y-4" novalidate>
-
-                <div>
-                    <label for="reg-full-name"
-                        class="mb-1.5 block text-xs font-black uppercase tracking-wider text-brand-700 dark:text-gray-200">
-                        Nombre y Apellido
-                    </label>
-
-                    <input id="reg-full-name" type="text" [(ngModel)]="registrationForm.full_name" name="full_name"
-                        class="input input-bordered h-12 w-full rounded-xl border-brand-gray/50 bg-brand-50 text-brand-900 dark:border-brand-700 dark:bg-brand-900/60 dark:text-white"
-                        placeholder="Ej: Ezequiel Enrico" required />
-                </div>
-
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                    <div>
-                        <label for="reg-phone"
-                            class="mb-1.5 block text-xs font-black uppercase tracking-wider text-brand-700 dark:text-gray-200">
-                            WhatsApp
-                        </label>
-
-                        <input id="reg-phone" type="tel" [(ngModel)]="registrationForm.phone" name="phone"
-                            class="input input-bordered h-12 w-full rounded-xl border-brand-gray/50 bg-brand-50 text-brand-900 dark:border-brand-700 dark:bg-brand-900/60 dark:text-white"
-                            placeholder="+54 9 11 ..." required />
-                    </div>
-
-                    <div>
-                        <label for="reg-email"
-                            class="mb-1.5 block text-xs font-black uppercase tracking-wider text-brand-700 dark:text-gray-200">
-                            Email
-                        </label>
-
-                        <input id="reg-email" type="email" [(ngModel)]="registrationForm.email" name="email"
-                            class="input input-bordered h-12 w-full rounded-xl border-brand-gray/50 bg-brand-50 text-brand-900 dark:border-brand-700 dark:bg-brand-900/60 dark:text-white"
-                            placeholder="tu@email.com" required />
-                    </div>
-                </div>
-
-                @if (registrationError()) {
-                <div class="flex items-center gap-2.5 rounded-xl border border-brand-red/30 bg-brand-red/10 p-3.5 text-sm text-brand-red"
-                    role="alert">
-
-                    <i class="fas fa-exclamation-circle shrink-0" aria-hidden="true"></i>
-                    <span>{{ registrationError() }}</span>
-                </div>
+              <!-- Miniatura -->
+              <span class="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-brand-800 ring-1 ring-white/10">
+                @if (mention.image) {
+                <img [src]="mention.image" [alt]="'Logo de ' + mention.source" loading="lazy" decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                } @else {
+                <span class="flex h-full w-full items-center justify-center text-brand-300" aria-hidden="true">
+                  <i class="fas fa-newspaper text-base"></i>
+                </span>
                 }
+              </span>
 
-                <div class="pt-2">
+              <!-- Texto -->
+              <span class="min-w-0 flex-1">
+                <span class="block text-[11px] font-bold uppercase tracking-[0.12em] text-brand-300">
+                  {{ mention.source }}
+                </span>
+                <span class="mt-1 flex items-start gap-1 text-sm font-semibold leading-snug text-white">
+                  <span class="line-clamp-2 underline-offset-4 group-hover:underline">
+                    {{ mention.title }}
+                  </span>
+                  <i class="fas fa-arrow-up-right-from-square mt-1 shrink-0 text-[10px] text-brand-300"
+                    aria-hidden="true"></i>
+                </span>
+              </span>
 
-                    <button type="submit" [disabled]="isRegistering()"
-                        class="btn h-13 w-full rounded-xl border-none bg-brand-500 text-base font-black text-white shadow-lg transition-transform hover:bg-brand-400 active:scale-[0.99]">
+            </a>
+          </li>
+          }
+        </ul>
 
-                        @if (isRegistering()) {
-                        <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-                        <span>Enviando...</span>
-                        } @else {
-                        <span>Confirmar Interés</span>
-                        <i class="fas fa-paper-plane ml-2" aria-hidden="true"></i>
-                        }
-
-                    </button>
-
-                    <p class="mt-3 text-center text-[11px] leading-snug text-brand-700/75 dark:text-gray-300">
-                        Al enviar este formulario nos pondremos en contacto para coordinar vacantes y medios de pago.
-                    </p>
-
-                </div>
-            </form>
-            }
-
+        <!-- CTA: ir a la tienda -->
+        <div class="mt-5 flex justify-center sm:justify-start">
+          <a routerLink="/productos/categoria/repuestos/tools"
+            class="group inline-flex items-center gap-2 rounded-xl bg-brand-300 px-5 py-2.5 text-sm font-semibold text-brand-900 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">
+            <i class="fas fa-store text-xs" aria-hidden="true"></i>
+            <span>Ver herramientas a la venta</span>
+            <i class="fas fa-arrow-right text-xs transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"></i>
+          </a>
         </div>
+      </div>
     </div>
+  </section>
+
+  <!-- 5. Cierre: próximo paso + contacto y sede -->
+  <section id="cierre" class="relative isolate overflow-hidden bg-brand-900 text-white" aria-labelledby="cierre-title">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,rgba(78,163,52,0.18),transparent_55%)]">
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:py-12 lg:py-16">
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300">
+            {{ vm.closing.eyebrow }}
+          </p>
+          <h2 id="cierre-title" class="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+            {{ vm.closing.heading }}
+          </h2>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-brand-border sm:text-base">
+            {{ vm.closing.text }}
+          </p>
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a [href]="vm.closing.primaryCta.href"
+              class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-base font-bold text-brand-900 shadow-lg shadow-brand-500/20 transition-colors hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
+              <i class="fas fa-arrow-up text-xs" aria-hidden="true"></i>
+              {{ vm.closing.primaryCta.label }}
+            </a>
+            <a [href]="vm.closing.secondaryCta.href" target="_blank" rel="noopener noreferrer"
+              class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 text-base font-bold text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
+              <i class="fa-brands fa-whatsapp text-lg text-brand-300" aria-hidden="true"></i>
+              {{ vm.closing.secondaryCta.label }}
+            </a>
+          </div>
+        </div>
+
+        <address class="not-italic rounded-3xl border border-white/10 bg-brand-surface/90 p-5 sm:p-6">
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-300">
+            Contacto y sede
+          </p>
+          <ul class="mt-4 space-y-4 text-sm">
+            <li class="flex items-start gap-3">
+              <i class="fas fa-phone mt-1 w-4 shrink-0 text-center text-brand-300" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <p class="text-xs text-brand-border/70">Teléfono y WhatsApp</p>
+                <a [href]="vm.closing.phoneHref"
+                  class="font-bold text-white underline-offset-4 transition-colors hover:text-brand-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
+                  {{ vm.closing.phoneDisplay }}
+                </a>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <i class="fas fa-envelope mt-1 w-4 shrink-0 text-center text-brand-300" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <p class="text-xs text-brand-border/70">Correo electrónico</p>
+                <a [href]="'mailto:' + vm.contact.email"
+                  class="break-all font-semibold text-white underline-offset-4 transition-colors hover:text-brand-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
+                  {{ vm.contact.email }}
+                </a>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <i class="fas fa-location-dot mt-1 w-4 shrink-0 text-center text-brand-300" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <p class="text-xs text-brand-border/70">Sede presencial</p>
+                <a [href]="vm.closing.mapUrl" target="_blank" rel="noopener noreferrer"
+                  class="font-semibold leading-relaxed text-white underline-offset-4 transition-colors hover:text-brand-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
+                  {{ vm.closing.address }}
+                  <i class="fas fa-arrow-up-right-from-square ml-1 text-[10px]" aria-hidden="true"></i>
+                </a>
+                <p class="mt-1 text-xs leading-relaxed text-brand-border/70">
+                  Atención con turno previo · Campus online de apoyo
+                </p>
+              </div>
+            </li>
+          </ul>
+        </address>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sheet de filtros: bottom-sheet en mobile/tablet, drawer derecho en desktop -->
+  @if (filtersSheetOpen()) {
+  <div class="fixed inset-0 z-[1090] bg-brand-900/70 backdrop-blur-sm" (click)="closeFiltersSheet()" aria-hidden="true">
+  </div>
+
+  <div id="catalog-filters-sheet" role="dialog" aria-modal="true" aria-labelledby="catalog-filters-sheet-title"
+    tabindex="-1"
+    class="fixed inset-x-0 bottom-0 z-[1100] mx-auto flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-t border-white/10 bg-white shadow-2xl focus:outline-none lg:inset-y-0 lg:right-0 lg:left-auto lg:mx-0 lg:max-h-none lg:max-w-md lg:rounded-none lg:rounded-l-3xl lg:border-l lg:border-t-0">
+
+    <div class="flex shrink-0 items-center justify-between gap-3 border-b border-brand-border/60 px-4 py-3.5">
+      <div class="min-w-0">
+        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">Catálogo</p>
+        <h2 id="catalog-filters-sheet-title" class="text-lg font-black tracking-tight text-brand-900">
+          Filtrar capacitaciones
+        </h2>
+      </div>
+      <button type="button" (click)="closeFiltersSheet()"
+        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-border bg-white text-brand-900 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        aria-label="Cerrar filtros">
+        <i class="fas fa-xmark text-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-brand-50 px-4 py-4">
+      <app-course-filters [filters]="vm.filters()" [facets]="vm.facets()" idPrefix="catalog-sheet" variant="sheet"
+        (filtersChange)="onFiltersChange($event)" (clear)="onClearFilters()" />
+    </div>
+
+    <div class="catalog-sheet-footer shrink-0 border-t border-brand-border/60 bg-white px-4 pt-3">
+      <button type="button" (click)="closeFiltersSheet()"
+        class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
+        <i class="fas fa-list-check text-xs" aria-hidden="true"></i>
+        Ver {{ vm.totalResults() }} {{ vm.totalResults() === 1 ? 'capacitación' : 'capacitaciones' }}
+      </button>
+    </div>
+  </div>
+  }
+
+  <!-- Acciones flotantes coordinadas -->
+  <app-mobile-floating-actions [mapUrl]="vm.contact.mapUrl" [venue]="vm.contact.address"
+    [filtersOpen]="filtersSheetOpen()" />
 </div>
-}

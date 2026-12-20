@@ -11,11 +11,11 @@
     </p>
   </div>
 
-  <!-- Acciones: filtros mobile + ordenamiento -->
+  <!-- Acciones: filtros (todos los breakpoints) + ordenamiento -->
   <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-    <button type="button" id="catalog-filters-trigger" (click)="onOpenFilters()"
-      [attr.aria-expanded]="filtersOpen()" aria-controls="catalog-filters-sheet"
-      class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-900 bg-brand-900 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 lg:hidden">
+    <button type="button" id="catalog-filters-trigger" (click)="onOpenFilters()" [attr.aria-expanded]="filtersOpen()"
+      aria-controls="catalog-filters-sheet"
+      class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-900 bg-brand-900 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
       <i class="fas fa-sliders text-xs text-brand-300" aria-hidden="true"></i>
       Filtros
       @if (activeFilterCount() > 0) {
