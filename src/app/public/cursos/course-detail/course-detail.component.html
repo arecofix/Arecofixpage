@@ -1,569 +1,229 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-12 pt-0">
+<div class="cd-page-shell min-h-screen bg-white text-brand-900 dark:bg-brand-surface dark:text-white">
   @if (loading) {
-  <div class="flex justify-center items-center h-screen">
+  <div class="flex min-h-[60vh] items-center justify-center">
     <is-loading />
   </div>
-  } @else if (error || !course) {
-  <div class="container mx-auto px-4 py-20 text-center">
-    <is-error [message]="error || 'Curso no encontrado'" />
-    <a routerLink="/academy" class="btn btn-primary mt-4">Volver a Cursos</a>
-  </div>
-  } @else {
-  <!-- Instructor Edit Banner -->
+  } @else if (vm) {
+  @let data = vm;
+
   @if (isAuthor) {
-  <div class="bg-green-600 text-white shadow-md relative z-50">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+  <div class="relative z-30 bg-brand-500 text-brand-900">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row">
       <div class="flex items-center gap-2">
-        <i class="fas fa-tools text-green-200"></i>
-        <span class="font-medium text-sm sm:text-base">Eres el instructor de este curso.</span>
+        <i class="fas fa-tools" aria-hidden="true"></i>
+        <span class="text-sm font-semibold sm:text-base">Sos el instructor de este curso.</span>
       </div>
-      <a [routerLink]="['/instructor/builder', course.slug]"
-        class="btn btn-sm bg-white text-indigo-700 hover:bg-indigo-50 border-none whitespace-nowrap">
-        <i class="fas fa-edit"></i> Editar Curso
+      <a [routerLink]="['/instructor/builder', data.slug]"
+        class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-900 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white">
+        <i class="fas fa-edit" aria-hidden="true"></i> Editar curso
       </a>
     </div>
   </div>
   }
 
-  <!-- Hero Section — Arecofix Academy -->
+  <!-- 1. Promesa + 2. Único bloque de inversión -->
+  <div #heroOfferHost>
+    <app-course-hero-offer [vm]="data" (enroll)="openRegistration()" />
+  </div>
 
-  <!-- Hero Section — Arecofix Academy -->
-  <section class="relative isolate overflow-hidden border-b border-white/10 bg-[#1A1A40] text-white">
+  <!-- 3. Ficha, beneficios y datos complementarios -->
+  <app-course-specs-summary [vm]="data" />
 
-    <!-- Background -->
-    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-      <img [src]="course.image_url" [alt]="course.title" fetchpriority="high"
-        class="h-full w-full scale-110 object-cover opacity-[0.12] blur-sm" />
+  <!-- 4. Fit, objeciones, temario y salida laboral -->
+  <app-course-fit-and-syllabus [vm]="data" />
 
-      <div class="absolute inset-0 bg-linear-to-r from-[#1A1A40] via-[#1A1A40]/95 to-[#1A1A40]/80"></div>
-      <div class="absolute inset-0 bg-linear-to-t from-[#1A1A40] via-transparent to-[#1A1A40]/40"></div>
+  <!-- 5. Prueba real: galería, docente, medios y reseñas -->
+  <app-proof-section [vm]="data" (reviewSubmitted)="onReviewSubmitted($event)" />
 
-      <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#4CAA47]/15 blur-[100px]"></div>
-      <div class="absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-[#48AB87]/10 blur-[90px]"></div>
-    </div>
+  <!-- Preguntas frecuentes -->
+  <section id="faq" class="border-b border-brand-border/40 bg-brand-50/50 dark:border-white/10 dark:bg-brand-surface">
+    <div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
+        {{ data.faq.eyebrow }}
+      </p>
+      <h2 class="mt-2 text-2xl font-black tracking-tight text-brand-900 dark:text-white sm:text-3xl">
+        {{ data.faq.heading }}
+      </h2>
 
-    <div class="container relative z-10 mx-auto max-w-6xl px-4 py-8 sm:py-10 lg:py-9">
-
-      <div class="grid items-center gap-7 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
-
-        <!-- Breadcrumb: Mobile -->
-        <nav aria-label="Navegación"
-          class="mb-1 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-400 lg:hidden">
-          <a routerLink="/" class="transition-colors hover:text-white">
-            Inicio
-          </a>
-
-          <i class="fas fa-chevron-right text-[9px]"></i>
-
-          <a routerLink="/academy" class="transition-colors hover:text-white">
-            Academia
-          </a>
-
-          <i class="fas fa-chevron-right text-[9px]"></i>
-
-          <span class="max-w-[180px] truncate text-white">
-            {{ course.title }}
-          </span>
-        </nav>
-
-        <!-- Course Image -->
-        <div class="relative min-w-0">
-          <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-2xl">
-            <img [src]="course.image_url" [alt]="course.title" fetchpriority="high"
-              class="aspect-[16/10] w-full object-cover lg:aspect-[4/3]" />
-
-            <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-[#1A1A40]/45 to-transparent"></div>
-
-            <div class="absolute bottom-4 left-4">
-              <span
-                class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#1A1A40]/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md">
-                <span class="h-2 w-2 rounded-full bg-[#61D95B]"></span>
-                Arecofix Academy
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Course Information -->
-        <div class="flex min-w-0 flex-col">
-
-          <!-- Heading -->
-          <div class="mb-3">
-            <span class="mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-[#61D95B]">
-              Formación técnica online
-            </span>
-
-            <h1 class="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
-              {{ course.title }}
-            </h1>
-          </div>
-
-          <!-- Description -->
-          <p class="mb-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            {{ course.short_description || course.description }}
+      <div class="cd-faq mt-6 divide-y divide-brand-border/40 border-y border-brand-border/50 dark:divide-white/10 dark:border-white/10">
+        @for (faq of data.faq.items; track faq.question) {
+        <details class="group py-1">
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-1 py-4 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 [&::-webkit-details-marker]:hidden">
+            <span class="text-base font-bold leading-snug text-brand-900 dark:text-white">{{ faq.question }}</span>
+            <i class="fas fa-plus shrink-0 text-xs text-brand-700 transition-transform group-open:rotate-45 motion-reduce:transition-none dark:text-brand-300"
+              aria-hidden="true"></i>
+          </summary>
+          <p class="px-1 pb-4 text-sm leading-relaxed text-brand-muted dark:text-brand-border/85">
+            {{ faq.answer }}
           </p>
-
-          <!-- Reviews -->
-          @if (reviewsCount > 0) {
-          <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
-            <span class="flex items-center gap-1 font-bold text-amber-400">
-              <i class="fas fa-star"></i>
-              {{ rating }}
-            </span>
-            <span class="text-slate-500">·</span>
-            <span class="text-slate-300">{{ reviewsCount }} opiniones</span>
-          </div>
-          }
-
-          <!-- Course Information -->
-          <div
-            class="mb-5 grid grid-cols-2 gap-x-5 gap-y-3 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm sm:grid-cols-3">
-
-            <div>
-              <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Nivel</span>
-              <span class="text-sm font-semibold capitalize text-white">
-                {{
-                course.level === "basic"
-                ? "Básico"
-                : course.level === "intermediate"
-                ? "Intermedio"
-                : "Avanzado"
-                }}
-              </span>
-            </div>
-
-            <div>
-              <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Dedicación</span>
-              <span class="text-sm font-semibold text-white">{{ hoursPerWeek }}</span>
-            </div>
-
-            <div>
-              <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Clases</span>
-              <span class="text-sm font-semibold text-white">{{ classesCount }}</span>
-            </div>
-
-            <div>
-              <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Contenido</span>
-              <span class="text-sm font-semibold text-white">{{ hoursContent }} horas</span>
-            </div>
-
-            <div>
-              <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Práctica</span>
-              <span class="text-sm font-semibold text-white">{{ hoursPractice }} horas</span>
-            </div>
-
-          </div>
-
-          <!-- Enrollment -->
-          <div class="flex flex-col gap-4 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-
-            <div>
-              <span class="mb-1 block text-xs font-medium text-slate-400">Inversión del curso</span>
-
-              <div class="flex flex-wrap items-center gap-2">
-                @if (course.sale_price) {
-                <span class="text-2xl font-black text-[#61D95B]">
-                  {{ course.sale_price | currency: "ARS" : "symbol" : "1.0-0" }}
-                </span>
-                <span class="text-sm text-slate-500 line-through">
-                  {{ course.price | currency: "ARS" : "symbol" : "1.0-0" }}
-                </span>
-                } @else {
-                <span class="text-2xl font-black text-white">
-                  {{ course.price | currency: "ARS" : "symbol" : "1.0-0" }}
-                </span>
-                }
-              </div>
-            </div>
-
-            <button type="button" (click)="openRegistration()"
-              class="btn min-h-12 w-full rounded-xl border-none bg-[#4CAA47] px-6 font-bold text-white shadow-lg shadow-[#4CAA47]/20 transition-colors hover:bg-[#61D95B] sm:w-auto">
-              Quiero inscribirme
-              <i class="fas fa-arrow-right ml-1"></i>
-            </button>
-
-          </div>
-
-          <a [routerLink]="['/login']" [queryParams]="{ returnUrl: router.url }"
-            class="mt-3 text-center text-xs font-medium text-slate-400 transition-colors hover:text-white sm:text-right">
-            ¿Ya tenés acceso? Ingresá a tu cuenta
-          </a>
-
-        </div>
+        </details>
+        }
       </div>
     </div>
   </section>
 
-
-  <!-- Main Content Body -->
-  <div class="container mx-auto px-4 py-12">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-12">
-      <!-- Left Content -->
-      <div class="w-full md:w-2/3 space-y-12">
-        <!-- Audience / What you will learn -->
-        <section>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Acerca de este curso
-          </h2>
-          <div class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300">
-            <p>{{ course.description }}</p>
-            <h3 class="text-lg font-bold mt-6 mb-4 text-gray-900 dark:text-white">
-              Este curso es para ti si:
-            </h3>
-            <ul class="space-y-3 pl-0 list-none">
-              @for (item of audienceList; track item) {
-              <li class="flex items-start">
-                <i class="fas fa-check text-blue-500 mt-1 mr-3 shrink-0"></i>
-                <span>{{ item }}</span>
-              </li>
-              }
-            </ul>
-          </div>
-        </section>
-
-        <!-- Syllabus / Temario (contenido real de la DB) -->
-        <section>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Contenido del curso
-          </h2>
-          @if (loadingModules) {
-          <div class="flex items-center gap-3 text-slate-500 py-4">
-            <span class="loading loading-spinner loading-sm"></span>
-            <span class="text-sm">Cargando temario...</span>
-          </div>
-          } @else if (modules.length === 0) {
-          <div class="text-slate-400 text-sm bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 text-center">
-            <i class="fas fa-layer-group text-2xl mb-2 block"></i>
-            El temario de este curso estara disponible pronto.
-          </div>
-          } @else {
-          <div class="text-sm text-gray-500 mb-4">
-            {{ modules.length }} modulos •
-            {{
-            classesCount ||
-            modules.reduce((a, m) => a + m.contents.length, 0)
-            }}
-            clases
-          </div>
-          <div class="space-y-4">
-            @for (mod of modules; track mod.id; let i = $index) {
-            <div
-              class="border border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden bg-white dark:bg-gray-800 shadow-sm">
-              <div
-                class="p-5 flex items-center justify-between cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                (click)="toggleModule(mod)">
-                <div class="flex flex-col">
-                  <span class="text-[10px] font-bold text-blue-500 uppercase tracking-widest mb-1">Modulo {{ i + 1
-                    }}</span>
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-white">
-                    {{ mod.title }}
-                  </h3>
-                  @if (mod.description) {
-                  <p class="text-sm text-gray-500 mt-1">
-                    {{ mod.description | slice: 0 : 150
-                    }}{{ mod.description.length > 150 ? "..." : "" }}
-                  </p>
-                  }
-                </div>
-                <div class="flex items-center gap-3 shrink-0">
-                  <span class="text-sm text-gray-500">{{ mod.contents.length }} clases</span>
-                </div>
-              </div>
-              @if (mod.expanded) {
-              <div class="border-t border-gray-100 dark:border-gray-700 px-5 py-4 text-sm text-gray-500">
-                <i class="fas fa-lock mr-2 text-gray-400"></i>Contenido
-                exclusivo para alumnos inscriptos.
-              </div>
-              }
-            </div>
-            }
-          </div>
-          }
-        </section>
-
-        <!-- Instructor -->
-        <section>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Profesores del curso
-          </h2>
-          <div class="text-sm text-gray-500 mb-4">
-            Conoce quién enseña el curso
-          </div>
-          <div
-            class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 flex flex-col sm:flex-row gap-6 items-start shadow-sm">
-            <img [src]="instructorProfile.avatar" [alt]="instructorProfile.name" loading="lazy" decoding="async"
-              class="w-24 h-24 rounded-full object-cover shadow-md border-2 border-white dark:border-gray-700" />
-            <div>
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white">
-                {{ instructorProfile.name }}
-              </h3>
-              <div class="text-sm font-bold text-blue-600 dark:text-blue-400 mb-3">
-                {{ instructorProfile.role }}
-              </div>
-              <p class="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
-                {{ instructorProfile.bio }}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Reviews -->
-        <section>
-          <div class="flex items-center justify-between mb-6 border-b border-gray-200 dark:border-gray-700 pb-4">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-              Opiniones del curso
-            </h2>
-            <div class="text-xl font-black text-gray-900 dark:text-white flex items-center gap-2">
-              <i class="fas fa-star text-yellow-400"></i> {{ rating }}
-              <span class="text-sm font-normal text-gray-500 hidden sm:inline">· {{ reviewsCount }} opiniones</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 gap-6">
-            @for (review of courseReviews; track review.name) {
-            <div
-              class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
-              <div class="flex justify-between items-start mb-4">
-                <div class="flex items-center gap-3">
-                  <img [src]="review.avatar" [alt]="review.name" loading="lazy" decoding="async"
-                    class="w-10 h-10 rounded-full bg-gray-100" />
-                  <div>
-                    <div class="font-bold text-gray-900 dark:text-white text-sm">
-                      {{ review.name }}
-                    </div>
-                    <div class="text-[10px] text-gray-500">
-                      {{ review.date }}
-                    </div>
-                  </div>
-                </div>
-                <div class="flex text-yellow-400 text-xs">
-                  @for (star of [1, 2, 3, 4, 5]; track star) {
-                  <i class="fas fa-star" [class.opacity-30]="star > review.rating"></i>
-                  }
-                </div>
-              </div>
-              <p class="text-gray-600 dark:text-gray-300 italic text-sm">
-                "{{ review.comment }}"
-              </p>
-            </div>
-            }
-          </div>
-
-          <!-- Formulario para nuevo comentario -->
-          <div
-            class="mt-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
-            <h3 class="font-bold text-gray-900 dark:text-white mb-4 text-lg">
-              Escribe tu opinión
-            </h3>
-            <div class="mb-4 flex items-center gap-2 text-yellow-400 text-lg">
-              <span class="text-gray-700 dark:text-gray-300 mr-2 text-base">Calificación:</span>
-              @for (star of [1, 2, 3, 4, 5]; track star) {
-              <button (click)="newCommentRating = star" class="hover:scale-110 transition-transform cursor-pointer">
-                <i class="fas fa-star" [class.opacity-30]="star > newCommentRating"></i>
-              </button>
-              }
-            </div>
-            <textarea [(ngModel)]="newCommentText" rows="3"
-              placeholder="¿Qué te pareció este curso? Comparte tu experiencia..."
-              class="w-full textarea textarea-bordered mb-4 bg-gray-50 dark:bg-gray-900 dark:text-white text-base"></textarea>
-            <div class="flex justify-end">
-              <button (click)="submitComment()" [disabled]="!newCommentText.trim()"
-                class="btn bg-blue-600 hover:bg-blue-700 text-white border-none rounded-xl px-6">
-                Publicar Opinión
-              </button>
-            </div>
-          </div>
-        </section>
+  <!-- 6. Cierre: CTA sin precio para no duplicar la oferta -->
+  <section #closingCta id="cierre" class="bg-brand-900 text-white">
+    <div
+      class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-12 sm:py-14 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300">{{ data.closing.eyebrow }}</p>
+        <h2 class="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">{{ data.closing.heading }}</h2>
+        <p class="mt-3 text-base leading-relaxed text-brand-border/90">{{ data.closing.text }}</p>
       </div>
 
-      <!-- Right Sidebar (Mobile Floating / Desktop Sticky) -->
-      <div class="w-full md:w-1/3">
-        <div class="sticky top-24 space-y-6">
-          <!-- Mobile Only CTA Card -->
-          <div
-            class="md:hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-200 dark:border-gray-700 mb-6">
-            <div class="text-2xl font-black text-gray-900 dark:text-white mb-4">
-              @if (course.sale_price) {
-              <span class="text-emerald-500">{{
-                course.sale_price | currency: "ARS" : "symbol" : "1.0-0"
-                }}</span>
-              <span class="text-sm text-slate-400 line-through ml-2 font-normal">{{
-                course.price | currency: "ARS" : "symbol" : "1.0-0"
-                }}</span>
-              } @else {
-              {{ course.price | currency: "ARS" : "symbol" : "1.0-0" }}
-              }
-            </div>
-            <button (click)="openRegistration()"
-              class="btn w-full bg-blue-600 hover:bg-blue-700 border-none text-white font-bold h-12 rounded-xl mb-3">
-              Empieza ya
-            </button>
-          </div>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col xl:flex-row">
+        <button type="button" (click)="openRegistration()"
+          class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 text-base font-bold text-brand-900 shadow-lg shadow-brand-500/20 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900">
+          {{ data.closing.primaryCtaLabel }}
+          <i class="fas fa-arrow-right text-sm" aria-hidden="true"></i>
+        </button>
 
-          <!-- Related Plans Block -->
-          <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
-            <h3 class="font-bold text-gray-900 dark:text-white mb-4 text-lg">
-              Elige el plan ideal para ti
-            </h3>
-
-            <!-- Plan Expert -->
-            <div
-              class="border border-blue-200 dark:border-blue-900/50 rounded-xl p-4 mb-4 relative overflow-hidden bg-blue-50/50 dark:bg-blue-900/10">
-              <div class="absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg">
-                RECOMENDADO
-              </div>
-              <div class="font-black text-gray-900 dark:text-white mb-1">
-                Plan Profesional
-              </div>
-              <div class="text-xs text-gray-500 mb-3 leading-relaxed">
-                Un año de acceso con cursos ilimitados y soporte prioritario.
-                Ahorras 7 meses.
-              </div>
-              <div class="text-xl font-bold text-blue-600 dark:text-blue-400 mb-3">
-                {{
-                course.price * 2.5 | currency: "ARS" : "symbol" : "1.0-0"
-                }}
-                <span class="text-xs text-gray-500 font-normal">/año</span>
-              </div>
-              <button class="btn btn-sm btn-outline btn-primary w-full rounded-lg">
-                Suscríbete a Plan Pro
-              </button>
-            </div>
-
-            <!-- Plan Basic -->
-            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4">
-              <div class="font-bold text-gray-900 dark:text-white mb-1">
-                Curso Individual
-              </div>
-              <div class="text-xs text-gray-500 mb-3 leading-relaxed">
-                Acceso de por vida únicamente a este curso y sus
-                actualizaciones.
-              </div>
-              <div class="text-lg font-bold text-gray-900 dark:text-white mb-3">
-                @if (course.sale_price) {
-                <span class="text-emerald-500">{{
-                  course.sale_price | currency: "ARS" : "symbol" : "1.0-0"
-                  }}</span>
-                <span class="text-xs text-slate-400 line-through ml-2 font-normal">{{
-                  course.price | currency: "ARS" : "symbol" : "1.0-0"
-                  }}</span>
-                } @else {
-                {{ course.price | currency: "ARS" : "symbol" : "1.0-0" }}
-                }
-              </div>
-              <button (click)="openRegistration()"
-                class="btn btn-sm bg-gray-900 hover:bg-gray-800 text-white w-full rounded-lg border-none">
-                Comprar Curso
-              </button>
-            </div>
-          </div>
-        </div>
+        <a [href]="data.closing.whatsappUrl" target="_blank" rel="noopener noreferrer"
+          class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-brand-300/40 px-5 text-sm font-semibold text-brand-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-300">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+          <span>{{ data.closing.secondaryCtaLabel }}</span>
+        </a>
       </div>
     </div>
-  </div>
-  }
-</div>
+  </section>
 
-<!-- Modal Registration (Unchanged Logic, Adapted Styling) -->
-@if (showRegistrationModal) {
-<dialog class="modal modal-open modal-bottom sm:modal-middle" (click)="closeRegistration()">
-  <div class="modal-box bg-white dark:bg-gray-800 text-left relative shadow-2xl" (click)="$event.stopPropagation()">
-    <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-gray-500" (click)="closeRegistration()">
-      ✕
-    </button>
+  <!-- Barra sticky mobile: solo cuando la oferta principal salió del viewport -->
+  <app-mobile-sticky-checkout [vm]="data" [visible]="showStickyCta" (enroll)="openRegistration()" />
 
-    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">
-      Inscripción Directa
-    </h3>
-    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
-      {{ course?.title }}
-    </p>
+  <!-- Modal de pre-inscripción -->
+  @if (showRegistrationModal) {
+  <dialog class="modal modal-open modal-bottom sm:modal-middle" aria-labelledby="enrollment-modal-title"
+    aria-modal="true" (click)="closeRegistration()">
+    <div
+      class="modal-box relative max-w-lg rounded-3xl border border-brand-border/60 bg-white p-6 text-brand-900 shadow-2xl dark:border-white/10 dark:bg-brand-surface dark:text-white"
+      (click)="$event.stopPropagation()">
 
-    <div class="mt-2">
+      <button type="button" (click)="closeRegistration()"
+        class="btn btn-circle btn-ghost btn-sm absolute right-3 top-3 min-h-11 min-w-11 text-brand-muted hover:bg-brand-50 dark:text-brand-border dark:hover:bg-white/10"
+        aria-label="Cerrar pre-inscripción">
+        <i class="fas fa-xmark text-base" aria-hidden="true"></i>
+      </button>
+
+      <h2 id="enrollment-modal-title" class="pr-10 text-xl font-black tracking-tight text-brand-900 dark:text-white">
+        Pre-inscripción
+      </h2>
+      <p class="mt-1 text-sm text-brand-muted dark:text-brand-border">{{ data.title }}</p>
+
       @if (registrationSuccess) {
-      <div class="bg-green-50 border border-green-200 text-green-700 p-6 rounded-lg text-center" role="alert">
-        <i class="fas fa-check-circle text-5xl mb-4 text-green-500"></i>
-        <h3 class="text-xl font-bold mb-2">¡Pre-inscripción realizada!</h3>
-        <p class="mb-4">
-          Para confirmar tu vacante, por favor realiza el pago:
+      <div class="mt-5 rounded-2xl border border-brand-500/30 bg-brand-50 p-5 text-center dark:border-brand-400/25 dark:bg-brand-500/10"
+        role="status">
+        <i class="fas fa-circle-check text-4xl text-brand-700 dark:text-brand-300" aria-hidden="true"></i>
+        <h3 class="mt-2 text-lg font-bold text-brand-900 dark:text-white">¡Pre-inscripción enviada!</h3>
+        <p class="mt-2 text-sm leading-relaxed text-brand-muted dark:text-brand-border">
+          Para confirmar tu vacante, realizá el pago y envianos el comprobante por WhatsApp:
         </p>
 
-        <div class="bg-white p-4 rounded-lg shadow-xs border border-green-100 mb-6 text-left">
-          <p class="font-bold text-gray-800 mb-1">Datos Bancarios:</p>
-          <p class="text-gray-600 mb-1">
-            Alias:
-            <span class="font-mono font-bold text-gray-900 select-all">arecofix</span>
-          </p>
-          <p class="text-gray-600">
-            CBU:
-            <span class="font-mono font-bold text-gray-900 select-all">ecocell</span>
-          </p>
-        </div>
+        <dl
+          class="mt-4 space-y-2 rounded-xl border border-brand-border/60 bg-white p-4 text-left text-sm dark:border-white/10 dark:bg-brand-surface">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-brand-muted dark:text-brand-border">Alias</dt>
+            <dd class="select-all font-mono font-bold text-brand-900 dark:text-white">arecofix</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-brand-muted dark:text-brand-border">CBU</dt>
+            <dd class="select-all font-mono font-bold text-brand-900 dark:text-white">ecocell</dd>
+          </div>
+        </dl>
 
-        <p class="text-sm mb-4">
-          Envía el comprobante por WhatsApp al:
-          <strong class="text-lg block mt-1">+54 9 11 2596-0900</strong>
+        <p class="mt-3 text-sm text-brand-muted dark:text-brand-border">
+          WhatsApp de inscripciones:
+          <strong class="mt-0.5 block text-base text-brand-900 dark:text-white">{{ data.contact.phoneDisplay }}</strong>
         </p>
 
-        <a [href]="
-                'https://wa.me/' +
-                whatsappNumber +
-                '?text=Hola,%20acabo%20de%20inscribirme%20al%20curso:%20' +
-                $safeNavigationMigration(course?.title) +
-                '.%20Aquí%20envío%20mi%20comprobante.'
-              " target="_blank" class="btn bg-green-500 hover:bg-green-600 w-full text-white no-underline border-none">
-          <i class="fab fa-whatsapp mr-2 text-xl"></i> Enviar Comprobante
+        <a [href]="enrollmentReceiptUrl" target="_blank" rel="noopener noreferrer"
+          class="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-base font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+          Enviar comprobante
         </a>
 
-        <button (click)="closeRegistration()" class="btn btn-ghost w-full mt-4">
+        <button type="button" (click)="closeRegistration()"
+          class="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-semibold text-brand-muted transition-colors hover:bg-white/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-border dark:hover:bg-white/10">
           Cerrar
         </button>
       </div>
       } @else {
-      <form class="space-y-4">
+      <form class="mt-5 space-y-4" (ngSubmit)="submitRegistration()" novalidate>
         <div>
-          <label for="full_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre
-            Completo</label>
-          <input type="text" id="full_name" [(ngModel)]="registrationForm.full_name" name="full_name"
-            placeholder="Ej: Juan Pérez" class="input input-bordered w-full dark:bg-gray-700 dark:text-white" />
+          <label for="full_name" class="mb-1 block text-sm font-medium text-brand-900 dark:text-white">
+            Nombre completo
+          </label>
+          <input type="text" id="full_name" name="full_name" [(ngModel)]="registrationForm.full_name"
+            autocomplete="name" required placeholder="Ej.: Juan Pérez"
+            class="w-full rounded-xl border border-brand-border/70 bg-white px-3.5 py-2.5 text-base text-brand-900 placeholder:text-brand-muted/60 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 dark:border-white/15 dark:bg-brand-surface dark:text-white dark:placeholder:text-brand-border/50" />
         </div>
+
         <div>
-          <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
-          <input type="email" id="email" [(ngModel)]="registrationForm.email" name="email"
-            placeholder="tucorreo@ejemplo.com" class="input input-bordered w-full dark:bg-gray-700 dark:text-white" />
+          <label for="email" class="mb-1 block text-sm font-medium text-brand-900 dark:text-white">
+            Email
+          </label>
+          <input type="email" id="email" name="email" [(ngModel)]="registrationForm.email" autocomplete="email"
+            inputmode="email" required placeholder="tucorreo@ejemplo.com"
+            class="w-full rounded-xl border border-brand-border/70 bg-white px-3.5 py-2.5 text-base text-brand-900 placeholder:text-brand-muted/60 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 dark:border-white/15 dark:bg-brand-surface dark:text-white dark:placeholder:text-brand-border/50" />
         </div>
+
         <div>
-          <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Teléfono /
-            WhatsApp</label>
-          <input type="tel" id="phone" [(ngModel)]="registrationForm.phone" name="phone"
-            placeholder="Ej: +54 9 11 1234 5678" class="input input-bordered w-full dark:bg-gray-700 dark:text-white" />
+          <label for="phone" class="mb-1 block text-sm font-medium text-brand-900 dark:text-white">
+            Teléfono / WhatsApp
+          </label>
+          <input type="tel" id="phone" name="phone" [(ngModel)]="registrationForm.phone" autocomplete="tel"
+            inputmode="tel" required placeholder="Ej.: 11 2596 0900"
+            class="w-full rounded-xl border border-brand-border/70 bg-white px-3.5 py-2.5 text-base text-brand-900 placeholder:text-brand-muted/60 focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 dark:border-white/15 dark:bg-brand-surface dark:text-white dark:placeholder:text-brand-border/50" />
         </div>
+
         @if (registrationError) {
-        <p class="text-red-500 text-sm bg-red-50 p-2 rounded border border-red-100">
+        <p class="rounded-xl border border-brand-error/40 bg-brand-error/10 px-3 py-2 text-sm font-medium text-brand-error dark:text-red-300"
+          role="alert" aria-live="assertive">
           {{ registrationError }}
         </p>
         }
+
+        <p class="text-xs leading-relaxed text-brand-muted dark:text-brand-border/80">
+          Al enviar la pre-inscripción, te contactamos para confirmar la vacante y coordinar el pago. No se realiza ningún
+          cobro desde esta página.
+        </p>
+
+        <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+          <button type="button" (click)="closeRegistration()"
+            class="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-brand-muted transition-colors hover:bg-brand-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-border dark:hover:bg-white/10">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="registering"
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60">
+            @if (registering) {
+            <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+            }
+            Confirmar pre-inscripción
+          </button>
+        </div>
       </form>
       }
     </div>
 
-    @if (!registrationSuccess) {
-    <div class="modal-action flex flex-col sm:flex-row-reverse gap-2 mt-6">
-      <button type="button" (click)="submitRegistration()" [disabled]="registering"
-        class="btn bg-blue-600 hover:bg-blue-700 border-none text-white w-full sm:w-auto">
-        @if (registering) {
-        <span class="loading loading-spinner loading-xs"></span>
-        }
-        Confirmar Inscripción
-      </button>
-      <button type="button" (click)="closeRegistration()" class="btn btn-ghost w-full sm:w-auto">
-        Cancelar
-      </button>
-    </div>
-    }
+    <form method="dialog" class="modal-backdrop">
+      <button type="button" (click)="closeRegistration()">Cerrar</button>
+    </form>
+  </dialog>
+  }
+  } @else {
+  <div class="mx-auto max-w-2xl px-4 py-20 text-center">
+    <is-error [message]="error || 'Curso no encontrado'" />
+    <a routerLink="/academy"
+      class="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-500 px-5 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-400">
+      Volver a Academy
+    </a>
   </div>
-  <form method="dialog" class="modal-backdrop">
-    <button (click)="closeRegistration()">close</button>
-  </form>
-</dialog>
-}
+  }
+</div>
