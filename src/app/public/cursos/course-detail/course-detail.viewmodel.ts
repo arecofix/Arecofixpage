@@ -863,9 +863,9 @@ function buildGallery(course: Course): GalleryItem[] {
 
   return [
     {
-      src: 'assets/img/cursos/laboratorio.webp',
-      alt: 'Laboratorio de Arecofix Academy equipado para prácticas técnicas',
-      caption: 'Taller equipado',
+      src: 'assets/img/cursos/claseiap.png',
+      alt: 'Amplia Trayectoria',
+      caption: 'Formacion de Tecnicos profesionales',
     },
     {
       src: 'assets/img/cursos/clase.webp',

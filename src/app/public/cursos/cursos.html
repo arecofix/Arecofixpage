@@ -181,24 +181,20 @@
           </div>
         </div>
 
-        <ul class="grid gap-3">
-          @for (fact of vm.trust.facts; track fact.title) {
-          <li
-            class="flex items-start gap-3 rounded-2xl border border-brand-border/60 bg-brand-50 p-4 dark:border-white/10 dark:bg-brand-900/50">
-            <span
-              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-900 text-brand-300"
-              aria-hidden="true">
-              <i class="fas" [ngClass]="fact.icon"></i>
-            </span>
-            <div class="min-w-0">
-              <h3 class="text-sm font-bold text-brand-900 dark:text-white">{{ fact.title }}</h3>
-              <p class="mt-1 text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
-                {{ fact.description }}
-              </p>
-            </div>
-          </li>
-          }
-        </ul>
+        <figure
+          class="relative overflow-hidden rounded-3xl border border-brand-border/50 bg-brand-900 shadow-lg shadow-black/10 dark:border-white/10">
+          <div class="relative aspect-[4/3] w-full sm:aspect-[16/10]">
+            <img src="assets/img/cursos/yoo.jpg"
+              alt="Alumnos del programa Envión durante la práctica en el taller de Arecofix Academy, Marcos Paz"
+              width="1280" height="960" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+            <div
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-brand-900/95 via-brand-900/50 to-transparent"
+              aria-hidden="true"></div>
+            <figcaption class="absolute inset-x-0 bottom-0 p-4 text-sm font-semibold leading-snug text-white sm:p-5">
+              Referente Tecnico de la zona
+            </figcaption>
+          </div>
+        </figure>
       </div>
 
       <!-- Menciones públicas reales -->
@@ -265,6 +261,50 @@
           </a>
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- 4.b Egresados y trayectoria -->
+  <section id="egresados"
+    class="scroll-mt-20 border-b border-brand-border/50 bg-brand-50 py-10 sm:py-12 lg:py-16 dark:border-white/10 dark:bg-brand-900/40"
+    aria-labelledby="egresados-title">
+    <div class="mx-auto max-w-7xl px-4">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
+            Cierres de cursada
+          </p>
+          <h2 id="egresados-title"
+            class="mt-1 text-2xl font-black tracking-tight text-brand-900 dark:text-white sm:text-3xl">
+            Egresados y trayectoria
+          </h2>
+        </div>
+        <p class="max-w-md text-sm leading-relaxed text-brand-muted dark:text-brand-border/80">
+          Alumnos que completaron su formación en el taller de Arecofix Academy.
+        </p>
+      </div>
+
+      <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        @for (photo of vm.graduatesPhotos; track photo.src) {
+        <li>
+          <figure
+            class="group relative overflow-hidden rounded-2xl border border-brand-border/50 bg-brand-900 dark:border-white/10">
+            <div class="relative aspect-[4/3] w-full">
+              <img [src]="photo.src" [alt]="photo.alt" width="640" height="480" loading="lazy" decoding="async"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-brand-900/95 via-brand-900/45 to-transparent"
+                aria-hidden="true"></div>
+            </div>
+            <figcaption
+              class="absolute inset-x-0 bottom-0 p-3 text-xs font-semibold leading-snug text-white sm:p-3.5 sm:text-sm">
+              {{ photo.caption }}
+            </figcaption>
+          </figure>
+        </li>
+        }
+      </ul>
     </div>
   </section>
 

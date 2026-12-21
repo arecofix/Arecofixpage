@@ -86,6 +86,12 @@ export interface TrustViewModel {
   press: readonly CatalogPressMention[];
 }
 
+export interface CatalogGraduatePhoto {
+  readonly src: string;
+  readonly alt: string;
+  readonly caption: string;
+}
+
 export interface ClosingViewModel {
   eyebrow: string;
   heading: string;
@@ -246,6 +252,28 @@ export class AcademyCatalogViewModel {
   readonly trust: TrustViewModel;
   readonly closing: ClosingViewModel;
   readonly contact: ContactViewModel;
+
+  /**
+ * Fotos reales de egresados y cierres de cursada.
+ * Mismo bloque que se muestra en la ficha de cada curso (proof-section).
+ */
+  readonly graduatesPhotos: readonly CatalogGraduatePhoto[] = [
+    {
+      src: 'assets/img/cursos/egresado-2025.jpg',
+      alt: 'Entrega de certificados · 2025',
+      caption: 'Entrega de certificados · 2025',
+    },
+    {
+      src: 'assets/img/cursos/egresado-2.jpg',
+      alt: 'Egresados del curso de reparación de celulares junto al docente en el taller',
+      caption: 'Egresados · nueva camada',
+    },
+    {
+      src: 'assets/img/cursos/egresado-2026.jpg',
+      alt: 'Egresados · Taller Arecofix, Cierre de cursada · Marcos Paz',
+      caption: 'Egresados · Taller Arecofix, Cierre de cursada · Marcos Paz',
+    },
+  ];
 
   constructor() {
     const advisoryWhatsApp = buildWhatsAppUrl(
