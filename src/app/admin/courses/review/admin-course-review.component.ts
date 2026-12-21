@@ -9,7 +9,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CourseRepository } from '@app/features/courses/domain/repositories/course.repository';
 import { Course } from '@app/features/courses/domain/entities/course.entity';
-import { ReviewCourseProposalUseCase } from '@app/features/courses/application/usecases/review-course-proposal.usecase';
+import {
+  CourseProposalDecision,
+  ReviewCourseProposalUseCase,
+} from '@app/features/courses/application/usecases/review-course-proposal.usecase';
+import { LoggerService } from '@app/core/services/logger.service';
+import { ToastService } from '@app/shared/services/toast.service';
 import { UiButtonComponent, UiCardComponent } from '@app/shared/ui';
 
 @Component({
@@ -65,31 +70,24 @@ import { UiButtonComponent, UiCardComponent } from '@app/shared/ui';
                 </div>
               }
 
-              <div class="mt-5 border-t border-[var(--ds-border-subtle)] pt-4 space-y-3">
-                <label class="block text-xs font-semibold text-[var(--ds-text-secondary)]">
-                  Feedback (opcional o obligatorio si se rechaza):
-                </label>
-                <textarea
-                  [(ngModel)]="feedbacks[course.id]"
-                  class="w-full rounded-[var(--ds-radius-control)] border border-[var(--ds-border-subtle)] bg-[var(--ds-surface-card)] text-[var(--ds-text-primary)] p-3 text-sm focus:outline-none focus:border-[#4CAA47] focus:ring-2 focus:ring-[#4CAA47]/20"
-                  rows="3"
-                ></textarea>
-
+              <div class="mt-5 border-t border-[var(--ds-border-subtle)] pt-4">
                 <div class="flex items-center gap-3">
                   <button
                     type="button"
                     ui-button
                     variant="primary"
                     size="sm"
+                    [disabled]="reviewingId() === course.id"
                     (click)="review(course.id, 'APPROVED')"
                   >
-                    <i class="fas fa-check" aria-hidden="true"></i> Aprobar
+                    <i class="fas fa-check" aria-hidden="true"></i> Aprobar y publicar
                   </button>
                   <button
                     type="button"
                     ui-button
                     variant="danger"
                     size="sm"
+                    [disabled]="reviewingId() === course.id"
                     (click)="review(course.id, 'REJECTED')"
                   >
                     <i class="fas fa-times" aria-hidden="true"></i> Rechazar
@@ -106,36 +104,57 @@ import { UiButtonComponent, UiCardComponent } from '@app/shared/ui';
 export class AdminCourseReviewComponent implements OnInit {
   private courseRepo = inject(CourseRepository);
   private reviewUseCase = inject(ReviewCourseProposalUseCase);
+  private logger = inject(LoggerService);
+  private toastService = inject(ToastService);
 
   pendingCourses = signal<Course[]>([]);
   loading = signal(true);
+  reviewingId = signal<string | null>(null);
 
-  feedbacks: Record<string, string> = {};
-
-  async ngOnInit() {
-    this.loadPending();
+  async ngOnInit(): Promise<void> {
+    await this.loadPending();
   }
 
-  async loadPending() {
+  async loadPending(): Promise<void> {
     this.loading.set(true);
     try {
-      const all = await this.courseRepo.getAll();
-      this.pendingCourses.set(all.filter((c) => c.status === 'PENDING'));
-    } catch (e) {
-      console.error(e);
+      const all = await this.courseRepo.getAll({ includeInactive: true });
+      this.pendingCourses.set(all.filter((c) => c.is_active !== true));
+    } catch (error) {
+      this.logger.error('Error loading pending course proposals', error);
+      this.toastService.show('No se pudieron cargar las propuestas pendientes.', 'error');
     } finally {
       this.loading.set(false);
     }
   }
 
-  async review(id: string, status: 'APPROVED' | 'REJECTED') {
-    const fb = this.feedbacks[id] || '';
-    if (status === 'REJECTED' && !fb) {
-      alert('Debes incluir feedback al rechazar.');
-      return;
+  async review(id: string, decision: CourseProposalDecision): Promise<void> {
+    if (decision === 'REJECTED') {
+      const confirmed = confirm('¿Rechazar esta propuesta de curso?');
+      if (!confirmed) return;
     }
 
-    await this.reviewUseCase.execute(id, status, fb);
-    this.loadPending();
+    this.reviewingId.set(id);
+    try {
+      const result = await this.reviewUseCase.execute(id, decision);
+      if (!result.success) {
+        this.toastService.show(
+          `No se pudo actualizar la propuesta: ${
+            result.error instanceof Error ? result.error.message : 'Error desconocido'
+          }`,
+          'error',
+        );
+        return;
+      }
+      this.toastService.show(
+        decision === 'APPROVED'
+          ? 'Propuesta aprobada y publicada en /academy.'
+          : 'Propuesta rechazada.',
+        'success',
+      );
+      await this.loadPending();
+    } finally {
+      this.reviewingId.set(null);
+    }
   }
 }

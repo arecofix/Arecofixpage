@@ -24,6 +24,9 @@ export const environment: Environment = {
 
   authRedirectUrl: 'http://localhost:4200',
   enableProfileUpsert: false,
+  // Realtime activo también en dev: sin esto SupabaseService usa DummyWebSocket
+  // y los canales postgres_changes nunca reciben eventos.
+  enableRealtime: true,
   flaskApiUrl: 'http://localhost:5000/api',
 
   // RAG Chatbot Worker (Fase 3 - backend proxy)

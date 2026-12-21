@@ -5,6 +5,7 @@ import {
   OnInit,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { slugify } from '@app/shared/utils/slug.util';
@@ -18,22 +19,72 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { CoursesService, Module } from '@app/core/services/courses.service';
+import {
+  CoursesService,
+  Course,
+  Module,
+} from '@app/core/services/courses.service';
 import { ProductMediaService } from '@app/admin/products/services/product-media.service';
 import { LoggerService } from '@app/core/services/logger.service';
 import { CourseLevel } from '@app/features/courses/domain/entities/course.entity';
 import { NotificationService } from '@app/core/services/notification.service';
 import { AdminUsersService } from '@app/admin/users/services/admin-users.service';
 import { UserProfile } from '@app/shared/interfaces/user.interface';
-import { signal } from '@angular/core';
 import { CourseBasicInfoFormComponent } from './components/course-basic-info-form.component';
 import { CourseLogisticsFormComponent } from './components/course-logistics-form.component';
 import { CourseStaffFormComponent } from './components/course-staff-form.component';
 import { CourseModulesFormComponent } from './components/app-course-modules-form.component';
+
+interface CourseFormValue {
+  title: string;
+  slug: string;
+  description: string;
+  price: number;
+  sale_price: number | null;
+  level: string;
+  duration: string;
+  schedule: string;
+  image_url: string;
+  is_active: boolean;
+  instructor_name: string;
+  instructor_id: string;
+  start_date: string;
+  is_featured: boolean;
+  short_description: string;
+  classes_count: number;
+  hours_content: number;
+  hours_practice: number;
+  hours_per_week: string;
+  instructor_role: string;
+  instructor_bio: string;
+  instructor_avatar: string;
+  author_id: string;
+  audience_list: string;
+  reviews_count: number;
+  unlock_strategy: string;
+}
+
+function describeError(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object' && 'message' in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === 'string') return message;
+  }
+  return 'Error desconocido';
+}
+
 @Component({
   selector: 'app-admin-course-form-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, CourseBasicInfoFormComponent, CourseLogisticsFormComponent, CourseStaffFormComponent, CourseModulesFormComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    CourseBasicInfoFormComponent,
+    CourseLogisticsFormComponent,
+    CourseStaffFormComponent,
+    CourseModulesFormComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-course-form-page.html',
 })
@@ -132,11 +183,14 @@ export class AdminCourseFormPage implements OnInit {
       this.loadCourse(this.courseId);
     } else {
       // Auto-generate slug for new courses
-      this.form.get('title')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((val) => {
-        if (val) {
-          this.form.get('slug')?.setValue(slugify(val), { emitEvent: false });
-        }
-      });
+      this.form
+        .get('title')
+        ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((val: string) => {
+          if (val) {
+            this.form.get('slug')?.setValue(slugify(val), { emitEvent: false });
+          }
+        });
     }
   }
 
@@ -149,8 +203,9 @@ export class AdminCourseFormPage implements OnInit {
     return '/' + url;
   }
 
-  async onFileChange(event: any) {
-    const file: File = event.target.files?.[0];
+  async onFileChange(event: Event) {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0];
     if (!file) return;
 
     this.saving = true;
@@ -160,45 +215,70 @@ export class AdminCourseFormPage implements OnInit {
       const publicUrl = await this.mediaService.uploadFile(file, 'courses');
       this.form.patchValue({ image_url: publicUrl });
       this.cdr.markForCheck(); // Update preview
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.logger.error('Error uploading image', error);
       this.notificationService.showError(
-        'Error al subir la imagen: ' + (error.message || error),
+        'Error al subir la imagen: ' + describeError(error),
       );
     } finally {
       this.saving = false;
       this.cdr.markForCheck(); // Ensure spinner stops
       // Reset input so same file can be selected again if needed
-      if (event.target) event.target.value = '';
+      if (input) input.value = '';
     }
   }
 
   loadCourse(id: string) {
     this.coursesService.getCourseById(id).subscribe({
-      next: (response: { data: any; error: any }) => {
+      next: (response: { data: Course | null; error: unknown }) => {
+        if (response.error) {
+          this.logger.error(`Error loading course ${id}`, response.error);
+          this.notificationService.showError(
+            `No se pudo cargar el curso: ${describeError(response.error)}`,
+          );
+          return;
+        }
         if (response.data) {
-          // Join audience_list array to string for the textarea
-          if (
-            response.data.audience_list &&
-            Array.isArray(response.data.audience_list)
-          ) {
-            response.data.audience_list =
-              response.data.audience_list.join('\n');
-          }
-          this.form.patchValue(response.data);
+          const audienceList = Array.isArray(response.data.audience_list)
+            ? response.data.audience_list.join('\n')
+            : response.data.audience_list;
+          this.form.patchValue({
+            ...response.data,
+            audience_list: audienceList ?? '',
+          });
+          this.cdr.markForCheck();
         }
       },
-      error: (err: any) => this.logger.error('Error loading course', err),
+      error: (err: unknown) => {
+        this.logger.error(`Error loading course ${id}`, err);
+        this.notificationService.showError(
+          `No se pudo cargar el curso: ${describeError(err)}`,
+        );
+      },
     });
 
     this.coursesService.getModulesByCourseId(id).subscribe({
-      next: (res: { data: any[]; error: any }) => {
-        if (res.data && res.data.length > 0) {
-          this.modulesFormArray.clear();
-          res.data.forEach((m: any) => this.addModule(m));
+      next: (res: { data: Module[]; error: unknown }) => {
+        if (res.error) {
+          // Do not wipe the form array if the request failed.
+          this.logger.error(`Error loading modules for course ${id}`, res.error);
+          this.notificationService.showError(
+            `No se pudieron cargar los módulos: ${describeError(res.error)}`,
+          );
+          return;
         }
+        this.modulesFormArray.clear();
+        for (const module of res.data ?? []) {
+          this.addModule(module);
+        }
+        this.cdr.markForCheck();
       },
-      error: (err: any) => this.logger.error('Error loading modules', err),
+      error: (err: unknown) => {
+        this.logger.error(`Error loading modules for course ${id}`, err);
+        this.notificationService.showError(
+          `No se pudieron cargar los módulos: ${describeError(err)}`,
+        );
+      },
     });
   }
 
@@ -245,8 +325,11 @@ export class AdminCourseFormPage implements OnInit {
     }
 
     this.saving = true;
-    const formValue = this.form.value;
+    const formValue = this.form.getRawValue() as CourseFormValue;
 
+    // Nullable DB columns accept null to clear previously stored values, while
+    // the domain entity types optional fields as undefined — this boundary cast
+    // keeps the payload explicit and typed.
     const courseData = {
       title: formValue.title,
       slug: formValue.slug,
@@ -279,55 +362,58 @@ export class AdminCourseFormPage implements OnInit {
         : null,
       reviews_count: formValue.reviews_count || 0,
       unlock_strategy: formValue.unlock_strategy || 'ALL_AT_ONCE',
-    };
+    } as unknown as Partial<Course>;
 
-    const modules = this.modulesFormArray.value;
+    const modules = (this.modulesFormArray.value as Partial<Module>[]) ?? [];
 
     this.logger.debug('Starting course save workflow', {
       isEditing: this.isEditing,
     });
 
     try {
-      let courseResult;
+      let courseResult: { data: Course | null; error: unknown };
       if (this.isEditing && this.courseId) {
         courseResult = await firstValueFrom(
-          this.coursesService.updateCourse(this.courseId, courseData)
+          this.coursesService.updateCourse(this.courseId, courseData),
         );
       } else {
         courseResult = await firstValueFrom(
-          this.coursesService.createCourse(courseData)
+          this.coursesService.createCourse(courseData),
         );
       }
 
-      if (courseResult?.error) {
-        throw new Error(
-          (courseResult.error as { message?: string })?.message || 'Error al guardar el curso',
-        );
+      if (courseResult.error || !courseResult.data) {
+        throw courseResult.error ?? new Error('Error al guardar el curso');
       }
 
-      const savedCourseId = courseResult?.data?.id || this.courseId;
+      // Persist the created course id immediately so a retry after a module
+      // sync failure updates the same row instead of creating a duplicate.
+      this.courseId = courseResult.data.id;
+      this.isEditing = true;
 
-      if (savedCourseId && modules && modules.length >= 0) {
-        try {
-          await firstValueFrom(
-            this.coursesService.saveModules(savedCourseId, modules)
-          );
-        } catch (modErr: unknown) {
-          this.logger.warn('Failed to sync modules', modErr);
-          this.notificationService.showError(
-            'El programa se guardó con éxito pero falló la sincronización de los Módulos. Esto puede deberse a que no has aplicado las migraciones de Base de Datos para el Temario.',
-          );
-        }
+      const modulesResult = await firstValueFrom(
+        this.coursesService.saveModules(this.courseId, modules),
+      );
+      if (modulesResult.error) {
+        this.logger.error(
+          `Failed to sync modules for course ${this.courseId}`,
+          modulesResult.error,
+        );
+        this.notificationService.showError(
+          'El programa se guardó, pero no se pudieron sincronizar los módulos. Revisá los datos e intentá guardar nuevamente.',
+        );
+        return;
       }
 
       this.notificationService.showSuccess(
         'Programa educativo guardado correctamente.',
       );
       this.router.navigate(['/admin/courses']);
-    } catch (err: any) {
+    } catch (err: unknown) {
       this.logger.error('Save workflow failed', err);
-      this.notificationService.showError('Error al guardar: ' + err.message);
-      alert('Error al guardar: ' + err.message); // Adding an alert as fallback so the user definitely sees the database error
+      this.notificationService.showError(
+        'Error al guardar: ' + describeError(err),
+      );
     } finally {
       this.saving = false;
       this.cdr.markForCheck();
@@ -340,7 +426,7 @@ export class AdminCourseFormPage implements OnInit {
         this.instructors.set(instructors);
         this.cdr.markForCheck();
       },
-      error: (err) => {
+      error: (err: unknown) => {
         this.logger.error('Error loading instructors', err);
       },
     });

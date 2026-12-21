@@ -52,8 +52,6 @@ export interface Course {
     reviews_count?: number;
 
     is_active?: boolean;
-    status?: 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'PUBLISHED';
-    admin_feedback?: string;
     preview_video_url?: string;
     author_id?: string;
     tenant_id?: string;

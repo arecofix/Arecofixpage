@@ -3,7 +3,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { SUPABASE_CLIENT } from '../di/supabase-token';
-import { DatabaseError } from '../errors/application.error';
 import { LoggerService } from './logger.service';
 import { TENANT_CONSTANTS } from '../constants/tenant.constants';
 import { assertUuid } from '../utils/uuid.utils';
@@ -121,39 +120,33 @@ export class TenantService {
   async resolveTenantByHostname(hostname: string): Promise<Tenant | null> {
     // console.debug(`Resolving tenant for hostname: ${hostname}`);
     try {
-      // TEMPORARY HOTFIX: Database contains duplicate 'arecofix' slugs and an empty 0000... tenant bound to custom_domain.
-      // Force the correct tenant ID for the main site to restore public functionality.
-      if (hostname === 'arecofix.com.ar' || hostname === 'www.arecofix.com.ar' || hostname === 'localhost') {
-        const { data: realData } = await this.supabase
-          .from('public_tenant_profile')
-          .select('*')
-          .eq('id', 'bba26ccd-59ce-471c-aac0-4c1f5513de3b')
-          .single();
-          
-        if (realData) {
-          this.setTenant(realData);
-          return realData;
-        }
-      }
-
       // 1. Buscamos primero si el negocio configuró un Custom Domain (Ej: mibau.com.ar)
       // 👇 EQUIVALENTE A POSTMAN (PETICIÓN GET):
       // GET https://<TU_SUPABASE_URL>/rest/v1/tenants?select=*&custom_domain=eq.<hostname>&is_active=eq.true
-      let { data, error } = await this.supabase
+      const { data: customDomainData, error: customDomainError } = await this.supabase
         .from('public_tenant_profile')
         .select('*')
         .eq('custom_domain', hostname)
         .eq('is_active', true)
         .maybeSingle();
 
-      if (error) {
-        this.logger.error(`Database error resolving custom domain: ${error.message}`, error);
+      let data = customDomainData;
+
+      if (customDomainError) {
+        this.logger.error(
+          `Database error resolving custom domain: ${customDomainError.message}`,
+          customDomainError,
+        );
         // Do not throw, allow fallback mechanism below to handle offline/missing credentials
-        
+
         // If it's a network error (offline), bail out immediately to prevent SSR timeouts
-        if (error.message?.includes('fetch failed') || error.message?.includes('Failed to fetch') || error.message?.includes('network')) {
-           this.logger.warn('Network error detected. Bailing out early to mock tenant.');
-           return this.loadMockTenant();
+        if (
+          customDomainError.message?.includes('fetch failed') ||
+          customDomainError.message?.includes('Failed to fetch') ||
+          customDomainError.message?.includes('network')
+        ) {
+          this.logger.warn('Network error detected. Bailing out early to mock tenant.');
+          return this.loadMockTenant();
         }
       }
 
@@ -343,6 +336,11 @@ export class TenantService {
       .select('*')
       .eq('id', tenantId)
       .maybeSingle();
+
+    if (error) {
+      this.logger.error(`Error fetching tenant by id ${tenantId}`, error);
+      return;
+    }
 
     if (data) {
       this.setTenant(data as Tenant);

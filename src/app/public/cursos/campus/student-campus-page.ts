@@ -21,6 +21,7 @@ import {
 } from '@app/core/services/courses.service';
 import { AuthService } from '@app/core/services/auth.service';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
+import { buildPostgrestOr } from '@app/core/utils/postgrest-filter.util';
 import { ToastService } from '@app/shared/services/toast.service';
 import { ModuleContent } from '@app/admin/courses/materials/admin-course-materials-page';
 import { EnrollmentStatusCalculator } from '@app/features/courses/domain/services/enrollment-status.calculator';
@@ -406,7 +407,10 @@ export class StudentCampusPage implements OnInit, OnDestroy {
       .in('status', ['confirmed', 'in_progress', 'completed']);
 
     if (email && userId) {
-      query = query.or(`email.ilike.${email},user_id.eq.${userId}`);
+      query = query.or(buildPostgrestOr([
+        { column: 'email', operator: 'ilike', value: email },
+        { column: 'user_id', operator: 'eq', value: userId },
+      ]));
     } else if (userId) {
       query = query.eq('user_id', userId);
     } else {

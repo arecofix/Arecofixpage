@@ -231,8 +231,14 @@ export function app(): express.Express {
         (prefix) => pathname === prefix || pathname.startsWith(prefix + '/')
       );
 
+    const isAcademyDynamicRoute = pathname === '/academy' || pathname.startsWith('/academy/');
+
     if (isPrivateRoute) {
       res.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+    } else if (isAcademyDynamicRoute) {
+      // El catálogo y la ficha de cursos se editan en caliente desde el admin:
+      // el HTML SSR no debe quedar cacheado en CDN/browser con datos viejos.
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=0, must-revalidate');
     } else if (isBot) {
       // Bots: keep link previews fresh but allow a short CDN cache.
       res.set('Cache-Control', 'public, max-age=300, s-maxage=600');

@@ -19,6 +19,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
   Observable,
   catchError,
+  debounceTime,
   filter,
   forkJoin,
   map,
@@ -101,6 +102,9 @@ export class CursosComponent implements OnInit, OnDestroy {
 
   private readonly bodyClasses = ['academy-catalog-page', 'academy-filters-open'] as const;
   private releasePending: (() => void) | null = null;
+  private catalogRequestId = 0;
+  private lastFocusRefreshAt = 0;
+  private catalogPollingTimer: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
     this.setSEO();
@@ -111,11 +115,16 @@ export class CursosComponent implements OnInit, OnDestroy {
 
     this.observeBreakpoints();
     this.releasePending = this.pendingTasks?.add() ?? null;
+    this.observeCourseChanges();
     this.resolveTenantAndLoad();
   }
 
   ngOnDestroy(): void {
     this.releasePendingTask();
+    if (this.catalogPollingTimer) {
+      clearInterval(this.catalogPollingTimer);
+      this.catalogPollingTimer = null;
+    }
     if (isPlatformBrowser(this.platformId)) {
       for (const className of this.bodyClasses) {
         document.body.classList.remove(className);
@@ -128,6 +137,48 @@ export class CursosComponent implements OnInit, OnDestroy {
     if (this.filtersSheetOpen()) {
       this.closeFiltersSheet();
     }
+  }
+
+  /** Al volver a la pestaña/ventana, refresca el catálogo por si Realtime no llegó. */
+  @HostListener('document:visibilitychange')
+  onDocumentVisibilityChange(): void {
+    if (isPlatformBrowser(this.platformId) && document.visibilityState === 'visible') {
+      this.refreshCatalogOnFocus();
+    }
+  }
+
+  @HostListener('window:focus')
+  onWindowFocus(): void {
+    this.refreshCatalogOnFocus();
+  }
+
+  private refreshCatalogOnFocus(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const now = Date.now();
+    if (now - this.lastFocusRefreshAt < 1500) return;
+    this.lastFocusRefreshAt = now;
+    this.loadCatalog(true);
+  }
+
+  /**
+   * Escucha cambios de cursos por Realtime y por BroadcastChannel (admin en
+   * otra pestaña). Al desuscribirse (ngOnDestroy vía takeUntilDestroyed) el
+   * servicio cierra el canal con supabase.removeChannel().
+   */
+  private observeCourseChanges(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.coursesService
+      .watchCourseChanges()
+      .pipe(debounceTime(150), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadCatalog(true));
+
+    // Respaldo eventual: cubre Realtime caído, publicación sin `courses` o
+    // cambios que RLS oculta al rol anónimo (p. ej. despublicar un curso).
+    this.catalogPollingTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        this.loadCatalog(true);
+      }
+    }, 60_000);
   }
 
   /* ------------------------------------------------------------------------
@@ -160,10 +211,11 @@ export class CursosComponent implements OnInit, OnDestroy {
       });
   }
 
-  private loadCatalog(): void {
-    this.vm.setLoading(true);
+  private loadCatalog(silent = false): void {
+    const requestId = ++this.catalogRequestId;
+    if (!silent) this.vm.setLoading(true);
 
-    const courses$ = this.coursesService.getCourses().pipe(
+    const courses$ = this.coursesService.getCourses({ fresh: true }).pipe(
       take(1),
       timeout(3500),
       catchError(() => of({ data: [] as Course[], error: 'timeout' as unknown })),
@@ -179,21 +231,34 @@ export class CursosComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ courses, materials }) => {
+          // Si ya hay una carga más nueva en curso, descartar esta respuesta.
+          if (requestId !== this.catalogRequestId) return;
+
           if (courses.error) {
-            this.vm.setError(
-              'No pudimos cargar las capacitaciones. Revisá tu conexión o intentá nuevamente.',
-            );
-            this.vm.setMaterials([]);
+            // Un refresco silencioso nunca debe vaciar el catálogo ya visible.
+            if (!silent) {
+              this.vm.setError(
+                'No pudimos cargar las capacitaciones. Revisá tu conexión o intentá nuevamente.',
+              );
+              this.vm.setMaterials([]);
+            }
           } else {
-            this.vm.setCourses(courses.data ?? []);
+            if (silent) {
+              this.vm.replaceCourses(courses.data ?? []);
+            } else {
+              this.vm.setCourses(courses.data ?? []);
+            }
             this.vm.setMaterials(materials);
           }
           this.releasePendingTask();
         },
         error: () => {
-          this.vm.setError(
-            'No pudimos cargar las capacitaciones. Revisá tu conexión o intentá nuevamente.',
-          );
+          if (requestId !== this.catalogRequestId) return;
+          if (!silent) {
+            this.vm.setError(
+              'No pudimos cargar las capacitaciones. Revisá tu conexión o intentá nuevamente.',
+            );
+          }
           this.releasePendingTask();
         },
       });

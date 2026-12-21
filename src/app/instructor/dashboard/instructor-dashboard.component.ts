@@ -11,6 +11,7 @@ import { RouterModule } from '@angular/router';
 import { CourseRepository } from '@app/features/courses/domain/repositories/course.repository';
 import { Course } from '@app/features/courses/domain/entities/course.entity';
 import { AuthService } from '@app/core/services/auth.service';
+import { LoggerService } from '@app/core/services/logger.service';
 
 @Component({
   selector: 'app-instructor-dashboard',
@@ -114,30 +115,19 @@ import { AuthService } from '@app/core/services/auth.service';
                   <div class="absolute top-4 left-4 z-20">
                     <span
                       class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold shadow-lg backdrop-blur text-white"
-                      [ngClass]="{
-                        'bg-yellow-500/90': course.status === 'PENDING',
-                        'bg-emerald-500/90':
-                          course.status === 'APPROVED' ||
-                          course.status === 'PUBLISHED',
-                        'bg-rose-500/90': course.status === 'REJECTED',
-                        'bg-slate-800/90':
-                          course.status === 'DRAFT' || !course.status,
-                      }"
+                      [ngClass]="
+                        course.is_active
+                          ? 'bg-emerald-500/90'
+                          : 'bg-yellow-500/90'
+                      "
                     >
-                      @if (course.status === 'PENDING') {
-                        <i class="fas fa-clock mr-1.5"></i> Pendiente
-                      } @else if (
-                        course.status === 'APPROVED' ||
-                        course.status === 'PUBLISHED'
-                      ) {
+                      @if (course.is_active) {
                         <div
                           class="w-1.5 h-1.5 rounded-full bg-white animate-pulse mr-1.5"
                         ></div>
                         Público
-                      } @else if (course.status === 'REJECTED') {
-                        <i class="fas fa-ban mr-1.5"></i> Rechazado
                       } @else {
-                        <i class="fas fa-pen-ruler mr-1.5"></i> Borrador
+                        <i class="fas fa-clock mr-1.5"></i> Sin publicar
                       }
                     </span>
                   </div>
@@ -155,20 +145,6 @@ import { AuthService } from '@app/core/services/auth.service';
 
                 <!-- Action Bar -->
                 <div class="p-5 flex-grow flex flex-col justify-end">
-                  @if (course.status === 'REJECTED' && course.admin_feedback) {
-                    <div
-                      class="mb-4 p-3 bg-rose-50 dark:bg-rose-900/20 rounded-xl border border-rose-100 dark:border-rose-800/30"
-                    >
-                      <p class="text-sm text-rose-800 dark:text-rose-300">
-                        <span class="font-bold"
-                          ><i class="fas fa-circle-exclamation mr-1"></i>
-                          Feedback:</span
-                        >
-                        {{ course.admin_feedback }}
-                      </p>
-                    </div>
-                  }
-
                   <div class="flex justify-end gap-2 mt-auto">
                     <a
                       [routerLink]="['/instructor/students', course.id]"
@@ -237,6 +213,7 @@ import { AuthService } from '@app/core/services/auth.service';
 export class InstructorDashboardComponent implements OnInit {
   private courseRepo = inject(CourseRepository);
   private authService = inject(AuthService);
+  private logger = inject(LoggerService);
 
   myCourses = signal<Course[]>([]);
   loading = signal(true);
@@ -262,11 +239,11 @@ export class InstructorDashboardComponent implements OnInit {
     }
 
     try {
-      const allCourses = await this.courseRepo.getAll();
+      const allCourses = await this.courseRepo.getAll({ includeInactive: true });
       const mine = allCourses.filter((c) => c.author_id === user.id);
       this.myCourses.set(mine);
     } catch (e) {
-      console.error(e);
+      this.logger.error('Error loading instructor courses', e);
     } finally {
       this.loading.set(false);
     }

@@ -1,7 +1,8 @@
-import { Injectable, inject } from '@angular/core';
-import { from, Observable, of, forkJoin } from 'rxjs';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { from, Observable, of, forkJoin, Subject } from 'rxjs';
 import { map, catchError, switchMap } from 'rxjs/operators';
-import { 
+import {
   Course, 
   CourseModule, 
   StudentEnrollment, 
@@ -16,8 +17,23 @@ import { TenantService } from './tenant.service';
 import { SupabaseService } from './supabase.service';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
 import { TENANT_CONSTANTS } from '@app/core/constants/tenant.constants';
+import { environment } from '@env/environment';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import {
+    buildPostgrestContainsPattern,
+    buildPostgrestOr,
+} from '@app/core/utils/postgrest-filter.util';
 
 export type { Course, CourseModule as Module, StudentEnrollment, CourseModuleContent, CourseExamQuestion, CourseExamSubmission, EnrollmentStatus };
+
+export interface CourseChangeEvent {
+    type: 'INSERT' | 'UPDATE' | 'DELETE';
+    courseId: string;
+    source: 'realtime' | 'broadcast' | 'local';
+    course?: Partial<Course>;
+}
+
+const COURSE_BROADCAST_CHANNEL = 'arecofix:courses';
 
 @Injectable({
     providedIn: 'root'
@@ -28,9 +44,35 @@ export class CoursesService {
     private tenantService = inject(TenantService);
     private supabaseService = inject(SupabaseService);
     private supabase = inject(SUPABASE_CLIENT);
+    private platformId = inject(PLATFORM_ID);
 
-    getCourses(): Observable<{ data: Course[], error: unknown }> {
-        return from(this.repository.getAll()).pipe(
+    private readonly courseChangesSubject = new Subject<CourseChangeEvent>();
+    private realtimeChannel: RealtimeChannel | null = null;
+    private broadcastChannel: BroadcastChannel | null = null;
+    private courseWatchers = 0;
+
+    /**
+     * Emite cuando un curso cambia por Realtime (UPDATE/INSERT/DELETE), por
+     * BroadcastChannel (mutaciones del admin en otra pestaña del mismo navegador)
+     * o por una mutación local de este servicio.
+     */
+    watchCourseChanges(): Observable<CourseChangeEvent> {
+        return new Observable<CourseChangeEvent>((subscriber) => {
+            this.acquireCourseWatchers();
+            const subscription = this.courseChangesSubject.subscribe(subscriber);
+            return () => {
+                subscription.unsubscribe();
+                this.releaseCourseWatchers();
+            };
+        });
+    }
+
+    /** Fuerza un GET fresco de cursos evitando la caché HTTP en memoria de 60s. */
+    getCourses(options: { fresh?: boolean; includeInactive?: boolean } = {}): Observable<{ data: Course[], error: unknown }> {
+        if (options.fresh !== false) {
+            this.supabaseService.clearCacheForTable('courses');
+        }
+        return from(this.repository.getAll({ includeInactive: options.includeInactive })).pipe(
             map(data => ({ data, error: null })),
             catchError(error => {
                 this.logger.error('Failed to fetch courses', error);
@@ -40,6 +82,7 @@ export class CoursesService {
     }
 
     getCourseBySlug(slug: string): Observable<{ data: Course | null, error: unknown }> {
+        this.supabaseService.clearCacheForTable('courses');
         return from(this.repository.getBySlug(slug)).pipe(
             map(data => ({ data, error: null })),
             catchError(error => {
@@ -50,6 +93,7 @@ export class CoursesService {
     }
 
     getCourseById(id: string): Observable<{ data: Course | null, error: unknown }> {
+        this.supabaseService.clearCacheForTable('courses');
         return from(this.repository.getById(id)).pipe(
             map(data => ({ data, error: null })),
             catchError(error => {
@@ -62,7 +106,10 @@ export class CoursesService {
     createCourse(course: Partial<Course>): Observable<{ data: Course | null, error: unknown }> {
         this.logger.debug('Creating new course', course);
         return from(this.repository.create(course)).pipe(
-            map(data => ({ data, error: null })),
+            map(data => {
+                this.publishCourseChange({ type: 'INSERT', courseId: data.id, source: 'local', course: data });
+                return { data, error: null };
+            }),
             catchError(error => {
                 this.logger.error('Failed to create course', error);
                 return of({ data: null, error });
@@ -73,7 +120,10 @@ export class CoursesService {
     updateCourse(id: string, course: Partial<Course>): Observable<{ data: Course | null, error: unknown }> {
         this.logger.debug(`Updating course: ${id}`, course);
         return from(this.repository.update(id, course)).pipe(
-            map(data => ({ data, error: null })),
+            map(data => {
+                this.publishCourseChange({ type: 'UPDATE', courseId: id, source: 'local', course: data });
+                return { data, error: null };
+            }),
             catchError(error => {
                 this.logger.error(`Failed to update course: ${id}`, error);
                 return of({ data: null, error });
@@ -84,12 +134,142 @@ export class CoursesService {
     deleteCourse(id: string): Observable<{ error: unknown }> {
         this.logger.debug(`Deleting course: ${id}`);
         return from(this.repository.delete(id)).pipe(
-            map(() => ({ error: null })),
+            map(() => {
+                this.publishCourseChange({ type: 'DELETE', courseId: id, source: 'local' });
+                return { error: null };
+            }),
             catchError(error => {
                 this.logger.error(`Failed to delete course: ${id}`, error);
                 return of({ error });
             })
         );
+    }
+
+    // --- Realtime / invalidación de caché ---
+
+    private acquireCourseWatchers(): void {
+        this.courseWatchers += 1;
+        if (this.courseWatchers > 1) return;
+        this.openBroadcastChannel();
+        this.openRealtimeChannel();
+    }
+
+    private releaseCourseWatchers(): void {
+        this.courseWatchers = Math.max(0, this.courseWatchers - 1);
+        if (this.courseWatchers > 0) return;
+        this.closeRealtimeChannel();
+        this.closeBroadcastChannel();
+    }
+
+    private openRealtimeChannel(): void {
+        if (!isPlatformBrowser(this.platformId) || environment.enableRealtime === false) return;
+        if (this.realtimeChannel) return;
+
+        const tenantId = this.tenantService.getTenantId();
+        const scoped = !!tenantId && tenantId !== TENANT_CONSTANTS.FALLBACK_ID;
+        const channelName = `public:courses:${scoped ? tenantId : 'all'}`;
+
+        try {
+            // Sin filtro server-side: los filtros por columnas no-PK impiden
+            // recibir DELETE (old solo trae la PK). RLS ya limita las filas y el
+            // tenant se valida en el handler.
+            const channel = this.supabase
+                .channel(channelName)
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'courses',
+                    },
+                    (payload) => {
+                        const p = payload as unknown as {
+                            eventType?: string;
+                            new?: Partial<Course>;
+                            old?: Partial<Course>;
+                        };
+                        const row = p.eventType === 'DELETE' ? p.old : p.new;
+                        if (p.eventType !== 'DELETE' && scoped && row?.tenant_id && row.tenant_id !== tenantId) return;
+                        const type = (p.eventType ?? 'UPDATE') as CourseChangeEvent['type'];
+                        this.courseChangesSubject.next({
+                            type,
+                            courseId: row?.id ?? '',
+                            source: 'realtime',
+                            course: type === 'DELETE' ? undefined : (p.new as Partial<Course>),
+                        });
+                    },
+                );
+
+            this.realtimeChannel = channel;
+            channel.subscribe((status, err) => {
+                if (status === 'SUBSCRIBED') {
+                    this.logger.info(`[CoursesRealtime] Subscribed to ${channelName}`);
+                } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                    this.logger.warn(`[CoursesRealtime] ${status} on ${channelName}`, err);
+                }
+            });
+        } catch (error) {
+            this.realtimeChannel = null;
+            this.logger.warn('[CoursesRealtime] Could not open channel', error);
+        }
+    }
+
+    private closeRealtimeChannel(): void {
+        const channel = this.realtimeChannel;
+        this.realtimeChannel = null;
+        if (!channel) return;
+        try {
+            void this.supabase.removeChannel(channel);
+        } catch {
+            // El cliente pudo haber sido destruido durante el teardown.
+        }
+    }
+
+    private openBroadcastChannel(): void {
+        if (!isPlatformBrowser(this.platformId) || typeof BroadcastChannel === 'undefined') return;
+        if (this.broadcastChannel) return;
+        try {
+            const channel = new BroadcastChannel(COURSE_BROADCAST_CHANNEL);
+            channel.onmessage = (event: MessageEvent) => {
+                const data = event.data as { type?: string; courseId?: string } | null;
+                if (!data || data.type !== 'courses:changed') return;
+                this.courseChangesSubject.next({
+                    type: 'UPDATE',
+                    courseId: data.courseId ?? '',
+                    source: 'broadcast',
+                });
+            };
+            this.broadcastChannel = channel;
+        } catch {
+            this.broadcastChannel = null;
+        }
+    }
+
+    private closeBroadcastChannel(): void {
+        const channel = this.broadcastChannel;
+        this.broadcastChannel = null;
+        if (!channel) return;
+        try {
+            channel.close();
+        } catch {
+            // Ignorar errores de cierre.
+        }
+    }
+
+    private publishCourseChange(event: CourseChangeEvent): void {
+        this.supabaseService.clearCacheForTable('courses');
+        this.courseChangesSubject.next(event);
+
+        // Avisa a otras pestañas del mismo navegador aunque Realtime no esté
+        // configurado en la publicación supabase_realtime o falle el socket.
+        if (!isPlatformBrowser(this.platformId) || typeof BroadcastChannel === 'undefined') return;
+        try {
+            const sender = this.broadcastChannel ?? new BroadcastChannel(COURSE_BROADCAST_CHANNEL);
+            sender.postMessage({ type: 'courses:changed', courseId: event.courseId });
+            if (sender !== this.broadcastChannel) sender.close();
+        } catch {
+            // BroadcastChannel puede no estar disponible en contextos restringidos.
+        }
     }
 
     // --- Modules ---
@@ -174,28 +354,30 @@ export class CoursesService {
             const result = await this.repository.enrollStudent(enrollment);
 
             // 2. Secondary notification to contact_messages
-            try {
-                await this.supabase.from('contact_messages').insert({
-                    name: data.full_name,
-                    email: trimmedEmail,
-                    phone: data.phone || '',
-                    subject: 'Nueva Inscripción a Curso',
-                    message: `Se ha registrado una nueva inscripción.\nCurso: ${data.course_title || 'N/A'}\nEmail: ${trimmedEmail}\nTel: ${data.phone || ''}`,
-                    is_read: false,
-                    tenant_id: this.tenantService.getTenantId()
-                });
-                
-                // 3. Admin notification
-                await this.supabase.from('admin_notifications').insert({
-                    title: '🎓 Nueva Inscripción a Curso',
-                    message: `${data.full_name} se ha inscripto al curso de ${data.course_title || 'N/A'}.`,
-                    type: 'info',
-                    source: 'academy',
-                    is_read: false,
-                    tenant_id: this.tenantService.getTenantId()
-                });
-            } catch (msgErr) {
-                this.logger.error('Failed to create secondary notification for enrollment', msgErr);
+            const contactResult = await this.supabase.from('contact_messages').insert({
+                name: data.full_name,
+                email: trimmedEmail,
+                phone: data.phone || '',
+                subject: 'Nueva Inscripción a Curso',
+                message: `Se ha registrado una nueva inscripción.\nCurso: ${data.course_title || 'N/A'}\nEmail: ${trimmedEmail}\nTel: ${data.phone || ''}`,
+                is_read: false,
+                tenant_id: this.tenantService.getTenantId()
+            });
+            if (contactResult.error) {
+                this.logger.warn('Failed to create contact_messages notification for enrollment', contactResult.error);
+            }
+
+            // 3. Admin notification (best-effort: depends on view/trigger permissions)
+            const adminResult = await this.supabase.from('admin_notifications').insert({
+                title: '🎓 Nueva Inscripción a Curso',
+                message: `${data.full_name} se ha inscripto al curso de ${data.course_title || 'N/A'}.`,
+                type: 'info',
+                source: 'academy',
+                is_read: false,
+                tenant_id: this.tenantService.getTenantId()
+            });
+            if (adminResult.error) {
+                this.logger.warn('Failed to create admin_notifications entry for enrollment', adminResult.error);
             }
 
             this.supabaseService.clearCacheForTable('course_enrollments');
@@ -232,7 +414,10 @@ export class CoursesService {
         .order('created_at', { ascending: false });
 
         if (trimmedEmail && userId) {
-            query = query.or(`email.ilike.${trimmedEmail},user_id.eq.${userId}`);
+            query = query.or(buildPostgrestOr([
+                { column: 'email', operator: 'ilike', value: trimmedEmail },
+                { column: 'user_id', operator: 'eq', value: userId },
+            ]));
         } else if (userId) {
             query = query.eq('user_id', userId);
         } else if (trimmedEmail) {
@@ -267,7 +452,12 @@ export class CoursesService {
         }
 
         if (trimmed) {
-            dbQuery = dbQuery.or(`email.ilike.%${trimmed}%,first_name.ilike.%${trimmed}%,last_name.ilike.%${trimmed}%`);
+            const pattern = buildPostgrestContainsPattern(trimmed);
+            dbQuery = dbQuery.or(buildPostgrestOr([
+                { column: 'email', operator: 'ilike', value: pattern },
+                { column: 'first_name', operator: 'ilike', value: pattern },
+                { column: 'last_name', operator: 'ilike', value: pattern },
+            ]));
         }
 
         return from(dbQuery).pipe(
@@ -295,7 +485,10 @@ export class CoursesService {
             .in('status', ['confirmed', 'in_progress', 'completed']);
 
         if (trimmedEmail && userId) {
-            query = query.or(`email.ilike.${trimmedEmail},user_id.eq.${userId}`);
+            query = query.or(buildPostgrestOr([
+                { column: 'email', operator: 'ilike', value: trimmedEmail },
+                { column: 'user_id', operator: 'eq', value: userId },
+            ]));
         } else if (userId) {
             query = query.eq('user_id', userId);
         } else if (trimmedEmail) {
@@ -331,7 +524,10 @@ export class CoursesService {
                 .eq('course_id', courseId);
 
             if (trimmedEmail && userId) {
-                query = query.or(`email.ilike.${trimmedEmail},user_id.eq.${userId}`);
+                query = query.or(buildPostgrestOr([
+                    { column: 'email', operator: 'ilike', value: trimmedEmail },
+                    { column: 'user_id', operator: 'eq', value: userId },
+                ]));
             } else if (userId) {
                 query = query.eq('user_id', userId);
             } else {
@@ -358,8 +554,13 @@ export class CoursesService {
                     .select()
                     .single();
 
+                if (updateErr) {
+                    this.logger.error('Failed to update existing enrollment', updateErr);
+                    return { data: null, error: updateErr };
+                }
+
                 this.supabaseService.clearCacheForTable('course_enrollments');
-                return { data: updated as StudentEnrollment, error: updateErr };
+                return { data: updated as StudentEnrollment, error: null };
             }
 
             // Insert new enrollment
@@ -461,13 +662,16 @@ export class CoursesService {
                     this.getModuleContents(mod.id)
                 );
                 return forkJoin(contentRequests).pipe(
-                    map(allContents => ({
-                        data: modules.map((mod, i) => ({
-                            ...mod,
-                            contents: (allContents[i]?.data || []) as CourseModuleContent[]
-                        })),
-                        error: null
-                    })),
+                    map(allContents => {
+                        const firstError = allContents.find((res) => res.error)?.error ?? null;
+                        return {
+                            data: modules.map((mod, i) => ({
+                                ...mod,
+                                contents: (allContents[i]?.data || []) as CourseModuleContent[]
+                            })),
+                            error: firstError
+                        };
+                    }),
                     catchError(err => {
                         this.logger.error(`Failed to load module contents for course: ${courseId}`, err);
                         return of({ data: modules.map(m => ({ ...m, contents: [] as CourseModuleContent[] })), error: err });
@@ -500,21 +704,24 @@ export class CoursesService {
             content_id: contentId,
             tenant_id: tenantId
         }));
-        
-        return from(
-            this.supabase
+
+        return from((async (): Promise<CourseExamQuestion[]> => {
+            const { error: deleteError } = await this.supabase
                 .from('course_exam_questions')
                 .delete()
-                .eq('content_id', contentId)
-                .then(async () => {
-                    if (payload.length === 0) return { data: [], error: null };
-                    return this.supabase
-                        .from('course_exam_questions')
-                        .insert(payload)
-                        .select();
-                })
-        ).pipe(
-            map(res => ({ data: (res.data || []) as CourseExamQuestion[], error: res.error })),
+                .eq('content_id', contentId);
+            if (deleteError) throw deleteError;
+
+            if (payload.length === 0) return [];
+
+            const { data, error } = await this.supabase
+                .from('course_exam_questions')
+                .insert(payload)
+                .select();
+            if (error) throw error;
+            return (data || []) as CourseExamQuestion[];
+        })()).pipe(
+            map(data => ({ data, error: null })),
             catchError(error => {
                 this.logger.error(`Failed to save exam questions for content: ${contentId}`, error);
                 return of({ data: [], error });
@@ -540,12 +747,15 @@ export class CoursesService {
 
     getCourseProgress(courseId: string, email?: string): Observable<{ data: { progress: number, completed_contents: string[], certificate_id?: string } | null, error: unknown }> {
         const trimmedEmail = (email || '').trim().toLowerCase();
-        return from(
-            this.supabase
-                .from('course_progress')
-                .select('content_id')
-                .eq('course_id', courseId)
-        ).pipe(
+        let progressQuery = this.supabase
+            .from('course_progress')
+            .select('content_id')
+            .eq('course_id', courseId);
+        if (trimmedEmail) {
+            progressQuery = progressQuery.eq('email', trimmedEmail);
+        }
+
+        return from(progressQuery).pipe(
             map(res => {
                 if (res.error) return { data: null, error: res.error };
                 return {
@@ -571,6 +781,9 @@ export class CoursesService {
 
                 return from(certQuery.maybeSingle()).pipe(
                     map(certRes => {
+                        if (certRes.error) {
+                            return { data: null, error: certRes.error };
+                        }
                         if (certRes.data) {
                             result.data!.certificate_id = certRes.data.id;
                             result.data!.progress = 100;

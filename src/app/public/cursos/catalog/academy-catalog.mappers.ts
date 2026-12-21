@@ -97,7 +97,7 @@ export interface CatalogFacets {
   priceCeiling: number;
 }
 
-export type CourseBadgeKind = 'level' | 'bestseller' | 'featured' | 'new';
+export type CourseBadgeKind = 'level' | 'featured' | 'new';
 
 export interface CourseBadge {
   kind: CourseBadgeKind;
@@ -138,10 +138,10 @@ export interface CatalogCourse {
   imageAlt: string;
   badges: CourseBadge[];
   socialProof: CatalogSocialProof | null;
-  isBestseller: boolean;
   isFeatured: boolean;
   isNew: boolean;
-  popularityRank: number;
+  /** Orden real derivado de datos editables (destacado + fecha de creación). */
+  sortRank: number;
   /** Texto normalizado (sin diacríticos, minúsculas) para búsqueda libre y facetas. */
   searchText: string;
 }
@@ -220,100 +220,8 @@ export const ACADEMY_PRESS: readonly CatalogPressMention[] = [
   },
 ];
 
-/** Slugs curados con acentos/ortografía corregida en presentación (sin tocar la DB). */
-const TITLE_OVERRIDES: Readonly<Record<string, string>> = {
-  'hacking-etico': 'Hacking Ético',
-  'diagnostico-de-fallas-en-iphone-nivel-basico-intermedio':
-    'Diagnóstico de fallas en iPhone: nivel básico e intermedio',
-  'Curso-de-impresión-3D': 'Curso de Impresión 3D',
-  'excel-avanzado': 'Curso de Excel Avanzado',
-  'Ingles-Basico': 'Curso de Inglés Básico',
-  'Excel-Basico': 'Curso Básico de Excel: fundamentos y gestión ofimática',
-  'Cámaras_seguridad': 'Instalación de Cámaras de Seguridad',
-  'Reparacion-ecu': 'Diagnóstico y reparación de electricidad automotriz',
-  'Curso_armado_cv': 'Reparación de Televisores',
-  'Electricista-profesional': 'Electricidad domiciliaria',
-  'reparacion-celulares-basico': 'Reparación de Celulares: especialista en Android',
-  'curso-angular': 'Desarrollo web en Angular',
-  programacion: 'Programación en Python',
-  Trading: 'Trading y Criptomonedas',
-};
-
-/** Resúmenes curados y consistentes (1–2 líneas, voseo, sin texto residual). */
-const SUMMARY_BY_SLUG: Readonly<Record<string, string>> = {
-  'hacking-etico':
-    'Auditoría de redes, ingeniería social y hacking ético con buenas prácticas de sombrero blanco. Formación 100% virtual.',
-  'carrera-completa-experto-en-reparacion-de-celulares-y-tablets':
-    'Recorrido completo en reparación de celulares y tablets: diagnóstico, hardware, microsoldadura y software, con práctica de taller.',
-  'curso-de-gestor-del-automotor':
-    'Aprendé a gestionar transferencias de autos y motos en la DNRPA: Formulario 08, informes de dominio y trámites digitales.',
-  'diagnostico-de-fallas-en-iphone-nivel-basico-intermedio':
-    'Diagnóstico y reparación de placas de iPhone a nivel componente, con método de taller y práctica supervisada.',
-  iphone: 'Montaje y desmontaje de periféricos de iPhone: pantallas, baterías y módulos, con técnica precisa y cuidado del equipo.',
-  'Curso-de-impresión-3D':
-    'Diseñá, laminá e imprimí piezas en 3D para prototipado, repuestos y productos personalizados con salida comercial.',
-  'excel-avanzado':
-    'Excel avanzado para trabajar con datos: tablas dinámicas, funciones, automatización y gestión de información.',
-  'curso-angular':
-    'Desarrollo de aplicaciones web con Angular: componentes, ruteo, servicios y buenas prácticas de un framework de Google.',
-  'herramientas-digitales-para-emprendedores':
-    'Organizá y automatizá tu emprendimiento con herramientas digitales para ventas, tareas y gestión diaria.',
-  programacion:
-    'Programación en Python desde tus primeros pasos: lógica, estructuras, funciones y práctica con ejercicios reales.',
-  Matematica:
-    'Taller de nivelación y apoyo matemático para afianzar conceptos y acompañar tus estudios.',
-  'Ingles-Basico':
-    'Inglés básico aplicado a la comunicación diaria y técnica: gramática, vocabulario y práctica oral.',
-  'Excel-Basico':
-    'Excel básico desde cero: planillas, fórmulas, formatos y organización de datos para el trabajo y la oficina.',
-  'Software-gsm':
-    'Reparación de software móvil: flasheo, actualización, recuperación de firmware y puesta a punto de equipos.',
-  'Reparacion-ecu':
-    'Diagnóstico y reparación de electricidad y electrónica automotriz: sistemas de inyección, sensores y ECUs.',
-  'Cámaras_seguridad':
-    'Diseño e instalación de sistemas de videovigilancia: cámaras, configuración remota y mantenimiento.',
-  Trading:
-    'Educación financiera para operar con criterio: análisis de datos, gestión de riesgo y operatoria en bolsa y cripto.',
-  'Curso_armado_cv':
-    'Diagnóstico y reparación de televisores Smart TV: fuente, placa principal y solución de fallas frecuentes.',
-  'Electricista-profesional':
-    'Electricidad domiciliaria con foco en seguridad, normativa y trabajo autónomo. Formación práctica para instalaciones en viviendas.',
-  'reparacion-celulares-basico':
-    'Curso completo desde cero: diagnóstico, cambio de componentes y software para reparar celulares y armar tu propio negocio.',
-};
-
-/** Prioridad editorial para el orden “Más populares” (desempata el catálogo real). */
-const POPULARITY_PRIORITY: Readonly<Record<string, number>> = {
-  'carrera-completa-experto-en-reparacion-de-celulares-y-tablets': 100,
-  'reparacion-celulares-basico': 95,
-  'Software-gsm': 90,
-  'diagnostico-de-fallas-en-iphone-nivel-basico-intermedio': 85,
-  iphone: 80,
-  'Electricista-profesional': 75,
-  programacion: 70,
-  'curso-angular': 65,
-  'Reparacion-ecu': 60,
-  'Excel-Basico': 55,
-  'excel-avanzado': 50,
-  'Cámaras_seguridad': 45,
-  'Curso_armado_cv': 40,
-  'Ingles-Basico': 35,
-  'Curso-de-impresión-3D': 30,
-  'hacking-etico': 25,
-  'curso-de-gestor-del-automotor': 20,
-  'herramientas-digitales-para-emprendedores': 18,
-  Trading: 15,
-  Matematica: 10,
-};
-
-const CARRERA_SLUG = 'carrera-completa-experto-en-reparacion-de-celulares-y-tablets';
-const CURATED_FEATURED_KEYS = new Set<string>([
-  'programacion',
-  'curso-angular',
-  'Electricista-profesional',
-  'reparacion-celulares-basico',
-]);
 const NEW_COURSE_WINDOW_MS = 45 * 24 * 60 * 60 * 1000;
+const REVIEW_SUMMARY_TITLE = /^carrera completa/i;
 
 /* --------------------------------------------------------------------------
    Helpers de texto y formato
@@ -351,60 +259,16 @@ function capitalizeFirst(value: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Correcciones ortográficas acotadas para títulos y textos heredados de la DB. */
-function applyBasicSpelling(value: string): string {
-  const replacements: ReadonlyArray<readonly [RegExp, string]> = [
-    [/\bEtico\b/g, 'Ético'],
-    [/\betico\b/g, 'ético'],
-    [/\bIngles\b/g, 'Inglés'],
-    [/\bingles\b/g, 'inglés'],
-    [/\bBasico\b/g, 'Básico'],
-    [/\bbasico\b/g, 'básico'],
-    [/\bReparacion\b/g, 'Reparación'],
-    [/\breparacion\b/g, 'reparación'],
-    [/\bDiagnostico\b/g, 'Diagnóstico'],
-    [/\bdiagnostico\b/g, 'diagnóstico'],
-    [/\bImpresion\b/g, 'Impresión'],
-    [/\bimpresion\b/g, 'impresión'],
-    [/\bProgramacion\b/g, 'Programación'],
-    [/\bprogramacion\b/g, 'programación'],
-    [/\bElectronica\b/g, 'Electrónica'],
-    [/\belectronica\b/g, 'electrónica'],
-    [/\bTecnicos\b/g, 'Técnicos'],
-    [/\btecnicos\b/g, 'técnicos'],
-    [/\bTecnico\b/g, 'Técnico'],
-    [/\btecnico\b/g, 'técnico'],
-    [/\bTecnica\b/g, 'Técnica'],
-    [/\btecnica\b/g, 'técnica'],
-    [/\bPractica\b/g, 'Práctica'],
-    [/\bpractica\b/g, 'práctica'],
-    [/\bCertificacion\b/g, 'Certificación'],
-    [/\bcertificacion\b/g, 'certificación'],
-    [/\bCapacitacion\b/g, 'Capacitación'],
-    [/\bcapacitacion\b/g, 'capacitación'],
-    [/\bFormacion\b/g, 'Formación'],
-    [/\bformacion\b/g, 'formación'],
-    [/\bMatematicos\b/g, 'Matemáticos'],
-    [/\bmatematicos\b/g, 'matemáticos'],
-    [/\bMatematicas\b/g, 'Matemáticas'],
-    [/\bmatematicas\b/g, 'matemáticas'],
-  ];
-  let result = value;
-  for (const [pattern, replacement] of replacements) {
-    result = result.replace(pattern, replacement);
-  }
-  return result;
-}
-
 /* --------------------------------------------------------------------------
    Normalización de campos del curso
    -------------------------------------------------------------------------- */
 
-function cleanTitle(rawTitle: string, key: string): string {
-  const override: string | undefined = TITLE_OVERRIDES[key];
-  if (override) return override;
-  const cleaned = applyBasicSpelling(collapseWhitespace(rawTitle).replace(/\s+-\s+/g, ': '));
-  return capitalizeFirst(cleaned);
+/**
+ * Título derivado exclusivamente de la DB y editable desde el admin: solo se
+ * normaliza el espaciado, sin corregir ortografía ni reemplazar por slugs.
+ */
+function cleanTitle(rawTitle: string): string {
+  return collapseWhitespace(rawTitle);
 }
 
 function trimToLimit(value: string, limit: number): string {
@@ -416,35 +280,15 @@ function trimToLimit(value: string, limit: number): string {
   return `${base}…`;
 }
 
-function sanitizeLegacyDescription(raw: string): string {
-  const text = applyBasicSpelling(collapseWhitespace(raw))
-    .replace(/^Aqu[ií] tienes la propuesta[^.]*\.\s*/i, '')
-    .replace(/\bConvierte\b/g, 'Convertí')
-    .replace(/\bconvierte\b/g, 'convertí')
-    .replace(/\bAprende\b/g, 'Aprendé')
-    .replace(/\baprende\b/g, 'aprendé')
-    .replace(/\bAprenderás\b/g, 'Vas a aprender')
-    .replace(/\bTe enseñaremos\b/g, 'Te enseñamos')
-    .replace(/\bQuieres\b/g, 'Querés')
-    .replace(/\bquieres\b/g, 'querés')
-    .replace(/\bPuedes\b/g, 'Podés')
-    .replace(/\bpuedes\b/g, 'podés')
-    .replace(/\bTienes\b/g, 'Tenés')
-    .replace(/\btienes\b/g, 'tenés')
-    .replace(/\bPasas\b/g, 'Pasás')
-    .replace(/\bpasas\b/g, 'pasás')
-    .replace(/\bNo sabes\b/g, 'No sabés')
-    .replace(/\bno sabes\b/g, 'no sabés');
-  const firstSentence = text.split(/(?<=[.!?])\s+/)[0] ?? text;
-  return trimToLimit(firstSentence, 170);
-}
-
-function cleanSummary(course: Course, key: string, title: string): string {
-  const curated: string | undefined = SUMMARY_BY_SLUG[key];
-  if (curated) return curated;
-  const raw = collapseWhitespace(course.short_description || course.description || '');
-  const cleaned = raw ? sanitizeLegacyDescription(raw) : '';
-  if (cleaned) return cleaned;
+/**
+ * Resumen tomado del contenido editable en el admin. Se prioriza
+ * `description` (campo que el formulario edita) y luego `short_description`,
+ * para que una edición de descripción se refleje aunque exista un
+ * short_description viejo en la DB.
+ */
+function cleanSummary(course: Course, title: string): string {
+  const raw = collapseWhitespace(course.description || course.short_description || '');
+  if (raw) return trimToLimit(raw, 170);
   return `Formación práctica en ${title} con acompañamiento docente en Arecofix Academy.`;
 }
 
@@ -669,21 +513,16 @@ function fixImageUrl(url: string): string {
 function isCatalogVisible(course: Course): boolean {
   const title = collapseWhitespace(course.title);
   const slug = collapseWhitespace(course.slug);
-  if (!title || !slug) return false;
-  if (/drones?/i.test(title) || /drones?/i.test(slug)) return false;
-  return course.is_active === true || course.status === 'PUBLISHED';
+  return Boolean(title && slug && course.is_active === true);
 }
 
 function buildBadges(
   levelLabel: string,
-  isBestseller: boolean,
   isFeatured: boolean,
   isNew: boolean,
 ): CourseBadge[] {
   const badges: CourseBadge[] = [{ kind: 'level', label: levelLabel, icon: null }];
-  if (isBestseller) {
-    badges.push({ kind: 'bestseller', label: 'Más elegida', icon: 'fa-star' });
-  } else if (isFeatured) {
+  if (isFeatured) {
     badges.push({ kind: 'featured', label: 'Destacado', icon: 'fa-fire' });
   } else if (isNew) {
     badges.push({ kind: 'new', label: 'Nuevo', icon: 'fa-bolt' });
@@ -697,7 +536,7 @@ function buildBadges(
 
 function comparePopular(a: CatalogCourse, b: CatalogCourse): number {
   return (
-    b.popularityRank - a.popularityRank ||
+    b.sortRank - a.sortRank ||
     a.title.localeCompare(b.title, 'es', { sensitivity: 'base' })
   );
 }
@@ -758,8 +597,8 @@ function mapCourse(course: Course, newCutoff: number): CatalogCourse {
   const detailSlug = typeof course.slug === 'string' ? course.slug : '';
   const key = detailSlug.trim();
   const rawTitle = typeof course.title === 'string' ? course.title : '';
-  const title = cleanTitle(rawTitle, key) || 'Capacitación Arecofix Academy';
-  const summary = cleanSummary(course, key, title);
+  const title = cleanTitle(rawTitle) || 'Capacitación Arecofix Academy';
+  const summary = cleanSummary(course, title);
   const categoryId = resolveCategory(title, key, summary);
   const categoryLabel = getCategoryLabel(categoryId);
   const level = normalizeLevel(course.level);
@@ -773,11 +612,11 @@ function mapCourse(course: Course, newCutoff: number): CatalogCourse {
   const rawImage = collapseWhitespace(course.image_url);
   const imageUrl = rawImage ? fixImageUrl(rawImage) : null;
   const createdTime = parseTimestamp(course.created_at);
-  const isBestseller = key === CARRERA_SLUG;
-  const isFeatured = course.is_featured === true || CURATED_FEATURED_KEYS.has(key);
+  const isFeatured = course.is_featured === true;
   const isNew = createdTime > 0 && newCutoff > 0 && createdTime >= newCutoff;
-  const badges = buildBadges(levelLabel, isBestseller, isFeatured, isNew);
-  const socialProof: CatalogSocialProof | null = isBestseller
+  const badges = buildBadges(levelLabel, isFeatured, isNew);
+  const hasReviewSummary = REVIEW_SUMMARY_TITLE.test(stripDiacritics(title));
+  const socialProof: CatalogSocialProof | null = hasReviewSummary
     ? {
       ratingLabel: ACADEMY_REVIEW_SUMMARY.ratingLabel,
       reviewsLabel: ACADEMY_REVIEW_SUMMARY.reviewsLabel,
@@ -785,10 +624,8 @@ function mapCourse(course: Course, newCutoff: number): CatalogCourse {
       ariaLabel: ACADEMY_REVIEW_SUMMARY.detail,
     }
     : null;
-  const popularityRank =
-    (isBestseller ? 3000 : 0) +
-    (isFeatured ? 2000 : 0) +
-    (POPULARITY_PRIORITY[key] ?? 0);
+  // Featured courses first, then newest created; no hardcoded slug priorities.
+  const sortRank = (isFeatured ? 1 : 0) * 1_000_000_000_000_000 + createdTime;
   const searchText = normalizeSearchQuery(
     [
       title,
@@ -828,10 +665,9 @@ function mapCourse(course: Course, newCutoff: number): CatalogCourse {
     imageAlt: `Imagen del curso ${title}`,
     badges,
     socialProof,
-    isBestseller,
     isFeatured,
     isNew,
-    popularityRank,
+    sortRank,
     searchText,
   };
 }

@@ -1,7 +1,12 @@
 import { Course, CourseModule, StudentEnrollment, CourseInstructor, CourseModuleContent } from '../entities/course.entity';
 
+export interface CourseQueryOptions {
+    /** When true, includes inactive courses/drafts (admin management screens). */
+    includeInactive?: boolean;
+}
+
 export abstract class CourseRepository {
-    abstract getAll(): Promise<Course[]>;
+    abstract getAll(options?: CourseQueryOptions): Promise<Course[]>;
     abstract getBySlug(slug: string): Promise<Course | null>;
     abstract getById(id: string): Promise<Course | null>;
     abstract create(course: Partial<Course>): Promise<Course>;

@@ -8,7 +8,8 @@ import { CourseDetailViewModel } from '../course-detail.viewmodel';
   selector: 'app-course-hero-offer',
   standalone: true,
   imports: [CommonModule, RouterLink, ShareButtonComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  // Signals + OnPush: el patrón moderno. "Eager" re-chequea de más.
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './course-hero-offer.component.html',
 })
 export class CourseHeroOfferComponent {
@@ -24,27 +25,53 @@ export class CourseHeroOfferComponent {
     return raw;
   });
 
-  /** Promesa corregida ortográficamente y acotada para lectura mobile. */
+  /**
+   * Promesa con corrección ortográfica básica.
+   * Nota: el regex \barea\b no toca "área" (correcto), solo "area" suelto.
+   */
   readonly heroPromise = computed(() => {
     const raw = (this.vm().hero.promise ?? '').trim();
     if (!raw) return '';
-    return raw
-      .replace(/\barea\b/gi, 'área')
-      .replace(/\s+/g, ' ');
+    return raw.replace(/\barea\b/gi, 'área').replace(/\s+/g, ' ');
   });
 
-  /** Imagen real de taller/práctica para el bloque visible above the fold en mobile. */
+  /**
+   * Imagen real de taller/práctica para el bloque above the fold en mobile.
+   * TODO: el fallback apunta a un curso específico ("reparacion-de-celulares").
+   *       Debería venir de vm.hero.mediaUrl (o similar) y si no hay, no mostrar la figura.
+   *       Mientras tanto se conserva el fallback para no romper cursos existentes.
+   */
   readonly heroMediaUrl = computed(() => {
     const fromVm = this.vm().hero.backgroundImageUrl?.trim();
     return fromVm || 'assets/img/cursos/academy/curso-reparacion-de-celulares.jpg';
   });
 
-  readonly quickBullets = [
-    { icon: 'fa-location-dot', label: 'Presencial en Marcos Paz' },
-    { icon: 'fa-screwdriver-wrench', label: 'Práctica real en taller' },
-    { icon: 'fa-certificate', label: 'Certificado verificable' },
-  ] as const;
+  /**
+   * Alt/figcaption específicos por curso si el VM los provee.
+   * Antes estaban hardcodeados ("Marcos Paz" mentía en cursos de otras sedes).
+   */
+  readonly heroMediaAlt = computed(() => {
+    const hero = this.vm().hero as unknown as { mediaAlt?: string };
+    return hero.mediaAlt?.trim() || `Práctica real en taller · ${this.vm().hero.title}`;
+  });
 
+  readonly heroMediaCaption = computed(() => {
+    const hero = this.vm().hero as unknown as { mediaCaption?: string };
+    return hero.mediaCaption?.trim() || 'Práctica real en taller';
+  });
+
+  /** Bullets derivados del VM (location configurable; fallback a Marcos Paz). */
+  readonly quickBullets = computed(() => {
+    const hero = this.vm().hero as unknown as { location?: string };
+    const location = hero.location?.trim() || 'Marcos Paz';
+    return [
+      { icon: 'fa-location-dot', label: `Presencial en ${location}` },
+      { icon: 'fa-screwdriver-wrench', label: 'Práctica real en taller' },
+      { icon: 'fa-certificate', label: 'Certificado verificable' },
+    ] as const;
+  });
+
+  /** Ítems incluidos: estáticos por diseño del producto (no dependen del curso). */
   readonly includedItems = [
     'Certificado digital verificable',
     'Práctica presencial + campus online',

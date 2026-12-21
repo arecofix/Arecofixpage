@@ -414,6 +414,16 @@ export class AcademyCatalogViewModel {
     this.resetPagination();
   }
 
+  /**
+   * Refresco en caliente (Realtime / foco de ventana): actualiza los cursos
+   * sin mostrar skeleton, sin limpiar filtros y sin reiniciar la paginación.
+   */
+  replaceCourses(courses: readonly Course[]): void {
+    this.coursesState.set(buildCatalogCourses(courses));
+    this.errorState.set(null);
+    this.loadingState.set(false);
+  }
+
   setMaterials(materials: readonly CatalogMaterial[]): void {
     this.materialsState.set(materials);
   }

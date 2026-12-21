@@ -37,12 +37,10 @@ export type CourseCardDensity = 'comfortable' | 'compact';
 
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2 mb-1">
-            @if (course().status === 'PENDING') {
-              <ui-badge variant="warning" [dot]="true" [prominent]="true">Pendiente</ui-badge>
-            } @else if (course().is_active) {
-              <ui-badge variant="primary" [dot]="true" [pulse]="true">Público</ui-badge>
+            @if (course().is_active !== true) {
+              <ui-badge variant="warning" [dot]="true" [prominent]="true">Sin publicar</ui-badge>
             } @else {
-              <ui-badge variant="neutral">Borrador</ui-badge>
+              <ui-badge variant="primary" [dot]="true" [pulse]="true">Público</ui-badge>
             }
             <span class="text-xs font-mono text-[var(--ds-text-muted)] truncate">/{{ course().slug }}</span>
           </div>
@@ -69,10 +67,10 @@ export type CourseCardDensity = 'comfortable' | 'compact';
           </div>
 
           <div class="flex items-center gap-1.5">
-            @if (course().status === 'PENDING') {
-              <button ui-button variant="primary" size="xs" (click)="approve.emit(course())" title="Aprobar curso">
+            @if (course().is_active !== true) {
+              <button ui-button variant="primary" size="xs" (click)="approve.emit(course())" title="Aprobar y publicar curso">
                 <i class="fas fa-check" aria-hidden="true"></i>
-                <span class="sr-only sm:not-sr-only">Aprobar</span>
+                <span class="sr-only sm:not-sr-only">Publicar</span>
               </button>
               <button ui-button variant="danger" size="xs" (click)="reject.emit(course())" title="Rechazar curso">
                 <i class="fas fa-times" aria-hidden="true"></i>
@@ -114,14 +112,10 @@ export type CourseCardDensity = 'comfortable' | 'compact';
           <!-- Top Bar: Status + Price -->
           <div class="absolute top-3 left-3 right-3 z-20 flex items-start justify-between gap-2">
             <div>
-              @if (course().status === 'PENDING') {
-                <ui-badge variant="warning" [dot]="true" [prominent]="true">Pendiente</ui-badge>
-              } @else if (course().is_active) {
-                <ui-badge variant="primary" [dot]="true" [pulse]="true" [prominent]="true">Público</ui-badge>
+              @if (course().is_active !== true) {
+                <ui-badge variant="warning" [dot]="true" [prominent]="true">Sin publicar</ui-badge>
               } @else {
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#183616]/90 text-[#BDC0C1] border border-white/15 backdrop-blur-xs">
-                  <i class="fas fa-eye-slash text-[10px]" aria-hidden="true"></i> Borrador
-                </span>
+                <ui-badge variant="primary" [dot]="true" [pulse]="true" [prominent]="true">Público</ui-badge>
               }
             </div>
 
@@ -165,33 +159,35 @@ export type CourseCardDensity = 'comfortable' | 'compact';
           </div>
 
           <div class="flex items-center gap-2 pt-2 border-t border-[var(--ds-border-subtle)]">
-            @if (course().status === 'PENDING') {
+            @if (course().is_active !== true) {
               <button
                 ui-button
                 variant="primary"
                 size="sm"
+                class="flex-1"
                 (click)="approve.emit(course())"
-                title="Aprobar propuesta"
+                title="Aprobar y publicar curso"
               >
-                <i class="fas fa-check" aria-hidden="true"></i>
+                <i class="fas fa-check" aria-hidden="true"></i> Publicar
               </button>
               <button
                 ui-button
                 variant="danger"
                 size="sm"
                 (click)="reject.emit(course())"
-                title="Rechazar propuesta"
+                title="Rechazar curso"
               >
                 <i class="fas fa-times" aria-hidden="true"></i>
               </button>
               <a
                 ui-button
-                variant="soft"
+                variant="outline"
                 size="sm"
-                class="flex-1"
-                [routerLink]="['/admin/courses', course().id, 'materials']"
+                [routerLink]="['/admin/courses', course().id]"
+                title="Editar curso"
+                aria-label="Editar curso"
               >
-                <i class="fas fa-folder-open" aria-hidden="true"></i> Revisar
+                <i class="fas fa-pen" aria-hidden="true"></i>
               </a>
             } @else {
               <a
