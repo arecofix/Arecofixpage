@@ -2,7 +2,7 @@
   <!-- ========================================== -->
   <!-- HERO SECTION (SIN SCROLL INTERNO Y FIX NAVBAR) -->
   <!-- ========================================== -->
-  <section class="relative flex min-h-screen items-center overflow-hidden bg-white dark:bg-slate-950">
+  <section class="relative flex items-start overflow-hidden bg-white dark:bg-slate-950">
 
     <!-- Elementos decorativos de fondo -->
     <div
@@ -13,9 +13,9 @@
     </div>
 
     <!-- Contenedor principal (Sin overflow-x-hidden interno) -->
-    <div class="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-12 lg:py-0">
+    <div class="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 pt-20 lg:pt-28 pb-12">
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-32 xl:gap-48 items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-32 xl:gap-48 items-start">
 
         <!-- ========================================== -->
         <!-- COLUMNA IZQUIERDA: Textos y Botones        -->
@@ -23,7 +23,7 @@
         <div class="flex flex-col text-center lg:text-left lg:pr-12">
 
           <!-- Breadcrumbs (Con padding-top en desktop para esquivar el navbar) -->
-          <div class="hidden lg:block mb-8 pt-24">
+          <div class="hidden lg:block mb-6">
             <app-breadcrumbs [items]="breadcrumbItems"></app-breadcrumbs>
           </div>
 
@@ -53,7 +53,7 @@
 
           <!-- Pill de la App -->
           <div class="flex justify-center lg:justify-start mb-8">
-            <a routerLink="/seguimiento"
+            <a routerLink="/tracking/consulta"
               class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 rounded-full border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 transition-colors">
               <i class="fas fa-mobile-alt"></i>
               <span>Seguí tu reparación en tiempo real</span>
@@ -68,11 +68,13 @@
               <span class="font-bold text-sm sm:text-base">Cotizar mi Equipo ahora</span>
             </a>
 
-            <a routerLink="/turnos"
+            <!-- DESPUÉS -->
+            <button type="button"
+              onclick="document.getElementById('appointmentSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
               class="flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 py-3 border-2 border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-white rounded-full transition-colors">
               <i class="far fa-calendar-alt text-lg leading-none"></i>
               <span class="font-bold text-sm sm:text-base">Agendar turno online</span>
-            </a>
+            </button>
           </div>
 
           <!-- Trust Badges -->

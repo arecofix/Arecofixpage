@@ -1,96 +1,369 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-10 px-4 sm:px-6 lg:px-8">
   <div class="max-w-7xl mx-auto">
-    <!-- Header -->
-    <div class="text-center max-w-3xl mx-auto mb-16">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 mb-4">
-        <i class="fas fa-tools"></i> Soluciones Especializadas
+
+    <!-- ================= HEADER ================= -->
+    <header class="text-center max-w-3xl mx-auto mb-8">
+      <span
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 mb-4">
+        <i class="fas fa-tools" aria-hidden="true"></i>
+        Soluciones Especializadas
       </span>
       <h1 class="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight">
         Nuestros Servicios
       </h1>
       <p class="mt-4 text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
-        Soluciones integrales de software, consultoría tecnológica y reparación técnica con garantía oficial y atención personalizada en Marcos Paz.
+        Reparación técnica especializada, desarrollo de software y soporte IT en Marcos Paz.
+        <strong class="font-semibold text-gray-900 dark:text-white">Garantía escrita por reparación</strong>,
+        diagnóstico transparente y atención directa del técnico.
       </p>
+    </header>
+
+    <!-- ================= TRUST BAR ================= -->
+    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
+      @for (item of [
+      { icon: 'fa-calendar-check', text: '+10 años de taller' },
+      { icon: 'fa-location-dot', text: 'Recepción local en Marcos Paz' },
+      { icon: 'fa-file-invoice-dollar', text: 'Presupuesto claro antes de reparar' },
+      { icon: 'fa-shield-alt', text: 'Garantía escrita' }
+      ]; track item.text) {
+      <span
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 shadow-sm">
+        <i class="fas text-emerald-500 text-[11px]" [ngClass]="item.icon" aria-hidden="true"></i>
+        {{ item.text }}
+      </span>
+      }
+      <a [href]="whatsAppLink()" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+        Consultar por WhatsApp
+      </a>
     </div>
 
-    <!-- Loading State -->
-    @if (loading()) {
-      <div class="flex flex-col items-center justify-center py-20">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
-        <p class="mt-4 text-gray-500 font-medium">Cargando catálogo de servicios...</p>
-      </div>
-    }
-
-    <!-- Error State -->
-    @if (error()) {
-      <div class="max-w-md mx-auto p-6 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-2xl text-center">
-        <i class="fas fa-exclamation-circle text-3xl text-red-500 mb-3"></i>
-        <p class="text-red-700 dark:text-red-300 text-sm font-semibold mb-4">{{ error() }}</p>
-        <button (click)="loadServices()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium">
-          Reintentar
-        </button>
-      </div>
-    }
-
-    <!-- Empty State -->
-    @if (!loading() && !error() && services().length === 0) {
-      <div class="text-center py-20 max-w-md mx-auto">
-        <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto text-2xl text-gray-400 mb-4">
-          <i class="fas fa-folder-open"></i>
+    <!-- ================= SEARCH + FILTERS ================= -->
+    <div class="mb-8">
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
+        <!-- Search -->
+        <div class="relative flex-1 max-w-xl">
+          <label for="service-search" class="sr-only">Buscar servicios</label>
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"
+            aria-hidden="true"></i>
+          <input id="service-search" type="search" [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value)"
+            placeholder="Buscar por falla o servicio (HDMI, bisagras, drift, Windows...)"
+            class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" />
+          @if (searchQuery()) {
+          <button type="button" (click)="searchQuery.set('')" aria-label="Limpiar búsqueda"
+            class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-gray-500 hover:text-gray-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+            <i class="fas fa-times text-xs"></i>
+          </button>
+          }
         </div>
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Próximamente más servicios</h3>
-        <p class="text-gray-500 text-sm mt-1">Estamos actualizando nuestro catálogo para ofrecerte la mejor experiencia.</p>
+
+        <!-- Chips -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por categoría">
+          @for (chip of categories(); track chip.key) {
+          <button type="button" (click)="activeCategory.set(chip.key)"
+            [attr.aria-pressed]="activeCategory() === chip.key"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            [ngClass]="activeCategory() === chip.key
+                      ? chipClass(chip.key)
+                      : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-emerald-400'">
+            <i class="fas text-[10px]" [ngClass]="chip.icon" aria-hidden="true"></i>
+            {{ chip.label }}
+            <span class="opacity-70">({{ chip.count }})</span>
+          </button>
+          }
+        </div>
       </div>
+
+      @if (!loading() && !error()) {
+      <p class="mt-3 text-xs text-gray-600 dark:text-gray-400" aria-live="polite">
+        Mostrando <strong class="text-gray-900 dark:text-gray-100">{{ filtered().length }}</strong>
+        de {{ services().length }} servicios
+        @if (activeCategory() !== 'all') {
+        · categoría: <strong>{{ categoryLabel(activeCategory()) }}</strong>
+        }
+        @if (searchQuery()) {
+        · búsqueda: "<em>{{ searchQuery() }}</em>"
+        }
+      </p>
+      }
+    </div>
+
+    <!-- ================= LOADING: SKELETON CARDS ================= -->
+    @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8" aria-busy="true"
+      aria-label="Cargando catálogo de servicios">
+      @for (i of [1,2,3,4,5,6]; track i) {
+      <div
+        class="rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 overflow-hidden animate-pulse">
+        <div class="h-44 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800"></div>
+        <div class="p-5 space-y-3">
+          <div class="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div class="h-5 w-3/4 bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div class="h-3 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div class="h-3 w-5/6 bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div class="flex gap-2 pt-4">
+            <div class="h-9 flex-1 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+            <div class="h-9 flex-1 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
     }
 
-    <!-- Services Grid -->
-    @if (!loading() && !error() && services().length > 0) {
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        @for (service of services(); track service.id) {
-          <article class="flex flex-col bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group">
-            <!-- Hero Image or Icon Banner -->
-            <div class="relative h-48 bg-gradient-to-br from-gray-900 to-indigo-950 overflow-hidden">
-              @if (service.hero_image_url) {
-                <img [src]="service.hero_image_url" [alt]="service.name" loading="lazy"
-                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90" />
-              } @else {
-                <div class="w-full h-full flex items-center justify-center text-5xl text-emerald-400/80">
-                  <i class="fas" [ngClass]="service.icon || 'fa-tools'"></i>
-                </div>
-              }
-              <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
-                {{ service.price_formatted }}
-              </div>
-            </div>
+    <!-- ================= ERROR ================= -->
+    @if (error()) {
+    <div
+      class="max-w-md mx-auto p-6 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-2xl text-center"
+      role="alert">
+      <i class="fas fa-exclamation-circle text-3xl text-red-500 mb-3" aria-hidden="true"></i>
+      <p class="text-red-700 dark:text-red-300 text-sm font-semibold mb-4">{{ error() }}</p>
+      <button type="button" (click)="loadServices()"
+        class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+        Reintentar
+      </button>
+    </div>
+    }
 
-            <!-- Content -->
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h2 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                  <a [routerLink]="['/servicios', service.slug]">
-                    {{ service.name }}
-                  </a>
-                </h2>
-                <p class="mt-3 text-sm text-gray-600 dark:text-gray-300 line-clamp-3 leading-relaxed">
-                  {{ service.short_description || 'Servicio técnico integral de tecnología y reparaciones de hardware.' }}
-                </p>
-              </div>
+    <!-- ================= EMPTY ================= -->
+    @if (!loading() && !error() && filtered().length === 0) {
+    <div class="text-center py-16 max-w-md mx-auto">
+      <div
+        class="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto text-2xl text-gray-400 dark:text-gray-500 mb-4">
+        <i class="fas fa-folder-open" aria-hidden="true"></i>
+      </div>
 
-              <!-- Action Footer -->
-              <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                <span class="text-xs text-gray-500 flex items-center gap-1">
-                  <i class="fas fa-clock text-gray-400"></i>
-                  {{ service.duration_minutes ? service.duration_minutes + ' min' : 'Presupuesto inmediato' }}
-                </span>
-                <a [routerLink]="['/servicios', service.slug]"
-                   class="inline-flex items-center gap-1 text-sm font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 group-hover:translate-x-1 transition-transform">
-                  Ver detalle <i class="fas fa-arrow-right text-xs"></i>
-                </a>
-              </div>
-            </div>
-          </article>
+      @if (services().length === 0) {
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white">Próximamente más servicios</h3>
+      <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Estamos actualizando nuestro catálogo para ofrecerte la
+        mejor experiencia.</p>
+      } @else {
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white">No encontramos servicios con ese filtro</h3>
+      <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Probá con otra palabra o mirá todas las categorías.</p>
+      <button type="button" (click)="clearFilters()"
+        class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+        <i class="fas fa-rotate-left text-xs" aria-hidden="true"></i>
+        Ver todos los servicios
+      </button>
+      }
+    </div>
+    }
+
+    <!-- ================= GRID ================= -->
+    @if (!loading() && !error() && filtered().length > 0) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      @for (service of filtered(); track service.id) {
+      <article
+        class="group flex flex-col rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+
+        <!-- MEDIA -->
+        <div class="relative h-44 overflow-hidden bg-gradient-to-br" [ngClass]="themes[service.category].gradient">
+          @if (service.hero_image_url || service.gallery_urls?.length) {
+          <img [src]="service.hero_image_url || service.gallery_urls![0]"
+            [alt]="'Servicio de ' + service.name + ' en Marcos Paz'" loading="lazy" decoding="async"
+            class="w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-500" />
+          } @else {
+          <div class="w-full h-full flex items-center justify-center">
+            <i class="fas text-6xl text-white/70" [ngClass]="themes[service.category].icon" aria-hidden="true"></i>
+          </div>
+          }
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+
+          <!-- Category badge -->
+          <span
+            class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 dark:bg-gray-900/90 text-gray-800 dark:text-gray-100 backdrop-blur-sm shadow-sm">
+            <i class="fas text-[10px]" [ngClass]="themes[service.category].icon" aria-hidden="true"></i>
+            {{ themes[service.category].label }}
+          </span>
+
+          <!-- Urgency indicator -->
+          <span
+            class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-white backdrop-blur-sm shadow-sm"
+            [ngClass]="isQuickTurn(service) ? 'bg-emerald-500/95' : 'bg-amber-500/95'">
+            <i class="fas text-[10px]" [ngClass]="isQuickTurn(service) ? 'fa-bolt' : 'fa-calculator'"
+              aria-hidden="true"></i>
+            {{ urgencyLabel(service) }}
+          </span>
+        </div>
+
+        <!-- BODY -->
+        <div class="p-5 flex-1 flex flex-col">
+          <h2
+            class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug">
+            <a [routerLink]="['/servicios', service.slug]"
+              class="focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded">
+              {{ service.name }}
+            </a>
+          </h2>
+
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
+            {{ service.short_description || 'Servicio técnico integral de tecnología y reparaciones de hardware.' }}
+          </p>
+
+          <!-- Price + time -->
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold text-gray-900 dark:text-white">
+              {{ priceText(service) }}
+            </span>
+            <span class="inline-flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
+              <i class="fas fa-clock" aria-hidden="true"></i>
+              {{ timeText(service) }}
+            </span>
+          </div>
+
+          <!-- Highlights -->
+          @if (service.highlights?.length) {
+          <ul class="mt-3 space-y-1.5">
+            @for (h of service.highlights!.slice(0, 3); track h) {
+            <li class="flex items-start gap-2 text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
+              <i class="fas fa-check-circle text-emerald-500 mt-0.5 text-[11px] shrink-0" aria-hidden="true"></i>
+              <span>{{ h }}</span>
+            </li>
+            }
+          </ul>
+          }
+
+          <!-- Warranty + social proof -->
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            @if (service.warranty_days) {
+            <span
+              class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              <i class="fas fa-shield-alt" aria-hidden="true"></i>
+              Garantía {{ service.warranty_days }} días
+            </span>
+            }
+            @if (service.social_proof) {
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+              <i class="fas fa-star" aria-hidden="true"></i>
+              {{ service.social_proof.rating }}
+              <span class="font-normal text-gray-500 dark:text-gray-400">({{ service.social_proof.reviews }})</span>
+            </span>
+            }
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-5 pt-4 border-t border-gray-100 dark:border-gray-700 flex items-center gap-2">
+            <a [routerLink]="['/servicios', service.slug]"
+              class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-xs font-bold bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              Ver detalle
+              <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
+            </a>
+            <a [href]="whatsAppLink(service)" target="_blank" rel="noopener noreferrer"
+              [attr.aria-label]="'Consultar por ' + service.name + ' por WhatsApp'"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+              <i class="fab fa-whatsapp" aria-hidden="true"></i>
+              Consultar
+            </a>
+          </div>
+        </div>
+      </article>
+      }
+    </div>
+    }
+
+    <!-- ================= PROCESO ================= -->
+    <section class="mt-20" aria-labelledby="process-title">
+      <h2 id="process-title" class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white text-center">
+        Cómo trabajamos
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+        Un proceso claro, sin sorpresas y con garantía escrita.
+      </p>
+
+      <ol class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (step of [
+        { n: '1', icon: 'fa-inbox', title: 'Recepción', desc: 'Traés el equipo al local o coordinamos el ingreso. Te
+        damos un número de seguimiento.' },
+        { n: '2', icon: 'fa-microscope', title: 'Diagnóstico', desc: 'Revisamos el equipo y te contamos qué encontramos,
+        sin compromiso.' },
+        { n: '3', icon: 'fa-screwdriver-wrench', title: 'Presupuesto claro', desc: 'Te pasamos el costo final y el
+        plazo. Solo reparamos si lo aprobás.' },
+        { n: '4', icon: 'fa-clipboard-check', title: 'Entrega con garantía',desc: 'Probamos todo, te explicamos el
+        trabajo y te llevás garantía escrita.' }
+        ]; track step.n) {
+        <li class="p-5 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
+          <div class="flex items-center gap-3">
+            <span
+              class="w-9 h-9 rounded-full bg-emerald-500 text-white font-black text-sm flex items-center justify-center shadow">
+              {{ step.n }}
+            </span>
+            <i class="fas text-lg text-emerald-500" [ngClass]="step.icon" aria-hidden="true"></i>
+          </div>
+          <h3 class="mt-3 text-base font-bold text-gray-900 dark:text-white">{{ step.title }}</h3>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{{ step.desc }}</p>
+        </li>
+        }
+      </ol>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="mt-20" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white text-center">
+        Preguntas frecuentes
+      </h2>
+
+      <div class="mt-8 max-w-3xl mx-auto space-y-3">
+        @for (faq of [
+        { q: '¿Mis archivos y datos están seguros?',
+        a: 'Sí. No accedemos a tus archivos personales salvo que el servicio lo requiera. Trabajamos con copias de
+        seguridad cuando corresponde y no compartimos datos con terceros.' },
+        { q: '¿Usan repuestos originales?',
+        a: 'Depende del caso y del presupuesto acordado. Siempre te informamos antes de reparar si es original, premium
+        o compatible, con la garantía que aplica a cada opción.' },
+        { q: '¿Cuánto demora una reparación?',
+        a: 'Muchos trabajos se entregan en el día o en 24-48 h. Si el caso requiere un repuesto especial, te avisamos el
+        plazo estimado antes de aceptar el presupuesto.' },
+        { q: '¿Qué cubre la garantía?',
+        a: 'Cubre la falla reparada por un período escrito (habitualmente 90 días). No cubre daños por golpes, líquidos
+        o intervenciones de terceros posteriores a la entrega.' }
+        ]; track faq.q) {
+        <details
+          class="group rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4 open:shadow-md transition [&::-webkit-details-marker]:hidden">
+          <summary
+            class="cursor-pointer flex items-center justify-between gap-3 text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 list-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded">
+            <span>{{ faq.q }}</span>
+            <i class="fas fa-chevron-down text-gray-400 text-xs group-open:rotate-180 transition-transform shrink-0"
+              aria-hidden="true"></i>
+          </summary>
+          <p class="mt-3 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{{ faq.a }}</p>
+        </details>
         }
       </div>
-    }
+    </section>
+
+    <!-- ================= FINAL CTA ================= -->
+    <section class="mt-20">
+      <div
+        class="rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 dark:from-emerald-700 dark:via-emerald-800 dark:to-teal-900 p-8 sm:p-12 text-center shadow-xl">
+        <h2 class="text-2xl sm:text-3xl font-black text-white">
+          ¿Listo para reparar tu equipo?
+        </h2>
+        <p class="mt-3 text-emerald-50 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+          Traé el equipo al local en Marcos Paz o escribinos por WhatsApp.
+          Te damos diagnóstico y presupuesto claro, sin compromiso.
+        </p>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a [routerLink]="['/servicios']"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-emerald-700 font-bold text-sm hover:bg-emerald-50 transition shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <i class="fas fa-list" aria-hidden="true"></i>
+            Ver todos los servicios
+          </a>
+          <a [href]="whatsAppLink()" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <i class="fab fa-whatsapp text-base" aria-hidden="true"></i>
+            Pedir turno por WhatsApp
+          </a>
+        </div>
+
+        <p class="mt-5 text-xs text-emerald-100/90">
+          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+          Jorge Newbery 69, Marcos Paz · Lun a Vie 9-19 h · Sáb 9-13 h
+        </p>
+      </div>
+    </section>
+
   </div>
 </div>

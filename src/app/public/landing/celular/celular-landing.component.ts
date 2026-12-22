@@ -31,6 +31,8 @@ import { NotificationService } from '@app/core/services/notification.service';
 import { ReservationCalendar } from '@app/public/reservation/reservation-calendar';
 
 import { BreadcrumbsComponent } from '@app/shared/components/breadcrumbs/breadcrumbs.component';
+
+
 import {
   APP_INFO,
   BLOG_FEATURES,
@@ -67,6 +69,7 @@ interface GalleryItem {
     ReservationCalendar,
     BreadcrumbsComponent,
     NgOptimizedImage,
+
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './celular-landing.component.html',
