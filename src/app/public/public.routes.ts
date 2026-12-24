@@ -8,18 +8,9 @@ import { noAuthGuard, authGuard } from '@app/guards/auth.guard';
 
 export function serviceTitleResolver(route: ActivatedRouteSnapshot): string {
   const slug = (route.paramMap.get('slug') || '').toLowerCase().trim();
-  if (slug === 'auditoria-de-sitios-web') {
-    return 'Auditoría de Sitios Web en Marcos Paz | Arecofix';
-  }
-  if (slug === 'arecofix') {
-    return 'Servicios de Tecnología en Marcos Paz | Arecofix';
-  }
-  if (slug.includes('recuperar') || slug.includes('datos')) {
-    return 'Recuperación de Datos en Marcos Paz | Arecofix';
-  }
   const clean = slug.replace(/-/g, ' ');
   const title = clean.split(' ').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  return `${title || 'Servicio Especializado'} en Marcos Paz | Arecofix`;
+  return title ? `${title} en Marcos Paz | Arecofix` : 'Servicios en Marcos Paz | Arecofix';
 }
 
 export const publicRoutes: Routes = [

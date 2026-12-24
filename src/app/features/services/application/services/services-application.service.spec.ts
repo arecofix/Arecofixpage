@@ -5,6 +5,7 @@ import { ServiceBlockRepository } from '../../domain/repositories/service-block.
 import { ServiceLeadRepository } from '../../domain/repositories/service-lead.repository';
 import { Service } from '../../domain/entities/service.entity';
 import { ServiceBlock } from '../../domain/entities/service-block.entity';
+import { ServiceFeature } from '../../domain/entities/service-feature.entity';
 
 describe('ServicesApplicationService', () => {
   let service: ServicesApplicationService;
@@ -96,6 +97,28 @@ describe('ServicesApplicationService', () => {
       expect(quotable).toBeDefined();
       expect(quotable?.is_quotable).toBe(true);
       expect(quotable?.price_formatted).toBe('Consultar');
+    });
+
+    it('debe cargar características por servicio y tolerar fallos parciales', async () => {
+      serviceRepoMock.getPublicList.mockResolvedValue([mockServiceStandard, mockServiceQuotable]);
+      serviceRepoMock.getFeatures.mockImplementation(async (serviceId: string) => {
+        if (serviceId === 'srv-1') {
+          return [
+            new ServiceFeature({ id: 'f1', service_id: 'srv-1', label: 'Diagnóstico gratuito' }),
+            new ServiceFeature({ id: 'f2', service_id: 'srv-1', label: '   ' }),
+          ];
+        }
+        throw new Error('features unavailable');
+      });
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      const result = await service.getPublicServices();
+
+      expect(result.find(s => s.id === 'srv-1')?.features).toEqual(['Diagnóstico gratuito']);
+      expect(result.find(s => s.id === 'srv-2')?.features).toEqual([]);
+      expect(serviceRepoMock.getFeatures).toHaveBeenCalledTimes(2);
+      expect(warnSpy).toHaveBeenCalled();
+      warnSpy.mockRestore();
     });
 
     it('debe propagar errores cuando falla la red o el repositorio', async () => {

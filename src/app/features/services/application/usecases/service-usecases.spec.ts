@@ -66,6 +66,39 @@ describe('Services Application Use Cases', () => {
       expect(result.id).toBe('svc-1');
     });
 
+    it('should persist configured initial blocks without adding a duplicate default hero', async () => {
+      mockServiceRepo.getBySlug.mockResolvedValue(null);
+      const createdService = new Service({
+        id: 'svc-2',
+        name: 'Servicio con Bloques',
+        slug: 'servicio-con-bloques',
+        short_description: 'Bloques configurados',
+      });
+      mockServiceRepo.create.mockResolvedValue(createdService);
+
+      const useCase = new CreateServiceUseCase(mockServiceRepo, mockBlockRepo);
+      await useCase.execute({
+        name: 'Servicio con Bloques',
+        blocks: [
+          {
+            block_type: 'features',
+            content: { title: 'Características', items: [] },
+            order_index: 2,
+            is_enabled: true,
+          },
+        ],
+      });
+
+      expect(mockBlockRepo.upsertBlocks).toHaveBeenCalledWith('service', 'svc-2', [
+        {
+          block_type: 'features',
+          content: { title: 'Características', items: [] },
+          order_index: 2,
+          is_enabled: true,
+        },
+      ]);
+    });
+
     it('should throw an error if service name is too short', async () => {
       const useCase = new CreateServiceUseCase(mockServiceRepo, mockBlockRepo);
       await expect(useCase.execute({ name: 'AB' })).rejects.toThrow(

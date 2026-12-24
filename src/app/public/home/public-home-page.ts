@@ -15,6 +15,7 @@ import { map } from 'rxjs/operators';
 import { PreferencesService } from '../../shared/services/preferences.service';
 import { ContactService } from '@app/core/services/contact.service';
 import { NotificationService } from '@app/core/services/notification.service';
+import { AnalyticsService } from '@app/core/services/analytics.service';
 import { environment } from '../../../environments/environment';
 
 import {
@@ -46,6 +47,7 @@ export class PublicHomePage implements OnInit, OnDestroy {
   private readonly preferences = inject(PreferencesService);
   private readonly contactService = inject(ContactService);
   private readonly notifications = inject(NotificationService);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly whatsappNumber = environment.contact.whatsappNumber;
 
@@ -222,6 +224,13 @@ export class PublicHomePage implements OnInit, OnDestroy {
 
       this.notifications.showSuccess('Lead enviado. Te contactamos pronto.');
       this.currentStep.set(4);
+      this.analytics.capture('generate_lead', {
+        form_name: 'home_quote',
+        method: 'quote_wizard',
+        lead_source: 'home',
+        project_type: problemValue,
+        project_size: sizeValue,
+      });
     } catch (err) {
       console.error('Lead submit error:', err);
       this.submitError.set(content.quote.steps.errorMessage);

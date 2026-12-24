@@ -278,7 +278,8 @@ export class CoursesService {
         return from(this.repository.getModules(courseId)).pipe(
             map(data => ({ data, error: null })),
             catchError(error => {
-                this.logger.error(`Failed to fetch modules for course: ${courseId}`, error);
+                // Callers (public course detail / campus) recover with empty/previous data.
+                this.logger.warn(`Failed to fetch modules for course: ${courseId}`, error);
                 return of({ data: [], error });
             })
         );
@@ -631,7 +632,9 @@ export class CoursesService {
         return from(this.repository.getModuleContents(moduleId)).pipe(
             map(data => ({ data, error: null })),
             catchError(error => {
-                this.logger.error(`Failed to fetch contents for module: ${moduleId}`, error);
+                // Lesson contents are private/optional for public detail; the caller
+                // renders modules without lessons instead of failing the page.
+                this.logger.warn(`Failed to fetch contents for module: ${moduleId}`, error);
                 return of({ data: [], error });
             })
         );

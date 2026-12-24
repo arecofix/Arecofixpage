@@ -2,20 +2,33 @@ import { Service, ServiceProps } from '../../domain/entities/service.entity';
 import { ServiceFeature } from '../../domain/entities/service-feature.entity';
 import { ServiceBlock } from '../../domain/entities/service-block.entity';
 import { ServiceDto, ServicePublicDto } from '../../domain/dtos/service.dto';
+import { normalizeIconClass } from '../../domain/utils/icon.utils';
 import { BlockMapper } from './block.mapper';
 
 export class ServiceMapper {
   static toEntity(raw: any): Service {
+    // Explicit `base_price: null` means "Consultar". Only fall back to the legacy
+    // `price` column when the row does not expose `base_price` at all.
+    const hasBasePrice = raw.base_price !== undefined;
+    const rawBasePrice = hasBasePrice ? raw.base_price : raw.price;
+    const parsedBasePrice =
+      rawBasePrice !== null && rawBasePrice !== undefined && rawBasePrice !== ''
+        ? Number(rawBasePrice)
+        : NaN;
+    // Zero/negative values are legacy placeholders for "Consultar".
+    const basePrice = Number.isFinite(parsedBasePrice) && parsedBasePrice > 0 ? parsedBasePrice : null;
+
     return new Service({
       id: raw.id,
       tenant_id: raw.tenant_id,
       category_id: raw.category_id,
+      category_name: raw.category_name,
       name: raw.name,
       slug: raw.slug,
-      icon: raw.icon,
+      icon: normalizeIconClass(raw.icon),
       short_description: raw.short_description,
       long_description: raw.long_description,
-      base_price: raw.base_price !== null && raw.base_price !== undefined ? Number(raw.base_price) : (raw.price !== null && raw.price !== undefined ? Number(raw.price) : null),
+      base_price: basePrice,
       price_currency: raw.price_currency || 'ARS',
       duration_minutes: raw.duration_minutes ? Number(raw.duration_minutes) : null,
       is_quotable: raw.is_quotable ?? true,
@@ -40,7 +53,7 @@ export class ServiceMapper {
       name: service.name,
       slug: service.slug,
       category_id: service.categoryId,
-      category_name: categoryName || null,
+      category_name: categoryName || service.categoryName || null,
       icon: service.icon,
       short_description: service.shortDescription,
       long_description: service.longDescription,
@@ -55,7 +68,7 @@ export class ServiceMapper {
       hero_image_url: service.heroImageUrl,
       seo_title: service.seo.title,
       seo_description: service.seo.description,
-      canonical_url: service.seo.canonicalUrl || `https://arecofix.com.ar/servicios/${service.slug}`,
+      canonical_url: service.seo.canonicalUrl,
       og_image_url: service.seo.ogImageUrl,
       published_at: service.publishedAt,
       created_at: service.createdAt,
@@ -99,7 +112,7 @@ export class ServiceMapper {
               'https://www.instagram.com/ArecoFix/',
             ],
           },
-          offers: service.basePrice !== null ? {
+          offers: service.basePrice !== null && service.basePrice > 0 ? {
             '@type': 'Offer',
             price: service.basePrice,
             priceCurrency: service.money.getCurrency(),

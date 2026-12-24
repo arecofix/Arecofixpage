@@ -23,6 +23,7 @@ import {
   CoursesService,
 } from '@app/core/services/courses.service';
 import { LoggerService } from '@app/core/services/logger.service';
+import { AnalyticsService } from '@app/core/services/analytics.service';
 import {
   Course,
   CourseModule,
@@ -81,9 +82,11 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly logger = inject(LoggerService);
+  private readonly analytics = inject(AnalyticsService);
 
   private readonly refreshRequests$ = new Subject<void>();
   private currentSlug: string | null = null;
+  private loadRequestId = 0;
 
   private readonly bodyClasses = [
     'course-detail-page',
@@ -161,6 +164,7 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
       .subscribe((params) => {
         const slug = params.get('slug');
         if (!slug) {
+          this.loadRequestId++;
           this.currentSlug = null;
           this.error = 'Curso no encontrado';
           this.loading = false;
@@ -171,9 +175,10 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
         }
         this.currentSlug = slug;
         this.resetView();
+        const requestId = this.loadRequestId;
         const pendingRelease = releaseTask;
         releaseTask = null;
-        void this.loadCourseBySlug(slug, pendingRelease);
+        void this.loadCourseBySlug(slug, requestId, pendingRelease);
       });
 
     if (isPlatformBrowser(this.platformId)) {
@@ -243,6 +248,7 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
      ------------------------------------------------------------------------ */
 
   private resetView(): void {
+    this.loadRequestId++;
     this.loading = true;
     this.error = null;
     this.vm = null;
@@ -265,15 +271,16 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
 
   private async loadCourseBySlug(
     slug: string,
+    requestId: number,
     releaseTask: (() => void) | null,
   ): Promise<void> {
     try {
       const response = await firstValueFrom(this.coursesService.getCourseBySlug(slug));
-      if (this.currentSlug !== slug) return;
-      await this.handleCourseResponse(response);
+      if (this.currentSlug !== slug || this.loadRequestId !== requestId) return;
+      await this.handleCourseResponse(response, slug, requestId);
     } catch (error) {
-      this.logger.error(`Unexpected error loading course ${slug}`, error);
-      if (this.currentSlug === slug) {
+      if (this.currentSlug === slug && this.loadRequestId === requestId) {
+        this.logger.error(`Unexpected error loading course ${slug}`, error);
         this.error = 'Error al cargar el curso.';
         this.loading = false;
         this.cd.detectChanges();
@@ -290,10 +297,11 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
   private async refreshCourse(): Promise<void> {
     const slug = this.currentSlug;
     if (!slug) return;
+    const requestId = ++this.loadRequestId;
 
     try {
       const response = await firstValueFrom(this.coursesService.getCourseBySlug(slug));
-      if (this.currentSlug !== slug) return;
+      if (this.currentSlug !== slug || this.loadRequestId !== requestId) return;
 
       if (response.error) {
         this.logger.warn(`Transient error refreshing course ${slug}; keeping current view`, response.error);
@@ -314,8 +322,9 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
         return;
       }
 
-      await this.loadCourseData(response.data, { preserveView: !!this.lastCourse });
+      await this.loadCourseData(response.data, { preserveView: !!this.lastCourse, requestId, slug });
     } catch (error) {
+      if (this.currentSlug !== slug || this.loadRequestId !== requestId) return;
       this.logger.warn(`Transient error refreshing course ${slug}; keeping current view`, error);
       if (!this.lastCourse) {
         this.error = 'Error al cargar el curso.';
@@ -325,19 +334,22 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async handleCourseResponse(response: {
-    data: Course | null;
-    error: unknown;
-  }): Promise<void> {
+  private async handleCourseResponse(
+    response: { data: Course | null; error: unknown },
+    slug: string,
+    requestId: number,
+  ): Promise<void> {
     try {
+      if (this.currentSlug !== slug || this.loadRequestId !== requestId) return;
       if (response.error || !response.data) {
         this.error = 'Curso no encontrado';
         this.loading = false;
         this.cd.detectChanges();
         return;
       }
-      await this.loadCourseData(response.data);
+      await this.loadCourseData(response.data, { requestId, slug });
     } catch (error) {
+      if (this.currentSlug !== slug || this.loadRequestId !== requestId) return;
       this.logger.error('Error loading course detail', error);
       this.error = 'Error al cargar el curso.';
       this.loading = false;
@@ -347,19 +359,16 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
 
   private async loadCourseData(
     course: Course,
-    options: { preserveView?: boolean } = {},
+    options: { preserveView?: boolean; slug: string; requestId: number },
   ): Promise<void> {
     const preserveView = options.preserveView === true;
-    const sameCourse = this.lastCourse?.id === course.id;
+    const { slug, requestId } = options;
+    const isCurrentRequest = () => this.currentSlug === slug && this.loadRequestId === requestId;
 
-    this.lastCourse = course;
-    if (!preserveView) {
-      this.reviews = getInitialCourseReviews();
-    }
+    if (!isCurrentRequest()) return;
 
-    const profile = this.authService.getCurrentProfile();
-    this.isAuthor = !!profile && profile.id === course.author_id;
-
+    const previousCourse = this.lastCourse;
+    const sameCourse = previousCourse?.id === course.id;
     const previousModules = sameCourse ? this.lastModules : [];
     const previousContents = sameCourse ? this.lastContentsByModule : {};
     let modules: CourseModule[] = previousModules;
@@ -369,6 +378,8 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
       const modulesResponse = await firstValueFrom(
         this.coursesService.getModulesByCourseId(course.id),
       );
+      if (!isCurrentRequest()) return;
+
       if (modulesResponse.error) {
         this.logger.warn(
           `Could not load modules for course ${course.id}; keeping previous data`,
@@ -383,6 +394,9 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
               const contentsResponse = await firstValueFrom(
                 this.coursesService.getModuleContents(module.id),
               );
+              if (!isCurrentRequest()) {
+                return [module.id, previousContents[module.id] ?? []] as const;
+              }
               if (contentsResponse.error) {
                 this.logger.warn(
                   `Could not load contents for module ${module.id}; keeping previous data`,
@@ -392,26 +406,38 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
               }
               return [module.id, contentsResponse.data ?? []] as const;
             } catch (contentError) {
-              this.logger.warn(
-                `Could not load contents for module ${module.id}; keeping previous data`,
-                contentError,
-              );
+              if (isCurrentRequest()) {
+                this.logger.warn(
+                  `Could not load contents for module ${module.id}; keeping previous data`,
+                  contentError,
+                );
+              }
               return [module.id, previousContents[module.id] ?? []] as const;
             }
           }),
         );
+        if (!isCurrentRequest()) return;
         for (const [moduleId, contents] of entries) {
           nextContents[moduleId] = contents;
         }
         contentsByModule = nextContents;
       }
     } catch (error) {
+      if (!isCurrentRequest()) return;
       this.logger.warn(
         `Could not load modules for course ${course.id}; keeping previous data`,
         error,
       );
     }
 
+    if (!isCurrentRequest()) return;
+
+    const profile = this.authService.getCurrentProfile();
+    this.isAuthor = !!profile && profile.id === course.author_id;
+    this.lastCourse = course;
+    if (!preserveView) {
+      this.reviews = getInitialCourseReviews();
+    }
     this.lastModules = modules;
     this.lastContentsByModule = contentsByModule;
     this.rebuildViewModel();
@@ -604,6 +630,12 @@ export class CourseDetailComponent implements OnInit, OnDestroy {
           'No pudimos completar la pre-inscripción. Intentá nuevamente.';
       } else {
         this.registrationSuccess = true;
+        this.analytics.capture('generate_lead', {
+          form_name: 'course_preinscription',
+          method: 'form',
+          course_slug: this.currentSlug || '',
+          course_id: course.id,
+        });
       }
     } catch {
       this.registrationError = 'Hubo un error de conexión. Intentá nuevamente.';

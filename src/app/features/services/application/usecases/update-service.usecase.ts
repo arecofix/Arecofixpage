@@ -28,6 +28,18 @@ export class UpdateServiceUseCase {
         }
         await this.serviceRepo.createRedirect('service', id, existing.slug, sanitizedSlug);
         payload.slug = sanitizedSlug;
+
+        // Keep an auto-generated canonical URL in sync when the slug changes.
+        const currentCanonical = input.canonical_url ?? existing.seo.canonicalUrl;
+        if (
+          currentCanonical &&
+          currentCanonical.replace(/\/+$/, '').endsWith(`/servicios/${existing.slug}`)
+        ) {
+          payload.canonical_url = currentCanonical.replace(
+            new RegExp(`/servicios/${existing.slug}/?$`),
+            `/servicios/${sanitizedSlug}`
+          );
+        }
       }
     }
 

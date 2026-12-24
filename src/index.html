@@ -294,6 +294,13 @@
 
     <!-- Analytics Assets (GTAG & Facebook Pixel) - Deferred for performance -->
     <script>
+      var markAnalyticsReady = function () {
+        window.__arecofix_analytics_ready__ = true;
+        try {
+          window.dispatchEvent(new CustomEvent("arecofix:analytics-ready"));
+        } catch (e) {}
+      };
+
       var onTrackerBlocked = function () {
         window.__arecofix_adblock = true;
         window["ga-disable-G-N7DQDV8MED"] = true;
@@ -302,6 +309,7 @@
         if (window.dataLayer && Array.isArray(window.dataLayer)) {
           window.dataLayer.push = function () {};
         }
+        markAnalyticsReady();
       };
 
       // Circuit breaker: intercept fetch to tracking domains to catch 504 timeouts gracefully
@@ -398,6 +406,7 @@
       } catch (e) {}
 
       const initAnalytics = function () {
+        if (window.__arecofix_analytics_ready__) return;
         if (window.__arecofix_adblock) {
           onTrackerBlocked();
           return;
@@ -474,8 +483,10 @@
         );
         try {
           if (!window.__arecofix_adblock) fbq("init", "1561498334311503");
-          if (!window.__arecofix_adblock) fbq("track", "PageView");
         } catch (e) {}
+
+        // AnalyticsService flushes queued page_view/events and emits PageView once.
+        markAnalyticsReady();
       };
 
       var isLocalDev =

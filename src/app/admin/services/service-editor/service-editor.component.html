@@ -157,10 +157,18 @@
               <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Ícono FontAwesome</label>
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-lg">
-                  <i class="fas" [ngClass]="icon() || 'fa-tools'"></i>
+                  <i class="fas" [ngClass]="previewIcon()"></i>
                 </div>
-                <input type="text" [(ngModel)]="icon" class="input input-bordered input-sm flex-1 font-mono text-xs" placeholder="fa-tools" />
+                <input type="text" [(ngModel)]="icon" class="input input-bordered input-sm flex-1 font-mono text-xs" placeholder="fa-tools"
+                       [class.input-error]="!iconValid()" />
               </div>
+              @if (!iconValid()) {
+                <p class="text-[11px] text-error mt-1">
+                  Ícono inválido. Usá una clase FontAwesome como <code class="font-mono">fa-tools</code>.
+                </p>
+              } @else {
+                <p class="text-[11px] text-gray-500 mt-1">Ejemplos: <code class="font-mono">fa-tools</code>, <code class="font-mono">fa-laptop</code>, <code class="font-mono">fa-gamepad</code>.</p>
+              }
             </div>
 
             <div>
@@ -204,10 +212,14 @@
         @if (!serviceId()) {
           <div class="alert alert-info shadow-sm text-xs">
             <i class="fas fa-info-circle mr-1"></i>
-            Guardá el servicio una primera vez para habilitar la sincronización persistente de bloques en base de datos.
+            Los bloques que agregues se guardarán junto con el servicio al pulsar Guardar.
           </div>
         }
-        <app-blocks-editor ownerType="service" [ownerId]="serviceId() || 'temp'" />
+        <app-blocks-editor
+          ownerType="service"
+          [ownerId]="serviceId() || 'temp'"
+          [heroImageUrl]="heroImageUrl()"
+          (blocksChange)="onBlocksChange($event)" />
       </div>
     }
 

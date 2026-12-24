@@ -1,6 +1,7 @@
 import { ServiceRepository } from '../../domain/repositories/service.repository';
 import { ServiceBlockRepository } from '../../domain/repositories/service-block.repository';
 import { Service, ServiceProps } from '../../domain/entities/service.entity';
+import { ServiceBlockProps } from '../../domain/entities/service-block.entity';
 import { Slug } from '../../domain/value-objects/slug.vo';
 
 export interface CreateServiceInput {
@@ -22,6 +23,7 @@ export interface CreateServiceInput {
   canonical_url?: string | null;
   og_image_url?: string | null;
   features?: string[];
+  blocks?: Array<Partial<ServiceBlockProps>>;
 }
 
 export class CreateServiceUseCase {
@@ -59,27 +61,43 @@ export class CreateServiceUseCase {
       hero_image_url: input.hero_image_url || null,
       seo_title: input.seo_title || null,
       seo_description: input.seo_description || null,
+      canonical_url: input.canonical_url || null,
+      og_image_url: input.og_image_url || null,
     };
 
     const created = await this.serviceRepo.create(serviceProps, input.features);
 
-    // Initial default Hero block
     if (this.blockRepo) {
-      await this.blockRepo.upsertBlocks('service', created.id, [
-        {
-          block_type: 'hero',
-          order_index: 0,
-          is_enabled: true,
-          content: {
-            title: created.name,
-            subtitle: created.shortDescription || 'Servicio profesional garantizado por Arecofix.',
-            ctaLabel: 'Consultar Presupuesto',
-            ctaHref: '#contacto',
-            align: 'left',
-            imageUrl: created.heroImageUrl || '',
+      const incomingBlocks = (input.blocks || []).filter(b => !!b.block_type);
+      if (incomingBlocks.length > 0) {
+        await this.blockRepo.upsertBlocks(
+          'service',
+          created.id,
+          incomingBlocks.map((block, index) => ({
+            block_type: block.block_type,
+            content: block.content || {},
+            order_index: block.order_index ?? index,
+            is_enabled: block.is_enabled ?? true,
+          }))
+        );
+      } else {
+        // Initial default Hero block when the admin didn't configure any blocks.
+        await this.blockRepo.upsertBlocks('service', created.id, [
+          {
+            block_type: 'hero',
+            order_index: 0,
+            is_enabled: true,
+            content: {
+              title: created.name,
+              subtitle: created.shortDescription || '',
+              ctaLabel: 'Consultar',
+              ctaHref: '#contacto',
+              align: 'left',
+              imageUrl: created.heroImageUrl || '',
+            },
           },
-        },
-      ]);
+        ]);
+      }
     }
 
     return created;

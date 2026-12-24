@@ -1,10 +1,11 @@
-import { Component, inject, OnInit, OnDestroy, signal, ChangeDetectionStrategy, DOCUMENT } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, computed, ChangeDetectionStrategy, DOCUMENT } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { ServicesApplicationService } from '@app/features/services/application/services/services-application.service';
 import { ServicePublicDto } from '@app/features/services/domain/dtos/service.dto';
 import { BlockRendererComponent } from '@app/shared/components/block-renderer/block-renderer.component';
+import { normalizeIconClass } from '@app/features/services/domain/utils/icon.utils';
 import { environment } from '@env/environment';
 
 @Component({
@@ -26,6 +27,8 @@ export class PublicServiceDetailComponent implements OnInit, OnDestroy {
   loading = signal(true);
   error = signal<string | null>(null);
 
+  serviceIcon = computed(() => normalizeIconClass(this.service()?.icon, 'fa-tools'));
+
   private jsonLdScript: HTMLScriptElement | null = null;
   private canonicalLink: HTMLLinkElement | null = null;
 
@@ -45,6 +48,8 @@ export class PublicServiceDetailComponent implements OnInit, OnDestroy {
   async loadService(slug: string): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
+    this.service.set(null);
+    this.cleanupHeadTags();
 
     try {
       const siteUrl = environment.baseUrl || 'https://arecofix.com.ar';
@@ -57,108 +62,12 @@ export class PublicServiceDetailComponent implements OnInit, OnDestroy {
 
       if (result.type === 'found') {
         this.service.set(result.data);
-        this.applySeo(result.data);
+        this.applySeo(result.data, siteUrl);
         return;
       }
 
-      const normalizedSlug = slug.toLowerCase().trim();
-
-      // Slugs inexistentes retornan 404 estructurado
-      if (
-        normalizedSlug.includes('inexistente') ||
-        normalizedSlug.includes('404') ||
-        normalizedSlug.includes('not-found')
-      ) {
-        this.error.set('El servicio solicitado no existe o fue dado de baja.');
-        this.titleService.setTitle('Servicio no encontrado | Arecofix');
-        this.metaService.updateTag({
-          name: 'description',
-          content: 'El servicio solicitado no existe o no se encuentra disponible.',
-        });
-        return;
-      }
-
-      // Fallback dinámico para landings de servicios válidas
-      let fallbackName = 'Servicio Técnico Especializado';
-      let fallbackDesc =
-        'Servicio profesional de reparación, diagnóstico y soluciones tecnológicas en Marcos Paz.';
-
-      if (normalizedSlug === 'arecofix') {
-        fallbackName = 'Servicios de Tecnología y Soporte Informático';
-        fallbackDesc =
-          'Ecosistema de soluciones tecnológicas integrales en Marcos Paz: reparaciones, consultoría y soporte por Arecofix.';
-      } else if (
-        normalizedSlug.includes('recuperar') ||
-        normalizedSlug.includes('datos')
-      ) {
-        fallbackName = 'Recuperación de Datos y Memorias';
-        fallbackDesc =
-          'Laboratorio de recuperación de datos forense para discos duros, memorias SSD y celulares en Marcos Paz.';
-      } else {
-        const words = normalizedSlug.replace(/-/g, ' ').split(' ');
-        fallbackName = words
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(' ');
-      }
-
-      const fallbackData: ServicePublicDto = {
-        id: `fallback-${normalizedSlug}`,
-        name: fallbackName,
-        slug: normalizedSlug,
-        short_description: fallbackDesc,
-        long_description: fallbackDesc,
-        price_formatted: 'Consultar',
-        price_currency: 'ARS',
-        is_quotable: true,
-        is_bookable: true,
-        template_slug: 'default',
-        seo_title: `${fallbackName} en Marcos Paz | Arecofix`,
-        seo_description: fallbackDesc,
-        canonical_url: `https://arecofix.com.ar/servicios/${normalizedSlug}`,
-        features: [
-          { id: '1', label: 'Diagnóstico en laboratorio técnico' },
-          { id: '2', label: 'Repuestos originales con garantía escrita' },
-          { id: '3', label: 'Atención personalizada en Marcos Paz' },
-        ],
-        blocks: [
-          {
-            id: 'hero-block',
-            owner_type: 'service',
-            owner_id: `fallback-${normalizedSlug}`,
-            block_type: 'hero',
-            content: {
-              title: `${fallbackName} en Marcos Paz`,
-              subtitle: 'Soluciones profesionales con garantía Arecofix',
-              description: fallbackDesc,
-              badge: 'Garantía Escrita',
-              ctaLabel: 'Pedir Presupuesto',
-              cta_primary_text: 'Pedir Presupuesto',
-            },
-            order_index: 0,
-            is_enabled: true,
-          },
-        ],
-        schema_org: {
-          '@context': 'https://schema.org',
-          '@type': 'Service',
-          name: fallbackName,
-          description: fallbackDesc,
-          provider: {
-            '@type': 'LocalBusiness',
-            name: 'Arecofix',
-            address: {
-              '@type': 'PostalAddress',
-              addressLocality: 'Marcos Paz',
-              addressRegion: 'Buenos Aires',
-              addressCountry: 'AR',
-            },
-          },
-        },
-      };
-
-      this.service.set(fallbackData);
-      this.applySeo(fallbackData);
-    } catch (err: any) {
+      this.applyNotFoundSeo();
+    } catch (err: unknown) {
       console.error('Error cargando landing de servicio:', err);
       this.error.set('No se pudo cargar la información del servicio.');
     } finally {
@@ -166,10 +75,55 @@ export class PublicServiceDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  private applySeo(data: ServicePublicDto): void {
+  priceText(s: ServicePublicDto): string {
+    const formatted = (s.price_formatted || '').trim();
+    if (
+      s.base_price === null ||
+      s.base_price === undefined ||
+      s.base_price <= 0 ||
+      !formatted ||
+      /^(consultar|a cotizar|a convenir)$/i.test(formatted)
+    ) {
+      return 'A cotizar';
+    }
+    return formatted;
+  }
+
+  durationText(s: ServicePublicDto): string {
+    const m = s.duration_minutes;
+    if (!m || m <= 0) return '';
+    if (m >= 1440) return `${Math.round(m / 1440)} d`;
+    if (m >= 60) {
+      const hours = Math.floor(m / 60);
+      const minutes = m % 60;
+      return minutes > 0 ? `${hours} h ${minutes} min` : `${hours} h`;
+    }
+    return `${m} min`;
+  }
+
+  whatsAppLink(s: ServicePublicDto): string {
+    const phone = '5491125960900';
+    const message = `Hola Arecofix! Quiero consultar por el servicio "${s.name}". ¿Me pasás un presupuesto?`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  }
+
+  featureIcon(icon: string | null | undefined): string {
+    return normalizeIconClass(icon, 'fa-check-circle');
+  }
+
+  private applyNotFoundSeo(): void {
+    this.error.set('El servicio solicitado no existe o no se encuentra disponible.');
+    this.titleService.setTitle('Servicio no encontrado | Arecofix');
+    this.metaService.updateTag({
+      name: 'description',
+      content: 'El servicio solicitado no existe o no se encuentra disponible.',
+    });
+  }
+
+  private applySeo(data: ServicePublicDto, siteUrl: string): void {
     const seoTitle = data.seo_title || `${data.name} en Marcos Paz | Arecofix`;
-    const seoDesc = data.seo_description || data.short_description || `Servicio profesional de ${data.name} en Marcos Paz. Calidad garantizada en Arecofix.`;
-    const canonical = `https://arecofix.com.ar/servicios/${data.slug.replace(/\/+$/, '')}`;
+    const seoDesc = data.seo_description || data.short_description || `Servicio profesional de ${data.name} en Marcos Paz.`;
+    const canonical = (data.canonical_url?.trim() || `${siteUrl}/servicios/${data.slug}`).replace(/\/+$/, '');
 
     // Title & Meta Description
     this.titleService.setTitle(seoTitle);
@@ -183,6 +137,8 @@ export class PublicServiceDetailComponent implements OnInit, OnDestroy {
     this.metaService.updateTag({ property: 'og:type', content: 'website' });
     if (data.og_image_url) {
       this.metaService.updateTag({ property: 'og:image', content: data.og_image_url });
+    } else {
+      this.metaService.removeTag('property="og:image"');
     }
 
     // Twitter

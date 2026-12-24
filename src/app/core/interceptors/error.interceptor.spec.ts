@@ -10,6 +10,7 @@ import {
   withXhr,
 } from '@angular/common/http';
 import { globalErrorInterceptor, resetGlobalErrorToastDedupe } from './error.interceptor';
+import { isErrorHandled } from '../errors/handled-error.util';
 import { NotificationService } from '../services/notification.service';
 import { LoggerService } from '../services/logger.service';
 
@@ -62,6 +63,7 @@ describe('globalErrorInterceptor (QA Network Protection)', () => {
     http.get('/api/admin-data').subscribe({
       next: () => fail('request should have failed with 403'),
       error: (err) => {
+        expect(isErrorHandled(err)).toBe(true);
         expect(mockLogger.error).toHaveBeenCalled();
         expect(mockNotification.showError).toHaveBeenCalledWith(
           'No tienes permisos suficientes.',

@@ -7,6 +7,9 @@ import {
   signal,
   computed,
   OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -31,10 +34,11 @@ export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error';
   templateUrl: './blocks-editor.component.html',
   styleUrls: ['./blocks-editor.component.css'],
 })
-export class BlocksEditorComponent implements OnInit {
+export class BlocksEditorComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) ownerType: 'service' | 'post' = 'service';
   @Input({ required: true }) ownerId!: string;
   @Input() initialBlocks: ServiceBlockDto[] = [];
+  @Input() heroImageUrl?: string | null;
   @Output() blocksChange = new EventEmitter<ServiceBlockDto[]>();
 
   private servicesApp = inject(ServicesApplicationService);
@@ -65,27 +69,111 @@ export class BlocksEditorComponent implements OnInit {
     { type: 'service_list', label: 'Lista de Servicios', icon: 'fa-cubes', description: 'Rejilla para promocionar otros servicios relacionados' },
   ];
 
-  private debounceTimer: any = null;
+  private debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     if (this.initialBlocks && this.initialBlocks.length > 0) {
-      this.blocks.set(JSON.parse(JSON.stringify(this.initialBlocks)));
+      this.blocks.set(this.normalizeBlocks(this.initialBlocks));
+      this.applyHeroImageFallback();
+    } else if (!this.isTempOwner()) {
+      void this.loadBlocks();
     } else {
-      this.loadBlocks();
+      this.blocks.set([]);
     }
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['ownerId'] && !changes['ownerId'].firstChange) {
+      if (this.isTempOwner()) {
+        this.blocks.set([]);
+        this.selectedBlockIndex.set(0);
+      } else {
+        void this.loadBlocks();
+      }
+    }
+
+    if (changes['heroImageUrl'] && !changes['heroImageUrl'].firstChange) {
+      if (this.applyHeroImageFallback()) {
+        this.triggerAutoSave();
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    // Flush only when there is a pending debounced change.
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+      void this.persistBlocks();
+    }
+  }
+
+  private isTempOwner(): boolean {
+    return !this.ownerId || this.ownerId === 'temp';
+  }
+
   async loadBlocks(): Promise<void> {
-    if (!this.ownerId) return;
+    if (this.isTempOwner()) {
+      this.blocks.set(this.normalizeBlocks(this.initialBlocks || []));
+      this.applyHeroImageFallback();
+      return;
+    }
     try {
       const data = await this.servicesApp.getBlocks(this.ownerType, this.ownerId);
-      this.blocks.set(data);
-      if (data.length > 0) {
+      this.blocks.set(this.normalizeBlocks(data));
+      const idx = this.selectedBlockIndex();
+      if (idx >= this.blocks().length) {
         this.selectedBlockIndex.set(0);
       }
-    } catch (e: any) {
+      if (this.applyHeroImageFallback()) {
+        this.triggerAutoSave();
+      }
+    } catch (e: unknown) {
       console.error('Error cargando bloques:', e);
+      this.saveStatus.set('error');
+      this.errorMessage.set(e instanceof Error ? e.message : 'Error al cargar los bloques.');
     }
+  }
+
+  private normalizeBlocks(raw: ServiceBlockDto[]): ServiceBlockDto[] {
+    return (raw || []).map((block, idx) => {
+      const content: Record<string, any> = { ...(block.content || {}) };
+      if (block.block_type === 'service_list') {
+        if (content['maxItems'] === undefined && content['limit'] !== undefined) {
+          content['maxItems'] = content['limit'];
+        }
+        delete content['limit'];
+      }
+      return {
+        ...block,
+        content,
+        order_index: block.order_index ?? idx,
+      };
+    });
+  }
+
+  private applyHeroImageFallback(): boolean {
+    const heroImage = (this.heroImageUrl || '').trim();
+    if (!heroImage) return false;
+
+    let changed = false;
+    const updated = this.blocks().map(block => {
+      if (block.block_type !== 'hero') return block;
+      const current = typeof block.content?.['imageUrl'] === 'string'
+        ? block.content['imageUrl'].trim()
+        : '';
+      if (current) return block;
+      changed = true;
+      return {
+        ...block,
+        content: { ...block.content, imageUrl: heroImage },
+      };
+    });
+
+    if (changed) {
+      this.blocks.set(updated);
+    }
+    return changed;
   }
 
   onDrop(event: CdkDragDrop<ServiceBlockDto[]>): void {
@@ -139,9 +227,10 @@ export class BlocksEditorComponent implements OnInit {
     list.forEach((b, idx) => (b.order_index = idx));
     this.blocks.set(list);
 
-    if (toRemove.id) {
+    if (toRemove.id && !this.isTempOwner()) {
       this.servicesApp.deleteBlock(toRemove.id).catch(err => {
         console.error('Error eliminando bloque en BD:', err);
+        this.errorMessage.set('No se pudo eliminar el bloque en la base de datos.');
       });
     }
 
@@ -154,7 +243,7 @@ export class BlocksEditorComponent implements OnInit {
   toggleBlockEnabled(index: number): void {
     const list = [...this.blocks()];
     if (list[index]) {
-      list[index].is_enabled = !list[index].is_enabled;
+      list[index] = { ...list[index], is_enabled: !list[index].is_enabled };
       this.blocks.set(list);
       this.triggerAutoSave();
     }
@@ -168,43 +257,62 @@ export class BlocksEditorComponent implements OnInit {
   triggerAutoSave(): void {
     this.saveStatus.set('saving');
     this.errorMessage.set(null);
-    clearTimeout(this.debounceTimer);
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+    }
 
-    this.debounceTimer = setTimeout(async () => {
-      try {
-        const payload = this.blocks().map((b, idx) => ({
-          id: b.id || undefined,
-          owner_type: this.ownerType,
-          owner_id: this.ownerId,
-          block_type: b.block_type,
-          content: b.content,
-          order_index: idx,
-          is_enabled: b.is_enabled,
-        }));
+    if (this.isTempOwner()) {
+      // New services are not persisted yet: publish pending blocks immediately so
+      // saving the parent form never races with the autosave debounce.
+      void this.persistBlocks();
+      return;
+    }
 
-        // Validate all blocks client-side first
-        for (const b of payload) {
-          const val = validateBlockContent(b.block_type, b.content);
-          if (!val.success) {
-            this.saveStatus.set('error');
-            this.errorMessage.set(`Error en bloque ${b.block_type}: ${val.error}`);
-            return;
-          }
-        }
-
-        if (this.ownerId && this.ownerId !== 'temp') {
-          const saved = await this.servicesApp.upsertBlocks(this.ownerType, this.ownerId, payload);
-          this.blocks.set(saved);
-        }
-
-        this.saveStatus.set('saved');
-        this.blocksChange.emit(this.blocks());
-      } catch (err: any) {
-        console.error('Error guardando bloques:', err);
-        this.saveStatus.set('error');
-        this.errorMessage.set(err.message || 'Error al guardar los bloques.');
-      }
+    this.debounceTimer = setTimeout(() => {
+      this.debounceTimer = null;
+      void this.persistBlocks();
     }, 500);
+  }
+
+  private async persistBlocks(): Promise<void> {
+    try {
+      const isTemp = this.isTempOwner();
+      const payload = this.blocks().map((b, idx) => ({
+        ...(b.id ? { id: b.id } : {}),
+        owner_type: this.ownerType,
+        owner_id: isTemp ? 'temp' : this.ownerId,
+        block_type: b.block_type,
+        content: JSON.parse(JSON.stringify(b.content || {})),
+        order_index: idx,
+        is_enabled: b.is_enabled,
+      }));
+
+      // Validate all blocks client-side first
+      for (const b of payload) {
+        const val = validateBlockContent(b.block_type, b.content);
+        if (!val.success) {
+          this.saveStatus.set('error');
+          this.errorMessage.set(`Error en bloque ${b.block_type}: ${val.error}`);
+          return;
+        }
+      }
+
+      if (!isTemp) {
+        const saved = await this.servicesApp.upsertBlocks(this.ownerType, this.ownerId, payload);
+        this.blocks.set(this.normalizeBlocks(saved));
+        if (this.selectedBlockIndex() >= this.blocks().length) {
+          this.selectedBlockIndex.set(Math.max(0, this.blocks().length - 1));
+        }
+      }
+
+      this.saveStatus.set('saved');
+      this.blocksChange.emit(JSON.parse(JSON.stringify(this.blocks())));
+    } catch (err: unknown) {
+      console.error('Error guardando bloques:', err);
+      this.saveStatus.set('error');
+      this.errorMessage.set(err instanceof Error ? err.message : 'Error al guardar los bloques.');
+    }
   }
 
   // Helpers for nested items in block forms
@@ -257,7 +365,7 @@ export class BlocksEditorComponent implements OnInit {
     const block = this.currentSelectedBlock();
     if (!block) return;
     if (!block.content['items']) block.content['items'] = [];
-    block.content['items'].push({ author: 'Cliente', role: 'Usuario', text: 'Excelente atención y servicio.', rating: 5 });
+    block.content['items'].push({ author: '', role: '', text: '', rating: 5 });
     this.onContentChange();
   }
 
@@ -273,54 +381,45 @@ export class BlocksEditorComponent implements OnInit {
       case 'hero':
         return {
           title: 'Título Destacado',
-          subtitle: 'Descripción concisa de la propuesta de valor.',
-          ctaLabel: 'Consultar Ahora',
+          subtitle: '',
+          ctaLabel: 'Consultar',
           ctaHref: '#contacto',
           align: 'left',
           imageUrl: '',
         };
       case 'features':
         return {
-          title: '¿Por qué elegirnos?',
-          subtitle: 'Garantía y calidad técnica.',
-          items: [
-            { title: 'Diagnóstico en el Acto', description: 'Revisión rápida de tu equipo.', icon: 'fa-bolt' },
-            { title: 'Repuestos Originales', description: 'Calidad asegurada.', icon: 'fa-shield-halved' },
-            { title: 'Garantía Escrita', description: '3 meses de respaldo.', icon: 'fa-certificate' },
-          ],
+          title: 'Características',
+          subtitle: '',
+          items: [],
         };
       case 'rich_text':
         return {
-          content: '### Información detallada\n\nEscribí aquí toda la explicación del servicio...',
+          content: '### Información del servicio\n\nEscribí aquí la explicación del servicio...',
         };
       case 'gallery':
         return {
-          title: 'Trabajos Realizados',
+          title: 'Galería',
           images: [],
         };
       case 'cta':
         return {
-          title: '¿Listo para solucionar tu problema?',
-          subtitle: 'Escribinos ahora y te respondemos en minutos.',
-          buttonLabel: 'Pedir Presupuesto',
+          title: '¿Querés consultar por este servicio?',
+          subtitle: '',
+          buttonLabel: 'Consultar',
           buttonHref: '#contacto',
           style: 'whatsapp',
-          whatsappMessage: 'Hola! Quiero solicitar un presupuesto.',
+          whatsappMessage: '',
         };
       case 'faq':
         return {
           title: 'Preguntas Frecuentes',
-          items: [
-            { question: '¿Cuánto demora el servicio?', answer: 'Generalmente entre 24 y 48 horas según disponibilidad.' },
-            { question: '¿Tienen garantía?', answer: 'Sí, todos nuestros trabajos cuentan con garantía escrita.' },
-          ],
+          items: [],
         };
       case 'testimonials':
         return {
-          title: 'Opiniones de Nuestros Clientes',
-          items: [
-            { author: 'Juan Pérez', role: 'Cliente Particular', text: 'Excelente servicio y rapidez.', rating: 5 },
-          ],
+          title: 'Opiniones de Clientes',
+          items: [],
         };
       case 'contact':
         return {
@@ -332,14 +431,14 @@ export class BlocksEditorComponent implements OnInit {
         };
       case 'map':
         return {
-          title: 'Ubicación de nuestro Local',
+          title: 'Ubicación',
           address: 'Jorge Newbery 69, Marcos Paz, Buenos Aires',
           embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3278.4716766447844!2d-58.8205479234856!3d-34.76767577289808!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bc92c6e61a49c9%3A0x673418525e9e0f07!2sJorge%20Newbery%2069%2C%20Marcos%20Paz%2C%20Provincia%20de%20Buenos%20Aires!5e0!3m2!1ses-419!2sar!4v1714000000000!5m2!1ses-419!2sar',
           zoom: 16,
         };
       case 'service_list':
         return {
-          title: 'Otros Servicios Recomendados',
+          title: 'Otros Servicios',
           maxItems: 3,
         };
     }

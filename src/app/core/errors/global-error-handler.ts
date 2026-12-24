@@ -2,6 +2,7 @@ import { ErrorHandler, Injectable, inject, Injector } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LoggerService } from '../services/logger.service';
 import { NotificationService } from '../services/notification.service';
+import { isErrorHandled } from './handled-error.util';
 import {
     ApplicationError,
     ValidationError,
@@ -69,8 +70,11 @@ export class GlobalErrorHandler implements ErrorHandler {
         return tokens.some((token) => errorString.includes(token));
     }
 
-    handleError(error: any): void {
-        const errorString = String(error?.message || error || '').toLowerCase();
+    handleError(error: unknown): void {
+        const errorObject = error && typeof error === 'object'
+            ? error as { message?: unknown }
+            : null;
+        const errorString = String(errorObject?.message || error || '').toLowerCase();
 
         // 0. Auth/session failures are recovered by the auth layer, never toasted here
         if (this.isAuthNoise(error, errorString)) {
@@ -90,8 +94,17 @@ export class GlobalErrorHandler implements ErrorHandler {
             return;
         }
 
-        // Log the error
-        this.logger.error('Unhandled error occurred', error);
+        // The HTTP interceptor already logged and notified for handled requests.
+        if (error instanceof HttpErrorResponse && isErrorHandled(error)) {
+            if (error.status === 404) this.redirectToNotFound();
+            return;
+        }
+
+        // Log the error once
+        this.logger.error('Unhandled error occurred', error, {
+            source: 'global_error_handler',
+            fatal: true,
+        });
 
         // Handle different error types
         if (error instanceof HttpErrorResponse) {
@@ -99,7 +112,7 @@ export class GlobalErrorHandler implements ErrorHandler {
         } else if (error instanceof ApplicationError) {
             this.handleApplicationError(error);
         } else {
-            this.handleUnknownError(error);
+            this.handleUnknownError();
         }
     }
 
@@ -141,13 +154,7 @@ export class GlobalErrorHandler implements ErrorHandler {
                 break;
             case 404:
                 message = 'El recurso solicitado no fue encontrado.';
-                try {
-                    // Handle async injection of Router to avoid circular dependencies in ErrorHandler
-                    import('@angular/router').then(m => {
-                        const r = this.injector.get(m.Router);
-                        r.navigate(['/404'], { skipLocationChange: true });
-                    });
-                } catch(e) {}
+                this.redirectToNotFound();
                 break;
             case 500:
                 message = 'Error del servidor. Por favor intenta nuevamente más tarde.';
@@ -187,10 +194,20 @@ export class GlobalErrorHandler implements ErrorHandler {
         this.notifyOnce('error', message);
     }
 
+    private redirectToNotFound(): void {
+        try {
+            // Handle async injection of Router to avoid circular dependencies in ErrorHandler
+            import('@angular/router').then(m => {
+                const r = this.injector.get(m.Router);
+                r.navigate(['/404'], { skipLocationChange: true });
+            });
+        } catch (e) {}
+    }
+
     /**
      * Handle unknown errors
      */
-    private handleUnknownError(error: Error): void {
+    private handleUnknownError(): void {
         const message = 'Ocurrió un error inesperado. Por favor intenta nuevamente.';
         this.notifyOnce('error', message);
     }

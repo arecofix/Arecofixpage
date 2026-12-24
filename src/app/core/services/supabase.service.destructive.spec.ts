@@ -162,6 +162,22 @@ describe('SupabaseService (Destructive API Failures & Resilience Suite)', () => 
       );
     });
 
+    it('treats navigator.onLine === undefined as online and proceeds with fetch', async () => {
+      Object.defineProperty(navigator, 'onLine', { value: undefined, configurable: true });
+      window.fetch = jest.fn().mockResolvedValue(new Response('[]', {
+        status: 200,
+        statusText: 'OK',
+        headers: new Headers([['content-type', 'application/json']])
+      }));
+
+      const customFetch = (service as any).client['fetch'];
+      const response = await customFetch('https://db.arecofix.com.ar/rest/v1/products?select=*');
+
+      expect(response.status).toBe(200);
+      expect(window.fetch).toHaveBeenCalledTimes(1);
+      expect(mockSync.getCachedRequest).not.toHaveBeenCalled();
+    });
+
     it('should queue mutations and return mock 201/200 when mutating offline', async () => {
       Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
 

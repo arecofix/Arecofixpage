@@ -35,10 +35,10 @@
           </div>
         </div>
 
-        @if (block.content['imageUrl']) {
+        @if (heroImage(); as heroImg) {
           <div class="flex justify-center items-center">
-            <img [src]="block.content['imageUrl']"
-                 [alt]="block.content['title'] || 'Servicio Arecofix'"
+            <img [src]="heroImg"
+                 [alt]="block.content['title'] || serviceName || 'Servicio Arecofix'"
                  loading="lazy"
                  class="rounded-xl shadow-2xl max-h-96 w-full object-cover border border-gray-700 hover:scale-[1.02] transition-transform duration-300" />
           </div>
@@ -63,10 +63,10 @@
         </div>
       }
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        @for (item of block.content['items']; track $index) {
+        @for (item of block.content['items'] || []; track $index) {
           <div class="p-6 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow">
             <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-4">
-              <i class="fas" [ngClass]="item.icon || 'fa-check-circle'"></i>
+              <i class="fas" [ngClass]="iconClass(item.icon, 'fa-check-circle')"></i>
             </div>
             <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">{{ item.title }}</h3>
             <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{{ item.description }}</p>
@@ -92,7 +92,7 @@
         </h2>
       }
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        @for (img of block.content['images']; track $index) {
+        @for (img of block.content['images'] || []; track $index) {
           <figure class="overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
             <img [src]="img.url" [alt]="img.alt || 'Galería'" loading="lazy" class="w-full h-56 object-cover hover:scale-105 transition-transform duration-300" />
             @if (img.caption) {
@@ -144,7 +144,7 @@
         {{ block.content['title'] || 'Preguntas Frecuentes' }}
       </h2>
       <div class="space-y-4">
-        @for (item of block.content['items']; track $index) {
+        @for (item of block.content['items'] || []; track $index) {
           <details class="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm transition-all [&_summary::-webkit-details-marker]:hidden">
             <summary class="flex items-center justify-between cursor-pointer font-bold text-gray-900 dark:text-white text-base sm:text-lg focus:outline-none">
               <span>{{ item.question }}</span>
@@ -168,7 +168,7 @@
         {{ block.content['title'] || 'Lo que opinan nuestros clientes' }}
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @for (item of block.content['items']; track $index) {
+        @for (item of block.content['items'] || []; track $index) {
           <div class="p-6 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col justify-between">
             <div class="space-y-3">
               <div class="flex text-amber-400 gap-1">
@@ -184,7 +184,9 @@
               </div>
               <div>
                 <h4 class="font-bold text-sm text-gray-900 dark:text-white">{{ item.author }}</h4>
-                <p class="text-xs text-gray-500">{{ item.role || 'Cliente verificado' }}</p>
+                @if (item.role) {
+                  <p class="text-xs text-gray-500">{{ item.role }}</p>
+                }
               </div>
             </div>
           </div>
@@ -212,7 +214,7 @@
           <i class="fas fa-check-circle text-4xl text-emerald-500"></i>
           <h3 class="text-lg font-bold text-emerald-800 dark:text-emerald-200">¡Consulta enviada con éxito!</h3>
           <p class="text-sm text-emerald-700 dark:text-emerald-300">
-            Gracias por comunicarte con Arecofix. Un técnico especialista se pondrá en contacto a la brevedad.
+            Gracias por comunicarte con Arecofix. Te responderemos a la brevedad.
           </p>
         </div>
       } @else {
@@ -299,13 +301,14 @@
           Ver todos los servicios <i class="fas fa-arrow-right text-xs"></i>
         </a>
       </div>
+      @if (visiblePublicServices().length > 0) {
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        @for (s of publicServices(); track s.id) {
+        @for (s of visiblePublicServices(); track s.id) {
           <a [routerLink]="['/servicios', s.slug]"
              class="group p-6 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition-all flex flex-col justify-between">
             <div>
               <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
-                <i class="fas fa-tools"></i>
+                <i class="fas" [ngClass]="iconClass(s.icon, 'fa-tools')"></i>
               </div>
               <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-emerald-600 transition-colors">
                 {{ s.name }}
@@ -320,6 +323,7 @@
           </a>
         }
       </div>
+      }
     </section>
   }
 

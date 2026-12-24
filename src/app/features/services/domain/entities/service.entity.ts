@@ -6,6 +6,7 @@ export interface ServiceProps {
   id: string;
   tenant_id?: string;
   category_id?: string | null;
+  category_name?: string | null;
   name: string;
   slug: string;
   icon?: string | null;
@@ -33,6 +34,7 @@ export class Service {
   readonly id: string;
   readonly tenantId?: string;
   categoryId?: string | null;
+  categoryName?: string | null;
   name: string;
   private _slug: Slug;
   icon: string | null;
@@ -55,6 +57,7 @@ export class Service {
     this.id = props.id;
     this.tenantId = props.tenant_id;
     this.categoryId = props.category_id || null;
+    this.categoryName = props.category_name?.trim() || null;
     this.name = (props.name || '').trim();
     this._slug = Slug.create(props.slug || props.name);
     this.icon = props.icon || 'fa-tools';
@@ -171,6 +174,7 @@ export class Service {
       id: this.id,
       tenant_id: this.tenantId,
       category_id: this.categoryId,
+      category_name: this.categoryName,
       name: this.name,
       slug: this.slug,
       icon: this.icon,

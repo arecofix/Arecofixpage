@@ -6,6 +6,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import DOMPurify from 'dompurify';
 import { ServiceBlockDto, CreateLeadDto, ServiceDto } from '@app/features/services/domain/dtos/service.dto';
 import { ServicesApplicationService } from '@app/features/services/application/services/services-application.service';
+import { normalizeIconClass } from '@app/features/services/domain/utils/icon.utils';
 
 @Component({
   selector: 'app-block-renderer',
@@ -19,6 +20,8 @@ export class BlockRendererComponent implements OnInit {
   @Input({ required: true }) block!: ServiceBlockDto;
   @Input() serviceId?: string;
   @Input() serviceName?: string;
+  @Input() heroImageUrl?: string | null;
+  @Input() serviceIcon?: string | null;
   @Input() isPreview = false;
 
   public sanitizer = inject(DomSanitizer);
@@ -41,10 +44,7 @@ export class BlockRendererComponent implements OnInit {
     if (this.block?.block_type === 'service_list') {
       try {
         const all = await this.servicesApp.getPublicServices();
-        const limit = Number(this.block.content?.['limit'] ?? 3);
-        const filtered = all
-          .filter(s => s.id !== this.serviceId && s.is_published)
-          .slice(0, limit);
+        const filtered = all.filter(s => s.id !== this.serviceId && s.is_published !== false);
         this.publicServices.set(filtered);
       } catch (err) {
         console.error('Error cargando servicios para bloque service_list:', err);
@@ -52,8 +52,29 @@ export class BlockRendererComponent implements OnInit {
     }
   }
 
+  iconClass(value: string | null | undefined, fallback = 'fa-check-circle'): string {
+    return normalizeIconClass(value, fallback);
+  }
+
+  serviceListLimit(): number {
+    const raw = this.block?.content?.['maxItems'] ?? this.block?.content?.['limit'] ?? 3;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 3;
+  }
+
+  visiblePublicServices(): ServiceDto[] {
+    return this.publicServices().slice(0, this.serviceListLimit());
+  }
+
+  heroImage(): string | null {
+    const configured = this.block?.content?.['imageUrl'];
+    if (typeof configured === 'string' && configured.trim()) return configured.trim();
+    const fallback = this.heroImageUrl?.trim();
+    return fallback || null;
+  }
+
   get sanitizedMarkdown(): SafeHtml {
-    const raw = this.block.content?.['content'] || '';
+    const raw = String(this.block?.content?.['content'] ?? '');
     // Basic Markdown converter for SSR (headings, bold, italics, lists, paragraphs)
     const html = raw
       .replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold text-gray-900 dark:text-white mt-4 mb-2">$1</h3>')
@@ -83,9 +104,11 @@ export class BlockRendererComponent implements OnInit {
 
   get whatsappUrl(): string {
     const phone = '5491125960900';
+    const customMessage = this.block?.content?.['whatsappMessage'];
     const message = encodeURIComponent(
-      this.block.content?.['whatsappMessage'] ||
-      `Hola! Quisiera consultar por el servicio de ${this.serviceName || 'Arecofix'}.`
+      typeof customMessage === 'string' && customMessage.trim()
+        ? customMessage
+        : `Hola! Quisiera consultar por el servicio de ${this.serviceName || 'Arecofix'}.`
     );
     return `https://wa.me/${phone}?text=${message}`;
   }

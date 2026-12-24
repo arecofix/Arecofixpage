@@ -6,32 +6,18 @@
       <span
         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 mb-4">
         <i class="fas fa-tools" aria-hidden="true"></i>
-        Soluciones Especializadas
+        Catálogo de Servicios
       </span>
       <h1 class="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight">
         Nuestros Servicios
       </h1>
       <p class="mt-4 text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
-        Reparación técnica especializada, desarrollo de software y soporte IT en Marcos Paz.
-        <strong class="font-semibold text-gray-900 dark:text-white">Garantía escrita por reparación</strong>,
-        diagnóstico transparente y atención directa del técnico.
+        Conocé todos los servicios disponibles y consultá el detalle de cada uno.
       </p>
     </header>
 
-    <!-- ================= TRUST BAR ================= -->
+    <!-- ================= CONTACT BAR ================= -->
     <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
-      @for (item of [
-      { icon: 'fa-calendar-check', text: '+10 años de taller' },
-      { icon: 'fa-location-dot', text: 'Recepción local en Marcos Paz' },
-      { icon: 'fa-file-invoice-dollar', text: 'Presupuesto claro antes de reparar' },
-      { icon: 'fa-shield-alt', text: 'Garantía escrita' }
-      ]; track item.text) {
-      <span
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 shadow-sm">
-        <i class="fas text-emerald-500 text-[11px]" [ngClass]="item.icon" aria-hidden="true"></i>
-        {{ item.text }}
-      </span>
-      }
       <a [href]="whatsAppLink()" target="_blank" rel="noopener noreferrer"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
         <i class="fab fa-whatsapp" aria-hidden="true"></i>
@@ -49,7 +35,7 @@
             aria-hidden="true"></i>
           <input id="service-search" type="search" [value]="searchQuery()"
             (input)="searchQuery.set($any($event.target).value)"
-            placeholder="Buscar por falla o servicio (HDMI, bisagras, drift, Windows...)"
+            placeholder="Buscar servicio..."
             class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" />
           @if (searchQuery()) {
           <button type="button" (click)="searchQuery.set('')" aria-label="Limpiar búsqueda"
@@ -136,9 +122,8 @@
       </div>
 
       @if (services().length === 0) {
-      <h3 class="text-lg font-bold text-gray-900 dark:text-white">Próximamente más servicios</h3>
-      <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Estamos actualizando nuestro catálogo para ofrecerte la
-        mejor experiencia.</p>
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white">No hay servicios publicados</h3>
+      <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Todavía no hay servicios disponibles en el catálogo.</p>
       } @else {
       <h3 class="text-lg font-bold text-gray-900 dark:text-white">No encontramos servicios con ese filtro</h3>
       <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">Probá con otra palabra o mirá todas las categorías.</p>
@@ -160,13 +145,12 @@
 
         <!-- MEDIA -->
         <div class="relative h-44 overflow-hidden bg-gradient-to-br" [ngClass]="themes[service.category].gradient">
-          @if (service.hero_image_url || service.gallery_urls?.length) {
-          <img [src]="service.hero_image_url || service.gallery_urls![0]"
-            [alt]="'Servicio de ' + service.name + ' en Marcos Paz'" loading="lazy" decoding="async"
+          @if (mediaUrl(service); as imgUrl) {
+          <img [src]="imgUrl" [alt]="service.name" loading="lazy" decoding="async"
             class="w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-500" />
           } @else {
           <div class="w-full h-full flex items-center justify-center">
-            <i class="fas text-6xl text-white/70" [ngClass]="themes[service.category].icon" aria-hidden="true"></i>
+            <i class="fas text-6xl text-white/70" [ngClass]="serviceIcon(service)" aria-hidden="true"></i>
           </div>
           }
           <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
@@ -174,8 +158,8 @@
           <!-- Category badge -->
           <span
             class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 dark:bg-gray-900/90 text-gray-800 dark:text-gray-100 backdrop-blur-sm shadow-sm">
-            <i class="fas text-[10px]" [ngClass]="themes[service.category].icon" aria-hidden="true"></i>
-            {{ themes[service.category].label }}
+            <i class="fas text-[10px]" [ngClass]="serviceIcon(service)" aria-hidden="true"></i>
+            {{ serviceCategoryLabel(service) }}
           </span>
 
           <!-- Urgency indicator -->
@@ -198,25 +182,29 @@
             </a>
           </h2>
 
+          @if (service.short_description) {
           <p class="mt-2 text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
-            {{ service.short_description || 'Servicio técnico integral de tecnología y reparaciones de hardware.' }}
+            {{ service.short_description }}
           </p>
+          }
 
           <!-- Price + time -->
           <div class="mt-3 flex items-center justify-between gap-2">
             <span class="text-sm font-extrabold text-gray-900 dark:text-white">
               {{ priceText(service) }}
             </span>
+            @if (timeText(service)) {
             <span class="inline-flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
               <i class="fas fa-clock" aria-hidden="true"></i>
               {{ timeText(service) }}
             </span>
+            }
           </div>
 
           <!-- Highlights -->
           @if (service.highlights?.length) {
           <ul class="mt-3 space-y-1.5">
-            @for (h of service.highlights!.slice(0, 3); track h) {
+            @for (h of service.highlights!.slice(0, 3); track $index) {
             <li class="flex items-start gap-2 text-xs text-gray-700 dark:text-gray-300 leading-relaxed">
               <i class="fas fa-check-circle text-emerald-500 mt-0.5 text-[11px] shrink-0" aria-hidden="true"></i>
               <span>{{ h }}</span>
@@ -225,7 +213,8 @@
           </ul>
           }
 
-          <!-- Warranty + social proof -->
+          <!-- Warranty + social proof (only when provided) -->
+          @if (service.warranty_days || service.social_proof) {
           <div class="mt-3 flex flex-wrap items-center gap-2">
             @if (service.warranty_days) {
             <span
@@ -242,6 +231,7 @@
             </span>
             }
           </div>
+          }
 
           <!-- Actions -->
           <div class="mt-5 pt-4 border-t border-gray-100 dark:border-gray-700 flex items-center gap-2">
@@ -263,86 +253,15 @@
     </div>
     }
 
-    <!-- ================= PROCESO ================= -->
-    <section class="mt-20" aria-labelledby="process-title">
-      <h2 id="process-title" class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white text-center">
-        Cómo trabajamos
-      </h2>
-      <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-        Un proceso claro, sin sorpresas y con garantía escrita.
-      </p>
-
-      <ol class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        @for (step of [
-        { n: '1', icon: 'fa-inbox', title: 'Recepción', desc: 'Traés el equipo al local o coordinamos el ingreso. Te
-        damos un número de seguimiento.' },
-        { n: '2', icon: 'fa-microscope', title: 'Diagnóstico', desc: 'Revisamos el equipo y te contamos qué encontramos,
-        sin compromiso.' },
-        { n: '3', icon: 'fa-screwdriver-wrench', title: 'Presupuesto claro', desc: 'Te pasamos el costo final y el
-        plazo. Solo reparamos si lo aprobás.' },
-        { n: '4', icon: 'fa-clipboard-check', title: 'Entrega con garantía',desc: 'Probamos todo, te explicamos el
-        trabajo y te llevás garantía escrita.' }
-        ]; track step.n) {
-        <li class="p-5 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
-          <div class="flex items-center gap-3">
-            <span
-              class="w-9 h-9 rounded-full bg-emerald-500 text-white font-black text-sm flex items-center justify-center shadow">
-              {{ step.n }}
-            </span>
-            <i class="fas text-lg text-emerald-500" [ngClass]="step.icon" aria-hidden="true"></i>
-          </div>
-          <h3 class="mt-3 text-base font-bold text-gray-900 dark:text-white">{{ step.title }}</h3>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{{ step.desc }}</p>
-        </li>
-        }
-      </ol>
-    </section>
-
-    <!-- ================= FAQ ================= -->
-    <section class="mt-20" aria-labelledby="faq-title">
-      <h2 id="faq-title" class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white text-center">
-        Preguntas frecuentes
-      </h2>
-
-      <div class="mt-8 max-w-3xl mx-auto space-y-3">
-        @for (faq of [
-        { q: '¿Mis archivos y datos están seguros?',
-        a: 'Sí. No accedemos a tus archivos personales salvo que el servicio lo requiera. Trabajamos con copias de
-        seguridad cuando corresponde y no compartimos datos con terceros.' },
-        { q: '¿Usan repuestos originales?',
-        a: 'Depende del caso y del presupuesto acordado. Siempre te informamos antes de reparar si es original, premium
-        o compatible, con la garantía que aplica a cada opción.' },
-        { q: '¿Cuánto demora una reparación?',
-        a: 'Muchos trabajos se entregan en el día o en 24-48 h. Si el caso requiere un repuesto especial, te avisamos el
-        plazo estimado antes de aceptar el presupuesto.' },
-        { q: '¿Qué cubre la garantía?',
-        a: 'Cubre la falla reparada por un período escrito (habitualmente 90 días). No cubre daños por golpes, líquidos
-        o intervenciones de terceros posteriores a la entrega.' }
-        ]; track faq.q) {
-        <details
-          class="group rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4 open:shadow-md transition [&::-webkit-details-marker]:hidden">
-          <summary
-            class="cursor-pointer flex items-center justify-between gap-3 text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 list-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded">
-            <span>{{ faq.q }}</span>
-            <i class="fas fa-chevron-down text-gray-400 text-xs group-open:rotate-180 transition-transform shrink-0"
-              aria-hidden="true"></i>
-          </summary>
-          <p class="mt-3 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{{ faq.a }}</p>
-        </details>
-        }
-      </div>
-    </section>
-
     <!-- ================= FINAL CTA ================= -->
     <section class="mt-20">
       <div
         class="rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 dark:from-emerald-700 dark:via-emerald-800 dark:to-teal-900 p-8 sm:p-12 text-center shadow-xl">
         <h2 class="text-2xl sm:text-3xl font-black text-white">
-          ¿Listo para reparar tu equipo?
+          ¿Necesitás asesoramiento?
         </h2>
         <p class="mt-3 text-emerald-50 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-          Traé el equipo al local en Marcos Paz o escribinos por WhatsApp.
-          Te damos diagnóstico y presupuesto claro, sin compromiso.
+          Escribinos por WhatsApp y te ayudamos a encontrar el servicio adecuado.
         </p>
 
         <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -354,14 +273,9 @@
           <a [href]="whatsAppLink()" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
             <i class="fab fa-whatsapp text-base" aria-hidden="true"></i>
-            Pedir turno por WhatsApp
+            Consultar por WhatsApp
           </a>
         </div>
-
-        <p class="mt-5 text-xs text-emerald-100/90">
-          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-          Jorge Newbery 69, Marcos Paz · Lun a Vie 9-19 h · Sáb 9-13 h
-        </p>
       </div>
     </section>
 

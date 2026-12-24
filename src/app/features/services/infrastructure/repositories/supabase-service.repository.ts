@@ -65,12 +65,19 @@ export class SupabaseServiceRepository implements ServiceRepository {
 
     if (error) {
       console.warn('RPC get_public_services failed, falling back to direct query:', error);
-      const { data: directData, error: directError } = await this.supabase
+      let directQuery = this.supabase
         .from('services')
         .select('*')
         .eq('is_published', true)
         .is('deleted_at', null)
         .order('created_at', { ascending: false });
+
+      const tid = this.tenantId;
+      if (tid) {
+        directQuery = directQuery.eq('tenant_id', tid);
+      }
+
+      const { data: directData, error: directError } = await directQuery;
       if (directError) throw directError;
       return (directData || []).map((row: any) => ServiceMapper.toEntity(row));
     }
@@ -230,19 +237,46 @@ export class SupabaseServiceRepository implements ServiceRepository {
       throw error;
     }
 
-    return (data || []).map((row: any) => new ServiceFeature(row));
+    const features: ServiceFeature[] = [];
+    for (const row of data || []) {
+      const labels = this.parseFeatureLabels(row.label);
+      labels.forEach((label, idx) => {
+        features.push(
+          new ServiceFeature({
+            ...row,
+            id: labels.length > 1 ? `${row.id}-${idx}` : row.id,
+            label,
+            order_index: labels.length > 1 ? (Number(row.order_index) || 0) * 100 + idx : row.order_index,
+          })
+        );
+      });
+    }
+    return features;
   }
 
   async setFeatures(serviceId: string, features: Array<{ label: string; icon?: string }>): Promise<ServiceFeature[]> {
+    const cleaned = (features || [])
+      .map(f => ({ label: (f.label || '').trim().slice(0, 120), icon: f.icon || 'fa-check' }))
+      .filter(f => f.label.length > 0);
+
     // Delete existing features
-    await this.supabase.from('service_features').delete().eq('service_id', serviceId);
+    const { error: deleteError } = await this.supabase
+      .from('service_features')
+      .delete()
+      .eq('service_id', serviceId);
+    if (deleteError) {
+      console.error(`Error deleting features for service ${serviceId}:`, deleteError);
+      throw deleteError;
+    }
 
-    if (!features || features.length === 0) return [];
+    if (cleaned.length === 0) return [];
 
-    const rows = features.map((f, idx) => ({
+    const tenantId = await this.resolveServiceTenantId(serviceId);
+    const rows = cleaned.map((f, idx) => ({
       service_id: serviceId,
+      tenant_id: tenantId,
       label: f.label,
-      icon: f.icon || 'fa-check',
+      icon: f.icon,
       order_index: idx,
     }));
 
@@ -257,6 +291,44 @@ export class SupabaseServiceRepository implements ServiceRepository {
     }
 
     return (data || []).map((row: any) => new ServiceFeature(row));
+  }
+
+  private parseFeatureLabels(rawLabel: unknown): string[] {
+    const raw = String(rawLabel ?? '').trim();
+    if (!raw) return [];
+
+    if (raw.startsWith('[') && raw.endsWith(']')) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const labels = parsed
+            .map(item => String(item ?? '').trim().slice(0, 120))
+            .filter(Boolean);
+          if (labels.length > 0) return labels;
+        }
+      } catch {
+        // Legacy plain text label that happens to start with "[".
+      }
+    }
+
+    return [raw.slice(0, 120)];
+  }
+
+  private async resolveServiceTenantId(serviceId: string): Promise<string | null> {
+    const current = this.tenantId;
+    if (current) return current;
+
+    const { data, error } = await this.supabase
+      .from('services')
+      .select('tenant_id')
+      .eq('id', serviceId)
+      .maybeSingle();
+
+    if (error) {
+      console.warn('No se pudo resolver tenant_id del servicio:', error);
+      return null;
+    }
+    return data?.tenant_id || null;
   }
 
   async findRedirect(oldSlug: string, entityType: 'service' | 'post' = 'service'): Promise<string | null> {

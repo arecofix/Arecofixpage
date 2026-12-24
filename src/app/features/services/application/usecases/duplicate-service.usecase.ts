@@ -36,6 +36,7 @@ export class DuplicateServiceUseCase {
         hero_image_url: original.heroImageUrl,
         seo_title: original.seo.title ? `${original.seo.title} (Copia)` : null,
         seo_description: original.seo.description,
+        og_image_url: original.seo.ogImageUrl,
       },
       features.map(f => f.label)
     );

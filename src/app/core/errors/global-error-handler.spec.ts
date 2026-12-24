@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GlobalErrorHandler } from './global-error-handler';
+import { markErrorHandled } from './handled-error.util';
 import { LoggerService } from '../services/logger.service';
 import { NotificationService } from '../services/notification.service';
 
@@ -106,6 +107,16 @@ describe('GlobalErrorHandler', () => {
       expect(notification.showError).toHaveBeenCalledWith(
         'Ocurrió un error inesperado. Por favor intenta nuevamente.',
       );
+    });
+
+    it('does not log or toast an HTTP error already handled by the interceptor', () => {
+      const error = new HttpErrorResponse({ status: 500, url: '/api/metrics' });
+      markErrorHandled(error);
+
+      handler.handleError(error);
+
+      expect(logger.error).not.toHaveBeenCalled();
+      expect(notification.showError).not.toHaveBeenCalled();
     });
   });
 

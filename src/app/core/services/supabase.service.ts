@@ -160,7 +160,9 @@ export class SupabaseService {
             });
           }
         }
-      const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+      // SSR/Node exposes navigator without an onLine property; only an explicit
+      // false means the browser is actually offline.
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
       if (isOffline) {
          if (isCacheable) {
@@ -213,8 +215,17 @@ export class SupabaseService {
         try {
           const controller = new AbortController();
           const fetchOptions = { ...options, signal: controller.signal };
-          // Use window.fetch explicitly so Cypress can intercept it properly
-          const fetchPromise = (window as any).fetch ? window.fetch(requestUrl, fetchOptions) : fetch(requestUrl, fetchOptions);
+          // Prefer window.fetch in the browser so Cypress can intercept it,
+          // but fall back to globalThis.fetch during SSR (Node has no window).
+          const fetchImpl = typeof window !== 'undefined' && typeof window.fetch === 'function'
+            ? window.fetch.bind(window)
+            : (typeof globalThis !== 'undefined' && typeof globalThis.fetch === 'function'
+              ? globalThis.fetch.bind(globalThis)
+              : null);
+          if (!fetchImpl) {
+            throw new Error('Fetch API unavailable in this environment');
+          }
+          const fetchPromise = fetchImpl(requestUrl, fetchOptions);
           const timeoutPromise = new Promise<Response>((_, reject) => {
               timeoutId = setTimeout(() => {
                   controller.abort();
@@ -337,11 +348,14 @@ export class SupabaseService {
                const urlObj = new URL(requestUrl);
                const pathAndQuery = urlObj.pathname.replace('/rest/v1/', '') + urlObj.search;
                
+               const d1Origin = typeof window !== 'undefined'
+                   ? window.location.origin
+                   : new URL(environment.baseUrl).origin;
                const d1Response = await fetch(`${d1WorkerUrl}/${pathAndQuery}`, {
                    method: 'GET',
                    headers: {
                        'Accept': 'application/json',
-                       'Origin': window.location.origin
+                       'Origin': d1Origin
                    }
                });
                
@@ -354,10 +368,10 @@ export class SupabaseService {
                        headers: new Headers([['Content-Type', 'application/json']])
                    });
                } else {
-                   this.logger.error(`[Failover] D1 responded with ${d1Response.status}`);
+                   this.logger.warn(`[Failover] D1 responded with ${d1Response.status}`);
                }
            } catch (d1Error) {
-               this.logger.error(`[Failover] D1 Worker fetch failed for ${requestUrl}`, d1Error);
+               this.logger.warn(`[Failover] D1 Worker fetch failed for ${requestUrl}`, d1Error);
            }
          }
       } else if (isMutation) {
@@ -385,7 +399,7 @@ export class SupabaseService {
          });
       }
       
-      this.logger.error('Supabase fetch critically failed after retries', lastError);
+      this.logger.error('Supabase fetch critically failed after retries', lastError, { source: 'supabase_fetch' });
       
       // Dispatch custom event so the UI can show a friendly offline/error banner
       if (typeof window !== 'undefined') {

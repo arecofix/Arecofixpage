@@ -14,10 +14,12 @@ describe('CoursesService realtime/cache', () => {
   let onCallback: ((payload: unknown) => void) | undefined;
   let channelMock: { on: jest.Mock; subscribe: jest.Mock; unsubscribe: jest.Mock };
   let supabaseMock: { channel: jest.Mock; removeChannel: jest.Mock };
-  let repositoryMock: { getAll: jest.Mock; update: jest.Mock; create: jest.Mock; delete: jest.Mock };
+  let repositoryMock: { getAll: jest.Mock; update: jest.Mock; create: jest.Mock; delete: jest.Mock; getModules: jest.Mock; getModuleContents: jest.Mock };
   let supabaseServiceMock: { clearCacheForTable: jest.Mock };
+  let loggerMock: { debug: jest.Mock; info: jest.Mock; warn: jest.Mock; error: jest.Mock };
 
   beforeEach(() => {
+    loggerMock = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() };
     onCallback = undefined;
     channelMock = {
       on: jest.fn().mockImplementation((_event: string, _config: unknown, cb: (payload: unknown) => void) => {
@@ -39,6 +41,8 @@ describe('CoursesService realtime/cache', () => {
       update: jest.fn(),
       create: jest.fn(),
       delete: jest.fn(),
+      getModules: jest.fn().mockResolvedValue([]),
+      getModuleContents: jest.fn().mockResolvedValue([]),
     };
     supabaseServiceMock = {
       clearCacheForTable: jest.fn(),
@@ -49,7 +53,7 @@ describe('CoursesService realtime/cache', () => {
         CoursesService,
         { provide: PLATFORM_ID, useValue: 'browser' },
         { provide: CourseRepository, useValue: repositoryMock },
-        { provide: LoggerService, useValue: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() } },
+        { provide: LoggerService, useValue: loggerMock },
         { provide: TenantService, useValue: { getTenantId: () => 'tenant-1' } },
         { provide: SupabaseService, useValue: supabaseServiceMock },
         { provide: SUPABASE_CLIENT, useValue: supabaseMock },
@@ -128,5 +132,27 @@ describe('CoursesService realtime/cache', () => {
     const result = await firstValueFrom(service.getCourses());
     expect(result.data).toEqual([]);
     expect(result.error).toBe(error);
+  });
+
+  it('getModulesByCourseId registra warn (no production_error) cuando falla la lectura recuperable', async () => {
+    const error = new Error('modules unavailable');
+    repositoryMock.getModules.mockRejectedValueOnce(error);
+
+    const result = await firstValueFrom(service.getModulesByCourseId('course-1'));
+
+    expect(result).toEqual({ data: [], error });
+    expect(loggerMock.warn).toHaveBeenCalledWith('Failed to fetch modules for course: course-1', error);
+    expect(loggerMock.error).not.toHaveBeenCalled();
+  });
+
+  it('getModuleContents registra warn (no production_error) cuando falla la lectura de lecciones', async () => {
+    const error = new Error('permission denied for table course_enrollments');
+    repositoryMock.getModuleContents.mockRejectedValueOnce(error);
+
+    const result = await firstValueFrom(service.getModuleContents('module-1'));
+
+    expect(result).toEqual({ data: [], error });
+    expect(loggerMock.warn).toHaveBeenCalledWith('Failed to fetch contents for module: module-1', error);
+    expect(loggerMock.error).not.toHaveBeenCalled();
   });
 });

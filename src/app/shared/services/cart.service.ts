@@ -163,7 +163,8 @@ export class CartService {
           localStorage.removeItem('guest_session_id');
           localStorage.removeItem('cart_session_id');
         } catch (error: unknown) {
-          this.logger.error('Error migrating guest cart to user', error);
+          // Cart migration is best-effort; the page must keep working.
+          this.logger.warn('Error migrating guest cart to user', error);
         }
       }
     }
@@ -213,7 +214,8 @@ export class CartService {
         this.cartItems.set([]);
       }
     } catch (error: unknown) {
-      this.logger.error('Error loading cart', error);
+      // Background cart hydration is non-critical for rendering any public page.
+      this.logger.warn('Error loading cart', error);
       this.cartItems.set([]);
     } finally {
       this.isLoading.set(false);

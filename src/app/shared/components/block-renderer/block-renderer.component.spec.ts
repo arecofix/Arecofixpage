@@ -145,6 +145,67 @@ describe('BlockRendererComponent', () => {
     expect(compiled.textContent).not.toContain('Servicio Actual');
   });
 
+  it('should filter unpublished/current services and apply maxItems in service_list', async () => {
+    mockServicesApp.getPublicServices = jest.fn().mockResolvedValue([
+      { id: 'svc-1', name: 'Actual', slug: 'actual', is_published: true },
+      { id: 'svc-2', name: 'Visible 1', slug: 'visible-1', is_published: true },
+      { id: 'svc-3', name: 'Borrador', slug: 'borrador', is_published: false },
+      { id: 'svc-4', name: 'Visible 2', slug: 'visible-2', is_published: true },
+      { id: 'svc-5', name: 'Visible 3', slug: 'visible-3', is_published: true },
+    ]);
+
+    component.block = {
+      id: 'b-services-max',
+      owner_type: 'service',
+      owner_id: 'svc-1',
+      block_type: 'service_list',
+      content: { title: 'Otros Servicios', maxItems: 2 },
+      order_index: 0,
+      is_enabled: true,
+    };
+    component.serviceId = 'svc-1';
+
+    await component.ngOnInit();
+
+    expect(component.publicServices().map(s => s.id)).toEqual(['svc-2', 'svc-4', 'svc-5']);
+    expect(component.visiblePublicServices().map(s => s.id)).toEqual(['svc-2', 'svc-4']);
+    expect(component.serviceListLimit()).toBe(2);
+  });
+
+  it('should read legacy limit key and default to 3 when invalid', () => {
+    component.block = {
+      id: 'b-services-legacy',
+      owner_type: 'service',
+      owner_id: 'svc-1',
+      block_type: 'service_list',
+      content: { limit: 1 },
+      order_index: 0,
+      is_enabled: true,
+    };
+    expect(component.serviceListLimit()).toBe(1);
+
+    component.block = { ...component.block, content: { maxItems: 'invalid' } };
+    expect(component.serviceListLimit()).toBe(3);
+  });
+
+  it('should fall back to service hero image and normalize icons', () => {
+    component.block = {
+      id: 'b-hero-fallback',
+      owner_type: 'service',
+      owner_id: 'svc-1',
+      block_type: 'hero',
+      content: { title: 'Hero sin imagen' },
+      order_index: 0,
+      is_enabled: true,
+    };
+    component.heroImageUrl = 'https://cdn.arecofix.com.ar/hero.jpg';
+    component.serviceIcon = 'fas fa-tv';
+
+    expect(component.heroImage()).toBe('https://cdn.arecofix.com.ar/hero.jpg');
+    expect(component.iconClass(component.serviceIcon)).toBe('fa-tv');
+    expect(component.iconClass('fa-')).toBe('fa-check-circle');
+  });
+
   describe('SEC-001: Markdown XSS Sanitization', () => {
     it('should strip malicious <script> tags and onload attributes from markdown', () => {
       const maliciousBlock: ServiceBlockDto = {

@@ -100,6 +100,44 @@ describe('PublicServicesListComponent (Caracterización)', () => {
     expect(quotableService?.price_formatted).toBe('A convenir');
   });
 
+  it('debe exponer ícono, imagen, categoría, precio y características administrados', async () => {
+    servicesAppMock.getPublicServices.mockResolvedValueOnce([
+      {
+        ...mockServices[0],
+        icon: 'fas fa-mobile-alt',
+        category_name: 'Celulares',
+        hero_image_url: 'https://cdn.arecofix.com.ar/celulares.jpg',
+        features: ['Diagnóstico', '  ', 'Garantía'],
+      },
+    ]);
+
+    await component.loadServices();
+    const item = component.filtered()[0];
+
+    expect(component.serviceIcon(item)).toBe('fa-mobile-alt');
+    expect(component.mediaUrl(item)).toBe('https://cdn.arecofix.com.ar/celulares.jpg');
+    expect(component.serviceCategoryLabel(item)).toBe('Celulares');
+    expect(component.priceText(item)).toBe('Desde $15.000');
+    expect(item.highlights).toEqual(['Diagnóstico', 'Garantía']);
+  });
+
+  it('debe usar fallback para ícono inválido y devolver null si no hay imagen', async () => {
+    servicesAppMock.getPublicServices.mockResolvedValueOnce([
+      {
+        ...mockServices[0],
+        name: 'Auditoría Web',
+        slug: 'auditoria-web',
+        icon: 'fa-',
+      },
+    ]);
+
+    await component.loadServices();
+    const item = component.filtered()[0];
+
+    expect(component.serviceIcon(item)).toBe('fa-code');
+    expect(component.mediaUrl(item)).toBeNull();
+  });
+
   it('debe manejar errores de carga y setear el mensaje correspondiente', async () => {
     servicesAppMock.getPublicServices.mockRejectedValueOnce(new Error('Network error'));
 

@@ -10,9 +10,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ServicesApplicationService } from '@app/features/services/application/services/services-application.service';
-import { ServiceDto, LeadDto } from '@app/features/services/domain/dtos/service.dto';
+import { ServiceBlockDto, ServiceDto, LeadDto } from '@app/features/services/domain/dtos/service.dto';
 import { Slug } from '@app/features/services/domain/value-objects/slug.vo';
 import { LeadStatus } from '@app/features/services/domain/entities/service-lead.entity';
+import { isValidIconClass, normalizeIconClass } from '@app/features/services/domain/utils/icon.utils';
 import { BlocksEditorComponent } from '@app/shared/components/blocks-editor/blocks-editor.component';
 
 export type EditorTab = 'content' | 'blocks' | 'seo' | 'operational' | 'leads';
@@ -45,6 +46,8 @@ export class ServiceEditorComponent implements OnInit {
   heroImageUrl = signal('');
   features = signal<string[]>([]);
   newFeatureInput = signal('');
+  pendingBlocks = signal<ServiceBlockDto[]>([]);
+  private blocksTouched = signal(false);
 
   // SEO State
   seoTitle = signal('');
@@ -69,6 +72,8 @@ export class ServiceEditorComponent implements OnInit {
   shortDescRemaining = computed(() => 280 - (this.shortDescription() || '').length);
   seoTitleRemaining = computed(() => 70 - (this.seoTitle() || '').length);
   seoDescRemaining = computed(() => 160 - (this.seoDescription() || '').length);
+  iconValid = computed(() => isValidIconClass(this.icon()));
+  previewIcon = computed(() => normalizeIconClass(this.icon(), 'fa-tools'));
 
   googlePreviewTitle = computed(() => {
     return this.seoTitle().trim() || `${this.name().trim() || 'Título del Servicio'} | Arecofix`;
@@ -107,9 +112,9 @@ export class ServiceEditorComponent implements OnInit {
       } else {
         this.error.set('Servicio no encontrado.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error cargando servicio:', err);
-      this.error.set(err.message || 'Error al cargar el servicio.');
+      this.error.set(err instanceof Error ? err.message : 'Error al cargar el servicio.');
     } finally {
       this.loading.set(false);
     }
@@ -130,7 +135,7 @@ export class ServiceEditorComponent implements OnInit {
   private populateForm(data: ServiceDto): void {
     this.name.set(data.name || '');
     this.slug.set(data.slug || '');
-    this.icon.set(data.icon || 'fa-tools');
+    this.icon.set(normalizeIconClass(data.icon, 'fa-tools'));
     this.shortDescription.set(data.short_description || '');
     this.longDescription.set(data.long_description || '');
     this.heroImageUrl.set(data.hero_image_url || '');
@@ -157,6 +162,11 @@ export class ServiceEditorComponent implements OnInit {
     }
   }
 
+  onBlocksChange(blocks: ServiceBlockDto[]): void {
+    this.pendingBlocks.set(blocks);
+    this.blocksTouched.set(true);
+  }
+
   addFeature(): void {
     const val = this.newFeatureInput().trim();
     if (!val) return;
@@ -170,15 +180,51 @@ export class ServiceEditorComponent implements OnInit {
     this.features.set(list);
   }
 
+  private preparedPendingBlocks(): Array<{
+    block_type: ServiceBlockDto['block_type'];
+    content: Record<string, any>;
+    order_index: number;
+    is_enabled: boolean;
+  }> {
+    const heroImage = this.heroImageUrl().trim();
+    return this.pendingBlocks().map((block, index) => {
+      let content = JSON.parse(JSON.stringify(block.content || {})) as Record<string, any>;
+      if (block.block_type === 'hero' && heroImage) {
+        const current = typeof content['imageUrl'] === 'string' ? content['imageUrl'].trim() : '';
+        if (!current) {
+          content = { ...content, imageUrl: heroImage };
+        }
+      }
+      return {
+        block_type: block.block_type,
+        content,
+        order_index: block.order_index ?? index,
+        is_enabled: block.is_enabled,
+      };
+    });
+  }
+
   async save(andPublish = false): Promise<void> {
-    this.saving.set(true);
     this.error.set(null);
     this.successMessage.set(null);
 
+    if (!this.name().trim() || this.name().trim().length < 3) {
+      this.error.set('El nombre del servicio debe tener al menos 3 caracteres.');
+      return;
+    }
+
+    if (!this.iconValid()) {
+      this.error.set('Ícono inválido. Usá una clase FontAwesome como "fa-tools".');
+      return;
+    }
+
+    this.saving.set(true);
+
+    const normalizedIcon = normalizeIconClass(this.icon(), 'fa-tools');
     const payload = {
       name: this.name().trim(),
       slug: Slug.slugify(this.slug().trim() || this.name().trim()),
-      icon: this.icon().trim() || 'fa-tools',
+      icon: normalizedIcon,
       short_description: this.shortDescription().trim() || null,
       long_description: this.longDescription().trim() || null,
       hero_image_url: this.heroImageUrl().trim() || null,
@@ -193,16 +239,27 @@ export class ServiceEditorComponent implements OnInit {
       is_quotable: this.isQuotable(),
       is_bookable: this.isBookable(),
     };
+    this.icon.set(normalizedIcon);
 
     try {
       let saved: ServiceDto;
       const currentId = this.serviceId();
+      const wasNew = !currentId;
 
       if (currentId) {
         saved = await this.servicesApp.updateService(currentId, payload);
+        if (!this.blocksTouched()) {
+          await this.syncHeroImageIntoBlocks(currentId, payload.hero_image_url);
+        }
       } else {
-        saved = await this.servicesApp.createService(payload);
+        saved = await this.servicesApp.createService({
+          ...payload,
+          blocks: this.preparedPendingBlocks(),
+        });
+        this.pendingBlocks.set([]);
+        this.blocksTouched.set(false);
         this.serviceId.set(saved.id);
+        await this.loadLeads(saved.id);
       }
 
       if (andPublish) {
@@ -211,15 +268,60 @@ export class ServiceEditorComponent implements OnInit {
         this.publishedAt.set(saved.published_at || new Date().toISOString());
         this.successMessage.set('¡Servicio publicado y visible en la web!');
       } else {
-        this.successMessage.set('Borrador guardado exitosamente.');
+        this.successMessage.set(
+          saved.is_published ? 'Cambios guardados exitosamente.' : 'Borrador guardado exitosamente.'
+        );
       }
 
       this.populateForm(saved);
-    } catch (err: any) {
+
+      if (wasNew && andPublish) {
+        this.publishedAt.set(saved.published_at || new Date().toISOString());
+      }
+    } catch (err: unknown) {
       console.error('Error guardando servicio:', err);
-      this.error.set(err.message || 'Error al guardar el servicio.');
+      this.error.set(err instanceof Error ? err.message : 'Error al guardar el servicio.');
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  private async syncHeroImageIntoBlocks(serviceId: string, heroImageUrl: string | null): Promise<void> {
+    const heroImage = (heroImageUrl || '').trim();
+    if (!heroImage) return;
+
+    try {
+      const blocks = await this.servicesApp.getBlocks('service', serviceId);
+      if (!blocks.length) return;
+
+      let changed = false;
+      const updated = blocks.map(block => {
+        if (block.block_type !== 'hero') return block;
+        const current = typeof block.content?.['imageUrl'] === 'string'
+          ? block.content['imageUrl'].trim()
+          : '';
+        if (current) return block;
+        changed = true;
+        return {
+          ...block,
+          content: { ...block.content, imageUrl: heroImage },
+        };
+      });
+
+      if (!changed) return;
+
+      const payload = updated.map((block, index) => ({
+        ...(block.id ? { id: block.id } : {}),
+        owner_type: 'service' as const,
+        owner_id: serviceId,
+        block_type: block.block_type,
+        content: block.content,
+        order_index: block.order_index ?? index,
+        is_enabled: block.is_enabled,
+      }));
+      await this.servicesApp.upsertBlocks('service', serviceId, payload);
+    } catch (err) {
+      console.warn('No se pudo sincronizar la imagen hero con los bloques:', err);
     }
   }
 
@@ -232,10 +334,12 @@ export class ServiceEditorComponent implements OnInit {
 
     this.saving.set(true);
     this.error.set(null);
+    this.successMessage.set(null);
     try {
       if (this.isPublished()) {
         const res = await this.servicesApp.unpublishService(id);
         this.isPublished.set(false);
+        this.publishedAt.set(res.published_at || null);
         this.successMessage.set('El servicio fue despublicado (estado borrador).');
       } else {
         const res = await this.servicesApp.publishService(id);
@@ -243,8 +347,8 @@ export class ServiceEditorComponent implements OnInit {
         this.publishedAt.set(res.published_at || new Date().toISOString());
         this.successMessage.set('¡Servicio publicado y accesible públicamente!');
       }
-    } catch (err: any) {
-      this.error.set(err.message || 'Error al cambiar estado de publicación.');
+    } catch (err: unknown) {
+      this.error.set(err instanceof Error ? err.message : 'Error al cambiar estado de publicación.');
     } finally {
       this.saving.set(false);
     }
@@ -259,8 +363,8 @@ export class ServiceEditorComponent implements OnInit {
     try {
       const duplicated = await this.servicesApp.duplicateService(id);
       await this.router.navigate(['/admin/services', duplicated.id, 'edit']);
-    } catch (err: any) {
-      this.error.set(err.message || 'Error al duplicar el servicio.');
+    } catch (err: unknown) {
+      this.error.set(err instanceof Error ? err.message : 'Error al duplicar el servicio.');
     } finally {
       this.saving.set(false);
     }
@@ -275,8 +379,8 @@ export class ServiceEditorComponent implements OnInit {
         item.status = status;
         this.leads.set(list);
       }
-    } catch (err: any) {
-      alert('Error actualizando estado del lead: ' + err.message);
+    } catch (err: unknown) {
+      alert('Error actualizando estado del lead: ' + (err instanceof Error ? err.message : 'Error desconocido'));
     }
   }
 }

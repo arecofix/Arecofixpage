@@ -35,20 +35,31 @@
       <button type="button" class="join-item btn btn-xs"
               [class.btn-active]="filterStatus() === 'all'"
               (click)="onFilterStatusChange('all')">
-        Todos ({{ totalItems() }})
+        Todos ({{ counts().all }})
       </button>
       <button type="button" class="join-item btn btn-xs"
               [class.btn-active]="filterStatus() === 'published'"
               (click)="onFilterStatusChange('published')">
-        Publicados
+        Publicados ({{ counts().published }})
       </button>
       <button type="button" class="join-item btn btn-xs"
               [class.btn-active]="filterStatus() === 'draft'"
               (click)="onFilterStatusChange('draft')">
-        Borradores
+        Borradores ({{ counts().draft }})
       </button>
     </div>
   </div>
+
+  <!-- Error Banner -->
+  @if (error()) {
+    <div class="alert alert-error shadow-sm text-xs py-2 px-4 flex justify-between" role="alert">
+      <span><i class="fas fa-triangle-exclamation mr-2"></i>{{ error() }}</span>
+      <div class="flex items-center gap-2">
+        <button type="button" (click)="loadServices()" class="btn btn-ghost btn-xs">Reintentar</button>
+        <button type="button" (click)="error.set(null)" class="btn btn-ghost btn-xs" aria-label="Cerrar error">✕</button>
+      </div>
+    </div>
+  }
 
   <!-- Services Table Card -->
   <div class="bg-base-100 rounded-2xl border border-base-200 shadow-sm overflow-hidden text-base-content">
@@ -84,9 +95,14 @@
               <tr class="hover:bg-base-200/40 transition-colors">
                 <td>
                   <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-sm shrink-0">
-                      <i class="fas" [ngClass]="service.icon || 'fa-tools'"></i>
-                    </div>
+                    @if (service.hero_image_url) {
+                      <img [src]="service.hero_image_url" [alt]="service.name"
+                           class="w-10 h-10 rounded-xl object-cover border border-base-200 shrink-0" loading="lazy" />
+                    } @else {
+                      <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-sm shrink-0">
+                        <i class="fas" [ngClass]="serviceIcon(service)"></i>
+                      </div>
+                    }
                     <div>
                       <div class="font-bold text-sm text-base-content">{{ service.name }}</div>
                       <div class="text-[11px] text-gray-500 max-w-xs truncate">
@@ -99,10 +115,10 @@
                   /servicios/{{ service.slug }}
                 </td>
                 <td class="font-bold text-base-content">
-                  {{ service.price_formatted }}
+                  {{ service.price_formatted || 'Consultar' }}
                 </td>
                 <td>
-                  {{ service.duration_minutes ? service.duration_minutes + ' min' : 'N/A' }}
+                  {{ durationLabel(service.duration_minutes) }}
                 </td>
                 <td>
                   <div class="badge badge-xs text-[10px] font-semibold"

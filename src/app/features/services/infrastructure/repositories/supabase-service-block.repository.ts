@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SUPABASE_CLIENT } from '@app/core/di/supabase-token';
+import { TenantService } from '@app/core/services/tenant.service';
 import { ServiceBlock, ServiceBlockProps } from '../../domain/entities/service-block.entity';
 import { ServiceBlockRepository } from '../../domain/repositories/service-block.repository';
 import { BlockMapper } from '../../application/mappers/block.mapper';
@@ -9,6 +10,7 @@ import { BlockMapper } from '../../application/mappers/block.mapper';
 })
 export class SupabaseServiceBlockRepository implements ServiceBlockRepository {
   private supabase = inject(SUPABASE_CLIENT);
+  private tenantService = inject(TenantService);
 
   async getBlocks(ownerType: 'service' | 'post', ownerId: string): Promise<ServiceBlock[]> {
     const { data, error } = await this.supabase
@@ -34,6 +36,7 @@ export class SupabaseServiceBlockRepository implements ServiceBlockRepository {
     if (!blocks || blocks.length === 0) return [];
 
     const now = new Date().toISOString();
+    const tenantId = ownerType === 'service' ? await this.resolveServiceTenantId(ownerId) : null;
     const rows = blocks.map((b, idx) => {
       const payload: any = {
         owner_type: ownerType,
@@ -44,6 +47,9 @@ export class SupabaseServiceBlockRepository implements ServiceBlockRepository {
         is_enabled: b.is_enabled !== undefined ? b.is_enabled : true,
         updated_at: now,
       };
+      if (tenantId) {
+        payload.tenant_id = tenantId;
+      }
       if (b.id) {
         payload.id = b.id;
       }
@@ -74,6 +80,23 @@ export class SupabaseServiceBlockRepository implements ServiceBlockRepository {
       console.error(`Error deleting block ${id}:`, error);
       throw error;
     }
+  }
+
+  private async resolveServiceTenantId(serviceId: string): Promise<string | null> {
+    const current = this.tenantService.getTenantId();
+    if (current) return current;
+
+    const { data, error } = await this.supabase
+      .from('services')
+      .select('tenant_id')
+      .eq('id', serviceId)
+      .maybeSingle();
+
+    if (error) {
+      console.warn('No se pudo resolver tenant_id para los bloques del servicio:', error);
+      return null;
+    }
+    return data?.tenant_id || null;
   }
 
   async reorderBlocks(ownerType: 'service' | 'post', ownerId: string, orderedIds: string[]): Promise<void> {

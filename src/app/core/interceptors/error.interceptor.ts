@@ -4,6 +4,7 @@ import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { NotificationService } from '../services/notification.service';
 import { LoggerService } from '../services/logger.service';
+import { markErrorHandled } from '../errors/handled-error.util';
 
 /** Avoids duplicated toasts when several parallel requests fail at once. */
 let lastErrorToast = { message: '', at: 0 };
@@ -33,11 +34,14 @@ export const globalErrorInterceptor: HttpInterceptorFn = (req, next) => {
       // misleading "session expired" messages (very noticeable on mobile).
       if (error.status === 401) {
         logger.warn(`[Auth] 401 interceptado para ${req.url}. La sesión se recupera globalmente.`);
+        markErrorHandled(error);
         return throwError(() => error);
       }
 
+      markErrorHandled(error);
+
       if (!isSilent) {
-        logger.error(`Error HTTP interceptado: ${req.url}`, error);
+        logger.error(`Error HTTP interceptado: ${req.url}`, error, { source: 'http_interceptor' });
 
         // Manejo específico si el error viene con un payload estructurado
         let errorMsg = 'Error en el servidor o red.';

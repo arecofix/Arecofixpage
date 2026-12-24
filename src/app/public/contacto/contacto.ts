@@ -16,7 +16,9 @@ import {
   CreateMessageDto,
 } from '@app/core/services/contact.service';
 import { SeoService } from '@app/core/services/seo.service';
+import { AnalyticsService } from '@app/core/services/analytics.service';
 import { CommonModule, AsyncPipe } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -26,7 +28,7 @@ import { CONTACTO_CONTENT, ContactoContent } from './contacto.content';
 @Component({
   selector: 'app-contacto',
   standalone: true,
-  imports: [ReactiveFormsModule, AsyncPipe],
+  imports: [ReactiveFormsModule, AsyncPipe, RouterModule],
   templateUrl: './contacto.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./contacto.scss'],
@@ -36,6 +38,7 @@ export class ContactoComponent {
   private contactService = inject(ContactService);
   public preferencesService = inject(PreferencesService);
   private seoService = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
 
   contactForm: FormGroup = this.fb.group({
     name: ['', Validators.required],
@@ -90,6 +93,11 @@ export class ContactoComponent {
         } else {
           this.showSuccess = true;
           this.contactForm.reset();
+          this.analytics.capture('generate_lead', {
+            form_name: 'contact',
+            method: 'form',
+            lead_source: 'contact_page',
+          });
         }
       })
       .catch((err) => {

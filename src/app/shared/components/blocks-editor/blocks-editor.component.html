@@ -191,6 +191,9 @@
                       <label class="font-bold text-gray-700 block mb-1">URL de Imagen Hero</label>
                       <input type="text" [(ngModel)]="block.content['imageUrl']" (ngModelChange)="onContentChange()"
                              class="input input-sm input-bordered w-full" placeholder="/assets/img/repair/1.webp" />
+                      @if (!block.content['imageUrl'] && heroImageUrl) {
+                        <p class="text-[11px] text-gray-500 mt-1">Si lo dejás vacío, se usará la imagen principal del servicio.</p>
+                      }
                     </div>
                     <div>
                       <label class="font-bold text-gray-700 block mb-1">Alineación del Contenido</label>
@@ -225,7 +228,7 @@
                     </div>
 
                     <div class="space-y-2">
-                      @for (item of block.content['items']; track $index; let fIdx = $index) {
+                      @for (item of block.content['items'] || []; track $index; let fIdx = $index) {
                         <div class="p-3 bg-base-200/50 rounded-xl border border-base-200 flex items-center gap-3">
                           <input type="text" [(ngModel)]="item.icon" (ngModelChange)="onContentChange()" class="input input-xs input-bordered w-24" placeholder="fa-check" />
                           <input type="text" [(ngModel)]="item.title" (ngModelChange)="onContentChange()" class="input input-xs input-bordered flex-1" placeholder="Título" />
@@ -265,6 +268,10 @@
                       <input type="text" [(ngModel)]="block.content['buttonLabel']" (ngModelChange)="onContentChange()" class="input input-sm input-bordered w-full" />
                     </div>
                     <div>
+                      <label class="font-bold text-gray-700 block mb-1">Enlace del Botón (Href)</label>
+                      <input type="text" [(ngModel)]="block.content['buttonHref']" (ngModelChange)="onContentChange()" class="input input-sm input-bordered w-full" placeholder="#contacto" />
+                    </div>
+                    <div>
                       <label class="font-bold text-gray-700 block mb-1">Estilo Visual</label>
                       <select [(ngModel)]="block.content['style']" (ngModelChange)="onContentChange()" class="select select-sm select-bordered w-full">
                         <option value="primary">Primario (Indigo)</option>
@@ -292,7 +299,7 @@
                     <button type="button" (click)="addFaqItem()" class="btn btn-xs btn-outline btn-primary">+ Pregunta</button>
                   </div>
                   <div class="space-y-3">
-                    @for (item of block.content['items']; track $index; let qIdx = $index) {
+                    @for (item of block.content['items'] || []; track $index; let qIdx = $index) {
                       <div class="p-3 bg-base-200/50 rounded-xl border border-base-200 space-y-2">
                         <div class="flex items-center justify-between">
                           <span class="font-bold text-xs text-primary">#{{ qIdx + 1 }}</span>
@@ -354,7 +361,7 @@
                     <button type="button" (click)="addGalleryImage()" class="btn btn-xs btn-outline btn-primary">+ Imagen</button>
                   </div>
                   <div class="space-y-2">
-                    @for (img of block.content['images']; track $index; let imgIdx = $index) {
+                    @for (img of block.content['images'] || []; track $index; let imgIdx = $index) {
                       <div class="p-3 bg-base-200/50 rounded-xl border border-base-200 flex items-center gap-2">
                         <input type="text" [(ngModel)]="img.url" (ngModelChange)="onContentChange()" class="input input-xs input-bordered flex-1" placeholder="URL de imagen" />
                         <input type="text" [(ngModel)]="img.caption" (ngModelChange)="onContentChange()" class="input input-xs input-bordered flex-1" placeholder="Leyenda" />
@@ -377,12 +384,14 @@
                     <button type="button" (click)="addTestimonialItem()" class="btn btn-xs btn-outline btn-primary">+ Testimonio</button>
                   </div>
                   <div class="space-y-3">
-                    @for (t of block.content['items']; track $index; let tIdx = $index) {
+                    @for (t of block.content['items'] || []; track $index; let tIdx = $index) {
                       <div class="p-3 bg-base-200/50 rounded-xl border border-base-200 space-y-2">
-                        <div class="flex items-center justify-between">
-                          <input type="text" [(ngModel)]="t.author" (ngModelChange)="onContentChange()" class="input input-xs input-bordered font-bold flex-1 mr-2" placeholder="Nombre del cliente" />
+                        <div class="flex items-center justify-between gap-2">
+                          <input type="text" [(ngModel)]="t.author" (ngModelChange)="onContentChange()" class="input input-xs input-bordered font-bold flex-1" placeholder="Nombre del cliente" />
+                          <input type="number" [(ngModel)]="t.rating" (ngModelChange)="onContentChange()" class="input input-xs input-bordered w-20" min="1" max="5" placeholder="1-5" />
                           <button type="button" (click)="removeTestimonialItem(tIdx)" class="btn btn-ghost btn-xs text-error">✕</button>
                         </div>
+                        <input type="text" [(ngModel)]="t.role" (ngModelChange)="onContentChange()" class="input input-xs input-bordered w-full" placeholder="Rol o localidad (opcional)" />
                         <textarea [(ngModel)]="t.text" (ngModelChange)="onContentChange()" rows="2" class="textarea textarea-xs textarea-bordered w-full" placeholder="Comentario..."></textarea>
                       </div>
                     }
@@ -401,6 +410,7 @@
                     <label class="font-bold text-gray-700 block mb-1">Cantidad Máxima de Servicios a Mostrar</label>
                     <input type="number" [(ngModel)]="block.content['maxItems']" (ngModelChange)="onContentChange()" class="input input-sm input-bordered w-32" min="1" max="12" />
                   </div>
+
                 </div>
               }
 
@@ -432,7 +442,7 @@
           @for (block of blocks(); track block.id || $index) {
             @if (block.is_enabled) {
               <div class="preview-block-wrapper border border-dashed border-gray-200 dark:border-gray-800 rounded-xl p-2 relative group">
-                <app-block-renderer [block]="block" [isPreview]="true" />
+                <app-block-renderer [block]="block" [isPreview]="true" [heroImageUrl]="heroImageUrl || null" />
               </div>
             }
           }
